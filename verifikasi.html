@@ -3,43 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verifikasi Kuitansi — SITARA An-Nur</title>
+  <title>Verifikasi Dokumen — SITARA An-Nur</title>
   <meta name="theme-color" content="#1B4332">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="./img/favicon.png">
   <style>
     @font-face{font-family:'Inter';font-weight:100 900;font-display:swap;src:url('./font/inter.woff2') format('woff2')}
     *{box-sizing:border-box;margin:0}body{font-feature-settings:"cv05","cv08";font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#F6F7F5;color:#111827;min-height:100vh;display:grid;place-items:center;padding:20px}
-    .k{background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.06);max-width:420px;width:100%;overflow:hidden}
-    .h{background:#1B4332;color:#fff;padding:22px 24px;display:flex;gap:14px;align-items:center}.h img{width:48px;height:48px;object-fit:contain;flex:none}.h b{font-size:18px;display:block}.h small{opacity:.8}
-    .i{padding:26px 24px;text-align:center}.ik{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:36px;font-weight:800}
-    .ok{background:#DCFCE7;color:#166534}.no{background:#FEE2E2;color:#991B1B}.wt{background:#FEF9C3;color:#854D0E}
-    h1{font-size:20px;margin-bottom:6px}p{color:#6B7280;font-size:14px}dl{text-align:left;margin-top:18px;border-top:1px solid #E5E7EB}
+    .k{background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.06);max-width:440px;width:100%;overflow:hidden}
+    .h{background:#1B4332;color:#fff;padding:20px 22px;display:flex;gap:14px;align-items:center}.h img{width:46px;height:46px;object-fit:contain;flex:none}.h b{font-size:17px;display:block}.h small{opacity:.8;font-size:13px}
+    .i{padding:24px 22px;text-align:center}.ik{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:36px;font-weight:800}
+    .ok{background:#DCFCE7;color:#166534}.no{background:#FEE2E2;color:#991B1B}.wt{background:#FEF9C3;color:#854D0E}.bi{background:#E0EAFE;color:#1D4ED8}
+    h1{font-size:20px;margin-bottom:6px;letter-spacing:-.01em}p{color:#6B7280;font-size:14px;line-height:1.5}dl{text-align:left;margin-top:18px;border-top:1px solid #E5E7EB}
     dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E5E7EB;font-size:14px}dt{color:#6B7280}dd{font-weight:600;text-align:right}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:12px;border:1px solid #1B4332;background:#1B4332;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;width:100%;text-decoration:none}
+    .btn.dua{background:#fff;color:#1B4332}.btn svg{width:20px;height:20px}
+    .kam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1/1;margin:16px 0 12px}.kam video{width:100%;height:100%;object-fit:cover;display:block}
+    .kam i{position:absolute;inset:16%;border:3px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+    .atau{display:flex;align-items:center;gap:10px;color:#9CA3AF;font-size:12px;margin:16px 0}.atau::before,.atau::after{content:"";flex:1;height:1px;background:#E5E7EB}
+    form{display:grid;gap:10px;text-align:left}label{font-size:13px;font-weight:600}input{height:48px;border:1px solid #D1D5DB;border-radius:12px;padding:0 14px;font:16px Inter,system-ui,sans-serif;width:100%}
+    input:focus{outline:2px solid #1B4332;outline-offset:1px;border-color:#1B4332}.kecil{font-size:12px;color:#6B7280}.aksi{margin-top:18px;display:grid;gap:8px}
+    .catat{margin-top:14px;background:#FEF9C3;color:#854D0E;border-radius:10px;padding:10px 12px;font-size:13px;text-align:left;line-height:1.45}
   </style>
   <link rel="preload" href="./font/inter.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-  <div class="k"><div class="h"><img src="./img/logo-putih.png" alt="Logo SITARA"><div><b>Pondok Pesantren An-Nur</b><small>Verifikasi keaslian kuitansi & struk SITARA</small></div></div><div class="i" id="isi"><div class="ik wt">…</div><h1>Memeriksa…</h1><p>Mohon tunggu sebentar.</p></div></div>
-  <script src="./js/config.js"></script>
+  <div class="k"><div class="h"><img src="./img/logo-putih.png" alt="Logo SITARA"><div><b>Pondok Pesantren An-Nur</b><small>Cek keaslian kuitansi, struk & surat SITARA</small></div></div><div class="i" id="isi"></div></div>
+  <script src="./js/config.js?v=1.0.18"></script>
+  <script>window.UI = window.UI || { toast: function (m) { var p = document.getElementById('pesanKam'); if (p) p.textContent = m; } };</script>
+  <script src="./js/pindai.js?v=1.0.18"></script>
   <script>
     (function () {
-      var isi = document.getElementById('isi'), kode = decodeURIComponent(location.hash.slice(1) || new URLSearchParams(location.search).get('k') || '');
+      var isi = document.getElementById('isi'), url = (window.CONFIG || {}).GAS_API_URL || '';
+      var IK_QR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v2M7 13v4h2"/></svg>';
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-      function tampil(kls, tanda, judul, ket, rinci) {
-        isi.innerHTML = '<div class="ik ' + kls + '">' + tanda + '</div><h1>' + esc(judul) + '</h1><p>' + esc(ket) + '</p>' + (rinci ? '<dl>' + rinci.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '');
+      /** Ambil kode dari isi QR: URL verifikasi (…#kode / ?k=kode) atau kode langsung. */
+      function kodeDari(t) {
+        t = String(t || '').trim(); if (!t) return '';
+        try { if (/^https?:\/\//i.test(t)) { var u = new URL(t); return decodeURIComponent(u.hash.slice(1) || u.searchParams.get('k') || ''); } } catch (e) { }
+        return t;
       }
-      var url = (window.CONFIG || {}).GAS_API_URL || '';
-      if (!kode) return tampil('wt', '?', 'Kode tidak ada', 'Pindai QR pada kuitansi atau struk untuk memeriksa keasliannya.');
-      if (!url || /GANTI|XXXX/.test(url)) return tampil('wt', '!', 'Belum dikonfigurasi', 'Alamat server belum diisi.');
-      fetch(url + '?verif=' + encodeURIComponent(kode)).then(function (r) { return r.json(); }).then(function (r) {
-        if (!r.ok) return tampil('wt', '!', 'Coba lagi nanti', (r.error && r.error.message) || 'Server sibuk.');
-        var d = r.data;
-        if (d.status === 'sah') return tampil('ok', '✓', 'Dokumen asli', 'Tercatat di sistem SITARA Pondok Pesantren An-Nur.', [['Jenis', d.jenis], ['Nomor', d.nomor], ['Tanggal', d.tanggal], ['Atas nama', d.nama]]);
-        if (d.status === 'kedaluwarsa') return tampil('no', '!', 'Asli, tetapi sudah kedaluwarsa', 'Surat ini pernah sah, tetapi masa berlakunya sudah habis. Minta wali menerbitkan surat baru.', [['Jenis', d.jenis], ['Nomor', d.nomor], ['Berlaku', d.tanggal], ['Atas nama', d.nama]]);
-        if (d.status === 'dibatalkan') return tampil('no', '✕', 'Sudah dibatalkan', 'Dokumen ini pernah terbit tetapi sudah dibatalkan.', [['Jenis', d.jenis], ['Nomor', d.nomor], ['Tanggal', d.tanggal]]);
-        tampil('no', '✕', 'Tidak dikenal', 'Kode tidak cocok dengan catatan mana pun. Dokumen mungkin palsu, atau struk offline belum tersinkron.');
-      }).catch(function () { tampil('wt', '!', 'Tidak dapat terhubung', 'Periksa koneksi internet lalu muat ulang halaman.'); });
+      function kodeHalaman() { return kodeDari(location.href.indexOf('#') > -1 || location.search ? location.href : ''); }
+      function lagi() { return '<div class="aksi"><button type="button" class="btn dua" id="lagi">' + IK_QR + ' Periksa dokumen lain</button></div>'; }
+      function tampil(kls, tanda, judul, ket, rinci, catatan) {
+        Pindai.henti();
+        isi.innerHTML = '<div class="ik ' + kls + '">' + tanda + '</div><h1>' + esc(judul) + '</h1><p>' + esc(ket) + '</p>' + (rinci ? '<dl>' + rinci.filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + (catatan ? '<div class="catat">' + esc(catatan) + '</div>' : '') + lagi();
+        document.getElementById('lagi').addEventListener('click', function () { history.replaceState(null, '', location.pathname); layarPindai(); });
+      }
+      function periksa(kode) {
+        if (!url || /GANTI|XXXX/.test(url)) return tampil('wt', '!', 'Belum dikonfigurasi', 'Alamat server SITARA belum diisi di js/config.js.');
+        Pindai.henti();
+        isi.innerHTML = '<div class="ik bi">…</div><h1>Memeriksa…</h1><p>Mohon tunggu sebentar.</p>';
+        fetch(url + '?verif=' + encodeURIComponent(kode), { redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+          if (!r.ok) return tampil('wt', '!', 'Coba lagi nanti', (r.error && r.error.message) || 'Server sibuk.');
+          var d = r.data, rinci = [['Jenis', d.jenis], ['Nomor', d.nomor], ['Tanggal', d.tanggal], ['Atas nama', d.nama]];
+          var catat = d.tanpa_tanda ? 'Pemeriksaan memakai nomor yang diketik. Untuk memastikan isi dokumen tidak diubah, pindai QR pada dokumen dan cocokkan nama serta tanggalnya.' : '';
+          if (d.status === 'sah') return tampil('ok', '✓', d.tanpa_tanda ? 'Nomor terdaftar' : 'Dokumen asli', 'Tercatat di sistem SITARA Pondok Pesantren An-Nur.', rinci, catat);
+          if (d.status === 'kedaluwarsa') return tampil('no', '!', 'Asli, tetapi sudah kedaluwarsa', 'Surat ini pernah sah, tetapi masa berlakunya sudah habis. Minta wali menerbitkan surat baru.', rinci, catat);
+          if (d.status === 'dibatalkan') return tampil('no', '✕', 'Sudah dibatalkan', 'Dokumen ini pernah terbit tetapi sudah dibatalkan.', rinci.slice(0, 3));
+          tampil('no', '✕', 'Tidak dikenal', 'Kode atau nomor tidak cocok dengan catatan mana pun. Dokumen mungkin palsu, salah ketik, atau struk offline belum tersinkron.');
+        }).catch(function () { tampil('wt', '!', 'Tidak dapat terhubung', 'Periksa koneksi internet lalu coba lagi.'); });
+      }
+      function layarPindai() {
+        isi.innerHTML = '<div class="ik bi">' + IK_QR.replace('<svg', '<svg style="width:34px;height:34px"') + '</div><h1>Cek keaslian dokumen</h1><p>Pindai QR pada kuitansi, struk belanja, atau surat bebas administrasi SITARA.</p>' +
+          '<div class="kam" id="kam" hidden><video id="vid" muted playsinline></video><i></i></div><p class="kecil" id="pesanKam"></p>' +
+          '<div class="aksi"><button type="button" class="btn" id="bukaKam">' + IK_QR + ' Pindai QR dengan kamera</button></div>' +
+          '<div class="atau">atau</div><form id="fKode"><label for="kode">Nomor dokumen</label><input id="kode" autocomplete="off" autocapitalize="characters" placeholder="mis. KW-261222-0001" required><span class="kecil">Nomor tertulis di kuitansi/surat. Bisa juga tempel isi QR.</span><button class="btn dua">Periksa</button></form>';
+        var vid = document.getElementById('vid'), kam = document.getElementById('kam');
+        document.getElementById('bukaKam').addEventListener('click', function () {
+          var b = this; kam.hidden = false; b.hidden = true; document.getElementById('pesanKam').textContent = 'Arahkan kamera ke QR…';
+          Pindai.mulai(vid, function (teks) { var k = kodeDari(teks); if (!k) return; history.replaceState(null, '', location.pathname + '#' + encodeURIComponent(k)); periksa(k); })
+            .catch(function (er) { kam.hidden = true; b.hidden = false; document.getElementById('pesanKam').textContent = er.message + ' Ketik nomor dokumen di bawah.'; });
+        });
+        document.getElementById('fKode').addEventListener('submit', function (e) { e.preventDefault(); var k = kodeDari(document.getElementById('kode').value); if (k) periksa(k); });
+      }
+      window.addEventListener('hashchange', function () { var k = kodeHalaman(); if (k) periksa(k); });
+      var awal = kodeHalaman();
+      if (awal) periksa(awal); else layarPindai();
     })();
   </script>
 </body>

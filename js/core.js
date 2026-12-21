@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.0.17';
+var VERSI_APP = '1.0.18';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -376,4 +376,30 @@ var Router = {
   }
   var j = 0; new MutationObserver(function () { if (!j) j = requestAnimationFrame(function () { j = 0; lipat(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   if (window.matchMedia) { var mq = matchMedia('(max-width: 760px)'), ubah = function () { if (window.Router && Router.saatIni) Router.tampilkan({ diam: true }); }; if (mq.addEventListener) mq.addEventListener('change', ubah); else if (mq.addListener) mq.addListener(ubah); }
+})();
+
+/* ---------- Tombol mata di SETIAP kolom sandi (otomatis, termasuk di jendela/modal) ---------- */
+(function () {
+  function atur(i, b, tampak) {
+    i.type = tampak ? 'text' : 'password';
+    b.setAttribute('aria-pressed', String(tampak)); b.setAttribute('aria-label', tampak ? 'Sembunyikan sandi' : 'Tampilkan sandi'); b.title = b.getAttribute('aria-label');
+    b.innerHTML = ikon(tampak ? 'mataTutup' : 'lihat', 'k');
+  }
+  function pasang() {
+    $$('input[type=password]:not([data-mata])').forEach(function (i) {
+      i.setAttribute('data-mata', '1');
+      var ada = i.parentElement && i.parentElement.querySelector('.lihat-sandi'), b;
+      if (ada) {                                    // tombol bawaan (kasir, portal wali): cukup samakan ikonnya
+        b = ada; var lama = b.cloneNode(false); b.parentNode.replaceChild(lama, b); b = lama;
+      } else {
+        var w = document.createElement('span'); w.className = 'sandi-bungkus';
+        i.parentNode.insertBefore(w, i); w.appendChild(i);
+        b = document.createElement('button'); b.type = 'button'; b.className = 'lihat-sandi'; w.appendChild(b);
+      }
+      atur(i, b, false);
+      b.addEventListener('click', function () { atur(i, b, i.type === 'password'); i.focus({ preventScroll: true }); var n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { } });
+    });
+  }
+  pasang();
+  var j = 0; new MutationObserver(function () { if (!j) j = requestAnimationFrame(function () { j = 0; pasang(); }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
