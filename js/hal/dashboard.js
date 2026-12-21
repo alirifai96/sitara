@@ -1,0 +1,86 @@
+/* Halaman: Dashboard (F1) — tampilan mengikuti peran aktif. */
+Router.daftar('dashboard', {
+  judul: 'Dashboard',
+  muat: function () { return [['dash.data', {}]]; },
+  render: function (ctx) {
+    return Q('dash.data', {}).then(function (d) {
+      if (ctx.basi()) return;
+      var me = Sesi.boot.me, h = '';
+      (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
+      if (d.peran === 'ADMIN' || d.peran === 'KABAG') h += dashKeuangan(d);
+      else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
+      else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
+      else h += '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(me.nama.split(' ')[0]) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="grid g3"><div class="kartu kpi"><div class="lbl">Santri dalam wewenang<span class="ikb">' + ikon('santri') + '</span></div><div class="nil">' + d.kpi.santri + '</div><div class="ket">Menu kesantrian dibuka pada tahap berikutnya</div></div></div>';
+      if (d.tindakan && d.tindakan.length) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Perlu Tindakan</h3><div class="kanan"><a href="#/tindakan" class="btn hantu kecil">Lihat semua ' + ikon('kanan', 'k') + '</a></div></div>' + daftarTindakan(d.tindakan) + '</div>';
+      ctx.el.innerHTML = h;
+    });
+  }
+});
+function kpiKartu(lbl, nil, ket, ik, warna) { return '<div class="kartu kpi"><div class="lbl">' + esc(lbl) + '<span class="ikb ' + (warna || '') + '">' + ikon(ik) + '</span></div><div class="nil">' + nil + '</div><div class="ket">' + (ket || '') + '</div></div>'; }
+function dashKeuangan(d) {
+  var k = d.kpi, tren = k.tren == null ? '' : '<span class="pil ' + (k.tren >= 0 ? 'ok' : 'gagal') + '">' + (k.tren >= 0 ? '+' : '') + String(k.tren).replace('.', ',') + '%</span> vs bulan lalu';
+  var met = d.metode || {}, totalMet = Object.keys(met).reduce(function (a, x) { return a + met[x]; }, 0), nm = { tunai: 'Tunai', va: 'VA (Virtual Account)', qris: 'QRIS', ewallet: 'E-Wallet', saldo: 'Saldo' };
+  var stack = totalMet ? '<div class="stack">' + Object.keys(met).map(function (x, i) { return '<i style="width:' + (met[x] / totalMet * 100) + '%;background:' + WARNA[i % WARNA.length] + '" title="' + esc(nm[x] || x) + '"></i>'; }).join('') + '</div>' +
+    '<div class="batang-h mt">' + Object.keys(met).map(function (x, i) { return '<div class="baris"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + WARNA[i % WARNA.length] + ';margin-right:10px"></i>' + esc(nm[x] || x) + '</span><b>' + rp(met[x]) + ' <span style="color:var(--teks-2);font-weight:500;margin-left:10px">' + Math.round(met[x] / totalMet * 100) + '%</span></b></div>'; }).join('') + '</div>'
+    : UI.kosong('Belum ada penerimaan bulan ini', '', 'pembayaran');
+  return '<div class="grid g4 mb">' +
+    kpiKartu('Penerimaan Bulan Ini', rp(k.penerimaanBulan), tren || 'Hari ini ' + rp(k.penerimaanHari), 'naik') +
+    kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah') +
+    kpiKartu('Saldo Buku Kas', rp(k.saldoKas), 'Kas tunai & brankas utama', 'bank') +
+    kpiKartu('Setoran Menunggu', k.setoranMenunggu + ' setoran', rp(k.setoranNominal) + (k.setoranMenunggu ? ' <span class="pil tunggu">Perlu diterima</span>' : ''), 'jam', 'emas') + '</div>' +
+    '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan 12 Bulan Terakhir</h3><small>Seluruh unit, semua metode bayar</small></div></div><div style="padding:8px 16px 12px">' +
+    Grafik.garis(d.seri.map(function (s) { return { l: BULAN[Number(s.bulan.slice(5, 7)) - 1], v: s.total }; }), { label: 'Penerimaan per bulan' }) + '</div></div>' +
+    '<div class="kartu"><div class="kartu-kepala"><div><h3>Komposisi Metode Bayar</h3><small>Bulan berjalan</small></div></div><div style="padding:18px 20px">' + stack + '</div></div></div>' +
+    '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan per Unit</h3><small>Bulan ini</small></div></div><div style="padding:8px 16px 12px">' + Grafik.batang(d.perUnit.map(function (u) { return { l: u.unit, v: u.total }; }), { label: 'Penerimaan per unit' }) + '</div></div>' +
+    '<div class="kartu"><div class="kartu-kepala"><div><h3>Perangkat dengan Antrean Offline</h3><small>Kasir yang belum mengirim transaksi</small></div></div>' +
+    (d.perangkatOffline.length ? '<table class="t"><thead><tr><th>Perangkat</th><th class="n">Antrean</th><th class="n">Terakhir online</th></tr></thead><tbody>' + d.perangkatOffline.map(function (p) { return '<tr><td>' + esc(p.nama) + '</td><td class="n">' + p.antrean + ' transaksi</td><td class="n">' + tgl(p.terakhir, true) + '</td></tr>'; }).join('') + '</tbody></table>' : UI.kosong('Semua perangkat tersinkron', '', 'centang')) + '</div></div>' +
+    '<div class="kartu"><div class="kartu-kepala"><div><h3>Transaksi Terbaru</h3><small>Pembayaran santri yang baru tercatat</small></div><div class="kanan"><a class="btn kecil" href="#/pembayaran">Lihat semua</a></div></div>' +
+    (d.terbaru.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Santri</th><th>Unit</th><th>Metode</th><th class="n">Nominal</th><th>Petugas</th></tr></thead><tbody>' +
+      d.terbaru.map(function (t) { return '<tr class="klik" onclick="location.hash=\'#/santri/' + esc(t.id_orang) + '\'"><td style="color:var(--teks-2)">' + tgl(t.waktu, true) + '</td><td><b>' + esc(t.santri) + '</b></td><td><span class="tbl">' + esc(t.unit) + '</span></td><td style="text-transform:capitalize">' + esc(t.metode) + '</td><td class="n"><b>' + rp(t.nominal) + '</b></td><td>' + esc(t.petugas) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+      : UI.kosong('Belum ada transaksi', 'Pembayaran yang dicatat akan tampil di sini.', 'pembayaran')) + '</div>';
+}
+function dashKas(d) {
+  return '<div class="kepala"><div><h1>Kas Saya Hari Ini</h1><p>Uang tunai yang Anda terima sejak tutup kas terakhir' + (d.kas.dari ? ' (' + tgl(d.kas.dari, true) + ')' : '') + '.</p></div><div class="aksi"><a class="btn dua" href="#/uangsaku">' + ikon('uangsaku', 'k') + ' Top up</a><a class="btn" href="#/pembayaran">' + ikon('tambah', 'k') + ' Catat pembayaran</a></div></div>' +
+    '<div class="grid g4 mb">' + kpiKartu('Total tunai di tangan', rp(d.kas.total), d.kas.jumlah + ' transaksi', 'pembayaran') + kpiKartu('Pembayaran tagihan', rp(d.kas.bayar), '', 'tagihan') + kpiKartu('Top up uang saku', rp(d.kas.topup), '', 'uangsaku', 'emas') +
+    kpiKartu('Setoran menunggu diterima', d.menunggu, d.menunggu ? '<span class="pil tunggu">Menunggu Kabag</span>' : 'Tidak ada', 'jam', 'biru') + '</div>' +
+    '<div class="kartu"><div class="kartu-kepala"><h3>Transaksi tunai terakhir</h3><div class="kanan"><a class="btn kecil" href="#/kas">Tutup kas</a></div></div>' +
+    (d.terbaru.length ? '<table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Santri</th><th>Ref</th><th class="n">Nominal</th></tr></thead><tbody>' + d.terbaru.map(function (i) { return '<tr><td>' + jamSaja(i.waktu) + '</td><td>' + esc(i.jenis) + '</td><td>' + esc(i.santri) + '</td><td><span class="tbl">' + esc(i.ref) + '</span></td><td class="n"><b>' + rp(i.nominal) + '</b></td></tr>'; }).join('') + '</tbody></table>' : UI.kosong('Belum ada transaksi tunai', 'Transaksi yang Anda catat akan tampil di sini.', 'pembayaran')) + '</div>';
+}
+function dashUnit(d) {
+  var k = d.kpi, persen = k.tagihanBulan ? Math.round(k.terbayarBulan / k.tagihanBulan * 1000) / 10 : 0;
+  return '<div class="grid g4 mb">' + kpiKartu('Santri aktif unit', k.santri, 'Unit ' + esc(d.unit), 'santri') + kpiKartu('Tagihan bulan ini', rp(k.tagihanBulan), periodeTeks(hariIni().slice(0, 7)), 'tagihan') +
+    kpiKartu('Terbayar', rp(k.terbayarBulan), String(persen).replace('.', ',') + '% dari total tagihan', 'pembayaran', 'biru') + kpiKartu('Tunggakan', rp(k.tunggakan), 'Semua periode', 'peringatan', 'merah') + '</div>' +
+    '<div class="grid g2"><div class="kartu"><div class="kartu-kepala"><h3>Tingkat pelunasan per kelas</h3><div class="kanan"><span class="pil garis">Persentase (%)</span></div></div><div style="padding:18px 20px">' +
+    (d.pelunasan.length ? Grafik.batangH(d.pelunasan.map(function (p) { return { l: p.kelas, v: p.persen, w: p.persen >= 80 ? '#1B4332' : p.persen >= 50 ? '#D4A017' : '#F87171' }; }), { persen: true }) : UI.kosong('Belum ada tagihan', '', 'tagihan')) + '</div></div>' +
+    '<div class="kartu"><div class="kartu-kepala"><h3>Tunggakan per bulan</h3><div class="kanan"><span class="pil garis">Nominal (Rp)</span></div></div><div style="padding:8px 16px">' +
+    Grafik.batang(d.tunggakanBulan.map(function (t) { return { l: BULAN[Number(t.bulan.slice(5, 7)) - 1] || t.bulan, v: t.total }; }), { seri: [{ k: 'v', w: '#F87171', l: 'Tunggakan' }] }) + '</div></div></div>';
+}
+function daftarTindakan(items) {
+  var ik = { setoran: ['kas', 'merah'], tagihan: ['tagihan', 'biru'], sinkron: ['segar', 'merah'], kartu: ['kartu', 'emas'], kas: ['jam', 'emas'] };
+  return '<div class="daftar-t">' + items.map(function (t) {
+    var x = ik[t.jenis] || ['info', ''];
+    return '<div class="it"><div class="ikb ' + (t.lewat ? 'merah' : x[1]) + '">' + ikon(x[0]) + '</div><div class="teks"><b>' + esc(t.judul) + (t.nominal ? ' — ' + rp(t.nominal) : '') + '</b> ' + (t.label ? '<span class="tbl">' + esc(t.label) + '</span> ' : '') +
+      (t.lewat ? '<span class="pil gagal">Lewat ' + (t.jam >= 24 ? '24 jam' : 'batas') + '</span>' : '') + '<div class="sub">' + esc(t.oleh || '') + (t.jam ? ' · ' + t.jam + ' jam lalu' : '') + '</div></div>' +
+      '<div class="aksi"><a class="btn ' + (t.lewat ? '' : 'dua') + ' kecil" href="#/' + esc(t.link) + (t.ref && t.jenis === 'tagihan' ? '?batch=' + esc(t.ref) : '') + '">Buka</a></div></div>';
+  }).join('') + '</div>';
+}
+
+/* Halaman: Perlu Tindakan (F32) */
+Router.daftar('tindakan', {
+  judul: 'Perlu Tindakan',
+  muat: function () { return [['tindakan.list', {}]]; },
+  render: function (ctx) {
+    return Q('tindakan.list', {}).then(function (items) {
+      if (ctx.basi()) return;
+      var f = ctx.st.f || 'semua', jenis = {}; items.forEach(function (i) { jenis[i.jenis] = (jenis[i.jenis] || 0) + 1; });
+      var nm = { setoran: 'Setoran Tutup Kas', tagihan: 'Tagihan Unit', sinkron: 'Sinkron', kartu: 'Kartu Ditahan', kas: 'Kas Belum Ditutup' };
+      var tampil = items.filter(function (i) { return f === 'semua' || i.jenis === f; }), lewat = tampil.filter(function (i) { return i.lewat; }), biasa = tampil.filter(function (i) { return !i.lewat; });
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Perlu Tindakan</h1><p>Semua pekerjaan yang menunggu Anda sebagai ' + esc(Sesi.boot.me.labelPeran) + '.</p></div></div>' +
+        '<div class="chips mb"><button class="chip ' + (f === 'semua' ? 'aktif' : '') + '" data-f="semua">Semua (' + items.length + ')</button>' + Object.keys(jenis).map(function (j) { return '<button class="chip ' + (f === j ? 'aktif' : '') + '" data-f="' + j + '">' + esc(nm[j] || j) + ' (' + jenis[j] + ')</button>'; }).join('') + '</div>' +
+        (lewat.length ? '<h3 style="margin:8px 0 10px">Lewat Batas Waktu <span class="pil gagal">' + lewat.length + '</span></h3><div class="kartu mb">' + daftarTindakan(lewat) + '</div>' : '') +
+        (biasa.length ? '<h3 style="margin:8px 0 10px">Menunggu <span class="pil tunggu">' + biasa.length + '</span></h3><div class="kartu mb">' + daftarTindakan(biasa) + '</div>' : '') +
+        (!tampil.length ? '<div class="kartu">' + UI.kosong('Semua beres! Tidak ada yang menunggu Anda.', 'Seluruh setoran, tagihan unit, dan persetujuan telah diselesaikan.', 'centang') + '</div>' : '');
+      ctx.el.addEventListener('click', function (e) { var c = e.target.closest('[data-f]'); if (c) { ctx.st.f = c.dataset.f; Router.tampilkan({ diam: true }); } });
+    });
+  }
+});

@@ -1,0 +1,349 @@
+/* SITARA — Layar Kasir Unit Usaha (F37 + F38).
+ * Identifikasi kartu RFID atau QR NISN → kategori → nominal → PIN santri → struk.
+ * Tetap jalan saat internet putus: salinan data di IndexedDB, PIN dicek di perangkat, antrean disinkron otomatis.
+ */
+var Simpan = {
+  db: null,
+  buka: function () {
+    var self = this;
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise(function (ok, gagal) {
+      var r = indexedDB.open('sitara_kasir', 1);
+      r.onupgradeneeded = function () { var d = r.result; if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); if (!d.objectStoreNames.contains('antre')) d.createObjectStore('antre', { keyPath: 'id' }); };
+      r.onsuccess = function () { self.db = r.result; ok(self.db); };
+      r.onerror = function () { gagal(r.error); };
+    });
+  },
+  _tx: function (toko, mode, fn) {
+    return this.buka().then(function (db) {
+      return new Promise(function (ok, gagal) {
+        var tx = db.transaction(toko, mode), st = tx.objectStore(toko), hasil = fn(st);
+        tx.oncomplete = function () { ok(hasil && 'result' in hasil ? hasil.result : undefined); };
+        tx.onerror = function () { gagal(tx.error); };
+      });
+    });
+  },
+  ambil: function (k) { return this._tx('kv', 'readonly', function (s) { return s.get(k); }); },
+  taruh: function (k, v) { return this._tx('kv', 'readwrite', function (s) { s.put(v, k); }); },
+  antreSemua: function () { return this._tx('antre', 'readonly', function (s) { return s.getAll(); }).then(function (r) { return (r || []).sort(function (a, b) { return a.waktu < b.waktu ? -1 : 1; }); }); },
+  antreTambah: function (it) { return this._tx('antre', 'readwrite', function (s) { s.put(it); }); },
+  antreHapus: function (ids) { return this._tx('antre', 'readwrite', function (s) { ids.forEach(function (id) { s.delete(id); }); }); },
+  kosongkan: function () { return Promise.all([this._tx('kv', 'readwrite', function (s) { s.clear(); }), this._tx('antre', 'readwrite', function (s) { s.clear(); })]); }
+};
+
+var Kasir = {
+  sal: null, uid: {}, nisn: {}, byId: {}, antre: [], gagal: [],
+  st: { cara: 'rfid', santri: null, kat: '', nominal: 0 },
+  online: navigator.onLine, sinkronJalan: false, kunciPin: {},
+  DV: 'sitara_kasir_dv',
+
+  dv: function () { try { return JSON.parse(localStorage.getItem(this.DV) || '{}'); } catch (e) { return {}; } },
+  mulai: function () {
+    window.addEventListener('online', function () { Kasir.online = true; Kasir.status(); Kasir.sinkron(); });
+    window.addEventListener('offline', function () { Kasir.online = false; Kasir.status(); });
+    if (Sesi.muat() && Sesi.me && Sesi.me.peran === 'KASIR') return this.layarUtama();
+    this.layarLogin();
+  },
+
+  /* ---------- Login + pendaftaran perangkat ---------- */
+  layarLogin: function (pesan) {
+    API.hangatkan('kasir');
+    var dv = this.dv();
+    document.body.innerHTML = '<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('usaha', 'b') + '</div><div><b>Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px">Tebing Suluh</div></div></div>' +
+      '<div><span class="chip-emas">Kasir Unit Usaha</span><h1>SITARA Kasir</h1><p>Belanja santri dengan kartu RFID atau QR NISN — tetap jalan saat internet putus.</p></div><div style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div></div>' +
+      '<div class="login-kanan"><div class="kartu-login"><h2>Masuk Kasir</h2><p class="sub">Gunakan username dan sandi dari Admin.</p>' + (pesan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(pesan) + '</div></div>' : '') +
+      '<form id="fKasir" class="grid"><div class="f"><label>Username</label><input class="in" name="username" autocomplete="username" required autocapitalize="off"></div>' +
+      '<div class="f"><label>Sandi</label><input class="in" name="sandi" type="password" autocomplete="current-password" required></div>' +
+      '<div class="f" id="fDv" hidden><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. HP Kasir Kantin Putra 1"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
+      '<button class="btn penuh">Masuk</button></form><div class="atau">atau</div><a class="btn dua penuh" href="./">Kembali ke portal pengurus</a></div></div></div>';
+    var form = $('#fKasir');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = UI.form(form), b = $('button', form), dv = Kasir.dv();
+      if (!$('#fDv').hidden && !f.nama_perangkat.trim()) return UI.toast('Isi nama perangkat.', 'tunggu');
+      var kirim = { username: f.username, sandi: f.sandi, id_perangkat: dv.id || '', nama_perangkat: f.nama_perangkat || '' };
+      UI.tombolSibuk(b, T('auth.sandi', kirim).then(function (d) {
+        if (d.perluPerangkat) { $('#fDv').hidden = false; $('[name=nama_perangkat]').focus(); UI.toast('Perangkat baru: beri nama perangkat ini.', 'tunggu'); return; }
+        if (!d.me || d.me.peran !== 'KASIR') return UI.toast('Akun ini bukan akun kasir.', 'gagal');
+        localStorage.setItem(Kasir.DV, JSON.stringify({ id: d.id_perangkat, nama: d.nama_perangkat }));
+        Sesi.simpan(d.token, d.me);
+        Kasir.layarUtama();
+      })).catch(function (er) {
+        if (/dicabut/i.test(er.message)) { localStorage.removeItem(Kasir.DV); $('#fDv').hidden = false; }
+        UI.galat(er);
+      });
+    });
+  },
+
+  /* ---------- Layar utama ---------- */
+  layarUtama: function () {
+    var dv = this.dv();
+    document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + ' Riwayat</button><button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
+      '<div class="kasir-isi"><div class="grid"><div class="kartu p"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
+      '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
+    $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });
+    $('#kRiwayat').addEventListener('click', function () { Kasir.riwayat(); });
+    $$('[data-cara]').forEach(function (b) { b.addEventListener('click', function () { Kasir.gantiCara(b.dataset.cara); }); });
+    this.gambarId(); this.gambarSantri(); this.gambarBayar();
+    var self = this;
+    Simpan.ambil('salinan').then(function (s) { if (s) self.pasangSalinan(s); }).catch(function () { }).then(function () { return Simpan.antreSemua(); }).then(function (a) { self.antre = a || []; self.status(); self.segarkan(); self.sinkron(); });
+    setInterval(function () { self.segarkan(); }, 5 * 60000);
+    setInterval(function () { self.sinkron(); }, 30000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { self.sinkron(); self.fokus(); } });
+  },
+  segarkan: function () {
+    var self = this;
+    return API.panggil('kasir.boot', {}, { diam: !!this.sal }).then(function (s) { self.online = true; self.pasangSalinan(s); return Simpan.taruh('salinan', s); }, function (er) {
+      if (er.code === 'JARINGAN') { self.online = false; self.status(); if (!self.sal) UI.toast('Tidak ada internet dan belum ada salinan data. Sambungkan internet sekali dulu.', 'gagal'); }
+      else UI.galat(er);
+    });
+  },
+  pasangSalinan: function (s) {
+    var self = this;
+    this.sal = s; this.uid = {}; this.nisn = {}; this.byId = {};
+    s.santri.forEach(function (x) { self.byId[x.id] = x; if (x.uid) self.uid[x.uid] = x; if (x.nisn) self.nisn[x.nisn] = x; });
+    // terapkan belanja antrean yang belum tersinkron ke saldo salinan
+    this.antre.forEach(function (it) { var x = self.cari(it); if (x) { x.sd -= it.nominal; if (String(it.waktu).slice(0, 10) === s.waktu.slice(0, 10)) x.bl += it.nominal; } });
+    $('#kUsaha').textContent = s.usaha.nama;
+    if (this.st.santri) this.st.santri = this.byId[this.st.santri.id] || null;
+    this.status(); this.gambarSantri(); this.gambarBayar();
+  },
+  cari: function (it) { return it.uid ? this.uid[String(it.uid).toUpperCase()] : it.nisn ? this.nisn[String(it.nisn)] : this.byId[it.id_orang]; },
+  status: function () {
+    var el = $('#kStatus'); if (!el) return;
+    el.className = 'status-koneksi' + (this.online ? '' : ' off');
+    el.innerHTML = '<span class="on">' + (this.online ? 'Online' : 'Offline') + '</span>' + (this.antre.length ? '<span>' + this.antre.length + ' antre</span>' : '<span>' + (this.sal ? 'Data ' + jamSaja(this.sal.waktu) : 'Belum ada data') + '</span>');
+  },
+
+  /* ---------- Identifikasi ---------- */
+  gantiCara: function (c) {
+    this.st.cara = c; this.hentikanKamera();
+    $$('[data-cara]').forEach(function (b) { b.classList.toggle('aktif', b.dataset.cara === c); });
+    this.gambarId();
+  },
+  gambarId: function () {
+    var el = $('#kId'), self = this;
+    if (this.st.cara === 'rfid') {
+      el.innerHTML = '<div class="pindai-area">' + ikon('rfid', 'b') + '<div style="flex:1"><b>Tempelkan kartu ke pembaca</b><input class="in mt" id="kUid" placeholder="UID kartu" autocomplete="off" inputmode="none"></div></div>';
+      var inp = $('#kUid', el);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); self.kenali({ uid: inp.value.trim().toUpperCase() }); inp.value = ''; } });
+      this.fokus();
+    } else {
+      el.innerHTML = '<div class="pindai-area" style="flex-direction:column;align-items:stretch"><video class="video-qr" id="kVid" playsinline muted hidden></video><div style="display:flex;gap:8px"><input class="in" id="kNisn" placeholder="Ketik NISN bila kamera tidak bisa" inputmode="numeric" autocomplete="off"><button class="btn" id="kCariNisn">Cari</button></div>' +
+        '<button class="btn dua" id="kKamera">' + ikon('kamera', 'k') + ' Buka kamera</button></div>';
+      var n = $('#kNisn', el), cari = function () { if (n.value.trim()) { self.kenali({ nisn: n.value.trim() }); n.value = ''; } };
+      n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); cari(); } });
+      $('#kCariNisn', el).addEventListener('click', cari);
+      $('#kKamera', el).addEventListener('click', function () { self.kamera(); });
+    }
+  },
+  fokus: function () { var i = $('#kUid'); if (i && !document.querySelector('.latar')) i.focus({ preventScroll: true }); },
+  kenali: function (it) {
+    if (!this.sal) return UI.toast('Data santri belum termuat. Periksa internet.', 'gagal');
+    var x = this.cari(it);
+    if (!x) return UI.toast(it.nisn ? 'NISN ' + it.nisn + ' tidak dikenal.' : 'Kartu tidak dikenal atau nonaktif.', 'gagal');
+    this.st.santri = x; this.st.id = it; this.st.kat = this.st.kat && x.kb.indexOf(this.st.kat) === -1 ? this.st.kat : '';
+    this.hentikanKamera(); this.gambarSantri(); this.gambarBayar();
+  },
+  kamera: function () {
+    var self = this, vid = $('#kVid');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return UI.toast('Kamera tidak tersedia. Ketik NISN.', 'tunggu');
+    var mulaiDeteksi = function (deteksi) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+        self.stream = s; vid.srcObject = s; vid.hidden = false; vid.play();
+        var kanvas = document.createElement('canvas'), ctx2 = kanvas.getContext('2d', { willReadFrequently: true });
+        var loop = function () {
+          if (!self.stream) return;
+          deteksi(vid, kanvas, ctx2).then(function (teks) {
+            var nisn = teks && String(teks).replace(/\D/g, '');
+            if (nisn && nisn.length >= 8) { if (navigator.vibrate) navigator.vibrate(60); self.kenali({ nisn: nisn }); }
+            else setTimeout(loop, 180);
+          }, function () { setTimeout(loop, 300); });
+        };
+        vid.onloadeddata = loop;
+      }).catch(function () { UI.toast('Izin kamera ditolak. Ketik NISN.', 'gagal'); });
+    };
+    if ('BarcodeDetector' in window) {
+      var bd = new BarcodeDetector({ formats: ['qr_code'] });
+      return mulaiDeteksi(function (v) { return bd.detect(v).then(function (r) { return r[0] && r[0].rawValue; }); });
+    }
+    muatSkrip('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js').then(function () {
+      mulaiDeteksi(function (v, k, c) {
+        if (!v.videoWidth) return Promise.resolve('');
+        k.width = v.videoWidth; k.height = v.videoHeight; c.drawImage(v, 0, 0);
+        var r = window.jsQR(c.getImageData(0, 0, k.width, k.height).data, k.width, k.height); return Promise.resolve(r && r.data);
+      });
+    }, function () { UI.toast('Pemindai QR gagal dimuat. Ketik NISN.', 'gagal'); });
+  },
+  hentikanKamera: function () { if (this.stream) { this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null; } var v = $('#kVid'); if (v) v.hidden = true; },
+
+  sisaJajan: function (x) { return x.bt ? Math.max(0, x.bt - x.bl) : null; },
+  gambarSantri: function () {
+    var el = $('#kSantri'); if (!el) return;
+    var x = this.st.santri;
+    if (!x) { el.innerHTML = UI.kosong('Belum ada santri', 'Tempelkan kartu RFID atau pindai QR NISN.', 'santri'); return; }
+    var sisa = this.sisaJajan(x);
+    el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px;font-size:22px">' + esc(inisial(x.n)) + '</div><div style="flex:1"><h3>' + esc(x.n) + '</h3><div style="color:var(--teks-2)">' + esc([x.u, x.k, x.km].filter(Boolean).join(' · ')) + '</div></div>' + UI.pilKategori(x.kt) + '</div>' +
+      (x.th ? '<div class="alert gagal mt">' + ikon('blokir') + '<div><b>Kartu ditahan.</b> Saldo minus — wali perlu mengisi saldo dulu.</div></div>' : '') +
+      (x.ub ? '<div class="alert gagal mt">' + ikon('blokir') + '<div>Wali memblokir belanja di unit usaha ini.</div></div>' : '') +
+      '<div class="saldo-grid"><div><small>Saldo uang saku</small><div class="nil">' + rp(x.sd) + '</div></div><div><small>Sisa jajan hari ini</small><div class="nil" style="color:' + (sisa === 0 ? '#DC2626' : 'var(--emas-tua, #A16207)') + '">' + (sisa == null ? 'Bebas' : rp(sisa)) + '</div></div></div>' +
+      '<div style="text-align:right;margin-top:10px"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('tutup', 'k') + ' Ganti santri</button></div>';
+    $('#kBatalSantri', el).addEventListener('click', function () { Kasir.reset(); });
+  },
+  gambarBayar: function () {
+    var el = $('#kBayar'); if (!el) return;
+    var self = this, x = this.st.santri, kat = (this.sal && this.sal.kategori) || [];
+    el.innerHTML = '<h3 style="margin-bottom:10px">Kategori belanja</h3><div class="kat-grid">' + (kat.length ? kat.map(function (k) {
+      var blok = x && x.kb.indexOf(k) > -1;
+      return '<button data-kat="' + esc(k) + '" class="' + (blok ? 'blok' : self.st.kat === k ? 'aktif' : '') + '"' + (blok ? ' disabled' : '') + '>' + esc(k) + (blok ? '<small>Diblokir wali</small>' : '') + '</button>';
+    }).join('') : '<div style="color:var(--teks-2)">Belum ada kategori.</div>') + '</div>' +
+      '<h3 style="margin:18px 0 10px">Nominal</h3><div class="nominal-box"><span>Rp</span><b id="kNom">' + (this.st.nominal ? this.st.nominal.toLocaleString('id-ID') : '0') + '</b></div>' +
+      '<div class="cepat">' + [2000, 5000, 10000, 20000].map(function (n) { return '<button data-cepat="' + n + '">' + rpSingkat(n).replace(' rb', 'rb') + '</button>'; }).join('') + '</div>' +
+      '<div class="pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '000'].map(function (d) { return '<button data-d="' + d + '" class="' + (d === 'C' ? 'c' : '') + '">' + d + '</button>'; }).join('') + '</div>' +
+      '<button class="btn penuh mt" id="kLanjut" style="height:56px;font-size:17px"' + (this.siap() ? '' : ' disabled') + '>' + ikon('gembok', 'k') + ' Lanjut ke PIN santri</button>';
+    el.onclick = function (e) {
+      var k = e.target.closest('[data-kat]'); if (k && !k.disabled) { self.st.kat = k.dataset.kat; return self.gambarBayar(); }
+      var c = e.target.closest('[data-cepat]'); if (c) { self.st.nominal = Number(c.dataset.cepat); return self.gambarBayar(); }
+      var d = e.target.closest('[data-d]'); if (d) {
+        var v = d.dataset.d, s = String(self.st.nominal || '');
+        self.st.nominal = v === 'C' ? 0 : Math.min(10000000, Number((s === '0' ? '' : s) + v) || 0);
+        return self.gambarBayar();
+      }
+      if (e.target.closest('#kLanjut')) self.mintaPin();
+    };
+  },
+  siap: function () { var x = this.st.santri; return !!(x && this.st.kat && this.st.nominal > 0 && !x.th && !x.ub); },
+  reset: function () { this.st.santri = null; this.st.nominal = 0; this.st.kat = ''; this.gambarSantri(); this.gambarBayar(); this.fokus(); },
+
+  /* ---------- PIN & transaksi ---------- */
+  mintaPin: function () {
+    var self = this, x = this.st.santri, pin = '', n = this.st.nominal;
+    var kunci = this.kunciPin[x.id];
+    if (kunci && kunci > Date.now()) return UI.toast('PIN santri terkunci ' + Math.ceil((kunci - Date.now()) / 60000) + ' menit lagi.', 'gagal');
+    var m = UI.modal({ judul: 'PIN Santri', sub: x.n + ' · ' + this.st.kat + ' · ' + rp(n), kaki: false,
+      isi: '<p style="text-align:center;color:var(--teks-2)">Minta santri mengetik 6 angka PIN.</p><div class="pin-dot" id="pDot">' + '<i></i>'.repeat(6) + '</div><div id="pPesan" style="min-height:22px;text-align:center;color:#DC2626;margin:8px 0"></div>' +
+        '<div class="pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map(function (d) { return '<button data-p="' + d + '" class="' + (d === 'C' ? 'c' : '') + '">' + d + '</button>'; }).join('') + '</div>',
+      siap: function (el) {
+        var gambar = function () { $$('#pDot i', el).forEach(function (i, j) { i.classList.toggle('isi', j < pin.length); }); };
+        var tekan = function (d) {
+          if (el._sibuk) return;
+          if (d === 'C') pin = ''; else if (d === '⌫') pin = pin.slice(0, -1); else if (pin.length < 6) pin += d;
+          gambar();
+          if (pin.length === 6) {
+            el._sibuk = true; $('#pPesan', el).innerHTML = '<span style="color:var(--teks-2)">' + ikon('segar', 'k putar') + ' Memproses…</span>';
+            self.bayar(pin).then(function (r) {
+              el._sibuk = false;
+              if (r.ok) { m.tutup(); self.berhasil(r); return; }
+              pin = ''; gambar(); $('#pPesan', el).textContent = r.pesan;
+              if (!/^PIN/.test(r.kode || '')) setTimeout(function () { m.tutup(); UI.toast(r.pesan, 'gagal'); }, 1400);
+            });
+          }
+        };
+        el.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) tekan(b.dataset.p); });
+        el._kunci = function (e) { if (/^\d$/.test(e.key)) tekan(e.key); else if (e.key === 'Backspace') tekan('⌫'); };
+        document.addEventListener('keydown', el._kunci);
+      },
+      saatTutup: function () { document.removeEventListener('keydown', m.el._kunci); self.fokus(); } });
+  },
+  /** Coba online; bila jaringan putus → proses offline di perangkat. */
+  bayar: function (pin) {
+    var self = this, x = this.st.santri, it = Object.assign({ id: 'TX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(), nominal: this.st.nominal, kategori: this.st.kat, waktu: sekarangLokal() }, this.st.id);
+    if (!this.online) return this.bayarOffline(it, pin, x);
+    return API.panggil('kasir.trx', Object.assign({ pin: pin }, it), { batasMs: 12000 }).then(function (r) {
+      if (r.ok) { x.sd = r.saldo; x.bl += it.nominal; self.simpanSalinan(); }
+      if (r.kode === 'PIN_SALAH' && /dikunci/.test(r.pesan)) self.kunciPin[x.id] = Date.now() + 15 * 60000;
+      return r;
+    }, function (er) {
+      if (er.code === 'JARINGAN') { self.online = false; self.status(); return self.bayarOffline(it, pin, x); }
+      return { ok: false, pesan: er.message };
+    });
+  },
+  bayarOffline: function (it, pin, x) {
+    var self = this, a = this.sal.aturan, n = it.nominal, hariIniBelanja = this.antre.filter(function (q) { return (q.id_orang === x.id) && String(q.waktu).slice(0, 10) === hariIni(); }).reduce(function (s, q) { return s + q.nominal; }, 0);
+    if (!x.ph) return Promise.resolve({ ok: false, kode: 'PIN_BELUM', pesan: 'PIN santri belum diatur.' });
+    return PIN.hash(pin, x.ps).then(function (h) {
+      if (h !== x.ph) {
+        var g = (self.kunciPin['g' + x.id] || 0) + 1; self.kunciPin['g' + x.id] = g;
+        if (g >= 3) { self.kunciPin['g' + x.id] = 0; self.kunciPin[x.id] = Date.now() + 15 * 60000; return { ok: false, kode: 'PIN_SALAH', pesan: 'PIN salah 3 kali. Dikunci 15 menit.' }; }
+        return { ok: false, kode: 'PIN_SALAH', pesan: 'PIN salah. Sisa percobaan: ' + (3 - g) + '.' };
+      }
+      self.kunciPin['g' + x.id] = 0;
+      if (a.offlineTrx && n > a.offlineTrx) return { ok: false, kode: 'BATAS_OFFLINE', pesan: 'Mode offline: maksimal ' + rp(a.offlineTrx) + ' per transaksi.' };
+      if (a.offlineHarian && hariIniBelanja + n > a.offlineHarian) return { ok: false, kode: 'BATAS_OFFLINE', pesan: 'Mode offline: batas ' + rp(a.offlineHarian) + ' per santri per hari tercapai.' };
+      if (x.sd < n) return { ok: false, kode: 'SALDO', pesan: 'Saldo tidak cukup (' + rp(x.sd) + ').' };
+      var sisa = self.sisaJajan(x); if (sisa != null && n > sisa) return { ok: false, kode: 'BATAS', pesan: 'Melebihi batas jajan. Sisa hari ini ' + rp(sisa) + '.' };
+      var simpan = { id: it.id, uid: it.uid || '', nisn: it.nisn || '', id_orang: x.id, nominal: n, kategori: it.kategori, waktu: it.waktu };
+      return Simpan.antreTambah(simpan).then(function () {
+        self.antre.push(simpan); x.sd -= n; x.bl += n; self.status();
+        return { ok: true, offline: true, id: it.id, saldo: x.sd, santri: x.n,
+          struk: { no: it.id, waktu: it.waktu, usaha: self.sal.usaha.nama, santri: x.n, unit: x.u, kelas: x.k, rincian: [{ jenis: it.kategori, nominal: n }], total: n, metode: it.nisn ? 'QR NISN' : 'Kartu RFID', saldo: x.sd, petugas: Sesi.me.nama, footer: 'OFFLINE - menunggu sinkron', qr: '' } };
+      });
+    });
+  },
+  simpanSalinan: function () { if (this.sal) Simpan.taruh('salinan', this.sal).catch(function () { }); },
+  berhasil: function (r) {
+    var self = this, x = this.st.santri, n = this.st.nominal;
+    this.gambarSantri();
+    UI.modal({ judul: 'Transaksi berhasil', kaki: '<button class="btn dua" id="sCetak">' + ikon('cetak', 'k') + ' Cetak struk</button><button class="btn" data-tutup>Transaksi baru</button>',
+      isi: '<div class="hasil-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><div style="font-size:30px;font-weight:800" class="angka">' + rp(n) + '</div><div style="color:var(--teks-2)">' + esc(x.n) + ' · ' + esc(self.st.kat) + '</div>' +
+        '<div class="mt">Sisa saldo <b>' + rp(r.saldo) + '</b></div>' + (r.offline ? '<div class="alert tunggu mt">' + ikon('offline') + '<div>Tersimpan di perangkat. Akan dikirim otomatis saat internet kembali.</div></div>' : '') + '</div>',
+      siap: function (el) { $('#sCetak', el).addEventListener('click', function () { var s = Object.assign({ lembaga: self.sal.aturan.lembaga, header: self.sal.aturan.strukHeader }, r.struk); s.footer = s.footer || self.sal.aturan.strukFooter; Struk.pratinjau(s, 'STRUK BELANJA'); }); },
+      saatTutup: function () { self.reset(); } });
+    if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+  },
+
+  /* ---------- Sinkron antrean offline ---------- */
+  sinkron: function () {
+    var self = this;
+    if (this.sinkronJalan || !this.antre.length || !navigator.onLine) return Promise.resolve();
+    this.sinkronJalan = true;
+    var paket = this.antre.slice(0, 60);
+    return API.panggil('kasir.sinkron', { items: paket.map(function (q) { return { id: q.id, uid: q.uid, nisn: q.nisn, nominal: q.nominal, kategori: q.kategori, waktu: q.waktu }; }), sisa: Math.max(0, this.antre.length - paket.length) }, { diam: true })
+      .then(function (d) {
+        self.online = true;
+        var selesai = d.hasil.map(function (h) { return h.id; });
+        d.hasil.forEach(function (h, i) { if (!h.ok) self.gagal.push({ id: h.id, pesan: h.pesan, it: paket[i] }); });
+        return Simpan.antreHapus(selesai).then(function () {
+          self.antre = self.antre.filter(function (q) { return selesai.indexOf(q.id) === -1; });
+          self.status();
+          var g = d.hasil.filter(function (h) { return !h.ok; }).length;
+          UI.toast(d.hasil.length - g + ' transaksi offline terkirim' + (g ? ', ' + g + ' ditolak server (lihat Riwayat)' : '') + '.', g ? 'tunggu' : 'ok');
+        });
+      }, function (er) { if (er.code === 'JARINGAN') { self.online = false; self.status(); } })
+      .then(function () { self.sinkronJalan = false; if (self.antre.length && self.online) return self.sinkron(); return self.segarkan(); });
+  },
+
+  /* ---------- Riwayat & pembatalan ---------- */
+  riwayat: function () {
+    var self = this;
+    var m = UI.modal({ judul: 'Riwayat hari ini', lebar: true, kaki: false, isi: '<div id="rIsi">' + UI.sk(18) + '<div style="height:10px"></div>' + UI.sk(18) + '</div>' });
+    var antre = this.antre.map(function (q) { return '<tr><td>' + jamSaja(q.waktu) + '</td><td>' + esc((self.byId[q.id_orang] || {}).n || '') + '</td><td>' + esc(q.kategori) + '</td><td class="n">' + rp(q.nominal) + '</td><td><span class="pil tunggu">Antre</span></td><td></td></tr>'; }).join('');
+    var gagal = this.gagal.length ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div><b>Ditolak saat sinkron:</b><br>' + this.gagal.slice(-10).map(function (g) { return esc(g.id + ' — ' + g.pesan); }).join('<br>') + '</div></div>' : '';
+    API.panggil('kasir.riwayat', {}, { diam: true }).then(function (d) {
+      $('#rIsi', m.el).innerHTML = gagal + '<div class="grid g2 mb"><div class="kartu kpi"><div class="lbl">Total sah hari ini</div><div class="nil">' + rp(d.total) + '</div></div><div class="kartu kpi"><div class="lbl">Transaksi</div><div class="nil">' + d.jumlah + '</div></div></div>' +
+        '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Jam</th><th>Santri</th><th>Kategori</th><th class="n">Nominal</th><th>Status</th><th></th></tr></thead><tbody>' + antre + d.rows.map(function (r) {
+          var boleh = r.milikSaya && r.status === 'sah' && Date.now() - new Date(r.waktu.replace(' ', 'T')).getTime() < 15 * 60000;
+          return '<tr><td>' + jamSaja(r.waktu) + '</td><td>' + esc(r.santri) + '</td><td>' + esc(r.kategori) + '</td><td class="n">' + rp(r.nominal) + '</td><td>' + UI.pilStatus(r.status) + (r.mode === 'offline' ? ' <span class="pil abu">offline</span>' : '') + '</td><td>' + (boleh ? '<button class="btn bahaya kecil" data-batal="' + esc(r.id) + '">Batalkan</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }, function (er) { $('#rIsi', m.el).innerHTML = gagal + (antre ? '<table class="t"><tbody>' + antre + '</tbody></table>' : '') + '<div class="alert tunggu mt">' + ikon('offline') + '<div>' + esc(er.message) + '</div></div>'; });
+    m.el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-batal]'); if (!b) return;
+      UI.konfirmasi('Batalkan transaksi', 'Saldo santri dikembalikan. Lanjutkan?', 'Batalkan', true).then(function (y) {
+        if (y) UI.tombolSibuk(b, T('kasir.batal', { id: b.dataset.batal, alasan: 'Dibatalkan kasir' }).then(function (r) { UI.toast(r.pesan); m.tutup(); self.segarkan(); })).catch(UI.galat);
+      });
+    });
+  },
+  keluar: function () {
+    var self = this;
+    var lanjut = function () { Sesi.hapus(); Simpan.kosongkan().catch(function () { }).then(function () { self.layarLogin(); }); };
+    if (this.antre.length) return UI.konfirmasi('Masih ada antrean', this.antre.length + ' transaksi offline belum terkirim. Sambungkan internet dulu agar tidak hilang. Tetap keluar?', 'Tetap keluar', true).then(function (y) { if (y) lanjut(); });
+    UI.konfirmasi('Keluar', 'Keluar dari akun kasir di perangkat ini?', 'Keluar').then(function (y) { if (y) lanjut(); });
+  }
+};
+
+function sekarangLokal() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+function muatSkrip(src) { return new Promise(function (ok, gagal) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = gagal; document.head.appendChild(s); }); }
+
+Kasir.mulai();
+if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () { }); });
