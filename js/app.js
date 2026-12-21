@@ -1,6 +1,7 @@
 /* SITARA — app.js: login pengurus, kerangka panel, menu per peran, ganti peran, boot instan. */
 var MENU_DEF = [
   { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', grup: 'Utama' },
+  { id: 'loket', label: 'Loket', ikon: 'loket', grup: 'Utama' },
   { id: 'tindakan', label: 'Perlu Tindakan', ikon: 'tindakan', grup: 'Utama', badge: 'tindakan' },
   { id: 'santri', label: 'Data Santri', ikon: 'santri', grup: 'Keuangan' },
   { id: 'tagihan', label: 'Tarif & Tagihan', ikon: 'tagihan', grup: 'Keuangan' },
@@ -166,8 +167,9 @@ var App = {
     });
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
-    var LBL = { dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', bukukas: 'Buku kas', uangsaku: 'Saku' };
-    var IK = { dashboard: 'rumah' }, pilih = ['dashboard', 'pembayaran', 'santri', 'kas', 'usaha', 'tindakan', 'tagihan', 'bukukas'].filter(function (id) { return App.boleh(id); }).slice(0, 3);
+    var LBL = { loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', bukukas: 'Buku kas', uangsaku: 'Saku' };
+    var IK = { dashboard: 'rumah' }, urut = Sesi.is('STAF', 'PETUGAS_UNIT') ? ['dashboard', 'loket', 'santri', 'kas', 'tindakan'] : ['dashboard', 'loket', 'pembayaran', 'santri', 'kas', 'usaha', 'tindakan', 'tagihan', 'bukukas'];
+    var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);
     $('#navbawah').innerHTML = pilih.map(function (id) { var m = MENU_DEF.filter(function (x) { return x.id === id; })[0]; var bd = m.badge && b.badge[m.badge];
         return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL[id] || m.label) + '</span></a>'; }).join('') +
       '<a href="#" id="akunHp">' + ikon('pengguna1') + '<span>Akun</span></a>';

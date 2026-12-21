@@ -23,6 +23,9 @@ Router.daftar('dashboard', {
 var IKON_HP = {
   bayar:      { label: 'Bayar tunai', ikon: 'pembayaran', w: 'g', aksi: function () { Bayar.buka(); }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
   topup:      { label: 'Top up saku', ikon: 'naik', w: 't', aksi: function () { Topup.buka(); }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
+  loket:      { label: 'Loket', ikon: 'loket', w: 'g' },
+  tutupkas:   { label: 'Tutup kas', ikon: 'kas', w: 'p', aksi: function () { location.hash = '#/kas'; }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
+  riwayat:    { label: 'Riwayat kuitansi', ikon: 'tagihan', w: 'b', aksi: function () { HST.pembayaran = Object.assign(HST.pembayaran || {}, { tab: 'riwayat' }); location.hash = '#/pembayaran'; }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
   pembayaran: { label: 'Pembayaran', ikon: 'pembayaran', w: 'g' },
   tagihan:    { label: 'Tarif & tagihan', ikon: 'tagihan', w: 'a' },
   uangsaku:   { label: 'Uang saku', ikon: 'uangsaku', w: 't' },
@@ -37,9 +40,9 @@ var IKON_HP = {
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
 };
 var GRUP_HP = {
-  STAF:         [{ isi: ['bayar', 'topup', 'pembayaran', 'santri', 'kas', 'tindakan', 'uangsaku', 'tagihan'] }],
-  PETUGAS_UNIT: [{ isi: ['bayar', 'topup', 'pembayaran', 'santri', 'kas', 'tindakan', 'uangsaku', 'tagihan'] }],
-  ADMIN: [{ judul: 'Aksi cepat', isi: ['bayar', 'topup', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas'] },
+  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan', 'bayar', 'topup'] }],
+  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan', 'bayar', 'topup'] }],
+  ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'bayar', 'topup', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas'] },
           { judul: 'Santri & usaha', isi: ['santri', 'usaha'] }, { judul: 'Sistem', isi: ['pengguna', 'pengaturan', 'log'] }],
   KABAG: [{ judul: 'Keuangan', isi: ['kas', 'bukukas', 'tindakan', 'pembayaran', 'tagihan', 'uangsaku'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'log'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'usaha', 'pengguna', 'pengaturan', 'log'] }]
@@ -96,7 +99,7 @@ function dashKeuangan(d) {
       : UI.kosong('Belum ada transaksi', 'Pembayaran yang dicatat akan tampil di sini.', 'pembayaran')) + '</div>';
 }
 function dashKas(d) {
-  return '<div class="kepala"><div><h1>Kas Saya Hari Ini</h1><p>Uang tunai yang Anda terima sejak tutup kas terakhir' + (d.kas.dari ? ' (' + tgl(d.kas.dari, true) + ')' : '') + '.</p></div><div class="aksi"><a class="btn dua" href="#/uangsaku">' + ikon('uangsaku', 'k') + ' Top up</a><a class="btn" href="#/pembayaran">' + ikon('tambah', 'k') + ' Catat pembayaran</a></div></div>' +
+  return '<div class="kepala"><div><h1>Kas Saya Hari Ini</h1><p>Uang tunai yang Anda terima sejak tutup kas terakhir' + (d.kas.dari ? ' (' + tgl(d.kas.dari, true) + ')' : '') + '.</p></div><div class="aksi"><a class="btn dua" href="#/kas">' + ikon('kas', 'k') + ' Tutup kas</a><a class="btn" href="#/loket">' + ikon('loket', 'k') + ' Buka loket</a></div></div>' +
     '<div class="grid g4 mb">' + kpiKartu('Total tunai di tangan', rp(d.kas.total), d.kas.jumlah + ' transaksi', 'pembayaran') + kpiKartu('Pembayaran tagihan', rp(d.kas.bayar), '', 'tagihan') + kpiKartu('Top up uang saku', rp(d.kas.topup), '', 'uangsaku', 'emas') +
     kpiKartu('Setoran menunggu diterima', d.menunggu, d.menunggu ? '<span class="pil tunggu">Menunggu Kabag</span>' : 'Tidak ada', 'jam', 'biru') + '</div>' +
     '<div class="kartu"><div class="kartu-kepala"><h3>Transaksi tunai terakhir</h3><div class="kanan"><a class="btn kecil" href="#/kas">Tutup kas</a></div></div>' +

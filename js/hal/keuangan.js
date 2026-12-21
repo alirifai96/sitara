@@ -81,25 +81,40 @@ Router.daftar('kas', {
   muat: function () { return Sesi.is('KABAG') ? [['kas.setoran', {}], ['bukukas.list', {}]] : [['kas.saya', {}]]; },
   render: function (ctx) { return Sesi.is('KABAG') ? kasKabag(ctx) : kasStaf(ctx); }
 });
+var PECAHAN = [{ v: 100000 }, { v: 50000 }, { v: 20000 }, { v: 10000 }, { v: 5000 }, { v: 2000 }, { v: 1000 }, { v: 1, koin: true }];
 function kasStaf(ctx) {
   return Q('kas.saya', {}).then(function (k) {
     if (ctx.basi()) return;
     ctx.el.innerHTML = '<div class="kepala"><div><h1>Kas Harian Saya</h1><p>Setiap rupiah tunai yang Anda terima diserahkan ke Kabag Keuangan lewat tutup kas.</p></div></div>' +
       '<div class="grid g-8-4 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Transaksi sejak tutup kas terakhir</h3><small>' + (k.dari ? 'Sejak ' + tgl(k.dari, true) : 'Belum pernah tutup kas') + '</small></div></div>' +
       (k.item.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Santri</th><th>Ref</th><th class="n">Nominal</th></tr></thead><tbody>' + k.item.map(function (i) { return '<tr><td>' + tgl(i.waktu, true) + '</td><td>' + esc(i.jenis) + '</td><td>' + esc(i.santri) + '</td><td><span class="tbl">' + esc(i.ref) + '</span></td><td class="n"><b>' + rp(i.nominal) + '</b></td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada transaksi tunai', '', 'kas')) + '</div>' +
-      '<div class="kartu p" style="align-self:start"><div style="color:var(--teks-2)">Total menurut sistem</div><div style="font-size:30px;font-weight:800;margin:4px 0 16px" class="angka">' + rp(k.total) + '</div>' +
+      '<div class="kartu p kas-tutup" style="align-self:start"><div style="color:var(--teks-2)">Total menurut sistem</div><div style="font-size:30px;font-weight:800;margin:4px 0 16px" class="angka">' + rp(k.total) + '</div>' +
+      '<details class="pecahan" id="kPecW"' + (UI.hp() ? '' : ' open') + '><summary>' + ikon('kas', 'k') + ' Hitung per pecahan</summary><div class="pecahan-isi">' + PECAHAN.map(function (p) { return '<div class="pch"><span>' + (p.koin ? 'Koin' : rp(p.v)) + '</span><div class="pch-alat"><button type="button" data-pk="' + p.v + '" data-d="-1" aria-label="Kurangi">−</button><input inputmode="numeric" data-pc="' + p.v + '" value="" placeholder="0" aria-label="Jumlah lembar ' + (p.koin ? 'koin (rupiah)' : rp(p.v)) + '"><button type="button" data-pk="' + p.v + '" data-d="1" aria-label="Tambah">+</button></div><b data-pt="' + p.v + '">Rp 0</b></div>'; }).join('') + '</div><small class="pecahan-ket">Koin diisi total rupiahnya. Total otomatis masuk ke jumlah uang fisik.</small></details>' +
       '<div class="f"><label>Jumlah uang fisik <span class="wajib">*</span></label><div class="rp-in"><input class="in" id="kFisik" inputmode="numeric"></div></div><div id="kSelisih" style="margin:10px 0"></div>' +
       '<div class="f" id="kKetW" hidden><label>Keterangan selisih <span class="wajib">*</span></label><textarea class="in" id="kKet"></textarea></div>' +
       '<button class="btn penuh mt" id="kTutup"' + (k.item.length ? '' : ' disabled') + '>' + ikon('kas', 'k') + ' Tutup Kas & Serahkan</button></div></div>' +
       '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat tutup kas</h3></div>' + (k.riwayat.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>No</th><th>Periode</th><th class="n">Sistem</th><th class="n">Fisik</th><th class="n">Selisih</th><th>Status</th><th class="n">Diterima</th></tr></thead><tbody>' +
         k.riwayat.map(function (r) { return '<tr><td><span class="tbl">' + esc(r.id) + '</span></td><td>' + (r.dari ? tgl(r.dari, true) : 'awal') + ' – ' + tgl(r.sampai, true) + '</td><td class="n">' + rp(r.sistem) + '</td><td class="n">' + rp(r.fisik) + '</td><td class="n" style="color:' + (r.selisih ? '#DC2626' : 'inherit') + '">' + rp(r.selisih) + '</td><td>' + UI.pilStatus(r.status) + '</td><td class="n">' + (r.status === 'diterima' ? rp(r.diterima) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada riwayat', '', 'log')) + '</div>';
     var fis = $('#kFisik', ctx.el); UI.rpInput(fis);
-    fis.addEventListener('input', function () { var s = angka(fis.value) - k.total; $('#kSelisih', ctx.el).innerHTML = fis.value ? '<span class="pil ' + (s ? 'gagal' : 'ok') + '">Selisih ' + rp(s) + '</span>' : ''; $('#kKetW', ctx.el).hidden = !s; });
+    var cekSelisih = function () { var s = angka(fis.value) - k.total; $('#kSelisih', ctx.el).innerHTML = fis.value ? '<span class="pil ' + (s ? 'gagal' : 'ok') + '">' + (s ? 'Selisih ' + rp(s) : 'Pas, sesuai sistem') + '</span>' : ''; $('#kKetW', ctx.el).hidden = !s; };
+    fis.addEventListener('input', cekSelisih);
+    var pecW = $('#kPecW', ctx.el), hitungPecahan = function () {
+      var t = 0, ada = false;
+      PECAHAN.forEach(function (p) { var i = $('[data-pc="' + p.v + '"]', pecW), n = angka(i.value), sub = p.koin ? n : n * p.v; if (i.value !== '') ada = true; t += sub; $('[data-pt="' + p.v + '"]', pecW).textContent = rp(sub); });
+      if (ada) { fis.value = t ? t.toLocaleString('id-ID') : '0'; cekSelisih(); }
+    };
+    pecW.addEventListener('input', hitungPecahan);
+    pecW.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pk]'); if (!b) return;
+      var p = PECAHAN.filter(function (x) { return String(x.v) === b.dataset.pk; })[0], i = $('[data-pc="' + b.dataset.pk + '"]', pecW);
+      i.value = Math.max(0, angka(i.value) + Number(b.dataset.d) * (p.koin ? 500 : 1)) || ''; hitungPecahan();
+    });
+    var teksPecahan = function () { return PECAHAN.map(function (p) { var n = angka($('[data-pc="' + p.v + '"]', pecW).value); return n ? (p.koin ? 'koin ' + n : (p.v / 1000) + 'rb x' + n) : ''; }).filter(Boolean).join(', '); };
     $('#kTutup', ctx.el).addEventListener('click', function () {
       var b = this, f = angka(fis.value);
       if (!fis.value) return UI.toast('Isi jumlah uang fisik.', 'tunggu');
       UI.konfirmasi('Tutup kas', 'Tutup kas dengan uang fisik <b>' + rp(f) + '</b>? Transaksi sebelumnya tidak bisa diubah lagi.', 'Tutup kas').then(function (y) {
-        if (y) UI.tombolSibuk(b, T('kas.tutup', { total_fisik: f, keterangan: $('#kKet', ctx.el).value }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat);
+        if (y) UI.tombolSibuk(b, T('kas.tutup', { total_fisik: f, keterangan: $('#kKet', ctx.el).value, pecahan: teksPecahan() }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat);
       });
     });
   });

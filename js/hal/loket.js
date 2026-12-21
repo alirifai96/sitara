@@ -1,0 +1,246 @@
+/* SITARA — Loket Staf Keuangan: 1 kunjungan wali = 1 keranjang (tagihan beberapa anak + titip uang saku) = 1 kuitansi.
+   Langkah: 1 Santri (cari / RFID / QR / baru dilayani) → 2 Keranjang → 3 Terima uang → selesai (cetak / WA wali). */
+var Loket = {
+  L: null,
+  baru: function () { this.L = { langkah: 1, anak: [], tg: {}, pilih: {}, topup: {}, q: '', id: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), hasil: null }; return this.L; },
+  kunciBaru: function () { return 'sitara_loket_baru_' + ((Sesi.boot && Sesi.boot.me.id) || ''); },
+  riwayat: function () { try { return JSON.parse(localStorage.getItem(this.kunciBaru()) || '[]'); } catch (e) { return []; } },
+  catatRiwayat: function (anak, total) {
+    try { var k = anak.join(','), r = this.riwayat().filter(function (x) { return x.anak.join(',') !== k; }); r.unshift({ anak: anak, t: Date.now(), total: total }); localStorage.setItem(this.kunciBaru(), JSON.stringify(r.slice(0, 8))); } catch (e) { }
+  },
+  noWa: function (n) { n = String(n || '').replace(/\D/g, ''); if (!n) return ''; if (n.charAt(0) === '0') n = '62' + n.slice(1); else if (n.charAt(0) === '8') n = '62' + n; return n.length >= 10 ? n : ''; },
+  teksWa: function (k, wali) {
+    var d = Struk.dataDari(k), jam = String(k.waktu || '').replace('T', ' ').slice(0, 16);
+    return 'Assalamu\'alaikum ' + (wali && wali.nama ? 'Bapak/Ibu ' + wali.nama : 'Bapak/Ibu wali') + '.\n' +
+      'Pembayaran di ' + (d.LEMBAGA || 'Pondok Pesantren An-Nur') + ' sudah kami terima:\n' +
+      (k.rincian || []).map(function (r) { return '• ' + r.jenis + (r.periode && /^\d{4}-\d{2}/.test(r.periode) ? ' ' + periodeTeks(r.periode) : '') + ': ' + rp(r.nominal); }).join('\n') +
+      '\nTotal: ' + rp(k.total) + '\nNo. kuitansi: ' + k.no + '\nWaktu: ' + jam + '\nCek keaslian: ' + d.URL_VERIFIKASI + '\n\nTerima kasih. — ' + (k.petugas || 'Staf Keuangan');
+  },
+  linkWa: function (k, wali) { var n = this.noWa(wali && wali.no_wa); return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(this.teksWa(k, wali)) : ''; },
+  /** Pecahan pembulatan ke atas untuk tombol uang cepat. */
+  uangCepat: function (t) {
+    var c = []; [5000, 10000, 50000, 100000].forEach(function (u) { var v = u >= 50000 ? Math.floor(t / u) * u + u : Math.ceil(t / u) * u; if (v > t && c.indexOf(v) < 0) c.push(v); });
+    var v2 = (Math.floor(t / 100000) + 2) * 100000; if (c.indexOf(v2) < 0 && t > 0) c.push(v2);
+    return c.sort(function (a, b) { return a - b; }).slice(0, 4);
+  }
+};
+
+Router.daftar('loket', {
+  judul: 'Loket',
+  muat: function () { return [['loket.data', {}]]; },
+  render: function (ctx) {
+    var L = Loket.L || Loket.baru();
+    return Q('loket.data', {}).then(function (d) {
+      if (ctx.basi()) return;
+      var S = {}, W = {}; d.santri.forEach(function (s) { S[s.id] = s; }); d.wali.forEach(function (w) { W[w.id] = w; });
+      var waliDari = function (id) { var s = S[id]; return s && s.id_wali ? W[s.id_wali] : null; };
+      ctx.el.innerHTML = '<div class="loket">' +
+        '<ol class="langkah-loket" id="lkLangkah" aria-label="Langkah loket"><li data-l="1">Santri</li><li data-l="2">Keranjang</li><li data-l="3">Terima uang</li></ol>' +
+        '<div id="lkIsi"></div></div>';
+      var isi = $('#lkIsi', ctx.el);
+
+      function langkah(n) {
+        Pindai.henti();
+        L.langkah = n;
+        $$('#lkLangkah li', ctx.el).forEach(function (li) { var l = Number(li.dataset.l); li.className = L.hasil ? 'selesai' : l < n ? 'selesai klik' : l === n ? 'kini' : ''; li.setAttribute('aria-current', l === n ? 'step' : 'false'); });
+        if (L.hasil) return gambarSelesai();
+        if (n === 1) gambar1(); else if (n === 2) gambar2(); else gambar3();
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- Langkah 1: kenali santri ---------- */
+      function gambar1() {
+        isi.innerHTML = '<div class="kartu p lk-cari"><div class="input-ik besar">' + ikon('cari') + '<input class="in" id="lkQ" placeholder="Nama santri, NIS, NISN, atau nama wali" autocomplete="off" enterkeyhint="search" value="' + esc(L.q) + '"></div>' +
+          '<div class="lk-alat"><button type="button" class="btn dua" id="lkScan">' + ikon('qr', 'k') + ' Pindai QR NISN</button><span class="lk-ket">' + ikon('rfid', 'k') + ' Kartu RFID: tempelkan ke pembaca, langsung terbaca</span></div>' +
+          '<div id="lkKam" hidden class="lk-kamera"><video id="lkVid" muted playsinline></video><div class="lk-bingkai"></div><button type="button" class="btn dua kecil" id="lkKamTutup">' + ikon('tutup', 'k') + ' Tutup kamera</button></div></div>' +
+          '<div id="lkHasil"></div>';
+        var inp = $('#lkQ', isi);
+        var cari = function () { L.q = inp.value; hasil(); };
+        inp.addEventListener('input', debounce(cari, 60));
+        inp.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter') return; e.preventDefault();
+          var q = inp.value.trim().toLowerCase(); if (!q) return;
+          var pas = d.santri.filter(function (s) { return (s.uid && s.uid.toLowerCase() === q) || s.nisn === q || String(s.nis).toLowerCase() === q; });
+          if (pas.length === 1) return pilihSantri(pas[0].id);
+          var c = $$('[data-pilih]', isi); if (c.length === 1) c[0].click();
+        });
+        $('#lkScan', isi).addEventListener('click', function () {
+          var k = $('#lkKam', isi); k.hidden = false;
+          Pindai.mulai($('#lkVid', isi), function (teks) {
+            k.hidden = true;
+            var nisn = teks.replace(/\D/g, ''), s = d.santri.filter(function (x) { return x.nisn === nisn || String(x.nis) === nisn; })[0];
+            if (s) pilihSantri(s.id); else { inp.value = nisn; cari(); UI.toast('NISN ' + nisn + ' tidak ditemukan di wewenang Anda.', 'tunggu'); }
+          }).catch(function (er) { k.hidden = true; UI.toast(er.message + ' Ketik nama atau NISN.', 'gagal'); });
+        });
+        $('#lkKamTutup', isi).addEventListener('click', function () { Pindai.henti(); $('#lkKam', isi).hidden = true; });
+        hasil();
+        if (!UI.hp()) setTimeout(function () { inp.focus(); }, 50);
+      }
+      function barisSantri(s, sub) {
+        return '<button type="button" class="item-hp klik lk-item" data-pilih="s:' + esc(s.id) + '">' + UI.itemHp({ av: inisial(s.nama), judul: s.nama,
+          sub: sub || [s.nis, s.unit, s.kelas].filter(Boolean).join(' · '), kanan: s.tunggakan ? rp(s.tunggakan) : '<span class="pil ok">Lunas</span>', kananSub: s.tunggakan ? 'tunggakan' : '', panah: true }) + '</button>';
+      }
+      function hasil() {
+        var el = $('#lkHasil', isi), q = L.q.trim().toLowerCase();
+        if (q.length < 2) {
+          var r = Loket.riwayat().map(function (x) { return { anak: x.anak.filter(function (id) { return S[id]; }), t: x.t }; }).filter(function (x) { return x.anak.length; });
+          el.innerHTML = r.length ? '<h3 class="judul-bagian-hp">Baru dilayani</h3><div class="kartu daftar-hp">' + r.map(function (x) {
+            var n = x.anak.map(function (id) { return S[id].nama; });
+            return '<button type="button" class="item-hp klik lk-item" data-pilih="r:' + esc(x.anak.join(',')) + '">' + UI.itemHp({ av: inisial(n[0]), judul: n.length > 1 ? n[0].split(' ')[0] + ' + ' + (n.length - 1) + ' saudara' : n[0],
+              sub: (n.length > 1 ? n.join(', ') : [S[x.anak[0]].unit, S[x.anak[0]].kelas].filter(Boolean).join(' · ')) + ' · ' + jamSaja(new Date(x.t).toISOString()), panah: true }) + '</button>';
+          }).join('') + '</div>' : UI.kosong('Siapa yang dilayani?', 'Ketik nama santri atau wali, tempelkan kartu RFID, atau pindai QR NISN.', 'loket');
+          return;
+        }
+        var wl = d.wali.filter(function (w) { return w.anak.length > 1 && String(w.nama || '').toLowerCase().indexOf(q) > -1; }).slice(0, 5);
+        var sl = d.santri.filter(function (s) {
+          var w = s.id_wali && W[s.id_wali];
+          return (s.nama + ' ' + s.nis + ' ' + s.nisn + ' ' + (w ? w.nama : '')).toLowerCase().indexOf(q) > -1 || (s.uid && s.uid.toLowerCase() === q);
+        }).slice(0, 25);
+        el.innerHTML = (wl.length || sl.length) ? '<div class="kartu daftar-hp">' +
+          wl.map(function (w) { return '<button type="button" class="item-hp klik lk-item" data-pilih="w:' + esc(w.id) + '">' + UI.itemHp({ ikon: 'pengguna', ikonWarna: 'emas', judul: 'Wali: ' + w.nama, pil: '<span class="pil info">' + w.anak.length + ' anak</span>',
+            sub: w.anak.map(function (id) { return S[id] ? S[id].nama.split(' ')[0] : ''; }).join(', '), kanan: rp(w.anak.reduce(function (a, id) { return a + (S[id] ? S[id].tunggakan : 0); }, 0)), kananSub: 'semua anak', panah: true }) + '</button>'; }).join('') +
+          sl.map(function (s) { var w = s.id_wali && W[s.id_wali]; return barisSantri(s, [s.nis, s.unit, s.kelas].filter(Boolean).join(' · ') + (w ? ' · wali ' + w.nama : '')); }).join('') + '</div>'
+          : UI.kosong('Tidak ditemukan', 'Periksa ejaan, atau santri berada di luar wewenang Anda.', 'cari');
+      }
+      isi.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-pilih]'); if (!b) return;
+        var v = b.dataset.pilih, jenis = v.charAt(0), id = v.slice(2);
+        if (jenis === 's') pilihSantri(id); else if (jenis === 'w') pilihAnak(W[id].anak.slice()); else if (jenis === 'r') pilihAnak(id.split(','));
+      });
+      function pilihSantri(id) { pilihAnak([id]); }
+      function pilihAnak(ids) {
+        L.anak = ids; L.pilih = {}; L.topup = {}; L.tg = {};
+        isi.innerHTML = UI.sk(220);
+        muatTagihan(ids).then(function () { langkah(2); }).catch(function (er) { UI.galat(er); langkah(1); });
+      }
+      function muatTagihan(ids) {
+        return Promise.all(ids.map(function (id) { return Q('santri.detail', { id: id }, { paksa: true }); })).then(function (h) {
+          h.forEach(function (det, i) {
+            var id = ids[i], t = (det.tagihan || []).filter(function (x) { return x.status !== 'lunas' && x.total - x.terbayar > 0; });
+            t.sort(function (a, b) { return String(a.periode || a.jatuh_tempo).localeCompare(String(b.periode || b.jatuh_tempo)); });
+            L.tg[id] = t;
+            if (t[0] && L.pilih[t[0].id] === undefined) L.pilih[t[0].id] = t[0].total - t[0].terbayar;     // tagihan tertua langsung dicentang
+          });
+        });
+      }
+
+      /* ---------- Langkah 2: keranjang ---------- */
+      function totalKeranjang() {
+        var t = 0, n = 0;
+        Object.keys(L.pilih).forEach(function (k) { if (L.pilih[k] > 0) { t += L.pilih[k]; n++; } });
+        Object.keys(L.topup).forEach(function (k) { if (L.topup[k] > 0) { t += L.topup[k]; n++; } });
+        return { total: t, n: n };
+      }
+      function gambar2() {
+        var w = waliDari(L.anak[0]), saudara = w ? w.anak.filter(function (id) { return L.anak.indexOf(id) < 0 && S[id]; }) : [];
+        isi.innerHTML = (saudara.length ? '<div class="lk-saudara"><span>' + ikon('pengguna', 'k') + ' Saudara (wali ' + esc(w.nama) + '):</span>' + saudara.map(function (id) { return '<button type="button" class="btn dua kecil" data-tambah="' + esc(id) + '">' + ikon('tambah', 'k') + ' ' + esc(S[id].nama.split(' ').slice(0, 2).join(' ')) + '</button>'; }).join('') + '</div>' : '') +
+          L.anak.map(function (id) {
+            var s = S[id], t = L.tg[id] || [];
+            return '<section class="kartu lk-anak" data-anak="' + esc(id) + '"><div class="lk-anak-kepala"><div class="avatar">' + esc(inisial(s.nama)) + '</div><div class="lk-anak-nama"><b>' + esc(s.nama) + '</b><small>' + esc([s.nis, s.unit, s.kelas].filter(Boolean).join(' · ')) + ' · saldo ' + rp(s.saldo) + '</small></div>' +
+              (L.anak.length > 1 ? '<button type="button" class="btn hantu kecil" data-buang="' + esc(id) + '" aria-label="Keluarkan dari keranjang">' + ikon('tutup', 'k') + '</button>' : '') + '</div>' +
+              (t.length ? '<div class="daftar-hp">' + t.map(function (x) {
+                var sisa = x.total - x.terbayar, on = L.pilih[x.id] > 0;
+                return '<label class="item-hp lk-tg"><input type="checkbox" class="cek-hp" data-tg="' + esc(x.id) + '"' + (on ? ' checked' : '') + '><div class="lk-tg-teks"><b>' + esc(x.jenis) + '</b><small>' + esc(x.periode ? periodeTeks(x.periode) : tgl(x.jatuh_tempo)) + ' · sisa ' + rp(sisa) + '</small></div>' +
+                  '<div class="rp-in lk-nom"><input class="in" inputmode="numeric" data-nom="' + esc(x.id) + '" data-sisa="' + sisa + '" value="' + (on ? L.pilih[x.id] : sisa).toLocaleString('id-ID') + '"></div></label>';
+              }).join('') + '</div>' : '<div class="alert ok" style="margin:0 14px 12px">' + ikon('centang') + '<div>Semua tagihan sudah lunas.</div></div>') +
+              '<div class="lk-topup"><div class="lk-topup-judul">' + ikon('uangsaku', 'k') + ' Titip uang saku</div><div class="chip-hp">' + [20000, 50000, 100000].map(function (v) { return '<button type="button" data-tu="' + v + '" class="' + (L.topup[id] === v ? 'aktif' : '') + '">' + rpSingkat(v) + '</button>'; }).join('') +
+              '</div><div class="rp-in"><input class="in" inputmode="numeric" data-tuin="' + esc(id) + '" placeholder="Nominal lain" value="' + (L.topup[id] ? L.topup[id].toLocaleString('id-ID') : '') + '"></div></div></section>';
+          }).join('') +
+          '<div class="lk-kaki"><div class="total-hp" id="lkTotal"></div><div class="lk-kaki-tombol"><button type="button" class="btn dua" data-ke="1">' + ikon('kiri', 'k') + ' Ganti santri</button><button type="button" class="btn" id="lkLanjut">Terima uang ' + ikon('kanan', 'k') + '</button></div></div>';
+        $$('[data-nom],[data-tuin]', isi).forEach(function (i) { UI.rpInput(i); });
+        segarTotal();
+      }
+      function segarTotal() {
+        var t = totalKeranjang(), el = $('#lkTotal', isi); if (!el) return;
+        el.innerHTML = t.n ? '<span>' + t.n + ' item · ' + L.anak.length + ' santri</span><b>' + rp(t.total) + '</b>' : '<span>Centang tagihan atau isi titip uang saku</span><b>Rp 0</b>';
+        $('#lkLanjut', isi).disabled = !t.n;
+      }
+      isi.addEventListener('change', function (e) {
+        var c = e.target.closest('[data-tg]'); if (!c) return;
+        var nom = $('[data-nom="' + c.dataset.tg + '"]', isi);
+        L.pilih[c.dataset.tg] = c.checked ? Math.min(angka(nom.value) || Number(nom.dataset.sisa), Number(nom.dataset.sisa)) : 0;
+        segarTotal();
+      });
+      isi.addEventListener('input', function (e) {
+        var n = e.target.closest('[data-nom]');
+        if (n) { var v = angka(n.value), sisa = Number(n.dataset.sisa); if (v > sisa) { v = sisa; n.value = sisa.toLocaleString('id-ID'); UI.toast('Maksimal sisa tagihan ' + rp(sisa) + '.', 'tunggu'); } L.pilih[n.dataset.nom] = v; $('[data-tg="' + n.dataset.nom + '"]', isi).checked = v > 0; segarTotal(); return; }
+        var u = e.target.closest('[data-tuin]');
+        if (u) { L.topup[u.dataset.tuin] = angka(u.value); $$('[data-tu]', u.closest('.lk-topup')).forEach(function (b) { b.classList.toggle('aktif', Number(b.dataset.tu) === L.topup[u.dataset.tuin]); }); segarTotal(); }
+      });
+      isi.addEventListener('click', function (e) {
+        var b;
+        if ((b = e.target.closest('[data-tu]'))) {
+          var id = b.closest('[data-anak]').dataset.anak, v = Number(b.dataset.tu), on = L.topup[id] !== v;
+          L.topup[id] = on ? v : 0; $('[data-tuin="' + id + '"]', isi).value = on ? v.toLocaleString('id-ID') : '';
+          $$('[data-tu]', b.parentNode).forEach(function (x) { x.classList.toggle('aktif', on && x === b); }); segarTotal(); return;
+        }
+        if ((b = e.target.closest('[data-tambah]'))) { var ids = L.anak.concat([b.dataset.tambah]); isi.innerHTML = UI.sk(220); L.anak = ids; muatTagihan([b.dataset.tambah]).then(gambar2).catch(UI.galat); return; }
+        if ((b = e.target.closest('[data-buang]'))) { var x = b.dataset.buang; L.anak = L.anak.filter(function (i) { return i !== x; }); (L.tg[x] || []).forEach(function (t) { delete L.pilih[t.id]; }); delete L.topup[x]; gambar2(); return; }
+        if ((b = e.target.closest('[data-ke]'))) { langkah(Number(b.dataset.ke)); return; }
+        if (e.target.closest('#lkLanjut')) { if (totalKeranjang().n) langkah(3); return; }
+      });
+      $('#lkLangkah', ctx.el).addEventListener('click', function (e) { var li = e.target.closest('li.klik'); if (li && !L.hasil) langkah(Number(li.dataset.l)); });
+
+      /* ---------- Langkah 3: terima uang ---------- */
+      function rincian() {
+        var r = [];
+        L.anak.forEach(function (id) {
+          var s = S[id], awal = L.anak.length > 1 ? s.nama.split(' ')[0] + ' · ' : '';
+          (L.tg[id] || []).forEach(function (t) { if (L.pilih[t.id] > 0) r.push({ teks: awal + t.jenis + (t.periode ? ' ' + periodeTeks(t.periode) : ''), n: L.pilih[t.id] }); });
+          if (L.topup[id] > 0) r.push({ teks: awal + 'Titip uang saku', n: L.topup[id] });
+        });
+        return r;
+      }
+      function gambar3() {
+        var tot = totalKeranjang().total, w = waliDari(L.anak[0]), bisaWa = !!(w && Loket.noWa(w.no_wa));
+        var cetak = localStorage.getItem('sitara_loket_cetak') !== '0', kirimWa = bisaWa && localStorage.getItem('sitara_loket_wa') !== '0';
+        isi.innerHTML = '<div class="kartu p lk-terima"><div class="lk-rincian">' + rincian().map(function (r) { return '<div><span>' + esc(r.teks) + '</span><b>' + rp(r.n) + '</b></div>'; }).join('') + '</div>' +
+          '<div class="lk-total"><small>Total dibayar</small><b>' + rp(tot) + '</b></div>' +
+          '<div class="lk-cepat"><button type="button" class="btn dua" data-uang="' + tot + '">Uang pas</button>' + Loket.uangCepat(tot).map(function (v) { return '<button type="button" class="btn dua" data-uang="' + v + '">' + rp(v) + '</button>'; }).join('') + '</div>' +
+          '<div class="f"><label for="lkTerima">Uang diterima</label><div class="rp-in"><input class="in besar" id="lkTerima" inputmode="numeric" value="' + (L.diterima ? L.diterima.toLocaleString('id-ID') : '') + '" placeholder="' + tot.toLocaleString('id-ID') + '"></div></div>' +
+          '<div class="lk-kembali" id="lkKembali"></div>' +
+          '<div class="lk-opsi"><label><input type="checkbox" id="lkCetak"' + (cetak ? ' checked' : '') + '> ' + ikon('cetak', 'k') + ' Cetak struk</label>' +
+          '<label' + (bisaWa ? '' : ' class="mati" title="Nomor WA wali belum ada"') + '><input type="checkbox" id="lkWa"' + (kirimWa ? ' checked' : '') + (bisaWa ? '' : ' disabled') + '> ' + ikon('pesan', 'k') + ' Kirim ke WA wali' + (bisaWa ? '' : ' (nomor belum ada)') + '</label></div></div>' +
+          '<div class="lk-kaki"><div class="lk-kaki-tombol"><button type="button" class="btn dua" data-ke="2">' + ikon('kiri', 'k') + ' Keranjang</button><button type="button" class="btn" id="lkSimpan">' + ikon('simpan', 'k') + ' Simpan · 1 kuitansi</button></div></div>';
+        var inp = $('#lkTerima', isi); UI.rpInput(inp);
+        var segar = function () {
+          var dt = angka(inp.value) || tot, k = dt - tot; L.diterima = angka(inp.value);
+          $('#lkKembali', isi).innerHTML = k >= 0 ? '<small>Kembalian</small><b>' + rp(k) + '</b>' : '<small class="merah">Uang kurang</small><b class="merah">' + rp(-k) + '</b>';
+          $('#lkSimpan', isi).disabled = k < 0;
+        };
+        inp.addEventListener('input', segar); segar();
+        isi.querySelectorAll('[data-uang]').forEach(function (b) { b.addEventListener('click', function () { inp.value = Number(b.dataset.uang).toLocaleString('id-ID'); segar(); }); });
+        $('#lkCetak', isi).addEventListener('change', function () { localStorage.setItem('sitara_loket_cetak', this.checked ? '1' : '0'); });
+        $('#lkWa', isi).addEventListener('change', function () { localStorage.setItem('sitara_loket_wa', this.checked ? '1' : '0'); });
+        $('#lkSimpan', isi).addEventListener('click', function () {
+          var btn = this, items = [], topup = [];
+          Object.keys(L.pilih).forEach(function (k) { if (L.pilih[k] > 0) items.push({ id_tagihan: k, nominal: L.pilih[k] }); });
+          Object.keys(L.topup).forEach(function (k) { if (L.topup[k] > 0 && L.anak.indexOf(k) > -1) topup.push({ id_orang: k, nominal: L.topup[k] }); });
+          var waBuka = $('#lkWa', isi).checked, cetakOtomatis = $('#lkCetak', isi).checked, wadahWa = waBuka ? window.open('', '_blank') : null;   // dibuka di dalam klik agar tidak diblokir
+          UI.tombolSibuk(btn, T('loket.bayar', { id: L.id, items: items, topup: topup, diterima: angka(inp.value) || tot }).then(function (r) {
+            L.hasil = r; Loket.catatRiwayat(L.anak, r.kuitansi.total);
+            var link = Loket.linkWa(r.kuitansi, r.wali || w);
+            if (wadahWa) { if (link) wadahWa.location.href = link; else wadahWa.close(); }
+            langkah(3);
+            if (cetakOtomatis) Struk.cetakLangsung(r.kuitansi, 'KUITANSI PEMBAYARAN');
+          })).catch(function (er) { if (wadahWa) wadahWa.close(); UI.galat(er); });
+        });
+      }
+
+      /* ---------- Selesai ---------- */
+      function gambarSelesai() {
+        var r = L.hasil, k = r.kuitansi, w = r.wali || waliDari(L.anak[0]), link = Loket.linkWa(k, w);
+        isi.innerHTML = '<div class="kartu p lk-selesai"><div class="lk-ceklis">' + ikon('centang') + '</div><h2>Pembayaran tersimpan</h2><p>' + esc(k.no) + ' · ' + esc(k.santri) + '</p>' +
+          '<div class="lk-total"><small>Total</small><b>' + rp(k.total) + '</b></div>' +
+          (k.kembali ? '<div class="lk-kembali besar"><small>Kembalian</small><b>' + rp(k.kembali) + '</b></div>' : '<div class="lk-kembali"><small>Uang pas</small><b>' + rp(0) + '</b></div>') +
+          '<div class="lk-aksi"><button type="button" class="btn dua" id="lkCetakUlang">' + ikon('cetak', 'k') + ' Cetak struk</button>' +
+          (link ? '<a class="btn dua" href="' + esc(link) + '" target="_blank" rel="noopener">' + ikon('pesan', 'k') + ' Kirim WA ke wali</a>' : '<span class="lk-ket">Nomor WA wali belum tercatat di Buku Induk.</span>') + '</div></div>' +
+          '<div class="lk-kaki"><div class="lk-kaki-tombol"><button type="button" class="btn penuh" id="lkBerikut">' + ikon('tambah', 'k') + ' Layani berikutnya</button></div></div>';
+        $('#lkCetakUlang', isi).addEventListener('click', function () { Struk.pratinjau(k, 'KUITANSI PEMBAYARAN'); });
+        $('#lkBerikut', isi).addEventListener('click', function () { Loket.baru(); L = Loket.L; langkah(1); });
+      }
+
+      langkah(L.hasil ? 3 : L.langkah === 1 || !L.anak.length ? 1 : L.langkah);
+    });
+  }
+});

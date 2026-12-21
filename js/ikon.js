@@ -29,6 +29,7 @@
     cari: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     segar: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
     tambah: '<path d="M12 5v14M5 12h14"/>', tutup: '<path d="M18 6 6 18M6 6l12 12"/>', centang: '<path d="M20 6 9 17l-5-5"/>',
+    loket: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/>',
     rumah: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', saring: '<path d="M4 6h16M7 12h10M10 18h4"/>', bawah: '<path d="m6 9 6 6 6-6"/>', kiri: '<path d="m15 18-6-6 6-6"/>', kanan: '<path d="m9 18 6-6-6-6"/>',
     peringatan: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/>',
     info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
