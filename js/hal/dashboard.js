@@ -12,10 +12,66 @@ Router.daftar('dashboard', {
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
       else h += '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(me.nama.split(' ')[0]) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="grid g3"><div class="kartu kpi"><div class="lbl">Santri dalam wewenang<span class="ikb">' + ikon('santri') + '</span></div><div class="nil">' + d.kpi.santri + '</div><div class="ket">Menu kesantrian dibuka pada tahap berikutnya</div></div></div>';
       if (d.tindakan && d.tindakan.length) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Perlu Tindakan</h3><div class="kanan"><a href="#/tindakan" class="btn hantu kecil">Lihat semua ' + ikon('kanan', 'k') + '</a></div></div>' + daftarTindakan(d.tindakan) + '</div>';
+      if (UI.hp()) h = berandaHp(d) + '<div class="ringkasan-hp"><h3 class="judul-bagian-hp">Ringkasan</h3>' + h + '</div>';
       ctx.el.innerHTML = h;
+      if (UI.hp()) pasangBerandaHp(ctx.el);
     });
   }
 });
+
+/* ---------- Beranda HP: kepala hijau + kartu angka + grid ikon per peran (gaya aplikasi) ---------- */
+var IKON_HP = {
+  bayar:      { label: 'Bayar tunai', ikon: 'pembayaran', w: 'g', aksi: function () { Bayar.buka(); }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
+  topup:      { label: 'Top up saku', ikon: 'naik', w: 't', aksi: function () { Topup.buka(); }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
+  pembayaran: { label: 'Pembayaran', ikon: 'pembayaran', w: 'g' },
+  tagihan:    { label: 'Tarif & tagihan', ikon: 'tagihan', w: 'a' },
+  uangsaku:   { label: 'Uang saku', ikon: 'uangsaku', w: 't' },
+  kas:        { label: 'Kas harian', ikon: 'kas', w: 'p' },
+  bukukas:    { label: 'Buku kas', ikon: 'bukukas', w: 'p' },
+  santri:     { label: 'Data santri', ikon: 'santri', w: 'b' },
+  usaha:      { label: 'Unit usaha', ikon: 'usaha', w: 'a' },
+  tindakan:   { label: 'Perlu tindakan', ikon: 'tindakan', w: 'r', badge: 'tindakan' },
+  pengguna:   { label: 'Pengguna', ikon: 'pengguna', w: 'b' },
+  pengaturan: { label: 'Pengaturan', ikon: 'pengaturan', w: 'p' },
+  log:        { label: 'Log aktivitas', ikon: 'log', w: 't' },
+  sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
+};
+var GRUP_HP = {
+  STAF:         [{ isi: ['bayar', 'topup', 'pembayaran', 'santri', 'kas', 'tindakan', 'uangsaku', 'tagihan'] }],
+  PETUGAS_UNIT: [{ isi: ['bayar', 'topup', 'pembayaran', 'santri', 'kas', 'tindakan', 'uangsaku', 'tagihan'] }],
+  ADMIN: [{ judul: 'Aksi cepat', isi: ['bayar', 'topup', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas'] },
+          { judul: 'Santri & usaha', isi: ['santri', 'usaha'] }, { judul: 'Sistem', isi: ['pengguna', 'pengaturan', 'log'] }],
+  KABAG: [{ judul: 'Keuangan', isi: ['kas', 'bukukas', 'tindakan', 'pembayaran', 'tagihan', 'uangsaku'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'log'] }],
+  _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'usaha', 'pengguna', 'pengaturan', 'log'] }]
+};
+function berandaHp(d) {
+  var b = Sesi.boot, me = b.me, k = d.kpi || {}, kiri = null, kanan = null, peran = me.peran;
+  if (peran === 'ADMIN' || peran === 'KABAG') { kiri = ['Tunggakan aktif', rp(k.tunggakan)]; kanan = ['Diterima bulan ini', rpSingkat(k.penerimaanBulan)]; }
+  else if ((peran === 'STAF' || peran === 'PETUGAS_UNIT') && d.kas) { kiri = ['Kas saya (belum disetor)', rp(d.kas.total)]; kanan = ['Transaksi', String(d.kas.jumlah)]; }
+  else if (peran === 'ADMIN_UNIT') { var pr = k.tagihanBulan ? Math.round(k.terbayarBulan / k.tagihanBulan * 100) : 0; kiri = ['Tunggakan unit ' + (d.unit || ''), rp(k.tunggakan)]; kanan = ['Terbayar', pr + '%']; }
+  else if (k.santri != null) { kiri = ['Santri dalam wewenang', String(k.santri)]; }
+  var jam = new Date().getHours(), salam = 'Assalamu\'alaikum,';
+  var grup = (GRUP_HP[peran] || GRUP_HP._).map(function (g) {
+    var isi = g.isi.filter(function (id) { var x = IKON_HP[id]; return x && (x.aksi ? (!x.peran || x.peran.indexOf(peran) > -1) : App.boleh(id)); });
+    if (!isi.length) return '';
+    return (g.judul ? '<div class="grup-hp">' + esc(g.judul) + '</div>' : '') + '<div class="grid-ikon">' + isi.map(function (id) {
+      var x = IKON_HP[id], bd = x.badge && b.badge && b.badge[x.badge];
+      var dalam = '<span class="ik-hp ' + x.w + '">' + ikon(x.ikon) + (bd ? '<span class="bd-hp">' + (bd > 99 ? '99+' : bd) + '</span>' : '') + '</span><span class="lb-hp">' + esc(x.label) + '</span>';
+      return x.aksi ? '<button type="button" class="it-hp" data-aksi-hp="' + id + '">' + dalam + '</button>' : '<a class="it-hp" href="#/' + id + '">' + dalam + '</a>';
+    }).join('') + '</div>';
+  }).join('');
+  return '<section class="beranda-hp"><div class="hero-hp"><div class="hero-teks"><small>' + salam + '</small><b>' + esc(me.nama) + '</b>' +
+      '<button type="button" class="chip-peran-hp" data-ganti-peran>' + esc(me.labelPeran) + (me.peranList && me.peranList.length > 1 ? ' ' + ikon('bawah', 'k') : '') + '</button></div>' +
+      '<div class="avatar">' + esc(inisial(me.nama)) + '</div></div>' +
+    (kiri ? '<div class="angka-hp"><div><small>' + esc(kiri[0]) + '</small><b>' + kiri[1] + '</b></div>' + (kanan ? '<div class="kanan"><small>' + esc(kanan[0]) + '</small><b>' + kanan[1] + '</b></div>' : '') + '</div>' : '<div style="height:8px"></div>') +
+    '<div class="menu-hp">' + grup + '</div></section>';
+}
+function pasangBerandaHp(el) {
+  el.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-aksi-hp]'); if (a) { IKON_HP[a.dataset.aksiHp].aksi(a); return; }
+    if (e.target.closest('[data-ganti-peran]')) App.menuPeran();
+  });
+}
 function kpiKartu(lbl, nil, ket, ik, warna) { return '<div class="kartu kpi"><div class="lbl">' + esc(lbl) + '<span class="ikb ' + (warna || '') + '">' + ikon(ik) + '</span></div><div class="nil">' + nil + '</div><div class="ket">' + (ket || '') + '</div></div>'; }
 function dashKeuangan(d) {
   var k = d.kpi, tren = k.tren == null ? '' : '<span class="pil ' + (k.tren >= 0 ? 'ok' : 'gagal') + '">' + (k.tren >= 0 ? '+' : '') + String(k.tren).replace('.', ',') + '%</span> vs bulan lalu';

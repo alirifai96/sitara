@@ -339,3 +339,33 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 }
 .modal-kaki .total-hp { width: auto; margin-right: auto; gap: 12px; align-items: center; } .modal-kaki .total-hp:empty { display: none; }
 @media (max-width: 760px) { .modal-kaki .total-hp { width: 100%; margin-right: 0; } }
+
+/* ---------- Beranda HP bergaya aplikasi: kepala hijau, kartu angka, grid ikon ---------- */
+.beranda-hp, .bd-nav { display: none; }
+@media (max-width: 760px) {
+  .beranda-hp { display: block; margin: -16px -14px 0; }
+  .ringkasan-hp .kepala { display: none; }
+  .judul-bagian-hp { font-size: 16px; margin: 20px 0 10px; }
+  .hero-hp { background: var(--hijau); color: #fff; padding: 18px 18px 46px; display: flex; align-items: center; gap: 12px; }
+  .hero-hp .hero-teks { flex: 1; min-width: 0; } .hero-hp small { opacity: .8; font-size: 13px; display: block; }
+  .hero-hp b { font-size: 19px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-hp .avatar { width: 44px; height: 44px; background: rgba(255,255,255,.16); color: #fff; font-size: 15px; flex: none; }
+  .chip-peran-hp { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .chip-peran-hp .k { width: 14px; height: 14px; }
+  .angka-hp { margin: -30px 16px 0; position: relative; background: #fff; border: 1px solid var(--garis); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; box-shadow: 0 6px 18px rgba(17,24,39,.06); }
+  .angka-hp small { color: var(--teks-2); font-size: 12px; display: block; } .angka-hp b { font-size: 19px; font-variant-numeric: tabular-nums; display: block; line-height: 1.3; } .angka-hp .kanan { text-align: right; }
+  .menu-hp { padding: 4px 16px 0; }
+  .grup-hp { color: var(--teks-2); font-size: 12.5px; font-weight: 600; margin: 16px 2px 8px; }
+  .grid-ikon { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; margin-top: 14px; }
+  .grup-hp + .grid-ikon { margin-top: 0; }
+  .it-hp { display: flex; flex-direction: column; align-items: center; gap: 7px; background: none; border: 0; padding: 0; font: inherit; color: var(--teks); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .it-hp:active .ik-hp { transform: scale(.92); }
+  .ik-hp { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; position: relative; transition: transform .12s; }
+  .ik-hp svg { width: 25px; height: 25px; }
+  .ik-hp.g { background: #EAF3DE; color: #27500A; } .ik-hp.a { background: #FAEEDA; color: #854F0B; } .ik-hp.b { background: #E6F1FB; color: #0C447C; }
+  .ik-hp.p { background: #EEEDFE; color: #3C3489; } .ik-hp.r { background: #FCEBEB; color: #A32D2D; } .ik-hp.t { background: #E1F5EE; color: #085041; }
+  .lb-hp { font-size: 12px; line-height: 1.25; text-align: center; font-weight: 500; overflow-wrap: anywhere; }
+  .bd-hp { position: absolute; top: -5px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #DC2626; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--bg); }
+  .navbawah a { position: relative; } .bd-nav { display: block; position: absolute; top: 4px; left: 54%; min-width: 16px; height: 16px; border-radius: 8px; background: #DC2626; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; padding: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .ik-hp { transition: none; } }

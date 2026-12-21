@@ -18,7 +18,7 @@ var App = {
   menu: [],
   boleh: function (id) { return !!Halaman[id] && App.menu.indexOf(id) > -1; },
   awal: function () { return App.menu.indexOf('dashboard') > -1 ? 'dashboard' : (App.menu[0] || 'dashboard'); },
-  judul: function (j, r) { var el = $('#judul'); if (el) el.innerHTML = r && r.arg && r.arg.length && Halaman[r.id] && Halaman[r.id].judulAnak ? '<span class="remah">SITARA / ' + esc(j) + ' /</span> ' + esc(Halaman[r.id].judulAnak) : esc(j); document.title = j + ' · SITARA'; },
+  judul: function (j, r) { if (j === 'Dashboard' && UI.hp()) j = 'Beranda'; var el = $('#judul'); if (el) el.innerHTML = r && r.arg && r.arg.length && Halaman[r.id] && Halaman[r.id].judulAnak ? '<span class="remah">SITARA / ' + esc(j) + ' /</span> ' + esc(Halaman[r.id].judulAnak) : esc(j); document.title = j + ' · SITARA'; },
   tandaiMenu: function (id) { $$('[data-menu]').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === id); }); $('.sisi') && $('.sisi').classList.remove('buka'); },
 
   /* ---------- Mulai ---------- */
@@ -124,11 +124,36 @@ var App = {
     });
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
-    var nb = MENU_DEF.filter(function (m) { return App.boleh(m.id); }).slice(0, 4);
-    $('#navbawah').innerHTML = nb.map(function (m) { return '<a href="#/' + m.id + '" data-menu="' + m.id + '">' + ikon(m.ikon) + '<span>' + esc(m.label.split(' ')[0]) + '</span></a>'; }).join('') + '<a href="#" id="lainnya">' + ikon('menu') + '<span>Lainnya</span></a>';
-    $('#lainnya').addEventListener('click', function (e) { e.preventDefault(); $('#sisi').classList.add('buka'); });
+    var LBL = { dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', bukukas: 'Buku kas', uangsaku: 'Saku' };
+    var IK = { dashboard: 'rumah' }, pilih = ['dashboard', 'pembayaran', 'santri', 'kas', 'usaha', 'tindakan', 'tagihan', 'bukukas'].filter(function (id) { return App.boleh(id); }).slice(0, 3);
+    $('#navbawah').innerHTML = pilih.map(function (id) { var m = MENU_DEF.filter(function (x) { return x.id === id; })[0]; var bd = m.badge && b.badge[m.badge];
+        return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL[id] || m.label) + '</span></a>'; }).join('') +
+      '<a href="#" id="akunHp">' + ikon('pengguna1') + '<span>Akun</span></a>';
+    $('#akunHp').addEventListener('click', function (e) { e.preventDefault(); App.akunHp(); });
     $('#keluar').addEventListener('click', function (e) { e.preventDefault(); UI.konfirmasi('Keluar', 'Keluar dari SITARA di perangkat ini?', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); location.hash = ''; location.reload(); } }); });
     var r = Router.parse(); App.tandaiMenu(r.id || App.awal());
+  },
+  /** Lembar "Akun" di HP: profil, ganti peran, semua menu, keluar. */
+  akunHp: function () {
+    var me = Sesi.boot.me, banyak = me.peranList && me.peranList.length > 1;
+    var m = UI.modal({ judul: 'Akun', kaki: false,
+      isi: '<div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:52px;height:52px;font-size:18px">' + esc(inisial(me.nama)) + '</div><div style="min-width:0"><b style="font-size:17px">' + esc(me.nama) + '</b><div style="color:var(--teks-2);font-size:13px;overflow-wrap:anywhere">' + esc(me.email || me.username || '') + '</div><span class="pil nonmukim" style="margin-top:4px">' + esc(me.labelPeran) + '</span></div></div>' +
+        '<div class="kartu daftar-hp">' +
+        (banyak ? '<button type="button" class="item-hp klik" data-ak="peran" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--garis-2)">' + UI.itemHp({ ikon: 'pengguna', judul: 'Ganti peran', sub: me.peranList.length + ' peran tersedia', panah: true }) + '</button>' : '') +
+        '<button type="button" class="item-hp klik" data-ak="menu" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--garis-2)">' + UI.itemHp({ ikon: 'menu', judul: 'Semua menu', sub: 'Daftar lengkap menu peran ini', panah: true }) + '</button>' +
+        '<button type="button" class="item-hp klik" data-ak="semua" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--garis-2)">' + UI.itemHp({ ikon: 'gembok', judul: 'Keluar dari perangkat lain', sub: 'Akhiri sesi di HP/laptop lain', panah: true }) + '</button>' +
+        '<button type="button" class="item-hp klik" data-ak="keluar" style="width:100%;text-align:left;background:none;border:0">' + UI.itemHp({ ikon: 'keluar', ikonWarna: 'merah', judul: 'Keluar', sub: 'Keluar dari SITARA di HP ini' }) + '</button></div>' +
+        '<p style="color:var(--teks-2);font-size:12px;text-align:center;margin:4px 0 0">SITARA v' + esc(Sesi.boot.versi || '') + ' · ' + esc(Sesi.boot.lembaga.nama) + '</p>',
+      siap: function (el, tutup) {
+        el.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-ak]'); if (!b) return; var k = b.dataset.ak; tutup();
+          if (k === 'peran') App.menuPeran();
+          else if (k === 'menu') $('#sisi').classList.add('buka');
+          else if (k === 'semua') T('auth.keluarSemua', {}).then(function (h) { UI.toast(h.pesan); Sesi.hapus(); location.reload(); }).catch(UI.galat);
+          else UI.konfirmasi('Keluar', 'Keluar dari SITARA di perangkat ini?', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); location.hash = ''; location.reload(); } });
+        });
+      } });
+    return m;
   },
   menuPeran: function () {
     var daftar = Sesi.boot.me.peranList;
