@@ -82,12 +82,13 @@ var Kasir = {
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
       '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button><button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
-      '<div class="kasir-isi"><div class="grid"><div class="kartu p"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
+      '<ol class="langkah-kasir" id="kLangkah" aria-label="Langkah transaksi"><li data-l="1">Santri</li><li data-l="2">Belanja</li><li data-l="3">PIN</li></ol>' +
+      '<div class="kasir-isi"><div class="grid"><div class="kartu p" id="kKartuId"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
       '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
     $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });
     $('#kRiwayat').addEventListener('click', function () { Kasir.riwayat(); });
     $$('[data-cara]').forEach(function (b) { b.addEventListener('click', function () { Kasir.gantiCara(b.dataset.cara); }); });
-    this.gambarId(); this.gambarSantri(); this.gambarBayar();
+    this.gambarId(); this.gambarSantri(); this.gambarBayar(); this.langkah(1);
     var self = this;
     Simpan.ambil('salinan').then(function (s) { if (s) self.pasangSalinan(s); }).catch(function () { }).then(function () { return Simpan.antreSemua(); }).then(function (a) { self.antre = a || []; self.status(); self.segarkan(); self.sinkron(); });
     setInterval(function () { self.segarkan(); }, 5 * 60000);
@@ -118,6 +119,13 @@ var Kasir = {
     el.innerHTML = '<span class="on">' + (this.online ? 'Online' : 'Offline') + '</span>' + (this.antre.length ? '<span>' + this.antre.length + ' antre</span>' : '<span>' + (this.sal ? 'Data ' + jamSaja(this.sal.waktu) : 'Belum ada data') + '</span>');
   },
 
+  /** Langkah tampilan HP: 1 kenali santri → 2 pilih kategori & nominal → 3 PIN. Di layar lebar semua tampil sekaligus. */
+  langkah: function (n) {
+    var app = $('.kasir-app'); if (!app) return;
+    app.dataset.langkah = n;
+    $$('#kLangkah li').forEach(function (li) { var l = Number(li.dataset.l); li.className = l < n ? 'selesai' : l === n ? 'kini' : ''; li.setAttribute('aria-current', l === n ? 'step' : 'false'); });
+    if (n === 1) this.fokus();
+  },
   /* ---------- Identifikasi ---------- */
   gantiCara: function (c) {
     this.st.cara = c; this.hentikanKamera();
@@ -146,7 +154,7 @@ var Kasir = {
     var x = this.cari(it);
     if (!x) return UI.toast(it.nisn ? 'NISN ' + it.nisn + ' tidak dikenal.' : 'Kartu tidak dikenal atau nonaktif.', 'gagal');
     this.st.santri = x; this.st.id = it; this.st.kat = this.st.kat && x.kb.indexOf(this.st.kat) === -1 ? this.st.kat : '';
-    this.hentikanKamera(); this.gambarSantri(); this.gambarBayar();
+    this.hentikanKamera(); this.gambarSantri(); this.gambarBayar(); this.langkah(2);
   },
   kamera: function () {
     var self = this, vid = $('#kVid');
@@ -190,20 +198,21 @@ var Kasir = {
       (x.th ? '<div class="alert gagal mt">' + ikon('blokir') + '<div><b>Kartu ditahan.</b> Saldo minus — wali perlu mengisi saldo dulu.</div></div>' : '') +
       (x.ub ? '<div class="alert gagal mt">' + ikon('blokir') + '<div>Wali memblokir belanja di unit usaha ini.</div></div>' : '') +
       '<div class="saldo-grid"><div><small>Saldo uang saku</small><div class="nil">' + rp(x.sd) + '</div></div><div><small>Sisa jajan hari ini</small><div class="nil" style="color:' + (sisa === 0 ? '#DC2626' : 'var(--emas-tua, #A16207)') + '">' + (sisa == null ? 'Bebas' : rp(sisa)) + '</div></div></div>' +
-      '<div style="text-align:right;margin-top:10px"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('tutup', 'k') + ' Ganti santri</button></div>';
+      '<div class="ganti-santri"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('kiri', 'k') + ' Ganti santri</button></div>';
     $('#kBatalSantri', el).addEventListener('click', function () { Kasir.reset(); });
   },
   gambarBayar: function () {
     var el = $('#kBayar'); if (!el) return;
-    var self = this, x = this.st.santri, kat = (this.sal && this.sal.kategori) || [];
-    el.innerHTML = '<h3 style="margin-bottom:10px">Kategori belanja</h3><div class="kat-grid">' + (kat.length ? kat.map(function (k) {
+    var self = this, x = this.st.santri, kat = (this.sal && this.sal.kategori) || [], kg = $('.kat-grid', el), gulir = kg ? kg.scrollLeft : 0;
+    el.innerHTML = '<h3 class="jdl-k">Kategori belanja</h3><div class="kat-grid">' + (kat.length ? kat.map(function (k) {
       var blok = x && x.kb.indexOf(k) > -1;
       return '<button data-kat="' + esc(k) + '" class="' + (blok ? 'blok' : self.st.kat === k ? 'aktif' : '') + '"' + (blok ? ' disabled' : '') + '>' + esc(k) + (blok ? '<small>Diblokir wali</small>' : '') + '</button>';
     }).join('') : '<div style="color:var(--teks-2)">Belum ada kategori.</div>') + '</div>' +
-      '<h3 style="margin:18px 0 10px">Nominal</h3><div class="nominal-box"><span>Rp</span><b id="kNom">' + (this.st.nominal ? this.st.nominal.toLocaleString('id-ID') : '0') + '</b></div>' +
+      '<h3 class="jdl-k jdl-nom">Nominal</h3><div class="nominal-box"><span>Rp</span><b id="kNom">' + (this.st.nominal ? this.st.nominal.toLocaleString('id-ID') : '0') + '</b></div>' +
       '<div class="cepat">' + [2000, 5000, 10000, 20000].map(function (n) { return '<button data-cepat="' + n + '">' + rpSingkat(n).replace(' rb', 'rb') + '</button>'; }).join('') + '</div>' +
       '<div class="pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '000'].map(function (d) { return '<button data-d="' + d + '" class="' + (d === 'C' ? 'c' : '') + '">' + d + '</button>'; }).join('') + '</div>' +
-      '<button class="btn penuh mt" id="kLanjut" style="height:56px;font-size:17px"' + (this.siap() ? '' : ' disabled') + '>' + ikon('gembok', 'k') + ' Lanjut ke PIN santri</button>';
+      '<button class="btn penuh mt" id="kLanjut"' + (this.siap() ? '' : ' disabled') + '>' + ikon('gembok', 'k') + ' Lanjut ke PIN santri</button>';
+    if (gulir) $('.kat-grid', el).scrollLeft = gulir;
     el.onclick = function (e) {
       var k = e.target.closest('[data-kat]'); if (k && !k.disabled) { self.st.kat = k.dataset.kat; return self.gambarBayar(); }
       var c = e.target.closest('[data-cepat]'); if (c) { self.st.nominal = Number(c.dataset.cepat); return self.gambarBayar(); }
@@ -216,13 +225,14 @@ var Kasir = {
     };
   },
   siap: function () { var x = this.st.santri; return !!(x && this.st.kat && this.st.nominal > 0 && !x.th && !x.ub); },
-  reset: function () { this.st.santri = null; this.st.nominal = 0; this.st.kat = ''; this.gambarSantri(); this.gambarBayar(); this.fokus(); },
+  reset: function () { this.st.santri = null; this.st.nominal = 0; this.st.kat = ''; this.gambarSantri(); this.gambarBayar(); this.langkah(1); },
 
   /* ---------- PIN & transaksi ---------- */
   mintaPin: function () {
     var self = this, x = this.st.santri, pin = '', n = this.st.nominal;
     var kunci = this.kunciPin[x.id];
     if (kunci && kunci > Date.now()) return UI.toast('PIN santri terkunci ' + Math.ceil((kunci - Date.now()) / 60000) + ' menit lagi.', 'gagal');
+    this.langkah(3);
     var m = UI.modal({ judul: 'PIN Santri', sub: x.n + ' · ' + this.st.kat + ' · ' + rp(n), kaki: false,
       isi: '<p style="text-align:center;color:var(--teks-2)">Minta santri mengetik 6 angka PIN.</p><div class="pin-dot" id="pDot">' + '<i></i>'.repeat(6) + '</div><div id="pPesan" style="min-height:22px;text-align:center;color:#DC2626;margin:8px 0"></div>' +
         '<div class="pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map(function (d) { return '<button data-p="' + d + '" class="' + (d === 'C' ? 'c' : '') + '">' + d + '</button>'; }).join('') + '</div>',
@@ -246,7 +256,7 @@ var Kasir = {
         el._kunci = function (e) { if (/^\d$/.test(e.key)) tekan(e.key); else if (e.key === 'Backspace') tekan('⌫'); };
         document.addEventListener('keydown', el._kunci);
       },
-      saatTutup: function () { document.removeEventListener('keydown', m.el._kunci); self.fokus(); } });
+      saatTutup: function () { document.removeEventListener('keydown', m.el._kunci); if (self.st.santri) self.langkah(2); else self.langkah(1); } });
   },
   /** Coba online; bila jaringan putus → proses offline di perangkat. */
   bayar: function (pin) {

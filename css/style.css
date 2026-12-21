@@ -407,3 +407,69 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 }
 @media (max-width: 1024px) and (min-width: 761px) { .sisi.buka { box-shadow: 8px 0 32px rgba(0,0,0,.25); } .latar-laci { display: block; position: fixed; inset: 0; z-index: 89; background: rgba(17,24,39,.4); opacity: 0; pointer-events: none; transition: opacity .2s; } .latar-laci.buka { opacity: 1; pointer-events: auto; } .tutup-laci { display: grid; place-items: center; margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgba(255,255,255,.1); color: #fff; } }
 @media (prefers-reduced-motion: reduce) { .sisi, .latar-laci { transition: none; } }
+
+/* ---------- Kasir berjenjang di HP: satu langkah per layar, tanpa gulir ---------- */
+.langkah-kasir { display: none; }
+.jdl-k { margin-bottom: 10px; } .jdl-nom { margin: 18px 0 10px; }
+.ganti-santri { text-align: right; margin-top: 10px; }
+#kLanjut { height: 56px; font-size: 17px; }
+@media (max-width: 760px) {
+  .kasir-app { height: 100dvh; min-height: 0; overflow: hidden; }
+  .langkah-kasir { display: flex; list-style: none; margin: 0; padding: 8px 12px; gap: 6px; background: #fff; border-bottom: 1px solid var(--garis); counter-reset: l; }
+  .langkah-kasir li { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--teks-2); counter-increment: l; }
+  .langkah-kasir li::before { content: counter(l); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #F3F4F6; font-size: 12px; flex: none; }
+  .langkah-kasir li::after { content: ""; flex: 1; height: 2px; background: var(--garis); border-radius: 2px; }
+  .langkah-kasir li:last-child::after { display: none; }
+  .langkah-kasir li.kini { color: var(--hijau); } .langkah-kasir li.kini::before { background: var(--hijau); color: #fff; }
+  .langkah-kasir li.selesai { color: var(--hijau); } .langkah-kasir li.selesai::before { content: "✓"; background: var(--hijau-muda); color: var(--hijau); } .langkah-kasir li.selesai::after { background: var(--hijau); }
+
+  .kasir-isi { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); overflow: hidden; }
+  .kasir-isi > .grid { display: contents; }
+  .kasir-isi .kartu.p { padding: 14px; }
+
+  /* Langkah 1: hanya identifikasi, area pindai mengisi layar */
+  .kasir-app[data-langkah="1"] #kSantri, .kasir-app[data-langkah="1"] #kBayar { display: none; }
+  .kasir-app[data-langkah="1"] #kKartuId { flex: 1; display: flex; flex-direction: column; }
+  .kasir-app[data-langkah="1"] #kId { flex: 1; display: flex; flex-direction: column; }
+  .kasir-app[data-langkah="1"] .pindai-area { flex: 1; flex-direction: column; justify-content: center; text-align: center; gap: 16px; }
+  .kasir-app[data-langkah="1"] .pindai-area > svg { width: 72px; height: 72px; color: var(--hijau); }
+  .kasir-app[data-langkah="1"] .pindai-area > div { width: 100%; }
+  .video-qr { max-height: 46dvh; object-fit: cover; border-radius: 12px; }
+
+  /* Langkah 2 & 3: santri ringkas di atas, kategori satu baris geser, pad mengisi sisa layar */
+  .kasir-app:not([data-langkah="1"]) #kKartuId { display: none; }
+  #kSantri { flex: none; }
+  #kSantri .santri-k { gap: 10px; } #kSantri .santri-k h3 { font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #kSantri .santri-k > div:nth-child(2) { min-width: 0; } #kSantri .santri-k > div:nth-child(2) > div { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #kSantri .santri-k .avatar { width: 40px !important; height: 40px !important; font-size: 14px !important; }
+  #kSantri .alert { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; }
+  #kSantri .saldo-grid { margin-top: 8px; gap: 8px; } #kSantri .saldo-grid > div { padding: 6px 10px; } #kSantri .saldo-grid small { font-size: 11px; } #kSantri .saldo-grid .nil { font-size: 17px; }
+  #kSantri .ganti-santri { position: absolute; top: 10px; right: 10px; margin: 0; } #kSantri { position: relative; padding-right: 120px; }
+  #kSantri .ganti-santri .btn { height: 34px; padding: 0 10px; font-size: 12.5px; }
+  #kSantri .pil { display: none; }
+
+  #kBayar { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .jdl-k { font-size: 12.5px; color: var(--teks-2); margin: 0 0 6px; } .jdl-nom { margin: 10px 0 6px; }
+  .kat-grid { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: none; padding-bottom: 2px; } .kat-grid::-webkit-scrollbar { display: none; }
+  .kat-grid button { flex: none; height: 44px; min-height: 0; padding: 0 16px; flex-direction: row; gap: 6px; font-size: 14px; border-radius: 999px; }
+  .kat-grid button small { font-size: 10px; }
+  .nominal-box { flex: none; padding: 6px 14px; } .nominal-box b { font-size: 28px; }
+  .cepat { flex: none; margin: 8px 0; gap: 8px; } .cepat button { height: 40px; }
+  .pad { flex: 1; min-height: 0; grid-template-rows: repeat(4, minmax(40px, 1fr)); gap: 8px; } .pad button { height: auto; font-size: 22px; }
+  #kLanjut { position: static; flex: none; margin-top: 10px; height: 52px; box-shadow: none; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .langkah-kasir { padding: 6px 12px; } #kSantri .saldo-grid { display: flex; } #kSantri .saldo-grid > div { flex: 1; padding: 4px 10px; }
+  .cepat button { height: 36px; } #kLanjut { height: 48px; } .nominal-box b { font-size: 24px; }
+}
+@media (max-width: 760px) {
+  #kBayar, #kSantri, #kKartuId { width: 100%; min-width: 0; }
+  #kBayar > * { min-width: 0; max-width: 100%; }
+  #kSantri { padding-right: 14px; } #kSantri .santri-k { padding-right: 112px; }
+  #kSantri .saldo-grid > div { white-space: nowrap; overflow: hidden; } #kSantri .saldo-grid small { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .cepat { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pad { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .jdl-k { display: none; } .kat-grid { margin-bottom: 8px; } .kat-grid button { height: 40px; }
+  .kasir-isi { gap: 8px; padding-top: 8px; }
+}
