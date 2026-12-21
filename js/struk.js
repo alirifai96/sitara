@@ -122,7 +122,13 @@ var Struk = (function () {
         } });
     });
   }
-  return { pratinjau: pratinjau, render: render, escpos: escpos, html: html, muatQr: muatQr, dataDari: dataDari, cetakLangsung: function (k, judul) {
+  /** Cetak halaman A4 (kartu akun wali, surat bebas) lewat dialog cetak browser. */
+  function cetakA4(isi) {
+    var area = document.getElementById('cetak-area') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cetak-area' }));
+    area.innerHTML = '<style>@page{size:A4;margin:12mm}#cetak-area{width:100%}</style>' + isi;
+    setTimeout(function () { window.print(); setTimeout(function () { area.innerHTML = ''; }, 800); }, 120);
+  }
+  return { pratinjau: pratinjau, cetakA4: cetakA4, render: render, escpos: escpos, html: html, muatQr: muatQr, qrSvg: qrSvg, dataDari: dataDari, cetakLangsung: function (k, judul) {
     var p = pref(), r = render('KUITANSI', dataDari(k, judul), p.lebar);
     if (p.metode === 'bluetooth') return kirimBluetooth(escpos(r)).catch(function () { return pratinjau(k, judul); });
     if (p.metode === 'rawbt') return Promise.resolve(kirimRawBT(escpos(r)));

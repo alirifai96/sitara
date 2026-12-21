@@ -36,6 +36,7 @@
         if (!r.ok) return tampil('wt', '!', 'Coba lagi nanti', (r.error && r.error.message) || 'Server sibuk.');
         var d = r.data;
         if (d.status === 'sah') return tampil('ok', '✓', 'Dokumen asli', 'Tercatat di sistem SITARA Pondok Pesantren An-Nur.', [['Jenis', d.jenis], ['Nomor', d.nomor], ['Tanggal', d.tanggal], ['Atas nama', d.nama]]);
+        if (d.status === 'kedaluwarsa') return tampil('no', '!', 'Asli, tetapi sudah kedaluwarsa', 'Surat ini pernah sah, tetapi masa berlakunya sudah habis. Minta wali menerbitkan surat baru.', [['Jenis', d.jenis], ['Nomor', d.nomor], ['Berlaku', d.tanggal], ['Atas nama', d.nama]]);
         if (d.status === 'dibatalkan') return tampil('no', '✕', 'Sudah dibatalkan', 'Dokumen ini pernah terbit tetapi sudah dibatalkan.', [['Jenis', d.jenis], ['Nomor', d.nomor], ['Tanggal', d.tanggal]]);
         tampil('no', '✕', 'Tidak dikenal', 'Kode tidak cocok dengan catatan mana pun. Dokumen mungkin palsu, atau struk offline belum tersinkron.');
       }).catch(function () { tampil('wt', '!', 'Tidak dapat terhubung', 'Periksa koneksi internet lalu muat ulang halaman.'); });

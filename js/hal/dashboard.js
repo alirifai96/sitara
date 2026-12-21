@@ -33,6 +33,7 @@ var IKON_HP = {
   usaha:      { label: 'Unit usaha', ikon: 'usaha', w: 'a' },
   tindakan:   { label: 'Perlu tindakan', ikon: 'tindakan', w: 'r', badge: 'tindakan' },
   pengguna:   { label: 'Pengguna', ikon: 'pengguna', w: 'b' },
+  akunwali:   { label: 'Akun wali', ikon: 'akunwali', w: 'g' },
   pengaturan: { label: 'Pengaturan', ikon: 'pengaturan', w: 'p' },
   log:        { label: 'Log aktivitas', ikon: 'log', w: 't' },
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
@@ -41,7 +42,7 @@ var GRUP_HP = {
   STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
   PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
   ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas'] },
-          { judul: 'Santri & usaha', isi: ['santri', 'usaha'] }, { judul: 'Sistem', isi: ['pengguna', 'pengaturan', 'log'] }],
+          { judul: 'Santri & usaha', isi: ['santri', 'usaha'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'pengaturan', 'log'] }],
   KABAG: [{ judul: 'Keuangan', isi: ['kas', 'bukukas', 'tindakan', 'pembayaran', 'tagihan', 'uangsaku'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'log'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'usaha', 'pengguna', 'pengaturan', 'log'] }]
 };

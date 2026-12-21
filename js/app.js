@@ -11,6 +11,7 @@ var MENU_DEF = [
   { id: 'bukukas', label: 'Buku Kas', ikon: 'bukukas', grup: 'Keuangan' },
   { id: 'usaha', label: 'Unit Usaha', ikon: 'usaha', grup: 'Usaha' },
   { id: 'pengguna', label: 'Pengguna & Peran', ikon: 'pengguna', grup: 'Sistem' },
+  { id: 'akunwali', label: 'Akun Wali', ikon: 'akunwali', grup: 'Sistem' },
   { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Sistem' },
   { id: 'log', label: 'Log Aktivitas', ikon: 'log', grup: 'Sistem' }
 ];
@@ -80,6 +81,7 @@ var App = {
         '<h2>Akses Darurat</h2><p class="sub">Hanya untuk keadaan darurat. Setiap percobaan tercatat.</p><form id="fDar" class="grid"><div class="f"><label>Nama pengguna</label><input class="in" name="username" autocomplete="off" required></div><div class="f"><label>Kata sandi</label><input class="in" name="sandi" type="password" autocomplete="off" required></div><button class="btn penuh">Masuk</button></form>'
         : '<h2>Masuk Pengurus</h2><p class="sub">Gunakan akun Google resmi yang terdaftar di lingkungan Pondok Pesantren An-Nur.</p><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
           '<div class="atau">atau</div><div class="pintasan-login">' +
+          '<a href="wali.html"><span class="ik-l hijau">' + ikon('akunwali') + '</span><span><b>Portal Wali Santri</b><small>Tagihan, uang saku, surat bebas</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
           '<a href="kasir.html"><span class="ik-l emas">' + ikon('usaha') + '</span><span><b>Layar kasir</b><small>Kantin, koperasi, laundry</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
           '<a href="verifikasi.html"><span class="ik-l biru">' + ikon('qr') + '</span><span><b>Cek keaslian kuitansi</b><small>Pindai QR di kuitansi atau struk</small></span>' + ikon('kanan', 'k panah-hp') + '</a></div>' +
           '<button type="button" class="btn hantu penuh pasang-app" id="pasangApp" hidden>' + ikon('unduh', 'k') + ' Pasang aplikasi di HP ini</button>') +

@@ -2,7 +2,7 @@
    Langkah: 1 Santri (cari / RFID / QR / baru dilayani) → 2 Keranjang → 3 Terima uang → selesai (cetak / WA wali). */
 var Loket = {
   L: null,
-  baru: function () { this.L = { langkah: 1, anak: [], tg: {}, pilih: {}, topup: {}, q: '', id: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), hasil: null }; return this.L; },
+  baru: function () { this.L = { langkah: 1, anak: [], tg: {}, pilih: {}, topup: {}, tabung: {}, q: '', id: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), hasil: null }; return this.L; },
   /** Buka Loket (dari halaman lain), opsional langsung dengan santri tertentu. */
   buka: function (idOrang, saku) {
     this.baru(); if (idOrang) this.L.awal = [idOrang]; this.L.fokusSaku = !!saku;
@@ -143,7 +143,7 @@ Router.daftar('loket', {
       });
       function pilihSantri(id) { pilihAnak([id]); }
       function pilihAnak(ids) {
-        L.anak = ids; L.pilih = {}; L.topup = {}; L.tg = {};
+        L.anak = ids; L.pilih = {}; L.topup = {}; L.tabung = {}; L.tg = {};
         isi.innerHTML = UI.sk(220);
         muatTagihan(ids).then(function () { langkah(2); }).catch(function (er) { UI.galat(er); langkah(1); });
       }
@@ -163,6 +163,7 @@ Router.daftar('loket', {
         var t = 0, n = 0;
         Object.keys(L.pilih).forEach(function (k) { if (L.pilih[k] > 0) { t += L.pilih[k]; n++; } });
         Object.keys(L.topup).forEach(function (k) { if (L.topup[k] > 0) { t += L.topup[k]; n++; } });
+        Object.keys(L.tabung || {}).forEach(function (k) { if (L.tabung[k] > 0) { t += L.tabung[k]; n++; } });
         return { total: t, n: n };
       }
       function gambar2() {
@@ -177,11 +178,7 @@ Router.daftar('loket', {
                 return '<label class="item-hp lk-tg"><input type="checkbox" class="cek-hp" data-tg="' + esc(x.id) + '"' + (on ? ' checked' : '') + '><div class="lk-tg-teks"><b>' + esc(x.jenis) + '</b><small>' + esc(x.periode ? periodeTeks(x.periode) : tgl(x.jatuh_tempo)) + ' · sisa ' + rp(sisa) + '</small></div>' +
                   '<div class="rp-in lk-nom"><input class="in" inputmode="numeric" data-nom="' + esc(x.id) + '" data-sisa="' + sisa + '" value="' + (on ? L.pilih[x.id] : sisa).toLocaleString('id-ID') + '"></div></label>';
               }).join('') + '</div>' : '<div class="alert ok" style="margin:0 14px 12px">' + ikon('centang') + '<div>Semua tagihan sudah lunas.</div></div>') +
-              '<div class="lk-topup" data-saldo="' + s.saldo + '"><div class="lk-topup-judul">' + ikon('uangsaku', 'k') + ' Titip uang saku <span class="pil info">tidak wajib</span></div>' +
-              '<p class="lk-topup-ket">Uang jajan yang <b>dititipkan wali</b> untuk ' + esc(s.nama.split(' ')[0]) + '. Masuk ke <b>saldo uang saku</b> (dipakai belanja di kantin/koperasi), <b>bukan</b> untuk membayar tagihan.</p>' +
-              '<div class="chip-hp lk-tu-pilih">' + [0, 20000, 50000, 100000].map(function (v) { return '<button type="button" data-tu="' + v + '" class="' + ((L.topup[id] || 0) === v ? 'aktif' : '') + '">' + (v ? '+ ' + rp(v) : 'Tidak titip') + '</button>'; }).join('') +
-              '</div><div class="rp-in"><input class="in" inputmode="numeric" data-tuin="' + esc(id) + '" placeholder="Nominal lain" value="' + (L.topup[id] ? L.topup[id].toLocaleString('id-ID') : '') + '"></div>' +
-              '<div class="lk-saldo" data-saldo-info></div></div></section>';
+              blokDana('topup', id, s) + blokDana('tabung', id, s) + '</section>';
           }).join('') +
           '<div class="lk-kaki"><div class="total-hp" id="lkTotal"></div><div class="lk-kaki-tombol"><button type="button" class="btn dua" data-ke="1">' + ikon('kiri', 'k') + ' Ganti santri</button><button type="button" class="btn" id="lkLanjut">Terima uang ' + ikon('kanan', 'k') + '</button></div></div>';
         $$('[data-nom],[data-tuin]', isi).forEach(function (i) { UI.rpInput(i); });
@@ -189,12 +186,22 @@ Router.daftar('loket', {
         if (L.fokusSaku) { L.fokusSaku = false; var bt = $('.lk-topup', isi); if (bt) { bt.scrollIntoView({ block: 'center' }); bt.classList.add('sorot'); } }
         segarTotal();
       }
-      /** Sorot pilihan titip saku dan tampilkan saldo sesudahnya, agar jelas uang ini masuk saldo jajan. */
+      /** Blok titip uang saku (biru) & setor tabungan (ungu): dipisah jelas dari tagihan. */
+      function blokDana(k, id, s) {
+        L.tabung = L.tabung || {};
+        var saku = k === 'topup', pil = saku ? [0, 20000, 50000, 100000] : [0, 50000, 100000, 200000], v = L[k][id] || 0, nd = s.nama.split(' ')[0];
+        return '<div class="lk-topup ' + (saku ? '' : 'tabung') + '" data-k="' + k + '" data-saldo="' + (saku ? s.saldo : s.tabungan || 0) + '"><div class="lk-topup-judul">' + ikon(saku ? 'uangsaku' : 'tabungan', 'k') + (saku ? ' Titip uang saku' : ' Setor tabungan') + ' <span class="pil ' + (saku ? 'info' : 'ungu') + '">tidak wajib</span></div>' +
+          '<p class="lk-topup-ket">' + (saku ? 'Uang jajan yang <b>dititipkan wali</b> untuk ' + esc(nd) + '. Masuk ke <b>saldo uang saku</b> (dipakai belanja di kantin/koperasi), <b>bukan</b> untuk membayar tagihan.'
+            : 'Simpanan ' + esc(nd) + ' yang <b>tidak bisa dipakai jajan</b>. Hanya bisa diambil lewat Kabag Keuangan.') + '</p>' +
+          '<div class="chip-hp lk-tu-pilih">' + pil.map(function (x) { return '<button type="button" data-tu="' + x + '" class="' + (v === x ? 'aktif' : '') + '">' + (x ? '+ ' + rp(x) : saku ? 'Tidak titip' : 'Tidak setor') + '</button>'; }).join('') +
+          '</div><div class="rp-in"><input class="in" inputmode="numeric" data-tuin="' + esc(id) + '" placeholder="Nominal lain" value="' + (v ? v.toLocaleString('id-ID') : '') + '"></div><div class="lk-saldo" data-saldo-info></div></div>';
+      }
+      /** Sorot pilihan dan tampilkan saldo sesudahnya, agar jelas uang ini masuk ke mana. */
       function tandaiSaku(blok, id) {
-        var v = L.topup[id] || 0, saldo = Number(blok.dataset.saldo) || 0;
+        var k = blok.dataset.k, v = L[k][id] || 0, saldo = Number(blok.dataset.saldo) || 0, nm = k === 'topup' ? 'Saldo uang saku' : 'Saldo tabungan';
         blok.classList.toggle('isi', v > 0);
         $$('[data-tu]', blok).forEach(function (x) { x.classList.toggle('aktif', Number(x.dataset.tu) === v); });
-        $('[data-saldo-info]', blok).innerHTML = v > 0 ? 'Saldo uang saku: ' + rp(saldo) + ' → <b>' + rp(saldo + v) + '</b>' : 'Saldo uang saku sekarang: ' + rp(saldo);
+        $('[data-saldo-info]', blok).innerHTML = v > 0 ? nm + ': ' + rp(saldo) + ' → <b>' + rp(saldo + v) + '</b>' : nm + ' sekarang: ' + rp(saldo);
       }
       function segarTotal() {
         var t = totalKeranjang(), el = $('#lkTotal', isi); if (!el) return;
@@ -211,17 +218,17 @@ Router.daftar('loket', {
         var n = e.target.closest('[data-nom]');
         if (n) { var v = angka(n.value), sisa = Number(n.dataset.sisa); if (v > sisa) { v = sisa; n.value = sisa.toLocaleString('id-ID'); UI.toast('Maksimal sisa tagihan ' + rp(sisa) + '.', 'tunggu'); } L.pilih[n.dataset.nom] = v; $('[data-tg="' + n.dataset.nom + '"]', isi).checked = v > 0; segarTotal(); return; }
         var u = e.target.closest('[data-tuin]');
-        if (u) { L.topup[u.dataset.tuin] = angka(u.value); tandaiSaku(u.closest('.lk-topup'), u.dataset.tuin); segarTotal(); }
+        if (u) { var bl = u.closest('.lk-topup'); L[bl.dataset.k][u.dataset.tuin] = angka(u.value); tandaiSaku(bl, u.dataset.tuin); segarTotal(); }
       });
       isi.addEventListener('click', function (e) {
         var b;
         if ((b = e.target.closest('[data-tu]'))) {
-          var id = b.closest('[data-anak]').dataset.anak, v = Number(b.dataset.tu);
-          L.topup[id] = v; $('[data-tuin="' + id + '"]', isi).value = v ? v.toLocaleString('id-ID') : '';
-          tandaiSaku(b.closest('.lk-topup'), id); segarTotal(); return;
+          var id = b.closest('[data-anak]').dataset.anak, v = Number(b.dataset.tu), blk = b.closest('.lk-topup');
+          L[blk.dataset.k][id] = v; $('[data-tuin]', blk).value = v ? v.toLocaleString('id-ID') : '';
+          tandaiSaku(blk, id); segarTotal(); return;
         }
         if ((b = e.target.closest('[data-tambah]'))) { var ids = L.anak.concat([b.dataset.tambah]); isi.innerHTML = UI.sk(220); L.anak = ids; muatTagihan([b.dataset.tambah]).then(gambar2).catch(UI.galat); return; }
-        if ((b = e.target.closest('[data-buang]'))) { var x = b.dataset.buang; L.anak = L.anak.filter(function (i) { return i !== x; }); (L.tg[x] || []).forEach(function (t) { delete L.pilih[t.id]; }); delete L.topup[x]; gambar2(); return; }
+        if ((b = e.target.closest('[data-buang]'))) { var x = b.dataset.buang; L.anak = L.anak.filter(function (i) { return i !== x; }); (L.tg[x] || []).forEach(function (t) { delete L.pilih[t.id]; }); delete L.topup[x]; if (L.tabung) delete L.tabung[x]; gambar2(); return; }
         if ((b = e.target.closest('[data-ke]'))) { langkah(Number(b.dataset.ke)); return; }
         if (e.target.closest('#lkLanjut')) { if (totalKeranjang().n) langkah(3); return; }
       });
@@ -234,16 +241,18 @@ Router.daftar('loket', {
           var s = S[id], awal = L.anak.length > 1 ? s.nama.split(' ')[0] + ' · ' : '';
           (L.tg[id] || []).forEach(function (t) { if (L.pilih[t.id] > 0) r.push({ teks: awal + t.jenis + (t.periode ? ' ' + periodeTeks(t.periode) : ''), n: L.pilih[t.id] }); });
           if (L.topup[id] > 0) r.push({ saku: true, teks: s.nama.split(' ')[0] + ': saldo ' + rp(s.saldo) + ' → ' + rp(s.saldo + L.topup[id]), n: L.topup[id] });
+          if (L.tabung && L.tabung[id] > 0) r.push({ tab: true, teks: s.nama.split(' ')[0] + ': tabungan ' + rp(s.tabungan || 0) + ' → ' + rp((s.tabungan || 0) + L.tabung[id]), n: L.tabung[id] });
         });
         return r;
       }
       function gambar3() {
         var tot = totalKeranjang().total, w = waliDari(L.anak[0]), bisaWa = !!(w && Loket.noWa(w.no_wa));
         var cetak = localStorage.getItem('sitara_loket_cetak') !== '0', kirimWa = bisaWa && localStorage.getItem('sitara_loket_wa') !== '0';
-        var rc = rincian(), baris = function (r) { return '<div><span>' + esc(r.teks) + '</span><b>' + rp(r.n) + '</b></div>'; }, tg = rc.filter(function (r) { return !r.saku; }), sk = rc.filter(function (r) { return r.saku; });
+        var rc = rincian(), baris = function (r) { return '<div><span>' + esc(r.teks) + '</span><b>' + rp(r.n) + '</b></div>'; }, tg = rc.filter(function (r) { return !r.saku && !r.tab; }), sk = rc.filter(function (r) { return r.saku; }), tb = rc.filter(function (r) { return r.tab; });
         isi.innerHTML = '<div class="kartu p lk-terima"><div class="lk-rincian">' +
           (tg.length ? '<h4>' + ikon('tagihan', 'k') + ' Pembayaran tagihan</h4>' + tg.map(baris).join('') : '') +
-          (sk.length ? '<h4 class="saku">' + ikon('uangsaku', 'k') + ' Titip uang saku (masuk saldo jajan)</h4>' + sk.map(baris).join('') : '') + '</div>' +
+          (sk.length ? '<h4 class="saku">' + ikon('uangsaku', 'k') + ' Titip uang saku (masuk saldo jajan)</h4>' + sk.map(baris).join('') : '') +
+          (tb.length ? '<h4 class="tabung">' + ikon('tabungan', 'k') + ' Setor tabungan (tidak untuk jajan)</h4>' + tb.map(baris).join('') : '') + '</div>' +
           '<div class="lk-total"><small>Total dibayar</small><b>' + rp(tot) + '</b></div>' +
           '<div class="lk-cepat"><button type="button" class="btn dua" data-uang="' + tot + '">Uang pas</button>' + Loket.uangCepat(tot).map(function (v) { return '<button type="button" class="btn dua" data-uang="' + v + '">' + rp(v) + '</button>'; }).join('') + '</div>' +
           '<div class="f"><label for="lkTerima">Uang diterima</label><div class="rp-in"><input class="in besar" id="lkTerima" inputmode="numeric" value="' + (L.diterima ? L.diterima.toLocaleString('id-ID') : '') + '" placeholder="' + tot.toLocaleString('id-ID') + '"></div></div>' +
@@ -265,8 +274,9 @@ Router.daftar('loket', {
           var btn = this, items = [], topup = [];
           Object.keys(L.pilih).forEach(function (k) { if (L.pilih[k] > 0) items.push({ id_tagihan: k, nominal: L.pilih[k] }); });
           Object.keys(L.topup).forEach(function (k) { if (L.topup[k] > 0 && L.anak.indexOf(k) > -1) topup.push({ id_orang: k, nominal: L.topup[k] }); });
+          var tabungan = []; Object.keys(L.tabung || {}).forEach(function (k) { if (L.tabung[k] > 0 && L.anak.indexOf(k) > -1) tabungan.push({ id_orang: k, nominal: L.tabung[k] }); });
           var waBuka = $('#lkWa', isi).checked, cetakOtomatis = $('#lkCetak', isi).checked, wadahWa = waBuka ? window.open('', '_blank') : null;   // dibuka di dalam klik agar tidak diblokir
-          UI.tombolSibuk(btn, T('loket.bayar', { id: L.id, items: items, topup: topup, diterima: angka(inp.value) || tot }).then(function (r) {
+          UI.tombolSibuk(btn, T('loket.bayar', { id: L.id, items: items, topup: topup, tabungan: tabungan, diterima: angka(inp.value) || tot }).then(function (r) {
             L.hasil = r; Loket.catatRiwayat(L.anak, r.kuitansi.total);
             var link = Loket.linkWa(r.kuitansi, r.wali || w);
             if (wadahWa) { if (link) wadahWa.location.href = link; else wadahWa.close(); }

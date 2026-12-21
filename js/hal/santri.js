@@ -81,12 +81,19 @@ function detailSantri(ctx, id) {
       '<div class="grid"><div class="f"><label>Kategori potongan</label><select class="in" id="lPot"' + (d.boleh.ubahLokal ? '' : ' disabled') + '>' + UI.pilihan([{ v: 'yatim', l: 'Yatim' }, { v: 'dhuafa', l: 'Dhuafa' }, { v: 'beasiswa', l: 'Beasiswa' }], s.kategori_potongan, 'Tidak ada') + '</select></div>' +
       '<div class="f"><label>Batas jajan harian (admin)</label><div class="rp-in"><input class="in" id="lBatas" inputmode="numeric" value="' + (s.batas_jajan_harian ? Number(s.batas_jajan_harian).toLocaleString('id-ID') : '') + '"' + (d.boleh.ubahLokal ? '' : ' disabled') + ' placeholder="Bawaan"></div><span class="bantu">Batas dari wali (bila ada) lebih diutamakan.</span></div>' +
       (d.boleh.ubahLokal ? '<button class="btn" id="lSimpan">' + ikon('simpan', 'k') + ' Simpan</button>' : '') +
-      (d.boleh.resetPin ? '<button class="btn dua" id="lPin">' + ikon('segar', 'k') + ' Reset PIN Santri</button>' : '') + '</div></div></div>';
+      (d.boleh.resetPin ? '<button class="btn dua" id="lPin">' + ikon('segar', 'k') + ' Reset PIN Santri</button>' : '') + '</div>' +
+      '<div class="sd-lain"><div><small>Tabungan</small><b>' + rp(d.tabungan || 0) + '</b></div><div><small>Akun portal wali</small><b>' + esc({ belum: 'Belum dibuat', sementara: 'Belum masuk', aktif: 'Aktif', kedaluwarsa: 'Sandi kedaluwarsa', terkunci: 'Terkunci', nonaktif: 'Nonaktif' }[d.akun_wali] || '—') + '</b></div>' +
+        '<div class="sd-disp"><small>Surat bebas administrasi</small>' + (d.dispensasi ? '<b>Dispensasi s.d. ' + tgl(d.dispensasi.sampai) + '</b><span>' + esc(d.dispensasi.keterangan) + '</span>' : d.tunggakan ? '<b>Belum bisa terbit</b><span>Tunggakan ' + rp(d.tunggakan) + '</span>' : '<b>Bisa diterbitkan wali</b>') +
+        (d.boleh.dispensasi ? (d.dispensasi ? '<button class="btn hantu kecil" id="dsCabut">Cabut dispensasi</button>' : d.tunggakan ? '<button class="btn dua kecil" id="dsBeri">' + ikon('centang', 'k') + ' Beri dispensasi</button>' : '') : '') + '</div></div></div></div>';
     UI.rpInput($('#lBatas', ctx.el));
     ctx.el.addEventListener('click', function (e) {
       var t = e.target.closest('[data-tab]'); if (t) { ctx.st.tab = t.dataset.tab; Router.tampilkan({ diam: true }); return; }
       if (e.target.closest('[data-bayar]')) Loket.buka(s.id);
       if (e.target.closest('[data-topup]')) Loket.buka(s.id, true);
+      if (e.target.closest('#dsCabut')) return UI.konfirmasi('Cabut dispensasi', 'Wali tidak bisa menerbitkan surat bebas sampai tagihan lunas.', 'Cabut', true).then(function (y) { if (y) T('dispensasi.cabut', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
+      if (e.target.closest('#dsBeri')) return UI.modal({ judul: 'Dispensasi surat bebas', sub: s.nama, ok: 'Beri dispensasi',
+        isi: '<p class="bantu">Wali boleh menerbitkan surat bebas administrasi walau masih ada tunggakan ' + rp(d.tunggakan) + '.</p><div class="f"><label>Alasan <span class="wajib">*</span></label><input class="in" name="keterangan" placeholder="mis. Diangsur sampai Februari"></div><div class="f"><label>Berlaku (hari)</label><input class="in" name="hari" inputmode="numeric" value="30"></div>',
+        saatOk: function (el) { var f = UI.form(el); if (!String(f.keterangan).trim()) { UI.toast('Isi alasan dispensasi.', 'tunggu'); return false; } return T('dispensasi.simpan', { id_orang: s.id, keterangan: f.keterangan, hari: angka(f.hari) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
       if (e.target.closest('[data-kartu]')) daftarKartu(s);
       if (e.target.closest('[data-nonaktif]')) UI.konfirmasi('Kartu hilang', 'Nonaktifkan kartu ' + esc(s.kartu) + ' milik ' + esc(s.nama) + '? Kartu langsung ditolak di kasir dan pos.', 'Nonaktifkan', true).then(function (y) { if (y) T('kartu.nonaktif', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
     });
