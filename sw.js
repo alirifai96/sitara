@@ -1,8 +1,8 @@
 /* SITARA — service worker: aset statis saja. API Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'sitara-1.0.14';
-var ASET = ['./', './index.html', './kasir.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './css/style.css?v=1.0.14',
-  './js/config.js?v=1.0.14', './js/ikon.js?v=1.0.14', './js/core.js?v=1.0.14', './js/struk.js?v=1.0.14', './js/app.js?v=1.0.14', './js/kasir.js?v=1.0.14',
-  './js/hal/dashboard.js?v=1.0.14', './js/hal/bersama.js?v=1.0.14', './js/hal/loket.js?v=1.0.14', './js/pindai.js?v=1.0.14', './js/hal/santri.js?v=1.0.14', './js/hal/tagihan.js?v=1.0.14', './js/hal/keuangan.js?v=1.0.14', './js/hal/admin.js?v=1.0.14',
+var VERSI = 'sitara-1.0.15';
+var ASET = ['./', './index.html', './kasir.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './css/style.css?v=1.0.15',
+  './js/config.js?v=1.0.15', './js/ikon.js?v=1.0.15', './js/core.js?v=1.0.15', './js/struk.js?v=1.0.15', './js/app.js?v=1.0.15', './js/kasir.js?v=1.0.15',
+  './js/hal/dashboard.js?v=1.0.15', './js/hal/bersama.js?v=1.0.15', './js/hal/loket.js?v=1.0.15', './js/pindai.js?v=1.0.15', './js/hal/santri.js?v=1.0.15', './js/hal/tagihan.js?v=1.0.15', './js/hal/keuangan.js?v=1.0.15', './js/hal/admin.js?v=1.0.15',
   './img/icon-192.png', './img/icon-512.png', './img/logo-ikon.png', './img/logo-putih.png', './img/favicon.png', './font/inter.woff2'];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });
