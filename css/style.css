@@ -473,3 +473,4 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
   .jdl-k { display: none; } .kat-grid { margin-bottom: 8px; } .kat-grid button { height: 40px; }
   .kasir-isi { gap: 8px; padding-top: 8px; }
 }
+.ket-kamera { color: var(--teks-2); font-size: 12.5px; text-align: center; display: block; }

@@ -88,12 +88,17 @@ var Kasir = {
     $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });
     $('#kRiwayat').addEventListener('click', function () { Kasir.riwayat(); });
     $$('[data-cara]').forEach(function (b) { b.addEventListener('click', function () { Kasir.gantiCara(b.dataset.cara); }); });
+    try { if (localStorage.getItem('sitara_kasir_cara') === 'qr') this.st.cara = 'qr'; } catch (e) { }
+    $$('[data-cara]').forEach(function (b) { b.classList.toggle('aktif', b.dataset.cara === Kasir.st.cara); });
     this.gambarId(); this.gambarSantri(); this.gambarBayar(); this.langkah(1);
     var self = this;
     Simpan.ambil('salinan').then(function (s) { if (s) self.pasangSalinan(s); }).catch(function () { }).then(function () { return Simpan.antreSemua(); }).then(function (a) { self.antre = a || []; self.status(); self.segarkan(); self.sinkron(); });
     setInterval(function () { self.segarkan(); }, 5 * 60000);
     setInterval(function () { self.sinkron(); }, 30000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { self.sinkron(); self.fokus(); } });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { self.hentikanKamera(); return; }             // kamera dimatikan saat aplikasi ditinggal
+      self.sinkron(); self.fokus(); self.kameraOtomatis();
+    });
   },
   segarkan: function () {
     var self = this;
@@ -124,11 +129,12 @@ var Kasir = {
     var app = $('.kasir-app'); if (!app) return;
     app.dataset.langkah = n;
     $$('#kLangkah li').forEach(function (li) { var l = Number(li.dataset.l); li.className = l < n ? 'selesai' : l === n ? 'kini' : ''; li.setAttribute('aria-current', l === n ? 'step' : 'false'); });
-    if (n === 1) this.fokus();
+    if (n === 1) { this.fokus(); this.kameraOtomatis(); }
   },
   /* ---------- Identifikasi ---------- */
   gantiCara: function (c) {
-    this.st.cara = c; this.hentikanKamera();
+    this.st.cara = c; this.hentikanKamera(); this.kameraDitolak = false;
+    try { localStorage.setItem('sitara_kasir_cara', c); } catch (e) { }     // perangkat ini ingat cara pindai terakhir
     $$('[data-cara]').forEach(function (b) { b.classList.toggle('aktif', b.dataset.cara === c); });
     this.gambarId();
   },
@@ -141,11 +147,12 @@ var Kasir = {
       this.fokus();
     } else {
       el.innerHTML = '<div class="pindai-area" style="flex-direction:column;align-items:stretch"><video class="video-qr" id="kVid" playsinline muted hidden></video><div style="display:flex;gap:8px"><input class="in" id="kNisn" placeholder="Ketik NISN bila kamera tidak bisa" inputmode="numeric" autocomplete="off"><button class="btn" id="kCariNisn">Cari</button></div>' +
-        '<button class="btn dua" id="kKamera">' + ikon('kamera', 'k') + ' Buka kamera</button></div>';
+        '<button class="btn dua" id="kKamera">' + ikon('kamera', 'k') + ' Buka kamera</button><small class="ket-kamera">Arahkan QR NISN pada kartu santri ke kamera.</small></div>';
       var n = $('#kNisn', el), cari = function () { if (n.value.trim()) { self.kenali({ nisn: n.value.trim() }); n.value = ''; } };
       n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); cari(); } });
       $('#kCariNisn', el).addEventListener('click', cari);
-      $('#kKamera', el).addEventListener('click', function () { self.kamera(); });
+      $('#kKamera', el).addEventListener('click', function () { self.kameraDitolak = false; self.kamera(); });
+      this.kameraOtomatis();
     }
   },
   fokus: function () { var i = $('#kUid'); if (i && !document.querySelector('.latar')) i.focus({ preventScroll: true }); },
@@ -156,13 +163,49 @@ var Kasir = {
     this.st.santri = x; this.st.id = it; this.st.kat = this.st.kat && x.kb.indexOf(this.st.kat) === -1 ? this.st.kat : '';
     this.hentikanKamera(); this.gambarSantri(); this.gambarBayar(); this.langkah(2);
   },
+  /** Buka kamera sendiri bila tab QR NISN aktif di langkah 1 (tanpa perlu menekan tombol). */
+  kameraOtomatis: function () {
+    var app = $('.kasir-app');
+    if (this.st.cara !== 'qr' || this.stream || this.kameraMulai || this.kameraDitolak || document.hidden || document.querySelector('.latar')) return;
+    if (app && app.dataset.langkah && app.dataset.langkah !== '1' && window.innerWidth <= 760) return;
+    if (!$('#kVid')) return;
+    this.kamera();
+  },
+  /** Pendeteksi QR: BarcodeDetector bawaan (Chrome Android) bila mendukung qr_code, selain itu jsQR (iPhone, desktop). Dimuat sekali. */
+  detektor: function () {
+    if (this._det) return this._det;
+    var pakaiJsQr = function () {
+      return muatSkrip('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js').then(function () {
+        return function (v, k, c) {
+          if (!v.videoWidth) return Promise.resolve('');
+          var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+          k.width = w; k.height = h; c.drawImage(v, 0, 0, w, h);
+          var r = window.jsQR(c.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); return Promise.resolve(r && r.data);
+        };
+      });
+    };
+    this._det = ('BarcodeDetector' in window && BarcodeDetector.getSupportedFormats ? BarcodeDetector.getSupportedFormats() : Promise.resolve([])).then(function (f) {
+      if (f.indexOf('qr_code') > -1) { var bd = new BarcodeDetector({ formats: ['qr_code'] }); return function (v) { return bd.detect(v).then(function (r) { return r[0] && r[0].rawValue; }); }; }
+      return pakaiJsQr();
+    }, pakaiJsQr);
+    var self = this; this._det.catch(function () { self._det = null; });
+    return this._det;
+  },
+  /** Buka kamera belakang langsung, lalu pindai QR NISN begitu pendeteksi siap. */
   kamera: function () {
-    var self = this, vid = $('#kVid');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return UI.toast('Kamera tidak tersedia. Ketik NISN.', 'tunggu');
-    var mulaiDeteksi = function (deteksi) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
-        self.stream = s; vid.srcObject = s; vid.hidden = false; vid.play();
-        var kanvas = document.createElement('canvas'), ctx2 = kanvas.getContext('2d', { willReadFrequently: true });
+    var self = this;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return UI.toast('Kamera tidak tersedia di perangkat ini. Ketik NISN.', 'tunggu');
+    if (this.stream || this.kameraMulai) return;
+    this.kameraMulai = true;
+    var det = this.detektor();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (s) {
+      self.kameraMulai = false;
+      var vid = $('#kVid');
+      if (self.st.cara !== 'qr' || !vid) { s.getTracks().forEach(function (t) { t.stop(); }); return; }     // tab sudah diganti
+      var tb = $('#kKamera'); if (tb) tb.hidden = true;
+      self.stream = s; vid.srcObject = s; vid.hidden = false; vid.setAttribute('playsinline', ''); vid.play().catch(function () { });
+      var kanvas = document.createElement('canvas'), ctx2 = kanvas.getContext('2d', { willReadFrequently: true });
+      det.then(function (deteksi) {
         var loop = function () {
           if (!self.stream) return;
           deteksi(vid, kanvas, ctx2).then(function (teks) {
@@ -171,22 +214,14 @@ var Kasir = {
             else setTimeout(loop, 180);
           }, function () { setTimeout(loop, 300); });
         };
-        vid.onloadeddata = loop;
-      }).catch(function () { UI.toast('Izin kamera ditolak. Ketik NISN.', 'gagal'); });
-    };
-    if ('BarcodeDetector' in window) {
-      var bd = new BarcodeDetector({ formats: ['qr_code'] });
-      return mulaiDeteksi(function (v) { return bd.detect(v).then(function (r) { return r[0] && r[0].rawValue; }); });
-    }
-    muatSkrip('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js').then(function () {
-      mulaiDeteksi(function (v, k, c) {
-        if (!v.videoWidth) return Promise.resolve('');
-        k.width = v.videoWidth; k.height = v.videoHeight; c.drawImage(v, 0, 0);
-        var r = window.jsQR(c.getImageData(0, 0, k.width, k.height).data, k.width, k.height); return Promise.resolve(r && r.data);
-      });
-    }, function () { UI.toast('Pemindai QR gagal dimuat. Ketik NISN.', 'gagal'); });
+        if (vid.readyState >= 2) loop(); else vid.addEventListener('loadeddata', loop, { once: true });
+      }, function () { UI.toast('Pemindai QR gagal dimuat (periksa internet). Ketik NISN.', 'gagal'); });
+    }).catch(function (e) {
+      self.kameraMulai = false; self.kameraDitolak = true;
+      UI.toast(e && e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser, atau ketik NISN.' : 'Kamera tidak bisa dibuka. Ketik NISN.', 'gagal');
+    });
   },
-  hentikanKamera: function () { if (this.stream) { this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null; } var v = $('#kVid'); if (v) v.hidden = true; },
+  hentikanKamera: function () { if (this.stream) { this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null; } var v = $('#kVid'); if (v) v.hidden = true; var tb = $('#kKamera'); if (tb) tb.hidden = false; },
 
   sisaJajan: function (x) { return x.bt ? Math.max(0, x.bt - x.bl) : null; },
   gambarSantri: function () {
