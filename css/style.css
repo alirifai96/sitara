@@ -478,7 +478,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 }
 .ket-kamera { color: var(--teks-2); font-size: 13px; text-align: center; display: block; }
 
-/* ---------- Loket Staf Keuangan (v1.0.16): 3 langkah, 1 kuitansi ---------- */
+/* ---------- Loket Staf Keuangan (v1.0.17): 3 langkah, 1 kuitansi ---------- */
 .loket { max-width: 760px; margin: 0 auto; padding-bottom: 96px; }
 .langkah-loket { display: flex; list-style: none; margin: 0 0 14px; padding: 10px 14px; gap: 6px; background: #fff; border: 1px solid var(--garis); border-radius: 14px; counter-reset: l; }
 .langkah-loket li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--teks-2); counter-increment: l; min-width: 0; white-space: nowrap; }
@@ -544,7 +544,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
   .lk-cepat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) { .g-8-4 > .kas-tutup { order: -1; } }
-/* Titip uang saku dibedakan jelas dari tagihan (v1.0.16) */
+/* Titip uang saku dibedakan jelas dari tagihan (v1.0.17) */
 .lk-topup { margin: 0 14px 14px; padding: 12px 14px 14px; background: #EFF6FF; border: 1.5px dashed #93C5FD; border-radius: 12px; }
 .lk-topup.isi { border-style: solid; border-color: #2563EB; background: #DBEAFE; }
 .lk-topup.sorot { box-shadow: 0 0 0 4px rgba(37,99,235,.25); }
@@ -558,7 +558,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 .chip-hp.lk-tu-pilih { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding: 0; }
 .chip-hp.lk-tu-pilih button { width: 100%; padding: 0 8px; }
 @media (max-width: 760px) { .chip-hp.lk-tu-pilih { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Logo SITARA (v1.0.16) */
+/* Logo SITARA (v1.0.17) */
 .sisi .merek img.logo { background: none; padding: 0; object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .logo-blok .logo img { width: 80%; height: 80%; object-fit: contain; }
 .hero-login-hp .logo-hp img { width: 78%; height: 78%; object-fit: contain; }
@@ -574,7 +574,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 @keyframes muncul { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 @keyframes geser { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-/* ================= Tipografi (v1.0.16): satu skala, hierarki jelas, angka rata ================= */
+/* ================= Tipografi (v1.0.17): satu skala, hierarki jelas, angka rata ================= */
 body { font-size: var(--fs-base); line-height: 1.5; font-feature-settings: "cv05", "cv08", "calt", "kern"; text-rendering: optimizeLegibility; }
 h1, h2, h3, h4 { font-weight: 700; line-height: 1.25; letter-spacing: -0.011em; color: inherit; text-wrap: balance; }
 h1 { letter-spacing: -0.022em; } h2 { letter-spacing: -0.017em; }
@@ -620,7 +620,7 @@ td, .nil, .in, .total-hp, .lk-total, .lk-kembali, .lk-rincian, .angka-hp, .pch, 
   .navbawah a { font-size: var(--fs-2xs); font-weight: 500; letter-spacing: .01em; } .navbawah a.aktif { font-weight: 700; }
 }
 
-/* ---------- Tarif & Tagihan (v1.0.16): kartu per jenis, kalender ketuk, mobile friendly ---------- */
+/* ---------- Tarif & Tagihan (v1.0.17): kartu per jenis, kalender ketuk, mobile friendly ---------- */
 .tg-ringkas { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--hijau); color: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
 .tg-ringkas small { display: block; opacity: .8; font-size: var(--fs-sm); } .tg-ringkas b { display: block; font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .tg-ringkas span { font-size: var(--fs-sm); opacity: .8; }
 .tg-ringkas .btn.dua { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
@@ -772,3 +772,45 @@ body:has(.wl-app), body:has(.wl-login) { background: #F4F6F4; }
 .sb-ttd { text-align: center; display: grid; gap: 4px; } .sb-ttd b { margin-top: 30px; font-size: 15px; } .sb-ttd small { color: #555; font-size: 11px; }
 @media (max-width: 560px) { .surat-bebas { padding: 18px; font-size: 13px; } .sb-kop img { height: 40px; } .wl-menu .ik-hp { width: 48px; height: 48px; } }
 .wl-isi .seg button { padding: 10px 6px; white-space: nowrap; }
+
+/* ---------- Detail santri (v1.0.17) ---------- */
+.sd-profil { padding: 20px; display: grid; gap: 16px; margin-bottom: 14px; }
+.sd-atas { display: flex; gap: 16px; align-items: center; } .sd-nama { flex: 1; min-width: 0; } .sd-nama h2 { font-size: var(--fs-3xl); line-height: 1.2; }
+.sd-meta { color: var(--teks-2); font-size: var(--fs-sm); margin: 2px 0 8px; font-variant-numeric: tabular-nums; } .sd-nama .chips { gap: 6px; }
+.sd-wali { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: #F7F8F7; border-radius: 12px; } .sd-wali > .ik { color: var(--teks-2); } .sd-wali > div { flex: 1; min-width: 0; } .sd-wali small { display: block; color: var(--teks-2); font-size: var(--fs-xs); }
+.sd-angka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.sd-angka button { text-align: left; border: 1px solid var(--garis); background: #fff; border-radius: 14px; padding: 14px; font: inherit; color: inherit; cursor: pointer; display: grid; gap: 2px; align-content: start; }
+.sd-angka button:hover { border-color: #C9D3CD; } .sd-angka small { color: var(--teks-2); font-size: var(--fs-sm); } .sd-angka b { font-size: var(--fs-2xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .sd-angka span { font-size: var(--fs-xs); color: var(--teks-2); }
+.sd-angka .merah { background: #FEF2F2; border-color: #FECACA; } .sd-angka .merah b { color: #B91C1C; } .sd-angka .hijau b { color: var(--hijau); } .sd-angka .ungu { background: #F5F3FF; border-color: #DDD6FE; } .sd-angka .ungu b { color: #5B21B6; }
+.sd-bar { display: block; height: 6px; border-radius: 9px; background: #EEF1EE; overflow: hidden; margin: 6px 0 2px; } .sd-bar i { display: block; height: 100%; background: var(--hijau); } .sd-bar i.emas { background: #F59E0B; } .sd-bar i.merah { background: #DC2626; }
+.sd-aksi { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.sd-tata { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.sd-tab-kartu { margin: 0; overflow: hidden; }
+.sd-tab { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid var(--garis); overflow-x: auto; scrollbar-width: none; } .sd-tab::-webkit-scrollbar { display: none; }
+.sd-tab button { flex: none; border: 0; background: none; font: inherit; font-weight: 600; color: var(--teks-2); padding: 10px 12px 12px; border-bottom: 2.5px solid transparent; cursor: pointer; white-space: nowrap; }
+.sd-tab button.aktif { color: var(--hijau); border-bottom-color: var(--hijau); } .sd-tab button b { background: #FEE2E2; color: #B91C1C; border-radius: 99px; padding: 0 7px; font-size: var(--fs-xs); margin-left: 4px; }
+.sd-tab-isi { padding: 16px; display: grid; gap: 14px; }
+.sd-alat { display: flex; justify-content: space-between; gap: 10px; } .sd-alat .seg button b { opacity: .7; margin-left: 4px; }
+.sd-unit { border: 1px solid var(--garis); border-radius: 12px; overflow: hidden; }
+.sd-unit-kep { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #F9FAFB; border-bottom: 1px solid var(--garis); } .sd-unit-kep > div:first-child { flex: 1; min-width: 0; } .sd-unit-kep b { font-size: var(--fs-lg); } .sd-unit-kep small { display: block; color: var(--teks-2); font-size: var(--fs-xs); }
+.sd-unit-sisa { text-align: right; } .sd-unit-sisa b { font-variant-numeric: tabular-nums; }
+.sd-unit .t { margin: 0; } .sd-unit .daftar-hp .item-hp { padding-left: 14px; padding-right: 14px; }
+.sd-info { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #F7F8F7; border-radius: 10px; padding: 10px 12px; font-size: var(--fs-sm); } .sd-info span { flex: 1; min-width: 180px; } .sd-info > .ik { color: var(--teks-2); }
+.sd-kartu { display: flex; gap: 14px; align-items: center; } .sd-kartu-ik { width: 64px; height: 64px; border-radius: 18px; background: var(--hijau-muda); color: var(--hijau); display: grid; place-items: center; flex: none; }
+.sd-kartu-isi small { display: block; color: var(--teks-2); font-size: var(--fs-sm); } .sd-kartu-isi b { font-size: var(--fs-2xl); display: block; margin-bottom: 6px; } .sd-kartu-isi .chips { gap: 6px; }
+.sd-tombol { display: flex; gap: 8px; flex-wrap: wrap; }
+.sd-samping { padding: 0; margin: 0; } .sd-admin { display: grid; } .sd-admin section { padding: 16px; display: grid; gap: 10px; } .sd-admin section + section { border-top: 1px solid var(--garis); }
+.sd-admin h3 { font-size: var(--fs-lg); } .sd-ket { color: var(--teks-2); font-size: var(--fs-sm); margin: -4px 0 0; }
+.sd-baris { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); } .sd-baris span { color: var(--teks-2); } .sd-baris b { text-align: right; }
+.sd-admin .btn.kecil { justify-self: start; }
+@media (max-width: 1100px) { .sd-tata { grid-template-columns: minmax(0, 1fr); } .sd-angka { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .sd-profil { padding: 16px; gap: 12px; } .sd-atas { gap: 12px; align-items: flex-start; } .sd-atas .avatar.besar { width: 56px; height: 56px; font-size: 18px; } .sd-nama h2 { font-size: var(--fs-2xl); }
+  .sd-angka { gap: 8px; } .sd-angka button { padding: 12px; } .sd-angka b { font-size: var(--fs-xl); }
+  .sd-aksi .btn { flex: 1; justify-content: center; height: 46px; }
+  .sd-tab-isi { padding: 12px; } .sd-tab button { padding: 10px 10px 12px; }
+  .sd-unit .daftar-hp .item-hp { min-height: 0; }
+  .sd-admin section { padding: 4px 0 12px; } .sd-admin section + section { padding-top: 14px; }
+  .sd-tombol .btn { flex: 1 1 140px; justify-content: center; }
+}
+@media (max-width: 760px) { .sd-tab { padding: 6px 4px 0; gap: 0; } .sd-tab button { flex: 1 1 auto; padding: 10px 4px 12px; font-size: var(--fs-sm); } .sd-tab button b { padding: 0 5px; margin-left: 2px; } }

@@ -1,8 +1,8 @@
 /* SITARA — service worker: aset statis saja. API Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'sitara-1.0.16';
-var ASET = ['./', './index.html', './kasir.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './css/style.css?v=1.0.16',
-  './js/config.js?v=1.0.16', './js/ikon.js?v=1.0.16', './js/core.js?v=1.0.16', './js/struk.js?v=1.0.16', './js/app.js?v=1.0.16', './js/kasir.js?v=1.0.16',
-  './js/hal/dashboard.js?v=1.0.16', './js/hal/bersama.js?v=1.0.16', './js/hal/loket.js?v=1.0.16', './js/pindai.js?v=1.0.16', './js/hal/santri.js?v=1.0.16', './js/hal/tagihan.js?v=1.0.16', './js/hal/keuangan.js?v=1.0.16', './js/hal/admin.js?v=1.0.16', './js/hal/akunwali.js?v=1.0.16', './js/wali.js?v=1.0.16', './wali.html', './manifest-wali.json',
+var VERSI = 'sitara-1.0.17';
+var ASET = ['./', './index.html', './kasir.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './css/style.css?v=1.0.17',
+  './js/config.js?v=1.0.17', './js/ikon.js?v=1.0.17', './js/core.js?v=1.0.17', './js/struk.js?v=1.0.17', './js/app.js?v=1.0.17', './js/kasir.js?v=1.0.17',
+  './js/hal/dashboard.js?v=1.0.17', './js/hal/bersama.js?v=1.0.17', './js/hal/loket.js?v=1.0.17', './js/pindai.js?v=1.0.17', './js/hal/santri.js?v=1.0.17', './js/hal/tagihan.js?v=1.0.17', './js/hal/keuangan.js?v=1.0.17', './js/hal/admin.js?v=1.0.17', './js/hal/akunwali.js?v=1.0.17', './js/wali.js?v=1.0.17', './wali.html', './manifest-wali.json',
   './img/icon-192.png', './img/icon-512.png', './img/logo-ikon.png', './img/logo-putih.png', './img/favicon.png', './font/inter.woff2'];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });

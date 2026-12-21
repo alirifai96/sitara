@@ -46,66 +46,91 @@ function daftarSantri(ctx) {
 function detailSantri(ctx, id) {
   return Q('santri.detail', { id: id }).then(function (d) {
     if (ctx.basi()) return;
-    var s = d.santri, tab = ctx.st.tab || 'tagihan';
-    var grup = {}; d.tagihan.forEach(function (t) { (grup[t.unit] = grup[t.unit] || []).push(t); });
+    var s = d.santri, st = ctx.st, hp = UI.hp();
+    var TAB = hp ? { tagihan: 'Tagihan', uangsaku: 'Saku', belanja: 'Belanja', kartu: 'Kartu', lainnya: 'Lainnya' } : { tagihan: 'Tagihan', uangsaku: 'Uang saku', belanja: 'Belanja', kartu: 'Kartu & PIN' };
+    var tab = TAB[st.tab] ? st.tab : 'tagihan'; st.ftg = st.ftg || 'belum';
+    var belumTg = d.tagihan.filter(function (t) { return t.status !== 'lunas'; });
+    var batas = s.batas_efektif || 0, pr = batas ? Math.min(100, Math.round(d.belanja_hari_ini / batas * 100)) : 0;
+    var akunLbl = { belum: 'Belum dibuat', sementara: 'Belum masuk', aktif: 'Aktif', kedaluwarsa: 'Sandi kedaluwarsa', terkunci: 'Terkunci', nonaktif: 'Nonaktif' }[d.akun_wali] || '—';
+    var daftar = function (rows, kosong) { return rows.length ? '<div class="daftar-hp">' + rows.join('') + '</div>' : kosong; };
     var isiTab = {
       tagihan: function () {
-        if (!d.tagihan.length) return UI.kosong('Belum ada tagihan', '', 'tagihan');
-        return Object.keys(grup).map(function (u) {
-          var g = grup[u], belum = g.reduce(function (a, t) { return a + (t.total - t.terbayar); }, 0);
-          return '<div class="blok-unit"><div class="kep"><b>' + esc(u) + '</b><span style="color:var(--teks-2)">· ' + g.length + ' item tagihan</span><span style="margin-left:auto;color:var(--teks-2)">Subtotal belum lunas: <b style="color:var(--teks);font-size:16px">' + rp(belum) + '</b></span>' +
-            (d.boleh.bayar && belum ? '<button class="btn kecil" data-bayar>' + ikon('pembayaran', 'k') + ' Bayar di loket</button>' : '') + '</div><div class="tabel-bungkus"><table class="t"><thead><tr><th>Komponen</th><th>Periode</th><th class="n">Nominal</th><th class="n">Potongan</th><th class="n">Terbayar</th><th>Status</th></tr></thead><tbody>' +
-            g.map(function (t) { return '<tr><td><b>' + esc(t.jenis) + '</b></td><td>' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + '</td><td class="n">' + rp(t.nominal) + '</td><td class="n">' + (t.potongan ? rp(t.potongan) : '–') + '</td><td class="n">' + rp(t.terbayar) + '</td><td>' + UI.pilStatus(t.status) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
-        }).join('');
+        var list = st.ftg === 'semua' ? d.tagihan : belumTg, grup = {};
+        list.forEach(function (t) { (grup[t.unit] = grup[t.unit] || []).push(t); });
+        return '<div class="sd-alat"><div class="seg"><button type="button" data-ftg="belum" class="' + (st.ftg === 'belum' ? 'aktif' : '') + '">Belum lunas <b>' + belumTg.length + '</b></button><button type="button" data-ftg="semua" class="' + (st.ftg === 'semua' ? 'aktif' : '') + '">Semua <b>' + d.tagihan.length + '</b></button></div></div>' +
+          (!list.length ? UI.kosong(st.ftg === 'belum' ? 'Semua tagihan lunas' : 'Belum ada tagihan', '', 'centang') : Object.keys(grup).map(function (u) {
+            var g = grup[u], sisa = g.reduce(function (a, t) { return a + Math.max(0, t.total - t.terbayar); }, 0);
+            return '<section class="sd-unit"><div class="sd-unit-kep"><div><b>' + esc(u) + '</b><small>' + g.length + ' tagihan</small></div><div class="sd-unit-sisa">' + (sisa ? '<small>Sisa</small><b>' + rp(sisa) + '</b>' : '<span class="pil ok">Lunas</span>') + '</div>' +
+                (d.boleh.bayar && sisa ? '<button class="btn kecil" data-bayar>' + ikon('loket', 'k') + ' Bayar</button>' : '') + '</div>' +
+              (hp ? daftar(g.map(function (t) { var si = Math.max(0, t.total - t.terbayar);
+                  return '<div class="item-hp">' + UI.itemHp({ judul: t.jenis, sub: (t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (t.potongan ? ' · potongan ' + rp(t.potongan) : '') + (t.terbayar && si ? ' · dibayar ' + rp(t.terbayar) : ''), kanan: rp(si || t.total), kananSub: UI.pilStatus(t.status) }) + '</div>'; }), '')
+                : '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Komponen</th><th class="n">Tagihan</th><th class="n">Terbayar</th><th class="n">Sisa</th><th>Status</th></tr></thead><tbody>' +
+                  g.map(function (t) { return '<tr><td><b>' + esc(t.jenis) + '</b><div class="sub">' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (t.potongan ? ' · potongan ' + rp(t.potongan) : '') + '</div></td><td class="n">' + rp(t.total) + '</td><td class="n">' + (t.terbayar ? rp(t.terbayar) : '–') + '</td><td class="n"><b>' + rp(Math.max(0, t.total - t.terbayar)) + '</b></td><td>' + UI.pilStatus(t.status) + '</td></tr>'; }).join('') + '</tbody></table></div>') + '</section>';
+          }).join(''));
       },
       uangsaku: function () {
-        return '<div class="grid g3 mb"><div class="kartu kpi"><div class="lbl">Saldo uang saku</div><div class="nil">' + rp(d.saldo) + '</div></div><div class="kartu kpi"><div class="lbl">Belanja hari ini</div><div class="nil">' + rp(d.belanja_hari_ini) + '</div></div><div class="kartu kpi"><div class="lbl">Batas jajan harian</div><div class="nil">' + (s.batas_efektif ? rp(s.batas_efektif) : 'Tanpa batas') + '</div><div class="ket">' + (s.batas_jajan_wali ? 'Diatur wali' : s.batas_jajan_harian ? 'Diatur admin' : 'Bawaan pondok') + '</div></div></div>' +
-          (d.boleh.bayar ? '<div class="mb"><button class="btn dua" data-topup>' + ikon('uangsaku', 'k') + ' Titip uang saku di loket</button></div>' : '') +
-          (d.mutasi.length ? '<div class="kartu"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th class="n">Masuk</th><th class="n">Keluar</th><th class="n">Saldo</th><th>Ref</th></tr></thead><tbody>' + d.mutasi.map(function (m) { return '<tr><td>' + tgl(m.waktu, true) + '</td><td>' + esc(labelMutasi(m.jenis)) + '</td><td class="n" style="color:#166534">' + (m.masuk ? rp(m.masuk) : '–') + '</td><td class="n" style="color:#DC2626">' + (m.keluar ? rp(m.keluar) : '–') + '</td><td class="n"><b>' + rp(m.saldo) + '</b></td><td><span class="tbl">' + esc(m.ref) + '</span></td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada mutasi', '', 'uangsaku'));
+        return '<div class="sd-info">' + ikon('saring', 'k') + '<span>Batas jajan <b>' + (batas ? rp(batas) + '/hari' : 'tidak dibatasi') + '</b> · ' + (s.batas_jajan_wali ? 'diatur wali' : s.batas_jajan_harian ? 'diatur admin' : 'bawaan pondok') + '</span>' +
+            (d.boleh.bayar ? '<button class="btn dua kecil" data-topup>' + ikon('uangsaku', 'k') + ' Titip di loket</button>' : '') + '</div>' +
+          (hp ? daftar(d.mutasi.map(function (m) { return '<div class="item-hp">' + UI.itemHp({ ikon: m.masuk ? 'naik' : 'uangsaku', ikonWarna: m.masuk ? 'hijau' : '', judul: labelMutasi(m.jenis), sub: tgl(m.waktu, true) + ' · saldo ' + rp(m.saldo) + (m.ref ? ' · ' + m.ref : ''), kanan: m.masuk ? '+' + rp(m.masuk) : '−' + rp(m.keluar), warna: m.masuk ? '#166534' : '#B91C1C' }) + '</div>'; }), UI.kosong('Belum ada mutasi', '', 'uangsaku'))
+            : d.mutasi.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th class="n">Masuk</th><th class="n">Keluar</th><th class="n">Saldo</th><th>Ref</th></tr></thead><tbody>' + d.mutasi.map(function (m) { return '<tr><td>' + tgl(m.waktu, true) + '</td><td>' + esc(labelMutasi(m.jenis)) + '</td><td class="n" style="color:#166534">' + (m.masuk ? rp(m.masuk) : '–') + '</td><td class="n" style="color:#DC2626">' + (m.keluar ? rp(m.keluar) : '–') + '</td><td class="n"><b>' + rp(m.saldo) + '</b></td><td><span class="tbl">' + esc(m.ref) + '</span></td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada mutasi', '', 'uangsaku'));
       },
       belanja: function () {
-        return d.belanja.length ? '<div class="kartu"><table class="t"><thead><tr><th>Waktu</th><th>Unit usaha</th><th>Kategori</th><th>Cara</th><th class="n">Nominal</th><th>Status</th></tr></thead><tbody>' + d.belanja.map(function (b) { return '<tr><td>' + tgl(b.waktu, true) + '</td><td>' + esc(b.usaha) + '</td><td>' + esc(b.kategori) + '</td><td><span class="pil garis">' + esc(String(b.cara).toUpperCase()) + '</span>' + (b.mode === 'offline' ? ' <span class="pil tunggu">offline</span>' : '') + '</td><td class="n">' + rp(b.nominal) + '</td><td>' + UI.pilStatus(b.status) + '</td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada belanja', '', 'usaha');
+        return hp ? daftar(d.belanja.map(function (b) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'usaha', judul: b.usaha, sub: tgl(b.waktu, true) + ' · ' + b.kategori + ' · ' + String(b.cara).toUpperCase() + (b.mode === 'offline' ? ' · offline' : ''), kanan: rp(b.nominal), kananSub: b.status !== 'sah' ? UI.pilStatus(b.status) : '' }) + '</div>'; }), UI.kosong('Belum ada belanja', '', 'usaha'))
+          : d.belanja.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Unit usaha</th><th>Kategori</th><th>Cara</th><th class="n">Nominal</th><th>Status</th></tr></thead><tbody>' + d.belanja.map(function (b) { return '<tr><td>' + tgl(b.waktu, true) + '</td><td>' + esc(b.usaha) + '</td><td>' + esc(b.kategori) + '</td><td><span class="pil garis">' + esc(String(b.cara).toUpperCase()) + '</span>' + (b.mode === 'offline' ? ' <span class="pil tunggu">offline</span>' : '') + '</td><td class="n">' + rp(b.nominal) + '</td><td>' + UI.pilStatus(b.status) + '</td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada belanja', '', 'usaha');
       },
       kartu: function () {
-        return '<div class="kartu p"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center"><div><div style="color:var(--teks-2);font-size:13px">Kartu RFID aktif</div><div style="font-size:20px;font-weight:700" class="angka">' + esc(s.kartu || 'Belum ada') + '</div><div style="margin-top:6px">' + UI.pilStatus(s.status_kartu) + ' ' + (s.punya_pin ? '<span class="pil ok">PIN aktif</span>' : '<span class="pil tunggu">PIN belum diatur</span>') + '</div></div>' +
-          '<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">' + (d.boleh.resetPin ? '<button class="btn dua" data-kartu>' + ikon('rfid', 'k') + ' ' + (s.kartu ? 'Ganti kartu' : 'Daftarkan kartu') + '</button>' + (s.kartu ? '<button class="btn bahaya" data-nonaktif>' + ikon('blokir', 'k') + ' Kartu hilang</button>' : '') : '') + '</div></div>' +
-          '<div class="alert info mt">' + ikon('qr') + '<div>QR NISN untuk transaksi kasir berisi <b class="angka">' + esc(s.nisn || '—') + '</b>. Kasir tetap meminta PIN santri.</div></div></div>';
-      }
+        return '<div class="sd-kartu"><div class="sd-kartu-ik">' + ikon('rfid', 'b') + '</div><div class="sd-kartu-isi"><small>Kartu RFID aktif</small><b class="angka">' + esc(s.kartu || 'Belum ada kartu') + '</b>' +
+            '<div class="chips">' + UI.pilStatus(s.status_kartu) + (s.punya_pin ? '<span class="pil ok">PIN aktif</span>' : '<span class="pil tunggu">PIN belum diatur</span>') + '</div></div></div>' +
+          (d.boleh.resetPin ? '<div class="sd-tombol">' + '<button class="btn dua" data-kartu>' + ikon('rfid', 'k') + ' ' + (s.kartu ? 'Ganti kartu' : 'Daftarkan kartu') + '</button>' + (s.kartu ? '<button class="btn bahaya" data-nonaktif>' + ikon('blokir', 'k') + ' Kartu hilang</button>' : '') + '<button class="btn dua" id="lPin">' + ikon('segar', 'k') + ' Reset PIN</button></div>' : '') +
+          '<div class="alert info">' + ikon('qr') + '<div>QR NISN untuk kasir berisi <b class="angka">' + esc(s.nisn || '—') + '</b>. Kasir tetap meminta PIN santri. Wali juga bisa mengganti PIN dari Portal Wali.</div></div>';
+      },
+      lainnya: function () { return kartuAdmin(); }
     };
-    var labelTab = { tagihan: 'Tagihan', uangsaku: 'Uang Saku', belanja: 'Belanja', kartu: 'Kartu & QR' };
-    ctx.el.innerHTML = '<div class="kartu mb"><div class="profil"><div class="avatar besar">' + esc(inisial(s.nama)) + '</div><div style="flex:1;min-width:240px"><h2>' + esc(s.nama) + ' ' + UI.pilKategori(s.kategori) + (s.madin ? ' <span class="pil abu">Ikut MADIN</span>' : '') + (s.status !== 'aktif' ? ' ' + UI.pilStatus('nonaktif') : '') + '</h2>' +
-      '<div class="meta">NIS ' + esc(s.nis) + ' · NISN ' + esc(s.nisn) + '</div><div class="chips"><span class="pil garis">' + esc(s.unit) + '</span><span class="pil garis">' + esc(s.kelas) + '</span>' + (s.kamar ? '<span class="pil garis">Kamar ' + esc(s.kamar) + '</span>' : '') + '</div></div>' +
-      '<div style="text-align:right"><div style="color:var(--teks-2);font-size:13px">Wali Santri</div><b>' + esc(d.wali ? d.wali.nama : '-') + '</b>' + (d.wali && d.wali.no_wa ? '<div class="mt"><a class="btn dua kecil" target="_blank" rel="noopener" href="https://wa.me/' + esc(d.wali.no_wa) + '">' + ikon('pesan', 'k') + ' Hubungi WhatsApp</a></div>' : '') + '</div></div></div>' +
-      '<div class="grid g-8-4"><div class="kartu"><div class="tab" style="padding:0 16px">' + Object.keys(labelTab).map(function (k) { return '<button data-tab="' + k + '" class="' + (tab === k ? 'aktif' : '') + '">' + labelTab[k] + '</button>'; }).join('') + '</div><div style="padding:18px">' + isiTab[tab]() + '</div></div>' +
-      '<div class="kartu p" style="align-self:start"><h3>Pengaturan Lokal</h3><p style="color:var(--teks-2);font-size:13px;margin:4px 0 14px">Kolom khusus SITARA, tidak ditimpa sinkron Buku Induk.</p>' +
-      '<div class="grid"><div class="f"><label>Kategori potongan</label><select class="in" id="lPot"' + (d.boleh.ubahLokal ? '' : ' disabled') + '>' + UI.pilihan([{ v: 'yatim', l: 'Yatim' }, { v: 'dhuafa', l: 'Dhuafa' }, { v: 'beasiswa', l: 'Beasiswa' }], s.kategori_potongan, 'Tidak ada') + '</select></div>' +
-      '<div class="f"><label>Batas jajan harian (admin)</label><div class="rp-in"><input class="in" id="lBatas" inputmode="numeric" value="' + (s.batas_jajan_harian ? Number(s.batas_jajan_harian).toLocaleString('id-ID') : '') + '"' + (d.boleh.ubahLokal ? '' : ' disabled') + ' placeholder="Bawaan"></div><span class="bantu">Batas dari wali (bila ada) lebih diutamakan.</span></div>' +
-      (d.boleh.ubahLokal ? '<button class="btn" id="lSimpan">' + ikon('simpan', 'k') + ' Simpan</button>' : '') +
-      (d.boleh.resetPin ? '<button class="btn dua" id="lPin">' + ikon('segar', 'k') + ' Reset PIN Santri</button>' : '') + '</div>' +
-      '<div class="sd-lain"><div><small>Tabungan</small><b>' + rp(d.tabungan || 0) + '</b></div><div><small>Akun portal wali</small><b>' + esc({ belum: 'Belum dibuat', sementara: 'Belum masuk', aktif: 'Aktif', kedaluwarsa: 'Sandi kedaluwarsa', terkunci: 'Terkunci', nonaktif: 'Nonaktif' }[d.akun_wali] || '—') + '</b></div>' +
-        '<div class="sd-disp"><small>Surat bebas administrasi</small>' + (d.dispensasi ? '<b>Dispensasi s.d. ' + tgl(d.dispensasi.sampai) + '</b><span>' + esc(d.dispensasi.keterangan) + '</span>' : d.tunggakan ? '<b>Belum bisa terbit</b><span>Tunggakan ' + rp(d.tunggakan) + '</span>' : '<b>Bisa diterbitkan wali</b>') +
-        (d.boleh.dispensasi ? (d.dispensasi ? '<button class="btn hantu kecil" id="dsCabut">Cabut dispensasi</button>' : d.tunggakan ? '<button class="btn dua kecil" id="dsBeri">' + ikon('centang', 'k') + ' Beri dispensasi</button>' : '') : '') + '</div></div></div></div>';
-    UI.rpInput($('#lBatas', ctx.el));
+    function kartuAdmin() {
+      return '<div class="sd-admin">' +
+        '<section><h3>Wali & administrasi</h3><div class="sd-baris"><span>Akun portal wali</span><b>' + esc(akunLbl) + '</b></div>' +
+          '<div class="sd-baris"><span>Surat bebas administrasi</span><b>' + (d.dispensasi ? 'Dispensasi s.d. ' + tgl(d.dispensasi.sampai) : d.tunggakan ? 'Belum bisa terbit' : 'Bisa diterbitkan wali') + '</b></div>' +
+          (d.dispensasi ? '<p class="sd-ket">' + esc(d.dispensasi.keterangan) + '</p>' : '') +
+          (d.boleh.dispensasi ? (d.dispensasi ? '<button class="btn hantu kecil" id="dsCabut">Cabut dispensasi</button>' : d.tunggakan ? '<button class="btn dua kecil" id="dsBeri">' + ikon('centang', 'k') + ' Beri dispensasi</button>' : '') : '') + '</section>' +
+        '<section><h3>Pengaturan lokal</h3><p class="sd-ket">Khusus SITARA, tidak ditimpa sinkron Buku Induk.</p>' +
+          '<div class="f"><label>Kategori potongan</label><select class="in" id="lPot"' + (d.boleh.ubahLokal ? '' : ' disabled') + '>' + UI.pilihan([{ v: 'yatim', l: 'Yatim' }, { v: 'dhuafa', l: 'Dhuafa' }, { v: 'beasiswa', l: 'Beasiswa' }], s.kategori_potongan, 'Tidak ada') + '</select></div>' +
+          '<div class="f"><label>Batas jajan harian (admin)</label><div class="rp-in"><input class="in" id="lBatas" inputmode="numeric" value="' + (s.batas_jajan_harian ? Number(s.batas_jajan_harian).toLocaleString('id-ID') : '') + '"' + (d.boleh.ubahLokal ? '' : ' disabled') + ' placeholder="Bawaan"></div><span class="bantu">Batas dari wali (bila ada) lebih diutamakan.</span></div>' +
+          (d.boleh.ubahLokal ? '<button class="btn penuh" id="lSimpan">' + ikon('simpan', 'k') + ' Simpan pengaturan</button>' : '') + '</section></div>';
+    }
+    var w = d.wali;
+    ctx.el.innerHTML = '<section class="kartu sd-profil"><div class="sd-atas"><div class="avatar besar">' + esc(inisial(s.nama)) + '</div><div class="sd-nama"><h2>' + esc(s.nama) + '</h2>' +
+        '<div class="sd-meta">NIS ' + esc(s.nis) + ' · NISN ' + esc(s.nisn || '-') + '</div>' +
+        '<div class="chips">' + UI.pilKategori(s.kategori) + '<span class="pil garis">' + esc(s.unit) + '</span><span class="pil garis">' + esc(s.kelas) + '</span>' + (s.kamar ? '<span class="pil garis">Kamar ' + esc(s.kamar) + '</span>' : '') + (s.madin ? '<span class="pil abu">Ikut MADIN</span>' : '') + (s.status !== 'aktif' ? UI.pilStatus('nonaktif') : '') + '</div></div></div>' +
+        '<div class="sd-wali">' + ikon('pengguna1', 'k') + '<div><small>Wali santri</small><b>' + esc(w ? w.nama : 'Belum tercatat') + '</b></div>' + (w && w.no_wa ? '<a class="btn dua kecil" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(w.no_wa).replace(/\D/g, '').replace(/^0/, '62')) + '">' + ikon('pesan', 'k') + ' WhatsApp</a>' : '') + '</div></section>' +
+      '<div class="sd-angka">' +
+        '<button type="button" data-tab="tagihan" class="' + (d.tunggakan ? 'merah' : 'hijau') + '"><small>Tunggakan</small><b>' + rp(d.tunggakan) + '</b><span>' + (d.tunggakan ? belumTg.length + ' tagihan belum lunas' : 'Semua lunas') + '</span></button>' +
+        '<button type="button" data-tab="uangsaku"><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Saldo jajan</span></button>' +
+        '<button type="button" data-tab="uangsaku" class="ungu"><small>Tabungan</small><b>' + rp(d.tabungan || 0) + '</b><span>Tidak untuk jajan</span></button>' +
+        '<button type="button" data-tab="belanja"><small>Jajan hari ini</small><b>' + rp(d.belanja_hari_ini) + '</b>' + (batas ? '<i class="sd-bar"><i style="width:' + pr + '%" class="' + (pr >= 90 ? 'merah' : pr >= 60 ? 'emas' : '') + '"></i></i><span>dari ' + rp(batas) + '</span>' : '<span>Tanpa batas</span>') + '</button></div>' +
+      (d.boleh.bayar ? '<div class="sd-aksi"><button class="btn" data-bayar>' + ikon('loket', 'k') + ' Bayar di loket</button><button class="btn dua" data-topup>' + ikon('uangsaku', 'k') + ' Titip uang saku</button></div>' : '') +
+      '<div class="sd-tata"><section class="kartu sd-tab-kartu"><div class="sd-tab" role="tablist">' + Object.keys(TAB).map(function (k) { return '<button type="button" role="tab" data-tab="' + k + '" class="' + (tab === k ? 'aktif' : '') + '" aria-selected="' + (tab === k) + '">' + TAB[k] + (k === 'tagihan' && belumTg.length ? ' <b>' + belumTg.length + '</b>' : '') + '</button>'; }).join('') + '</div>' +
+        '<div class="sd-tab-isi">' + isiTab[tab]() + '</div></section>' +
+        (hp ? '' : '<aside class="kartu sd-samping">' + kartuAdmin() + '</aside>') + '</div>';
+    var lb = $('#lBatas', ctx.el); if (lb) UI.rpInput(lb);
     ctx.el.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-tab]'); if (t) { ctx.st.tab = t.dataset.tab; Router.tampilkan({ diam: true }); return; }
-      if (e.target.closest('[data-bayar]')) Loket.buka(s.id);
-      if (e.target.closest('[data-topup]')) Loket.buka(s.id, true);
+      var t = e.target.closest('[data-tab]'); if (t) { st.tab = t.dataset.tab; Router.tampilkan({ diam: true }); return; }
+      var f = e.target.closest('[data-ftg]'); if (f) { st.ftg = f.dataset.ftg; Router.tampilkan({ diam: true }); return; }
+      if (e.target.closest('[data-bayar]')) return Loket.buka(s.id);
+      if (e.target.closest('[data-topup]')) return Loket.buka(s.id, true);
       if (e.target.closest('#dsCabut')) return UI.konfirmasi('Cabut dispensasi', 'Wali tidak bisa menerbitkan surat bebas sampai tagihan lunas.', 'Cabut', true).then(function (y) { if (y) T('dispensasi.cabut', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
       if (e.target.closest('#dsBeri')) return UI.modal({ judul: 'Dispensasi surat bebas', sub: s.nama, ok: 'Beri dispensasi',
         isi: '<p class="bantu">Wali boleh menerbitkan surat bebas administrasi walau masih ada tunggakan ' + rp(d.tunggakan) + '.</p><div class="f"><label>Alasan <span class="wajib">*</span></label><input class="in" name="keterangan" placeholder="mis. Diangsur sampai Februari"></div><div class="f"><label>Berlaku (hari)</label><input class="in" name="hari" inputmode="numeric" value="30"></div>',
-        saatOk: function (el) { var f = UI.form(el); if (!String(f.keterangan).trim()) { UI.toast('Isi alasan dispensasi.', 'tunggu'); return false; } return T('dispensasi.simpan', { id_orang: s.id, keterangan: f.keterangan, hari: angka(f.hari) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
-      if (e.target.closest('[data-kartu]')) daftarKartu(s);
-      if (e.target.closest('[data-nonaktif]')) UI.konfirmasi('Kartu hilang', 'Nonaktifkan kartu ' + esc(s.kartu) + ' milik ' + esc(s.nama) + '? Kartu langsung ditolak di kasir dan pos.', 'Nonaktifkan', true).then(function (y) { if (y) T('kartu.nonaktif', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
-    });
-    var sim = $('#lSimpan', ctx.el); if (sim) sim.addEventListener('click', function () { UI.tombolSibuk(sim, T('santri.setLokal', { id: s.id, kategori_potongan: $('#lPot', ctx.el).value, batas_jajan_harian: angka($('#lBatas', ctx.el).value) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat); });
-    var pin = $('#lPin', ctx.el); if (pin) pin.addEventListener('click', function () {
-      UI.konfirmasi('Reset PIN', 'Buat PIN 6 digit baru untuk ' + esc(s.nama) + '? PIN lama langsung tidak berlaku.', 'Buat PIN baru').then(function (y) {
+        saatOk: function (el) { var fm = UI.form(el); if (!String(fm.keterangan).trim()) { UI.toast('Isi alasan dispensasi.', 'tunggu'); return false; } return T('dispensasi.simpan', { id_orang: s.id, keterangan: fm.keterangan, hari: angka(fm.hari) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+      if (e.target.closest('[data-kartu]')) return daftarKartu(s);
+      if (e.target.closest('[data-nonaktif]')) return UI.konfirmasi('Kartu hilang', 'Nonaktifkan kartu ' + esc(s.kartu) + ' milik ' + esc(s.nama) + '? Kartu langsung ditolak di kasir dan pos.', 'Nonaktifkan', true).then(function (y) { if (y) T('kartu.nonaktif', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
+      var sim = e.target.closest('#lSimpan'); if (sim) return UI.tombolSibuk(sim, T('santri.setLokal', { id: s.id, kategori_potongan: $('#lPot', ctx.el).value, batas_jajan_harian: angka($('#lBatas', ctx.el).value) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat);
+      if (e.target.closest('#lPin')) return UI.konfirmasi('Reset PIN', 'Buat PIN 6 digit baru untuk ' + esc(s.nama) + '? PIN lama langsung tidak berlaku.', 'Buat PIN baru').then(function (y) {
         if (y) T('santri.resetPin', { id: s.id }).then(function (r) { UI.modal({ judul: 'PIN Baru', isi: '<p>Serahkan PIN ini ke santri/wali. PIN tidak ditampilkan lagi.</p><div style="font-size:44px;font-weight:800;letter-spacing:.3em;text-align:center;color:var(--hijau)" class="angka">' + esc(r.pin) + '</div>', kaki: '<button class="btn" data-tutup>Sudah dicatat</button>' }); Router.muatUlang(); }).catch(UI.galat);
       });
     });
   });
 }
-function labelMutasi(j) { return { topup_tunai: 'Top up tunai', topup_online: 'Top up online', belanja: 'Belanja', batal_belanja: 'Pembatalan belanja', saldo_awal: 'Saldo awal', tarik_tunai: 'Tarik tunai', bayar_tagihan: 'Bayar tagihan dari saldo' }[j] || j; }
+function labelMutasi(j) { return { pindah_ke_tabungan: 'Pindah ke tabungan', topup_tunai: 'Titip tunai di loket', topup_online: 'Top up online', belanja: 'Belanja', batal_belanja: 'Pembatalan belanja', saldo_awal: 'Saldo awal', tarik_tunai: 'Tarik tunai', bayar_tagihan: 'Bayar tagihan dari saldo' }[j] || j; }
 function daftarKartu(s) {
   UI.modal({ judul: s.kartu ? 'Ganti Kartu RFID' : 'Daftarkan Kartu RFID', sub: s.nama, ok: 'Simpan Kartu',
     isi: '<div style="text-align:center;padding:10px 0"><div style="width:110px;height:110px;border-radius:50%;background:var(--hijau-muda);color:var(--hijau);display:grid;place-items:center;margin:0 auto 12px">' + ikon('rfid', 'b') + '</div><b>Tempelkan kartu baru ke pembaca</b><p style="color:var(--teks-2)">Pembaca RFID USB mengetik UID otomatis ke kotak di bawah.</p></div>' +
