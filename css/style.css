@@ -475,7 +475,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 }
 .ket-kamera { color: var(--teks-2); font-size: 12.5px; text-align: center; display: block; }
 
-/* ---------- Loket Staf Keuangan (v1.0.7): 3 langkah, 1 kuitansi ---------- */
+/* ---------- Loket Staf Keuangan (v1.0.8): 3 langkah, 1 kuitansi ---------- */
 .loket { max-width: 760px; margin: 0 auto; padding-bottom: 96px; }
 .langkah-loket { display: flex; list-style: none; margin: 0 0 14px; padding: 10px 14px; gap: 6px; background: #fff; border: 1px solid var(--garis); border-radius: 14px; counter-reset: l; }
 .langkah-loket li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--teks-2); counter-increment: l; min-width: 0; white-space: nowrap; }

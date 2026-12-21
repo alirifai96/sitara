@@ -18,6 +18,13 @@ var Loket = {
   },
   linkWa: function (k, wali) { var n = this.noWa(wali && wali.no_wa); return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(this.teksWa(k, wali)) : ''; },
   /** Pecahan pembulatan ke atas untuk tombol uang cepat. */
+  /** Satu pendengar keydown global; fungsi aktif diganti tiap kali langkah 1 digambar. Kembalikan false untuk melepas. */
+  pasangTangkap: function (fn) {
+    this._tangkap = fn;
+    if (this._pasang) return; this._pasang = true;
+    var self = this;
+    document.addEventListener('keydown', function (e) { if (self._tangkap && self._tangkap(e) === false) self._tangkap = null; }, true);
+  },
   uangCepat: function (t) {
     var c = []; [5000, 10000, 50000, 100000].forEach(function (u) { var v = u >= 50000 ? Math.floor(t / u) * u + u : Math.ceil(t / u) * u; if (v > t && c.indexOf(v) < 0) c.push(v); });
     var v2 = (Math.floor(t / 100000) + 2) * 100000; if (c.indexOf(v2) < 0 && t > 0) c.push(v2);
@@ -57,12 +64,31 @@ Router.daftar('loket', {
         var inp = $('#lkQ', isi);
         var cari = function () { L.q = inp.value; hasil(); };
         inp.addEventListener('input', debounce(cari, 60));
-        inp.addEventListener('keydown', function (e) {
-          if (e.key !== 'Enter') return; e.preventDefault();
+        var enter = function () {
           var q = inp.value.trim().toLowerCase(); if (!q) return;
           var pas = d.santri.filter(function (s) { return (s.uid && s.uid.toLowerCase() === q) || s.nisn === q || String(s.nis).toLowerCase() === q; });
-          if (pas.length === 1) return pilihSantri(pas[0].id);
-          var c = $$('[data-pilih]', isi); if (c.length === 1) c[0].click();
+          if (pas.length === 1) { inp.value = ''; L.q = ''; return pilihSantri(pas[0].id); }
+          L.q = inp.value; hasil();
+          var c = $$('[data-pilih]', isi); if (c.length === 1) { inp.value = ''; L.q = ''; c[0].click(); }
+        };
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enter(); } });
+        /* Kursor selalu aktif di kolom cari agar kartu RFID langsung terbaca.
+           Di HP papan ketik layar disembunyikan (inputmode none) sampai kolom diketuk, supaya tidak menutupi layar. */
+        var fokus = function () { if (inp.isConnected && L.langkah === 1 && !L.hasil && document.activeElement !== inp && !document.querySelector('.modal-latar, .modal')) inp.focus({ preventScroll: true }); };
+        if (UI.hp()) {
+          inp.setAttribute('inputmode', 'none');
+          inp.addEventListener('pointerdown', function () { if (inp.getAttribute('inputmode') === 'none') { inp.setAttribute('inputmode', 'search'); if (document.activeElement === inp) { inp.blur(); setTimeout(function () { inp.focus(); }, 0); } } });
+          inp.addEventListener('blur', function () { setTimeout(function () { if (inp.isConnected && document.activeElement !== inp) inp.setAttribute('inputmode', 'none'); }, 200); });
+        }
+        Loket.pasangTangkap(function (e) {
+          if (!inp.isConnected || L.langkah !== 1 || L.hasil) return false;
+          if (e.target === inp) return true;
+          if (e.ctrlKey || e.metaKey || e.altKey) return true;
+          var t = e.target, ketik = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+          if (ketik || document.querySelector('.modal-latar, .modal')) return true;
+          if (e.key === 'Enter') { if (inp.value) { e.preventDefault(); enter(); } return true; }
+          if (e.key.length !== 1) return true;
+          e.preventDefault(); inp.focus({ preventScroll: true }); inp.value += e.key; L.q = inp.value; hasil(); return true;
         });
         $('#lkScan', isi).addEventListener('click', function () {
           var k = $('#lkKam', isi); k.hidden = false;
@@ -72,9 +98,11 @@ Router.daftar('loket', {
             if (s) pilihSantri(s.id); else { inp.value = nisn; cari(); UI.toast('NISN ' + nisn + ' tidak ditemukan di wewenang Anda.', 'tunggu'); }
           }).catch(function (er) { k.hidden = true; UI.toast(er.message + ' Ketik nama atau NISN.', 'gagal'); });
         });
-        $('#lkKamTutup', isi).addEventListener('click', function () { Pindai.henti(); $('#lkKam', isi).hidden = true; });
+        $('#lkKamTutup', isi).addEventListener('click', function () { Pindai.henti(); $('#lkKam', isi).hidden = true; fokus(); });
         hasil();
-        if (!UI.hp()) setTimeout(function () { inp.focus(); }, 50);
+        setTimeout(fokus, 50);
+        window.addEventListener('focus', fokus);
+        document.addEventListener('visibilitychange', function f() { if (!inp.isConnected) return document.removeEventListener('visibilitychange', f); if (!document.hidden) setTimeout(fokus, 50); });
       }
       function barisSantri(s, sub) {
         return '<button type="button" class="item-hp klik lk-item" data-pilih="s:' + esc(s.id) + '">' + UI.itemHp({ av: inisial(s.nama), judul: s.nama,
@@ -82,6 +110,7 @@ Router.daftar('loket', {
       }
       function hasil() {
         var el = $('#lkHasil', isi), q = L.q.trim().toLowerCase();
+        if (!el) return;
         if (q.length < 2) {
           var r = Loket.riwayat().map(function (x) { return { anak: x.anak.filter(function (id) { return S[id]; }), t: x.t }; }).filter(function (x) { return x.anak.length; });
           el.innerHTML = r.length ? '<h3 class="judul-bagian-hp">Baru dilayani</h3><div class="kartu daftar-hp">' + r.map(function (x) {
