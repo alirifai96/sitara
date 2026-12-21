@@ -11,47 +11,54 @@ var Wali = {
     this.layarLogin();
   },
 
-  /* ---------- Masuk ---------- */
+  /* ---------- Masuk: nomor HP + PIN ---------- */
+  KUNCI_HP: 'sitara_wali_hp',
   layarLogin: function (pesan) {
     API.hangatkan('wali');
+    var hpLalu = ''; try { hpLalu = localStorage.getItem(this.KUNCI_HP) || ''; } catch (e) { }
     document.body.innerHTML = '<div id="progres"></div><div class="wl-login"><div class="wl-hero"><img src="./img/logo-putih.png" alt=""><b>Portal Wali</b><small>SITARA · Pondok Pesantren An-Nur</small></div>' +
-      '<div class="kartu wl-form"><h2>Masuk</h2><p class="sub">Gunakan username dan sandi yang dikirim pondok lewat WhatsApp atau kartu akun.</p>' +
+      '<div class="kartu wl-form"><h2>Masuk</h2><p class="sub">Gunakan nomor HP (WhatsApp) yang terdaftar di pondok.</p>' +
       (pesan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(pesan) + '</div></div>' : '') +
-      '<form id="wlMasuk" class="grid"><div class="f"><label for="wlUser">Username</label><div class="input-ik">' + ikon('pengguna1') + '<input class="in" id="wlUser" name="username" autocomplete="username" autocapitalize="none" placeholder="mis. 081234567890" required></div></div>' +
-      '<div class="f"><label for="wlSandi">Sandi</label><div class="input-ik sandi-ik">' + ikon('gembok') + '<input class="in" id="wlSandi" name="sandi" type="password" autocomplete="current-password" required><button type="button" class="lihat-sandi" id="wlLihat" aria-label="Tampilkan sandi" aria-pressed="false">' + ikon('lihat', 'k') + '</button></div></div>' +
+      '<form id="wlMasuk" class="grid"><div class="f"><label for="wlHp">Nomor HP</label><div class="input-ik">' + ikon('pesan') + '<input class="in" id="wlHp" name="hp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx" value="' + esc(hpLalu) + '" required></div></div>' +
+      '<div class="f"><label for="wlPin">PIN</label><input class="in pin-masuk" id="wlPin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••" required></div>' +
+      '<div class="wl-pin-awal">' + ikon('info', 'k') + '<span><b>Pertama kali masuk?</b> PIN awal Anda adalah <b>4 angka terakhir nomor HP</b>. Setelah masuk, Anda diminta membuat PIN baru 6 angka.</span></div>' +
       '<button class="btn penuh besar">Masuk</button></form>' +
-      '<p class="wl-bantu">' + ikon('info', 'k') + ' Lupa sandi atau belum punya akun? Hubungi bagian keuangan pondok untuk dibuatkan sandi baru.</p></div>' +
+      '<p class="wl-bantu">' + ikon('info', 'k') + ' Lupa PIN, nomor HP berganti, atau tidak bisa masuk? Hubungi bagian keuangan pondok untuk reset PIN.</p></div>' +
       '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a></div>';
-    $('#wlLihat').addEventListener('click', function () { var i = $('#wlSandi'), t = i.type === 'password'; i.type = t ? 'text' : 'password'; this.setAttribute('aria-pressed', String(t)); });
+    var pin = $('#wlPin'); pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
+    if (hpLalu) setTimeout(function () { pin.focus(); }, 60);
     $('#wlMasuk').addEventListener('submit', function (e) {
-      e.preventDefault(); var f = UI.form(this), b = $('button.btn', this);
-      UI.tombolSibuk(b, T('auth.sandi', { username: f.username.trim(), sandi: f.sandi, jenis: 'wali' }).then(function (r) {
+      e.preventDefault(); var hp = $('#wlHp').value, b = $('button.btn', this);
+      UI.tombolSibuk(b, T('auth.wali', { hp: hp, pin: pin.value }).then(function (r) {
+        try { localStorage.setItem(Wali.KUNCI_HP, hp.trim()); } catch (x) { }
         Data.hapusSemua(); Sesi.simpan(r.token, Object.assign({}, r.me, { wajibGanti: !!r.wajibGanti }));
         if (r.wajibGanti) Wali.layarGanti(); else Wali.layarUtama();
-      })).catch(UI.galat);
+      })).catch(function (er) { pin.value = ''; UI.galat(er); });
     });
   },
 
-  /* ---------- Wajib ganti sandi sementara ---------- */
+  /* ---------- Wajib buat PIN baru (setelah PIN awal / reset) ---------- */
   layarGanti: function () {
-    document.body.innerHTML = '<div id="progres"></div><div class="wl-login"><div class="wl-hero"><img src="./img/logo-putih.png" alt=""><b>Buat sandi baru</b><small>Assalamu\'alaikum, ' + esc((Sesi.me && Sesi.me.nama) || '') + '</small></div>' +
-      '<div class="kartu wl-form"><p class="sub">Sandi sementara dari pondok harus diganti sebelum Anda memakai portal. Sandi baru hanya Anda yang tahu.</p>' +
-      '<form id="wlGanti" class="grid"><div class="f"><label for="wlB1">Sandi baru</label><input class="in" id="wlB1" name="baru" type="password" autocomplete="new-password" minlength="8" required></div>' +
-      '<div class="f"><label for="wlB2">Ulangi sandi baru</label><input class="in" id="wlB2" name="ulang" type="password" autocomplete="new-password" required></div>' +
-      '<ul class="wl-syarat" id="wlSyarat"><li data-s="p">Minimal 8 karakter</li><li data-s="h">Ada huruf</li><li data-s="a">Ada angka</li><li data-s="s">Kedua isian sama</li></ul>' +
-      '<button class="btn penuh besar">Simpan sandi baru</button></form><button type="button" class="btn hantu penuh" id="wlBatal">Keluar</button></div></div>';
-    var f = $('#wlGanti'), cek = function () {
-      var a = $('#wlB1').value, b = $('#wlB2').value, ok = { p: a.length >= 8, h: /[A-Za-z]/.test(a), a: /\d/.test(a), s: !!a && a === b };
-      $$('#wlSyarat li').forEach(function (li) { li.classList.toggle('ok', ok[li.dataset.s]); }); return ok.p && ok.h && ok.a && ok.s;
+    document.body.innerHTML = '<div id="progres"></div><div class="wl-login"><div class="wl-hero"><img src="./img/logo-putih.png" alt=""><b>Buat PIN baru</b><small>Assalamu\'alaikum, ' + esc((Sesi.me && Sesi.me.nama) || '') + '</small></div>' +
+      '<div class="kartu wl-form"><p class="sub">PIN awal (4 angka terakhir nomor HP) mudah ditebak orang lain. Buat PIN 6 angka yang hanya Anda yang tahu.</p>' +
+      '<form id="wlGanti" class="grid"><div class="f"><label for="wlB1">PIN baru (6 angka)</label><input class="in pin-masuk" id="wlB1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required></div>' +
+      '<div class="f"><label for="wlB2">Ulangi PIN baru</label><input class="in pin-masuk" id="wlB2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required></div>' +
+      '<ul class="wl-syarat" id="wlSyarat"><li data-s="p">Tepat 6 angka</li><li data-s="m">Tidak kembar/berurutan</li><li data-s="h">Bukan bagian nomor HP</li><li data-s="s">Kedua isian sama</li></ul>' +
+      '<button class="btn penuh besar">Simpan PIN</button></form><button type="button" class="btn hantu penuh" id="wlBatal">Keluar</button></div></div>';
+    var f = $('#wlGanti'), hp = (Sesi.me && Sesi.me.hp) || '', cek = function () {
+      var a = $('#wlB1').value, b = $('#wlB2').value;
+      var ok = { p: /^\d{6}$/.test(a), m: /^\d{6}$/.test(a) && !/^(\d)\1{5}$/.test(a) && '01234567890'.indexOf(a) < 0 && '09876543210'.indexOf(a) < 0, h: /^\d{6}$/.test(a) && (!hp || hp.indexOf(a) < 0), s: !!a && a === b };
+      $$('#wlSyarat li').forEach(function (li) { li.classList.toggle('ok', ok[li.dataset.s]); }); return ok.p && ok.m && ok.h && ok.s;
     };
-    f.addEventListener('input', cek);
+    $$('.pin-masuk', f).forEach(function (i) { i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, '').slice(0, 6); cek(); }); });
     f.addEventListener('submit', function (e) {
-      e.preventDefault(); if (!cek()) return UI.toast('Sandi belum memenuhi syarat.', 'tunggu');
-      UI.tombolSibuk($('button.btn', f), T('auth.gantiSandi', { baru: $('#wlB1').value }).then(function (r) {
+      e.preventDefault(); if (!cek()) return UI.toast('PIN belum memenuhi syarat.', 'tunggu');
+      UI.tombolSibuk($('button.btn', f), T('auth.gantiPin', { baru: $('#wlB1').value }).then(function (r) {
         UI.toast(r.pesan); Sesi.me.wajibGanti = false; Sesi.simpan(API.token, Sesi.me); Wali.layarUtama();
       })).catch(UI.galat);
     });
     $('#wlBatal').addEventListener('click', function () { Sesi.hapus(); location.reload(); });
+    setTimeout(function () { $('#wlB1').focus(); }, 80);
   },
 
   /* ---------- Kerangka aplikasi ---------- */
@@ -108,7 +115,7 @@ var Wali = {
       '<section class="kartu wl-blok"><div class="wl-blok-kepala"><b>Jajan hari ini</b><span>' + rp(pakai) + (batas ? ' dari ' + rp(batas) : '') + '</span></div>' +
         (batas ? '<div class="wl-bar"><i style="width:' + pr + '%" class="' + (pr >= 90 ? 'merah' : pr >= 60 ? 'emas' : '') + '"></i></div>' : '<small class="wl-abu">Belum ada batas jajan harian.</small>') +
         (d.santri.status_kartu === 'ditahan' ? '<div class="alert gagal mt">' + ikon('blokir') + '<div>Kartu jajan ditahan karena saldo minus. Isi saldo di loket pondok.</div></div>' : '') + '</section>' +
-      '<div class="wl-menu">' + [['jajan', 'saring', 'Atur jajan'], ['pin', 'gembok', 'Ganti PIN'], ['keTabungan', 'tabungan', 'Pindah ke tabungan'], ['surat', 'suratbebas', 'Surat bebas']].map(function (m) {
+      '<div class="wl-menu">' + [['jajan', 'saring', 'Atur jajan'], ['pin', 'gembok', 'PIN jajan'], ['keTabungan', 'tabungan', 'Pindah ke tabungan'], ['surat', 'suratbebas', 'Surat bebas']].map(function (m) {
         return '<button type="button" data-aksi="' + m[0] + '"><span class="ik-hp">' + ikon(m[1]) + '</span><span>' + m[2] + '</span></button>'; }).join('') + '</div>' +
       '<div class="alert info">' + ikon('info') + '<div>Pembayaran tunai dan titip uang saku dilayani di <b>loket keuangan pondok</b>. Pembayaran online akan segera tersedia.</div></div>' +
       (d.kuitansi.length ? '<section class="kartu"><div class="wl-blok-kepala p"><b>Pembayaran terakhir</b><button type="button" class="btn hantu kecil" data-ke="tagihan">Semua</button></div><div class="daftar-hp">' + d.kuitansi.slice(0, 3).map(this.barisKw).join('') + '</div></section>' : '');
@@ -142,7 +149,7 @@ var Wali = {
     return this.kepalaAnak(d) +
       '<div class="wl-angka dua"><div><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Batas jajan ' + (j.batas_efektif ? rp(j.batas_efektif) + '/hari' : 'tidak dibatasi') + '</span></div>' +
         '<div class="ungu"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Tidak untuk jajan</span></div></div>' +
-      '<div class="wl-tombol"><button type="button" class="btn dua" data-aksi="jajan">' + ikon('saring', 'k') + ' Atur jajan</button><button type="button" class="btn dua" data-aksi="pin">' + ikon('gembok', 'k') + ' Ganti PIN</button><button type="button" class="btn dua" data-aksi="keTabungan">' + ikon('tabungan', 'k') + ' Ke tabungan</button></div>' +
+      '<div class="wl-tombol"><button type="button" class="btn dua" data-aksi="jajan">' + ikon('saring', 'k') + ' Atur jajan</button><button type="button" class="btn dua" data-aksi="pin">' + ikon('gembok', 'k') + ' PIN jajan</button><button type="button" class="btn dua" data-aksi="keTabungan">' + ikon('tabungan', 'k') + ' Ke tabungan</button></div>' +
       ((j.kategori_diblokir.length || j.usaha_diblokir.length) ? '<p class="wl-catatan">' + ikon('blokir', 'k') + ' Diblokir: ' + esc(j.kategori_diblokir.concat(j.usaha.filter(function (u) { return j.usaha_diblokir.indexOf(u.id) > -1; }).map(function (u) { return u.nama; })).join(', ')) + '</p>' : '') +
       '<div class="seg penuh mb"><button type="button" data-subs="mutasi" class="' + (sub === 'mutasi' ? 'aktif' : '') + '">Mutasi</button><button type="button" data-subs="belanja" class="' + (sub === 'belanja' ? 'aktif' : '') + '">Belanja</button><button type="button" data-subs="tabungan" class="' + (sub === 'tabungan' ? 'aktif' : '') + '">Tabungan</button></div>' +
       '<section class="kartu daftar-hp">' + isiSub + '</section>';
@@ -155,7 +162,7 @@ var Wali = {
         (s.boleh ? '<button type="button" class="btn penuh" data-aksi="surat">' + ikon('tambah', 'k') + ' Buat surat bebas</button>' : '<button type="button" class="btn dua penuh" data-ke="tagihan">Lihat tagihan</button>') +
         (s.daftar.length ? '<div class="daftar-hp mt">' + s.daftar.map(function (x) { var habis = String(x.sampai) < hariIniLokal(); return '<button type="button" class="item-hp klik wl-baris" data-surat="' + esc(x.no) + '">' + UI.itemHp({ ikon: 'suratbebas', judul: x.keperluan, sub: x.no + ' · berlaku s.d. ' + tgl(x.sampai), kananSub: habis ? '<span class="pil abu">Kedaluwarsa</span>' : '<span class="pil ok">Berlaku</span>', kanan: '', panah: true }) + '</button>'; }).join('') + '</div>' : '') + '</section>' +
       '<section class="kartu daftar-hp">' +
-        '<button type="button" class="item-hp klik wl-baris" data-aksi="sandi">' + UI.itemHp({ ikon: 'gembok', judul: 'Ganti sandi', panah: true }) + '</button>' +
+        '<button type="button" class="item-hp klik wl-baris" data-aksi="sandi">' + UI.itemHp({ ikon: 'gembok', judul: 'Ganti PIN masuk', sub: 'PIN 6 angka untuk masuk Portal Wali', panah: true }) + '</button>' +
         '<button type="button" class="item-hp klik wl-baris" data-aksi="semua">' + UI.itemHp({ ikon: 'keluar', judul: 'Keluar dari perangkat lain', sub: 'Bila akun pernah dipakai di HP lain', panah: true }) + '</button>' +
         '<button type="button" class="item-hp klik wl-baris" data-aksi="keluar">' + UI.itemHp({ ikon: 'keluar', ikonWarna: 'merah', judul: 'Keluar' }) + '</button></section>' +
       '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a>';
@@ -221,9 +228,12 @@ var Wali = {
         return T('wali.surat', { id: d.santri.id, keperluan: k }).then(function (r) { UI.toast(r.pesan); self.segarkan(); Wali.tampilSurat(r.surat); }); } });
   },
   a_sandi: function () {
-    UI.modal({ judul: 'Ganti sandi', ok: 'Simpan',
-      isi: '<div class="f"><label>Sandi lama</label><input class="in" name="lama" type="password" autocomplete="current-password"></div><div class="f"><label>Sandi baru</label><input class="in" name="baru" type="password" autocomplete="new-password"></div><small class="wl-abu">Minimal 8 karakter, berisi huruf dan angka.</small>',
-      saatOk: function (el) { var f = UI.form(el); return T('auth.gantiSandi', { lama: f.lama, baru: f.baru }).then(function (r) { UI.toast(r.pesan); }); } });
+    UI.modal({ judul: 'Ganti PIN masuk', ok: 'Simpan',
+      isi: '<div class="f"><label>PIN lama</label><input class="in pin-masuk" name="lama" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>' +
+        '<div class="f"><label>PIN baru (6 angka)</label><input class="in pin-masuk" name="baru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>' +
+        '<small class="wl-abu">Hindari angka kembar, berurutan, atau potongan nomor HP. PIN ini berbeda dengan PIN jajan anak di kasir.</small>',
+      siap: function (el) { $$('.pin-masuk', el).forEach(function (i) { i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, '').slice(0, 6); }); }); },
+      saatOk: function (el) { var f = UI.form(el); return T('auth.gantiPin', { lama: f.lama, baru: f.baru }).then(function (r) { UI.toast(r.pesan); }); } });
   },
   a_semua: function () { UI.konfirmasi('Keluar dari perangkat lain', 'Semua sesi akun ini di perangkat lain akan diakhiri. Di HP ini Anda juga perlu masuk lagi.', 'Lanjutkan').then(function (y) { if (y) T('auth.keluarSemua', {}).then(function (r) { UI.toast(r.pesan); Sesi.hapus(); setTimeout(function () { location.reload(); }, 600); }).catch(UI.galat); }); },
   a_keluar: function () { UI.konfirmasi('Keluar', 'Keluar dari Portal Wali di HP ini?', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); location.hash = ''; location.reload(); } }); },

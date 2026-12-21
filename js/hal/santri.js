@@ -51,7 +51,7 @@ function detailSantri(ctx, id) {
     var tab = TAB[st.tab] ? st.tab : 'tagihan'; st.ftg = st.ftg || 'belum';
     var belumTg = d.tagihan.filter(function (t) { return t.status !== 'lunas'; });
     var batas = s.batas_efektif || 0, pr = batas ? Math.min(100, Math.round(d.belanja_hari_ini / batas * 100)) : 0;
-    var akunLbl = { belum: 'Belum dibuat', sementara: 'Belum masuk', aktif: 'Aktif', kedaluwarsa: 'Sandi kedaluwarsa', terkunci: 'Terkunci', nonaktif: 'Nonaktif' }[d.akun_wali] || '—';
+    var akunLbl = { belum: 'Belum pernah masuk', aktif: 'Aktif', terkunci: 'Terkunci (PIN salah)', nonaktif: 'Nonaktif', tanpa_hp: 'Tanpa nomor HP' }[d.akun_wali] || '—';
     var daftar = function (rows, kosong) { return rows.length ? '<div class="daftar-hp">' + rows.join('') + '</div>' : kosong; };
     var isiTab = {
       tagihan: function () {
