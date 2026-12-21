@@ -63,7 +63,9 @@ Router.daftar('pengguna', {
       ctx.el.innerHTML = '<div class="kepala"><div><h1>Pengguna & Peran</h1><p>Pengurus masuk dengan akun Google; kasir & petugas pos dengan username + sandi. Satu orang bisa memegang beberapa peran.</p></div><div class="aksi"><button class="btn" data-ubah="">' + ikon('tambah', 'k') + ' Pengguna baru</button></div></div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="pgCari" placeholder="Cari nama, email, atau username…"></div></div><div id="tblPg"></div></div>' +
         '<div class="alert info mt">' + ikon('info') + '<div>Musyrif diambil otomatis dari email pengurus asrama di Buku Induk — tidak perlu dibuat di sini.</div></div>';
-      var t = new Tabel({ el: $('#tblPg', ctx.el), cari: ['nama', 'email', 'username'], urut: 'nama', kolom: [
+      var t = new Tabel({ el: $('#tblPg', ctx.el), cari: ['nama', 'email', 'username'], urut: 'nama',
+        klik: function (u) { formPengguna(d, u.id); },
+        kartu: function (u) { return UI.itemHp({ av: inisial(u.nama), judul: u.nama, pil: u.status === 'nonaktif' ? '<span class="pil abu">Nonaktif</span>' : '', sub: u.email || u.username, subHtml: '<div class="sb">' + u.peran.map(function (r) { return esc(r.label); }).concat(u.musyrif.map(function (m) { return 'Musyrif ' + esc(m); })).join(' · ') + '</div>', panah: true }); }, kolom: [
         { judul: 'Nama', urut: 'nama', isi: function (u) { return '<div class="nama-sel"><div class="avatar">' + esc(inisial(u.nama)) + '</div><b>' + esc(u.nama) + '</b></div>'; } },
         { judul: 'Login', isi: function (u) { return (u.email ? ikon('pesan', 'k') + ' ' + esc(u.email) : '') + (u.username ? '<div><span class="tbl">' + esc(u.username) + '</span></div>' : ''); } },
         { judul: 'Peran', isi: function (u) { return u.peran.map(function (r) { return '<span class="pil nonmukim" style="margin:2px">' + esc(r.label) + '</span>'; }).join('') + u.musyrif.map(function (m) { return '<span class="pil abu" style="margin:2px">Musyrif · ' + esc(m) + '</span>'; }).join(''); } },
@@ -90,13 +92,14 @@ function formPengguna(d, id) {
   UI.modal({ judul: id ? 'Ubah Pengguna' : 'Pengguna Baru', lebar: true,
     isi: '<div class="grid g3"><div class="f"><label>Nama <span class="wajib">*</span></label><input class="in" name="nama" value="' + esc(u.nama || '') + '"></div><div class="f"><label>Email Google</label><input class="in" name="email" type="email" value="' + esc(u.email || '') + '" placeholder="Untuk peran pengurus"></div><div class="f"><label>Username</label><input class="in" name="username" value="' + esc(u.username || '') + '" placeholder="Untuk kasir / petugas pos"></div></div>' +
       '<div><b>Peran</b><div id="daftarPeran" class="grid mt"></div><button type="button" class="btn dua kecil mt" id="tbhPeran">' + ikon('tambah', 'k') + ' Tambah peran</button></div>' +
-      '<label style="display:flex;gap:8px"><input type="checkbox" name="aktif"' + (u.status !== 'nonaktif' ? ' checked' : '') + '> Akun aktif</label>' + (id ? '' : '<div class="alert info">' + ikon('info') + '<div>Bila ada peran kasir/petugas pos, sandi awal dibuat otomatis dan ditampilkan sekali.</div></div>'),
+      '<label style="display:flex;gap:8px"><input type="checkbox" name="aktif"' + (u.status !== 'nonaktif' ? ' checked' : '') + '> Akun aktif</label>' + (id && u.username ? '<button type="button" class="btn dua kecil" id="pgReset" style="justify-self:start">' + ikon('gembok', 'k') + ' Reset sandi kasir</button>' : '') + (id ? '' : '<div class="alert info">' + ikon('info') + '<div>Bila ada peran kasir/petugas pos, sandi awal dibuat otomatis dan ditampilkan sekali.</div></div>'),
     siap: function (el) {
       var gambar = function () { $('#daftarPeran', el).innerHTML = peran.map(barisPeran).join('') || '<div style="color:var(--teks-2)">Belum ada peran.</div>'; };
       if (!peran.length) peran.push({ peran: 'STAF' }); gambar();
       $('#tbhPeran', el).addEventListener('click', function () { peran.push({ peran: 'STAF' }); gambar(); });
       el.addEventListener('change', function (e) { var b = e.target.closest('[data-i]'), f = e.target.dataset.f; if (b && f) { peran[Number(b.dataset.i)][f] = e.target.value; if (f === 'peran') gambar(); } });
       el.addEventListener('click', function (e) { var h = e.target.closest('[data-hps]'); if (h) { peran.splice(Number(h.dataset.hps), 1); gambar(); } });
+      var rs = $('#pgReset', el); if (rs) rs.addEventListener('click', function () { UI.konfirmasi('Reset sandi', 'Buat sandi baru? Sesi lama pengguna ini langsung berakhir.', 'Reset').then(function (y) { if (y) T('pengguna.setSandi', { id: id }).then(function (r) { tampilSandi(r.sandi); }).catch(UI.galat); }); });
     },
     saatOk: function (el) { var f = UI.form(el); return T('pengguna.simpan', { id: id || '', nama: f.nama, email: f.email, username: f.username, status: f.aktif ? 'aktif' : 'nonaktif', peran: peran }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); if (r.sandi) tampilSandi(r.sandi); }); } });
 }
@@ -141,7 +144,8 @@ Router.daftar('log', {
     return Q('log.list', {}).then(function (rows) {
       if (ctx.basi()) return;
       ctx.el.innerHTML = '<div class="kepala"><div><h1>Log Aktivitas</h1><p>' + (Sesi.is('KABAG') ? 'Aksi keuangan' : 'Seluruh aksi') + ' tercatat dengan peran yang dipakai. Rahasia tidak pernah dicatat.</p></div></div><div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="lgCari" placeholder="Cari aksi, pengguna, atau ref…"></div></div><div id="tblLog"></div></div>';
-      var t = new Tabel({ el: $('#tblLog', ctx.el), cari: ['aksi', 'oleh', 'ref', 'detail'], per: 30, kolom: [
+      var t = new Tabel({ el: $('#tblLog', ctx.el), cari: ['aksi', 'oleh', 'ref', 'detail'], per: 30,
+        kartu: function (r) { return UI.itemHp({ ikon: 'log', judul: r.aksi, sub: r.oleh + ' (' + r.peran + ') · ' + tgl(r.waktu, true), subHtml: r.detail || r.ref ? '<div class="sb">' + esc([r.ref, r.detail].filter(Boolean).join(' — ')) + '</div>' : '' }); }, kolom: [
         { judul: 'Waktu', isi: function (r) { return tgl(r.waktu, true); } }, { judul: 'Oleh', isi: function (r) { return '<b>' + esc(r.oleh) + '</b><div class="sub">' + esc(r.peran) + '</div>'; } },
         { judul: 'Aksi', isi: function (r) { return '<span class="tbl">' + esc(r.aksi) + '</span>'; } }, { judul: 'Ref', isi: function (r) { return esc(r.ref); } }, { judul: 'Detail', isi: function (r) { return '<span style="color:var(--teks-2)">' + esc(r.detail) + '</span>'; } }] });
       t.pasangCari($('#lgCari', ctx.el)); t.isi(rows);

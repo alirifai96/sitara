@@ -164,6 +164,15 @@ var PIN = {
 
 /* ---------- UI ---------- */
 var UI = {
+  /** true bila layar HP (≤760px). Tampilan kartu & lembar bawah memakai ini. */
+  hp: function () { return !!(window.matchMedia && matchMedia('(max-width: 760px)').matches); },
+  /** Satu baris daftar HP: { av, judul, pil, sub, kanan, kananSub, warna, panah } — semua sudah aman-HTML kecuali judul/sub (di-escape). */
+  itemHp: function (o) {
+    return (o.av != null ? '<div class="avatar">' + esc(o.av) + '</div>' : o.ikon ? '<div class="ikon-hp ' + (o.ikonWarna || '') + '">' + ikon(o.ikon) + '</div>' : '') +
+      '<div class="utama"><div class="jd">' + esc(o.judul) + (o.pil ? ' ' + o.pil : '') + '</div>' + (o.sub ? '<div class="sb">' + esc(o.sub) + '</div>' : '') + (o.subHtml || '') + '</div>' +
+      (o.kanan != null ? '<div class="ujung"><div class="nl" style="' + (o.warna ? 'color:' + o.warna : '') + '">' + o.kanan + '</div>' + (o.kananSub ? '<div class="sb">' + o.kananSub + '</div>' : '') + '</div>' : '') +
+      (o.panah ? ikon('kanan', 'k panah-hp') : '');
+  },
   toast: function (pesan, jenis) {
     var wadah = $('#toast'); if (!wadah) { wadah = document.createElement('div'); wadah.id = 'toast'; document.body.appendChild(wadah); }
     var ik = { ok: 'centang', gagal: 'peringatan', info: 'info', tunggu: 'jam' }[jenis || 'ok'] || 'info';
@@ -232,6 +241,7 @@ Tabel.prototype.gambar = function () {
   var self = this, el = this.o.el; if (!el) return;
   var rows = this.saringan(), total = rows.length, halMaks = Math.max(1, Math.ceil(total / this.per));
   if (this.hal > halMaks) this.hal = halMaks;
+  if (this.o.kartu && UI.hp()) return this.gambarHp(rows);
   var potong = rows.slice((this.hal - 1) * this.per, this.hal * this.per);
   var kol = this.o.kolom;
   var head = '<tr>' + kol.map(function (k) { return '<th class="' + (k.n ? 'n' : '') + '"' + (k.urut ? ' data-urut="' + k.urut + '" style="cursor:pointer"' : '') + '>' + esc(k.judul) + (self.urut && self.urut === k.urut ? (self.balik ? ' ↓' : ' ↑') : '') + '</th>'; }).join('') + '</tr>';
@@ -243,18 +253,31 @@ Tabel.prototype.gambar = function () {
       nomor.map(function (n) { return n === '…' ? '<span style="padding:6px">…</span>' : '<button data-h="' + n + '" class="' + (n === self.hal ? 'aktif' : '') + '">' + n + '</button>'; }).join('') + '<button data-h="' + (this.hal + 1) + '"' + (this.hal === halMaks ? ' disabled' : '') + '>›</button></div></div>'
       : '<div class="halaman">' + total.toLocaleString('id-ID') + ' data</div>');
   this.terakhir = rows;
-  if (!el._tabel) {
-    el._tabel = true;
-    el.addEventListener('click', function (e) {
-      var h = e.target.closest('[data-h]'); if (h && !h.disabled) { self.hal = Number(h.dataset.h); self.gambar(); return; }
-      var u = e.target.closest('[data-urut]'); if (u) { if (self.urut === u.dataset.urut) self.balik = !self.balik; else { self.urut = u.dataset.urut; self.balik = false; } self.gambar(); return; }
-      if (e.target.closest('button,a,input,select')) return;
-      var tr = e.target.closest('tr[data-i]'); if (tr && self.o.klik) self.o.klik(self.terakhir[Number(tr.dataset.i)]);
-    });
-  }
+  if (!el._tabel) { el._tabel = true; this._pasangKlik(el); }
 };
-Tabel.prototype.pasangCari = function (input) { var self = this; input.addEventListener('input', debounce(function () { self.cari = input.value.trim(); self.hal = 1; self.gambar(); }, 120)); };
-Tabel.prototype.pasangSaring = function (select, kunci) { var self = this; select.addEventListener('change', function () { self.saring[kunci] = select.value; self.hal = 1; self.gambar(); }); };
+/** Tampilan HP: daftar kartu ringkas + "Muat lebih banyak" (bukan tabel & nomor halaman). */
+Tabel.prototype.gambarHp = function (rows) {
+  var self = this, el = this.o.el; this.tampil = this.tampil || 30;
+  var potong = rows.slice(0, this.tampil);
+  el.innerHTML = (potong.length ? '<div class="daftar-hp">' + potong.map(function (r, i) { return '<div class="item-hp' + (self.o.klik ? ' klik' : '') + '" data-i="' + i + '"' + (self.o.klik ? ' role="button" tabindex="0"' : '') + '>' + self.o.kartu(r) + '</div>'; }).join('') + '</div>'
+      : UI.kosong(this.o.kosong || 'Belum ada data', this.cari ? 'Coba kata kunci lain.' : '', 'cari')) +
+    '<div class="halaman">' + (rows.length > potong.length ? '<button class="btn dua penuh" data-lagi>Muat lebih banyak (' + (rows.length - potong.length).toLocaleString('id-ID') + ' lagi)</button>' : rows.length.toLocaleString('id-ID') + ' data') + '</div>';
+  this.terakhir = rows;
+  if (!el._tabel) { el._tabel = true; this._pasangKlik(el); }
+};
+Tabel.prototype._pasangKlik = function (el) {
+  var self = this;
+  el.addEventListener('click', function (e) {
+    var h = e.target.closest('[data-h]'); if (h && !h.disabled) { self.hal = Number(h.dataset.h); self.gambar(); return; }
+    var u = e.target.closest('[data-urut]'); if (u) { if (self.urut === u.dataset.urut) self.balik = !self.balik; else { self.urut = u.dataset.urut; self.balik = false; } self.gambar(); return; }
+    if (e.target.closest('[data-lagi]')) { self.tampil += 30; self.gambar(); return; }
+    if (e.target.closest('button,a,input,select,label')) return;
+    var tr = e.target.closest('[data-i]'); if (tr && self.o.klik) self.o.klik(self.terakhir[Number(tr.dataset.i)]);
+  });
+  el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.item-hp.klik')) { e.preventDefault(); e.target.click(); } });
+};
+Tabel.prototype.pasangCari = function (input) { var self = this; input.addEventListener('input', debounce(function () { self.cari = input.value.trim(); self.hal = 1; self.tampil = 30; self.gambar(); }, 120)); };
+Tabel.prototype.pasangSaring = function (select, kunci) { var self = this; select.addEventListener('change', function () { self.saring[kunci] = select.value; self.hal = 1; self.tampil = 30; self.gambar(); }); };
 
 /* ---------- Grafik SVG buatan sendiri ---------- */
 var WARNA = ['#1B4332', '#D4A017', '#52B788', '#94A3B8', '#2563EB', '#F87171'];
@@ -337,4 +360,19 @@ var Router = {
   }
   var jadwal = 0;
   new MutationObserver(function () { if (jadwal) return; jadwal = requestAnimationFrame(function () { jadwal = 0; label(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* HP: filter dropdown dilipat di balik tombol "Filter", dan halaman digambar ulang saat lebar layar melewati batas HP. */
+(function () {
+  function lipat() {
+    document.querySelectorAll('.saring').forEach(function (sr) {
+      var sel = sr.querySelectorAll(':scope > select'); if (sel.length < 2 || !sr.querySelector('.cari')) return;
+      var b = sr.querySelector('.saring-tombol');
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'btn dua saring-tombol'; b.addEventListener('click', function () { sr.classList.toggle('buka'); }); sr.addEventListener('change', lipat); var c = sr.querySelector('.cari'); if (c) c.after(b); else sr.prepend(b); }
+      var n = Array.prototype.filter.call(sel, function (x) { return x.value !== '' && x.selectedIndex > 0; }).length;
+      b.innerHTML = ikon('saring', 'k') + ' Filter' + (n ? ' <span class="jml">' + n + '</span>' : '');
+    });
+  }
+  var j = 0; new MutationObserver(function () { if (!j) j = requestAnimationFrame(function () { j = 0; lipat(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  if (window.matchMedia) { var mq = matchMedia('(max-width: 760px)'), ubah = function () { if (window.Router && Router.saatIni) Router.tampilkan({ diam: true }); }; if (mq.addEventListener) mq.addEventListener('change', ubah); else if (mq.addListener) mq.addListener(ubah); }
 })();

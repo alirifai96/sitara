@@ -26,18 +26,22 @@ var Bayar = {
       isi: '<div id="bySantri"></div><div id="byTagihan"></div><div class="grid g3" id="byRingkas" hidden><div class="f"><label>Total dibayar</label><div class="in" style="display:flex;align-items:center;font-weight:700;font-size:18px" id="byTotal">Rp 0</div></div>' +
         '<div class="f"><label>Uang diterima</label><div class="rp-in"><input class="in" id="byTerima" inputmode="numeric"></div></div><div class="f"><label>Kembalian</label><div class="in" style="display:flex;align-items:center" id="byKembali">Rp 0</div></div></div>',
       siap: function (el) {
-        var total = function () { var t = 0; $$('[data-tg]', el).forEach(function (r) { if ($('input[type=checkbox]', r).checked) t += angka($('.nom', r).value); }); $('#byTotal', el).textContent = rp(t); var d = angka($('#byTerima', el).value); $('#byKembali', el).textContent = rp(Math.max(0, d - t)); return t; };
+        var kaki = $('.modal-kaki', el), okB = $('[data-ok]', el), tk = document.createElement('div'); tk.className = 'total-hp'; kaki.prepend(tk);
+        var total = function () { var t = 0, n = 0; $$('[data-tg]', el).forEach(function (r) { if ($('input[type=checkbox]', r).checked) { t += angka($('.nom', r).value); n++; } }); $('#byTotal', el).textContent = rp(t); var d = angka($('#byTerima', el).value); $('#byKembali', el).textContent = rp(Math.max(0, d - t));
+          tk.innerHTML = n ? '<span>' + n + ' tagihan dipilih</span><b>' + rp(t) + '</b>' : ''; okB.textContent = n ? 'Bayar ' + rp(t) + ' & cetak' : 'Simpan & Cetak Kuitansi'; return t; };
         UI.rpInput($('#byTerima', el)); $('#byTerima', el).addEventListener('input', total);
         Pilih.santri($('#bySantri', el), function (s) {
           pilihan = s; $('#byTagihan', el).innerHTML = UI.sk(120);
           Q('santri.detail', { id: s.id }).then(function (d) {
             tagihan = d.tagihan.filter(function (t) { return t.status !== 'lunas'; });
-            $('#byTagihan', el).innerHTML = tagihan.length ? '<div class="kartu"><table class="t"><thead><tr><th></th><th>Tagihan</th><th>Periode</th><th class="n">Sisa</th><th class="n" style="width:180px">Bayar</th></tr></thead><tbody>' +
-              tagihan.map(function (t) { var sisa = t.total - t.terbayar; return '<tr data-tg="' + esc(t.id) + '"><td><input type="checkbox"></td><td><b>' + esc(t.jenis) + '</b><div class="sub">' + esc(t.unit) + '</div></td><td>' + esc(t.periode ? periodeTeks(t.periode) : tgl(t.jatuh_tempo)) + '</td><td class="n">' + rp(sisa) + '</td><td><div class="rp-in"><input class="in nom" inputmode="numeric" value="' + sisa.toLocaleString('id-ID') + '" data-maks="' + sisa + '"></div></td></tr>'; }).join('') + '</tbody></table></div>'
+            tagihan.sort(function (a, b) { return String(a.periode || a.jatuh_tempo).localeCompare(String(b.periode || b.jatuh_tempo)); });
+            $('#byTagihan', el).innerHTML = tagihan.length && UI.hp() ? '<div class="kartu daftar-hp">' + tagihan.map(function (t, i) { var sisa = t.total - t.terbayar; return '<label class="item-hp" data-tg="' + esc(t.id) + '"><input type="checkbox" class="cek-hp"' + (i === 0 ? ' checked' : '') + '><div class="utama"><div class="jd">' + esc(t.jenis) + '</div><div class="sb">' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + ' · ' + esc(t.unit) + (t.terbayar ? ' · sisa dari ' + rp(t.total) : '') + '</div></div><div class="rp-in" style="width:128px;flex:none"><input class="in nom" inputmode="numeric" value="' + sisa.toLocaleString('id-ID') + '" data-maks="' + sisa + '" aria-label="Nominal dibayar"></div></label>'; }).join('') + '</div><p style="color:var(--teks-2);font-size:12.5px;margin:6px 2px 0">Ubah nominal bila wali mencicil.</p>'
+              : tagihan.length ? '<div class="kartu"><table class="t"><thead><tr><th></th><th>Tagihan</th><th>Periode</th><th class="n">Sisa</th><th class="n" style="width:180px">Bayar</th></tr></thead><tbody>' +
+              tagihan.map(function (t) { var sisa = t.total - t.terbayar; return '<tr data-tg="' + esc(t.id) + '"><td><input type="checkbox"' + (t === tagihan[0] ? ' checked' : '') + '></td><td><b>' + esc(t.jenis) + '</b><div class="sub">' + esc(t.unit) + '</div></td><td>' + esc(t.periode ? periodeTeks(t.periode) : tgl(t.jatuh_tempo)) + '</td><td class="n">' + rp(sisa) + '</td><td><div class="rp-in"><input class="in nom" inputmode="numeric" value="' + sisa.toLocaleString('id-ID') + '" data-maks="' + sisa + '"></div></td></tr>'; }).join('') + '</tbody></table></div>'
               : '<div class="alert ok">' + ikon('centang') + '<div>Semua tagihan ' + esc(s.nama) + ' sudah lunas.</div></div>';
             $('#byRingkas', el).hidden = !tagihan.length;
-            $$('.nom', el).forEach(function (i) { UI.rpInput(i); i.addEventListener('input', function () { $('input[type=checkbox]', i.closest('tr')).checked = angka(i.value) > 0; total(); }); });
-            $$('[data-tg] input[type=checkbox]', el).forEach(function (c) { c.addEventListener('change', total); });
+            $$('.nom', el).forEach(function (i) { UI.rpInput(i); i.addEventListener('input', function () { $('input[type=checkbox]', i.closest('[data-tg]')).checked = angka(i.value) > 0; total(); }); });
+            $$('[data-tg] input[type=checkbox]', el).forEach(function (c) { c.addEventListener('change', total); }); total();
           }).catch(UI.galat);
         }, { awal: idOrang });
       },

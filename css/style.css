@@ -304,3 +304,38 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
   .pindai-area { padding: 12px; }
 }
 @media (max-width: 380px) { .g4, .g5 { grid-template-columns: minmax(0, 1fr); } .kpi .nil { font-size: 18px; } }
+
+/* ---------- Komponen daftar HP (dipakai Tabel.kartu & halaman khusus HP) ---------- */
+.saring-tombol { display: none; }
+.daftar-hp { display: flex; flex-direction: column; }
+.item-hp { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--garis-2); min-height: 64px; }
+.item-hp:last-child { border-bottom: 0; } .item-hp.klik { cursor: pointer; } .item-hp.klik:active { background: var(--hijau-muda); }
+.item-hp .avatar { flex: none; }
+.item-hp .utama { flex: 1; min-width: 0; } .item-hp .jd { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; } .item-hp .jd .pil { font-weight: 600; vertical-align: 1px; }
+.item-hp .sb { color: var(--teks-2); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.item-hp .ujung { text-align: right; flex: none; max-width: 48%; } .item-hp .ujung .nl { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.item-hp .ujung .pil { margin-top: 4px; } .panah-hp { color: var(--teks-3, #9CA3AF); flex: none; }
+.ikon-hp { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--hijau-muda); color: var(--hijau); flex: none; }
+.ikon-hp.merah { background: var(--gagal-bg); color: var(--gagal); } .ikon-hp.emas { background: #FEF3C7; color: #A16207; } .ikon-hp.biru { background: #DBEAFE; color: #1D4ED8; }
+.ringkas-hp { background: var(--hijau); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+.ringkas-hp small { opacity: .8; font-size: 12.5px; } .ringkas-hp .besar { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; margin: 2px 0 8px; }
+.ringkas-hp .baris { display: flex; justify-content: space-between; font-size: 12.5px; gap: 8px; } .ringkas-hp .emas { color: #FCD34D; font-weight: 600; }
+.ringkas-hp .bar { height: 6px; background: rgba(255,255,255,.22); border-radius: 9px; margin-top: 8px; overflow: hidden; } .ringkas-hp .bar i { display: block; height: 100%; background: #D4A017; }
+.chip-hp { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 12px; } .chip-hp::-webkit-scrollbar { display: none; }
+.chip-hp button { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--garis); background: #fff; font-weight: 600; font-size: 13px; color: var(--teks); cursor: pointer; }
+.chip-hp button.aktif { background: var(--hijau); border-color: var(--hijau); color: #fff; } .chip-hp button b { font-weight: 700; opacity: .75; margin-left: 4px; }
+.tombol-apung { display: none; }
+.cek-hp { width: 22px; height: 22px; accent-color: var(--hijau); flex: none; }
+.total-hp { display: flex; justify-content: space-between; align-items: baseline; width: 100%; font-size: 13px; color: var(--teks-2); } .total-hp b { font-size: 18px; color: var(--teks); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .saring { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .saring .cari { grid-column: 1; }
+  .saring-tombol { display: inline-flex; grid-column: 2; grid-row: 1; } .saring-tombol .jml { background: var(--hijau); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; }
+  .saring > select { display: none; grid-column: 1 / -1; } .saring.buka > select { display: block; }
+  .kartu:has(> .daftar-hp), .kartu:has(> div > .daftar-hp) { overflow: hidden; }
+  .tombol-apung { display: flex; position: fixed; left: 14px; right: 14px; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 45; box-shadow: 0 8px 24px rgba(27,67,50,.28); height: 52px; border-radius: 14px; font-size: 15px; }
+  #isi:has(.tombol-apung) { padding-bottom: 150px; }
+  .kepala .aksi.sembunyi-hp { display: none; }
+  .modal-kaki .total-hp { order: -1; margin-bottom: 4px; }
+}
+.modal-kaki .total-hp { width: auto; margin-right: auto; gap: 12px; align-items: center; } .modal-kaki .total-hp:empty { display: none; }
+@media (max-width: 760px) { .modal-kaki .total-hp { width: 100%; margin-right: 0; } }

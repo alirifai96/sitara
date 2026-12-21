@@ -19,6 +19,7 @@ function daftarSantri(ctx) {
       '<select class="in" id="sKat">' + UI.pilihan(['MUKIM', 'NONMUKIM'], st.kategori || '', 'Kategori: Semua') + '</select>' +
       '<select class="in" id="sTung">' + UI.pilihan([{ v: 'ya', l: 'Bertunggakan' }, { v: 'tidak', l: 'Lunas' }], st.tung || '', 'Tunggakan: Semua') + '</select></div><div id="tblSantri"></div></div>';
     var t = new Tabel({ el: $('#tblSantri', ctx.el), cari: ['nama', 'nis', 'nisn'], urut: 'nama', klik: function (s) { location.hash = '#/santri/' + s.id; }, kosong: 'Santri tidak ditemukan',
+      kartu: function (s) { return UI.itemHp({ av: inisial(s.nama), judul: s.nama, pil: UI.pilKategori(s.kategori) + (s.ditahan ? ' <span class="pil gagal">Ditahan</span>' : ''), sub: [s.unit + (s.madin ? '+Madin' : ''), s.kelas, s.kamar].filter(Boolean).join(' · '), kanan: s.tunggakan ? rp(s.tunggakan) : rp(s.saldo), kananSub: s.tunggakan ? 'tunggakan' : 'saldo saku', warna: s.tunggakan ? '#B91C1C' : '', panah: true }); },
       kolom: [
         { judul: 'Nama Santri', urut: 'nama', isi: function (s) { return '<div class="nama-sel"><div class="avatar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b>' + (s.ditahan ? ' <span class="pil gagal">Kartu ditahan</span>' : '') + '</div></div>'; } },
         { judul: 'NIS', urut: 'nis', isi: function (s) { return '<span class="angka" style="color:var(--teks-2)">' + esc(s.nis) + '</span>'; } },
