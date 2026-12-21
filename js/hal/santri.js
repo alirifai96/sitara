@@ -130,7 +130,7 @@ function detailSantri(ctx, id) {
     });
   });
 }
-function labelMutasi(j) { return { pindah_ke_tabungan: 'Pindah ke tabungan', topup_tunai: 'Titip tunai di loket', topup_online: 'Top up online', belanja: 'Belanja', batal_belanja: 'Pembatalan belanja', saldo_awal: 'Saldo awal', tarik_tunai: 'Tarik tunai', bayar_tagihan: 'Bayar tagihan dari saldo' }[j] || j; }
+function labelMutasi(j) { return { pindah_ke_tabungan: 'Pindah ke tabungan', batal_topup: 'Pembatalan titip (kuitansi batal)', batal_setor: 'Pembatalan setoran (kuitansi batal)', topup_tunai: 'Titip tunai di loket', topup_online: 'Top up online', belanja: 'Belanja', batal_belanja: 'Pembatalan belanja', saldo_awal: 'Saldo awal', tarik_tunai: 'Tarik tunai', bayar_tagihan: 'Bayar tagihan dari saldo' }[j] || j; }
 function daftarKartu(s) {
   UI.modal({ judul: s.kartu ? 'Ganti Kartu RFID' : 'Daftarkan Kartu RFID', sub: s.nama, ok: 'Simpan Kartu',
     isi: '<div style="text-align:center;padding:10px 0"><div style="width:110px;height:110px;border-radius:50%;background:var(--hijau-muda);color:var(--hijau);display:grid;place-items:center;margin:0 auto 12px">' + ikon('rfid', 'b') + '</div><b>Tempelkan kartu baru ke pembaca</b><p style="color:var(--teks-2)">Pembaca RFID USB mengetik UID otomatis ke kotak di bawah.</p></div>' +

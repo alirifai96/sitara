@@ -8,6 +8,9 @@ var Ekspor = {
 };
 
 /* ---------- Pembayaran & Tagihan ---------- */
+/** Ringkas isi kuitansi: tagihan / titip saku / tabungan. */
+function isiKw(isi) { var l = { tagihan: 'Tagihan', saku: 'Titip saku', tabungan: 'Tabungan' }; return (isi || ['tagihan']).map(function (x) { return l[x] || x; }).join(' + '); }
+
 Router.daftar('pembayaran', {
   judul: 'Pembayaran & Tagihan',
   muat: function () { return [['tagihan.list', {}]]; },
@@ -31,12 +34,13 @@ Router.daftar('pembayaran', {
           { judul: 'Total', n: 1, urut: 'total', isi: function (r) { return rp(r.total); } }, { judul: 'Terbayar', n: 1, isi: function (r) { return rp(r.terbayar); } },
           { judul: 'Sisa', n: 1, urut: 'sisa', isi: function (r) { return r.sisa ? '<span style="color:#DC2626">' + rp(r.sisa) + '</span>' : rp(0); } }, { judul: 'Status', isi: function (r) { return UI.pilStatus(r.status); } },
           { judul: '', isi: function (r) { return boleh && r.sisa ? '<button class="btn kecil dua" data-bayar="' + esc(r.id_orang) + '">Bayar</button>' : ''; } }] })
-        : new Tabel({ el: $('#tblBayar', ctx.el), cari: ['santri', 'no'],
-          kartu: function (r) { return UI.itemHp({ ikon: r.status === 'batal' ? 'tutup' : 'tagihan', ikonWarna: r.status === 'batal' ? 'merah' : '', judul: r.santri, sub: r.no + ' · ' + tgl(r.waktu, true) + ' · ' + r.metode, kanan: rp(r.total), kananSub: r.status === 'sah' ? esc(r.petugas) : UI.pilStatus(r.status) }); },
+        : new Tabel({ el: $('#tblBayar', ctx.el), cari: ['santri', 'no'], klik: function (r) { Kuitansi.buka(r.no); },
+          kartu: function (r) { return UI.itemHp({ ikon: r.status === 'batal' ? 'mundur' : 'tagihan', ikonWarna: r.status === 'batal' ? 'merah' : '', judul: r.santri, pil: r.koreksi ? '<span class="pil tunggu">Menunggu batal</span>' : '',
+            sub: r.no + ' · ' + tgl(r.waktu, true) + ' · ' + isiKw(r.isi), kanan: r.status === 'batal' ? '<s>' + rp(r.total) + '</s>' : rp(r.total), kananSub: r.status === 'sah' ? esc(r.petugas) : UI.pilStatus(r.status), panah: true }); },
           kolom: [{ judul: 'Waktu', isi: function (r) { return tgl(r.waktu, true); } }, { judul: 'No. Kuitansi', isi: function (r) { return '<span class="tbl">' + esc(r.no) + '</span>'; } },
             { judul: 'Santri', isi: function (r) { return '<b>' + esc(r.santri) + '</b>'; } }, { judul: 'Unit', isi: function (r) { return '<span class="tbl">' + esc(r.unit) + '</span>'; } },
-            { judul: 'Metode', isi: function (r) { return '<span style="text-transform:capitalize">' + esc(r.metode) + '</span>'; } }, { judul: 'Nominal', n: 1, isi: function (r) { return '<b>' + rp(r.total) + '</b>'; } },
-            { judul: 'Status', isi: function (r) { return UI.pilStatus(r.status); } }, { judul: 'Petugas', isi: function (r) { return esc(r.petugas); } }] });
+            { judul: 'Isi', isi: function (r) { return '<span class="sub">' + esc(isiKw(r.isi)) + '</span>'; } }, { judul: 'Nominal', n: 1, isi: function (r) { return '<b>' + rp(r.total) + '</b>'; } },
+            { judul: 'Status', isi: function (r) { return UI.pilStatus(r.status) + (r.koreksi ? ' <span class="pil tunggu">Menunggu batal</span>' : ''); } }, { judul: 'Petugas', isi: function (r) { return esc(r.petugas); } }] });
       t.pasangCari($('#pCari', ctx.el));
       [['#pUnit', 'unit'], ['#pStatus', 'status'], ['#pJenis', 'jenis'], ['#pPer', 'periode']].forEach(function (x) { var s = $(x[0], ctx.el); if (s) { t.saring[x[1]] = s.value; t.pasangSaring(s, x[1]); } });
       t.isi(data);
@@ -157,7 +161,7 @@ Router.daftar('bukukas', {
   render: function (ctx) {
     return Q('bukukas.list', {}).then(function (d) {
       if (ctx.basi()) return;
-      var label = { setoran_staf: 'Setoran staf', setor_bank: 'Setor bank', pengeluaran: 'Pengeluaran', koreksi: 'Koreksi', pencairan_usaha: 'Pencairan usaha' };
+      var label = { setoran_staf: 'Setoran staf', setor_bank: 'Setor bank', pengeluaran: 'Pengeluaran', koreksi: 'Koreksi', koreksi_batal: 'Pengembalian (kuitansi batal)', pencairan_usaha: 'Pencairan usaha' };
       ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:10px;align-items:center"><h1>Buku Kas Umum</h1><span class="pil info">Hanya tambah baris</span></div><div class="aksi"><button class="btn dua" id="bkEks">' + ikon('unduh', 'k') + ' Unduh Excel</button>' + (Sesi.is('KABAG') ? '<button class="btn" id="bkCatat">' + ikon('tambah', 'k') + ' Catat Pengeluaran / Setor Bank</button>' : '') + '</div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Saldo kas', rp(d.saldo), 'Tidak boleh minus', 'bank') + kpiKartu('Masuk bulan ini', rp(d.masukBulan), '', 'naik', 'biru') + kpiKartu('Keluar bulan ini', rp(d.keluarBulan), '', 'pencairan', 'merah') + '</div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="bkCari" placeholder="Cari ref atau keterangan…"></div><select class="in" id="bkJenis">' + UI.pilihan(Object.keys(label).map(function (k) { return { v: k, l: label[k] }; }), '', 'Semua jenis') + '</select></div><div id="tblBk"></div></div>';

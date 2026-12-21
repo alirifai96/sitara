@@ -144,7 +144,7 @@ var Wali = {
   h_saku: function (d) {
     var sub = this.subSaku, j = d.jajan;
     var isiSub = sub === 'belanja' ? (d.belanja.length ? d.belanja.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'usaha', judul: r.usaha || 'Unit usaha', sub: tgl(r.waktu, true) + ' · ' + r.kategori + (r.status === 'batal' ? ' · dibatalkan' : ''), kanan: '−' + rp(r.nominal), warna: r.status === 'batal' ? '#9CA3AF' : '' }) + '</div>'; }).join('') : UI.kosong('Belum ada belanja', '', 'usaha'))
-      : sub === 'tabungan' ? (d.tabungan_mutasi.length ? d.tabungan_mutasi.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'tabungan', judul: { setor_tunai: 'Setoran tunai', pindah_dari_saku: 'Pindah dari uang saku', tarik: 'Penarikan' }[r.jenis] || r.jenis, sub: tgl(r.waktu, true) + ' · saldo ' + rp(r.saldo), kanan: (r.masuk ? '+' + rp(r.masuk) : '−' + rp(r.keluar)), warna: r.masuk ? '#166534' : '#B91C1C' }) + '</div>'; }).join('') : UI.kosong('Tabungan masih kosong', 'Setor di loket pondok atau pindahkan dari uang saku.', 'tabungan'))
+      : sub === 'tabungan' ? (d.tabungan_mutasi.length ? d.tabungan_mutasi.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'tabungan', judul: { setor_tunai: 'Setoran tunai', pindah_dari_saku: 'Pindah dari uang saku', tarik: 'Penarikan', batal_setor: 'Pembatalan setoran' }[r.jenis] || r.jenis, sub: tgl(r.waktu, true) + ' · saldo ' + rp(r.saldo), kanan: (r.masuk ? '+' + rp(r.masuk) : '−' + rp(r.keluar)), warna: r.masuk ? '#166534' : '#B91C1C' }) + '</div>'; }).join('') : UI.kosong('Tabungan masih kosong', 'Setor di loket pondok atau pindahkan dari uang saku.', 'tabungan'))
       : (d.mutasi.length ? d.mutasi.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: r.masuk ? 'naik' : 'uangsaku', judul: labelMutasiWali(r.jenis), sub: tgl(r.waktu, true) + ' · saldo ' + rp(r.saldo), kanan: (r.masuk ? '+' + rp(r.masuk) : '−' + rp(r.keluar)), warna: r.masuk ? '#166534' : '' }) + '</div>'; }).join('') : UI.kosong('Belum ada mutasi', '', 'uangsaku'));
     return this.kepalaAnak(d) +
       '<div class="wl-angka dua"><div><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Batas jajan ' + (j.batas_efektif ? rp(j.batas_efektif) + '/hari' : 'tidak dibatasi') + '</span></div>' +
@@ -258,7 +258,7 @@ var Wali = {
     });
   }
 };
-function labelMutasiWali(j) { return { topup_tunai: 'Titip tunai di loket', topup_online: 'Isi saldo online', belanja: 'Belanja', batal_belanja: 'Pembatalan belanja', saldo_awal: 'Saldo awal', pindah_ke_tabungan: 'Pindah ke tabungan', tarik_tunai: 'Tarik tunai' }[j] || j; }
+function labelMutasiWali(j) { return { topup_tunai: 'Titip tunai di loket', batal_topup: 'Pembatalan titip di loket', batal_setor: 'Pembatalan setoran tabungan', topup_online: 'Isi saldo online', belanja: 'Belanja', batal_belanja: 'Pembatalan belanja', saldo_awal: 'Saldo awal', pindah_ke_tabungan: 'Pindah ke tabungan', tarik_tunai: 'Tarik tunai' }[j] || j; }
 function hariIniLokal() { var n = new Date(); return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }
 
 Wali.mulai();

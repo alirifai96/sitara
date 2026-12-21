@@ -100,7 +100,7 @@ var Struk = (function () {
     var b = (Sesi.boot && Sesi.boot.lembaga) || {}, verif = (CFG.VERIFIKASI_URL || (location.origin + location.pathname.replace(/[^\/]*$/, '') + 'verifikasi.html')) + '#' + encodeURIComponent(k.qr || '');
     return { LEMBAGA: k.lembaga || b.nama || 'Pondok Pesantren An-Nur', SUB: k.usaha || b.sub || '', HEADER: k.header || '', JUDUL: jenisJudul || 'KUITANSI PEMBAYARAN', NO: k.no, WAKTU: k.waktu, SANTRI: k.santri, NIS: k.nis || '', UNIT: [k.unit, k.kelas].filter(Boolean).join(' '),
       ITEM: (k.rincian || []).map(function (r) { return { JENIS: r.jenis, PERIODE: r.periode && /^\d{4}-\d{2}/.test(r.periode) ? periodeTeks(r.periode) : (r.periode || ''), NOMINAL: r.nominal }; }),
-      TOTAL: k.total, METODE: k.metode || 'Tunai', DITERIMA: k.diterima && k.diterima !== k.total ? k.diterima : '', KEMBALI: k.kembali || 0, SALDO: k.saldo != null ? k.saldo : '', STATUS: 'LUNAS', PETUGAS: k.petugas || '', FOOTER: k.footer || 'Terima kasih', URL_VERIFIKASI: verif };
+      TOTAL: k.total, METODE: k.metode || 'Tunai', DITERIMA: k.diterima && k.diterima !== k.total ? k.diterima : '', KEMBALI: k.kembali || 0, SALDO: k.saldo != null ? k.saldo : '', STATUS: k.batal ? 'DIBATALKAN' : 'LUNAS', PETUGAS: k.petugas || '', FOOTER: k.footer || 'Terima kasih', URL_VERIFIKASI: verif };
   }
 
   /** Dialog pratinjau + pilihan cara cetak (fallback otomatis ke dialog browser). */

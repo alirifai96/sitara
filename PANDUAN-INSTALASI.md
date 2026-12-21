@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.0.0 (Tahap 1)
+# Panduan Instalasi SITARA v1.0.20
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -8,8 +8,8 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 ## A. Backend — Google Apps Script
 1. Buka https://script.google.com/home/projects/create dengan **akun Google pemilik aplikasi**. Beri nama proyek `SITARA Backend`.
 2. ⚙ Setelan proyek → centang **Tampilkan file manifes "appsscript.json"**.
-3. Tempel 9 berkas backend (diberikan terpisah dari zip ini), urutannya:
-   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `Kasir.gs` · `Admin.gs` · `Setup.gs`.
+3. Tempel 12 berkas backend (diberikan terpisah dari zip ini), urutannya:
+   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `Loket.gs` · `Wali.gs` · `Koreksi.gs` · `Kasir.gs` · `Admin.gs` · `Setup.gs`.
    Berkas baru: **+** → **Skrip** → ketik nama tanpa `.gs` → tempel isi → **Ctrl+S**.
 4. Pilih fungsi `setupAppEnvironment` → **▷ Jalankan** → izinkan akses (Lanjutan → Buka … (tidak aman) → Izinkan). Tunggu log `✅ Setup selesai.`
 5. **Catat kata sandi darurat** yang tampil di log (hanya sekali). Hilang? Jalankan `resetAksesDarurat`.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.0.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.0.0` `sitara-frontend-v1.0.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.0.20.zip`. Folder hasil ekstrak `sitara-frontend-v1.0.20` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.0.0"
+   git commit -m "SITARA v1.0.20"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -58,6 +58,14 @@ Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahka
 - Backend berubah: Deploy → Kelola deployment → ✏ → Versi baru → Deploy (URL tetap).
 - Frontend berubah: `git add .` → `git commit -m "…"` → `git push`, lalu Ctrl+Shift+R.
 - Data diubah langsung di Sheets: jalankan `bersihkanCache` agar segera terlihat.
+- Ada berkas `.gs` baru atau tabel baru (mis. v1.0.20 menambah `Koreksi.gs` dan sheet `Persetujuan_Koreksi`): tempel berkasnya, jalankan **`setupAppEnvironment` sekali lagi** (aman diulang: data dan rahasia tidak ditimpa), lalu Deploy versi baru.
+
+## Pembatalan kuitansi (v1.0.20)
+- Staf/petugas: **Pembayaran → Riwayat Kuitansi** → ketuk kuitansi → **Ajukan pembatalan** → pilih alasan + jelaskan. Hanya kuitansi yang dicatat sendiri.
+- Kabag Keuangan / Admin: **Perlu Tindakan** → **Tinjau** → lihat dampaknya → **Setujui pembatalan** atau **Tolak** (wajib alasan).
+- Pencatat dan pengaju tidak bisa menyetujui. Nominal ≥ `AMBANG_KOREKSI` (bawaan Rp500.000, ubah di Pengaturan) perlu **Kabag dan Admin**. Pengajuan kedaluwarsa setelah 7 hari.
+- Setelah disetujui: tagihan kembali belum lunas, titip saku/setoran tabungan ditarik, QR kuitansi terbaca "dibatalkan". Kas staf yang belum ditutup otomatis berkurang; bila sudah disetor, pengembalian tercatat di Buku Kas (`koreksi_batal`).
+- Bila saldo saku santri sudah terpakai belanja, pembatalan ditolak sistem; selesaikan manual dengan wali.
 
 ## Masalah umum
 | Gejala | Solusi |
@@ -66,4 +74,5 @@ Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahka
 | Situs 404 | `index.html` tidak di akar repo — push dari folder yang benar |
 | "Akun belum terdaftar" | Tambahkan email di Pengguna & Peran |
 | Kamera QR tidak terbuka | Wajib HTTPS + izin kamera; atau ketik NISN |
+| "Tab Persetujuan_Koreksi tidak ada" | Jalankan `setupAppEnvironment` sekali lagi, lalu Deploy versi baru |
 | Kasir offline | Tetap bisa transaksi (batas offline di Pengaturan); antrean terkirim otomatis |

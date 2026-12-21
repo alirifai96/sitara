@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.0.18';
+var VERSI_APP = '1.0.20';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -26,7 +26,7 @@ var Muat = { n: 0, mulai: function () { if (this.n++ === 0) { var b = $('#progre
 /* ---------- Klien API ---------- */
 var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-aksiBaca('waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
+aksiBaca('kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
 
@@ -216,7 +216,7 @@ var UI = {
   pilStatus: function (s) {
     var m = { lunas: ['ok', 'Lunas'], sah: ['ok', 'Sah'], diterima: ['ok', 'Diterima'], aktif: ['ok', 'Aktif'], disetujui: ['ok', 'Disetujui'], online: ['ok', 'Online'],
       sebagian: ['tunggu', 'Sebagian'], menunggu: ['tunggu', 'Menunggu'], diajukan: ['tunggu', 'Menunggu ACC'], draf: ['abu', 'Draf'], offline: ['tunggu', 'Offline'],
-      belum: ['gagal', 'Belum Lunas'], ditolak: ['gagal', 'Ditolak'], dikembalikan: ['gagal', 'Dikembalikan'], batal: ['abu', 'Batal'], nonaktif: ['abu', 'Nonaktif'], ditahan: ['gagal', 'Ditahan'], dicabut: ['abu', 'Dicabut'], diganti: ['abu', 'Diganti'] };
+      belum: ['gagal', 'Belum Lunas'], ditolak: ['gagal', 'Ditolak'], dikembalikan: ['gagal', 'Dikembalikan'], batal: ['abu', 'Batal'], kedaluwarsa: ['abu', 'Kedaluwarsa'], ditarik: ['abu', 'Ditarik'], nonaktif: ['abu', 'Nonaktif'], ditahan: ['gagal', 'Ditahan'], dicabut: ['abu', 'Dicabut'], diganti: ['abu', 'Diganti'] };
     var x = m[s] || ['abu', s || '-']; return '<span class="pil ' + x[0] + '">' + esc(x[1]) + '</span>';
   },
   pilKategori: function (k) { return k === 'MUKIM' ? '<span class="pil mukim">MUKIM</span>' : '<span class="pil nonmukim">NONMUKIM</span>'; },
