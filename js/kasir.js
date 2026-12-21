@@ -79,7 +79,7 @@ var Kasir = {
   layarUtama: function () {
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
-      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + ' Riwayat</button><button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button><button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
       '<div class="kasir-isi"><div class="grid"><div class="kartu p"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
       '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
     $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });

@@ -259,8 +259,10 @@ Tabel.prototype.pasangSaring = function (select, kunci) { var self = this; selec
 /* ---------- Grafik SVG buatan sendiri ---------- */
 var WARNA = ['#1B4332', '#D4A017', '#52B788', '#94A3B8', '#2563EB', '#F87171'];
 var Grafik = {
+  /** Lebar kanvas SVG: di HP mengikuti layar agar teks sumbu tetap terbaca (±11px). */
+  lebar: function (minta) { var w = window.innerWidth || 1024; return w < 760 ? Math.max(300, Math.min(w - 64, 520)) : (minta || 640); },
   garis: function (data, o) {
-    o = o || {}; var W = o.lebar || 640, H = o.tinggi || 240, pl = 48, pr = 16, pt = 16, pb = 30;
+    o = o || {}; var W = Grafik.lebar(o.lebar), H = o.tinggi || (W < 500 ? 200 : 240), pl = 48, pr = 16, pt = 16, pb = 30;
     var vals = data.map(function (d) { return d.v; }), maks = Math.max.apply(null, vals.concat([1])), langkah = Grafik.langkah(maks), atas = Math.ceil(maks / langkah) * langkah || 1;
     var x = function (i) { return pl + (data.length < 2 ? 0 : i * (W - pl - pr) / (data.length - 1)); }, y = function (v) { return pt + (H - pt - pb) * (1 - v / atas); };
     var grid = ''; for (var v = 0; v <= atas; v += langkah) grid += '<line class="garis-grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + rpSingkat(v) + '</text>';
@@ -271,7 +273,7 @@ var Grafik = {
     return '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Grafik garis') + '"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1B4332" stop-opacity=".14"/><stop offset="1" stop-color="#1B4332" stop-opacity="0"/></linearGradient></defs>' + grid + '<path d="' + area + '" fill="url(#ga)"/><polyline points="' + pts + '" fill="none" stroke="#1B4332" stroke-width="2.4" stroke-linejoin="round"/>' + titik + lbl + '</svg>';
   },
   batang: function (data, o) {
-    o = o || {}; var W = 640, H = o.tinggi || 240, pl = 48, pr = 12, pt = 14, pb = 30, seri = o.seri || [{ k: 'v', w: WARNA[0] }];
+    o = o || {}; var W = Grafik.lebar(o.lebar), H = o.tinggi || (W < 500 ? 200 : 240), pl = 48, pr = 12, pt = 14, pb = 30, seri = o.seri || [{ k: 'v', w: WARNA[0] }];
     var maks = 1; data.forEach(function (d) { seri.forEach(function (s) { maks = Math.max(maks, d[s.k] || 0); }); });
     var langkah = Grafik.langkah(maks), atas = Math.ceil(maks / langkah) * langkah || 1, y = function (v) { return pt + (H - pt - pb) * (1 - v / atas); };
     var lebarG = (W - pl - pr) / Math.max(1, data.length), bw = Math.min(36, (lebarG * .7) / seri.length);
@@ -323,3 +325,16 @@ var Router = {
   kerangka: function () { return '<div style="display:flex;flex-direction:column;gap:16px">' + UI.sk(34, '280px') + '<div class="grid g4">' + [1, 2, 3, 4].map(function () { return '<div class="kartu kpi">' + UI.sk(14, '60%') + UI.sk(28, '80%') + '</div>'; }).join('') + '</div><div class="kartu p">' + [1, 2, 3, 4, 5, 6].map(function () { return UI.sk(18) + '<div style="height:14px"></div>'; }).join('') + '</div></div>'; },
   ke: function (hash) { if (location.hash === hash) Router.tampilkan(); else location.hash = hash; }
 };
+
+/* Label kolom untuk tampilan tabel-kartu di HP: setiap <td> diberi data-l = judul kolomnya. */
+(function () {
+  function label(root) {
+    (root.querySelectorAll ? root : document).querySelectorAll('table.t:not(.matriks)').forEach(function (t) {
+      var head = t.tHead && t.tHead.rows[0]; if (!head) return;
+      var judul = []; Array.prototype.forEach.call(head.cells, function (c) { for (var k = 0; k < (c.colSpan || 1); k++) judul.push((c.textContent || '').trim()); });
+      Array.prototype.forEach.call(t.tBodies, function (b) { Array.prototype.forEach.call(b.rows, function (r) { var i = 0; Array.prototype.forEach.call(r.cells, function (c) { if (!c.hasAttribute('data-l')) c.setAttribute('data-l', c.colSpan > 1 ? '' : (judul[i] || '')); i += c.colSpan || 1; }); }); });
+    });
+  }
+  var jadwal = 0;
+  new MutationObserver(function () { if (jadwal) return; jadwal = requestAnimationFrame(function () { jadwal = 0; label(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
