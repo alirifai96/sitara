@@ -73,9 +73,9 @@ var App = {
   /* ---------- Layar login ---------- */
   layarLogin: function (darurat) {
     API.hangatkan('panel');
-    document.body.innerHTML = '<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('masjid', 'b') + '</div><div><b id="lgNama">Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px" id="lgSub">Tebing Suluh · Terintegrasi</div></div></div>' +
-      '<div><span class="chip-emas">Portal Pengurus & Staf</span><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
-      '<div class="hero-login-hp"><div class="logo-hp">' + ikon('masjid') + '</div><b>SITARA</b><small id="lgSubHp">Pondok Pesantren An-Nur · Tebing Suluh</small></div></div>' +
+    document.body.innerHTML = '<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><div><b id="lgNama">Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px" id="lgSub">Tebing Suluh · Terintegrasi</div></div></div>' +
+      '<div><span class="chip-emas">Portal Pengurus & Staf</span><img class="logo-besar" src="./img/logo-putih.png" alt=""><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
+      '<div class="hero-login-hp"><div class="logo-hp"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><b>SITARA</b><small id="lgSubHp">Pondok Pesantren An-Nur · Tebing Suluh</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login">' + (darurat ?
         '<h2>Akses Darurat</h2><p class="sub">Hanya untuk keadaan darurat. Setiap percobaan tercatat.</p><form id="fDar" class="grid"><div class="f"><label>Nama pengguna</label><input class="in" name="username" autocomplete="off" required></div><div class="f"><label>Kata sandi</label><input class="in" name="sandi" type="password" autocomplete="off" required></div><button class="btn penuh">Masuk</button></form>'
         : '<h2>Masuk Pengurus</h2><p class="sub">Gunakan akun Google resmi yang terdaftar di lingkungan Pondok Pesantren An-Nur.</p><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
@@ -157,7 +157,7 @@ var App = {
     if (b.me.darurat) setTimeout(function () { UI.toast('Anda masuk dengan akses darurat. Segera isi GOOGLE_CLIENT_ID dan ganti sandi darurat di Pengaturan.', 'tunggu'); }, 600);
   },
   gambarMenu: function () {
-    var b = Sesi.boot, grup = '', html = '<div class="merek"><div class="logo">' + ikon('masjid') + '</div><div><b>SITARA</b><small>' + esc(b.lembaga.nama) + '</small></div><button type="button" class="tutup-laci" id="tutupLaci" aria-label="Tutup menu">' + ikon('tutup') + '</button></div>';
+    var b = Sesi.boot, grup = '', html = '<div class="merek"><img class="logo" src="./img/logo-ikon.png" alt="Logo SITARA"><div><b>SITARA</b><small>' + esc(b.lembaga.nama) + '</small></div><button type="button" class="tutup-laci" id="tutupLaci" aria-label="Tutup menu">' + ikon('tutup') + '</button></div>';
     App.menu = b.menu;
     MENU_DEF.forEach(function (m) {
       if (!App.boleh(m.id)) return;
