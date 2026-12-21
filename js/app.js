@@ -19,7 +19,42 @@ var App = {
   boleh: function (id) { return !!Halaman[id] && App.menu.indexOf(id) > -1; },
   awal: function () { return App.menu.indexOf('dashboard') > -1 ? 'dashboard' : (App.menu[0] || 'dashboard'); },
   judul: function (j, r) { if (j === 'Dashboard' && UI.hp()) j = 'Beranda'; var el = $('#judul'); if (el) el.innerHTML = r && r.arg && r.arg.length && Halaman[r.id] && Halaman[r.id].judulAnak ? '<span class="remah">SITARA / ' + esc(j) + ' /</span> ' + esc(Halaman[r.id].judulAnak) : esc(j); document.title = j + ' · SITARA'; },
-  tandaiMenu: function (id) { $$('[data-menu]').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === id); }); $('.sisi') && $('.sisi').classList.remove('buka'); },
+  tandaiMenu: function (id) { $$('[data-menu]').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === id); }); App.laci(false); },
+  /** Buka/tutup laci menu (HP & tablet). */
+  laci: function (buka) {
+    var s = $('#sisi'), l = $('#latarLaci'); if (!s) return;
+    if (buka === !!s.classList.contains('buka')) return;
+    s.classList.toggle('buka', buka); if (l) l.classList.toggle('buka', buka);
+    document.documentElement.classList.toggle('laci-buka', buka);
+    var b = $('#burger'); if (b) b.setAttribute('aria-expanded', buka ? 'true' : 'false');
+    if (buka) { try { history.pushState({ laci: 1 }, ''); } catch (e) { } var t = $('#tutupLaci'); if (t) t.focus({ preventScroll: true }); }
+    else if (history.state && history.state.laci) { try { history.back(); } catch (e) { } }
+  },
+  pasangLaci: function () {
+    if ($('#latarLaci')) return;
+    var l = document.createElement('div'); l.id = 'latarLaci'; l.className = 'latar-laci'; document.body.appendChild(l);
+    l.addEventListener('click', function () { App.laci(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#sisi.buka')) App.laci(false); });
+    window.addEventListener('popstate', function () { var s = $('#sisi'); if (s && s.classList.contains('buka')) { s.classList.remove('buka'); l.classList.remove('buka'); document.documentElement.classList.remove('laci-buka'); } });
+    var x0 = null, y0 = 0, sisi = $('#sisi');
+    sisi.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    sisi.addEventListener('touchmove', function (e) { if (x0 == null) return; var dx = e.touches[0].clientX - x0; if (dx < 0 && Math.abs(dx) > Math.abs(e.touches[0].clientY - y0)) sisi.style.transform = 'translateX(' + dx + 'px)'; }, { passive: true });
+    sisi.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; sisi.style.transform = ''; x0 = null; if (dx < -60) App.laci(false); });
+    sisi.addEventListener('click', function (e) {
+      if (e.target.closest('#tutupLaci')) return App.laci(false);
+      var a = e.target.closest('a[href^="#/"]'); if (!a || !sisi.classList.contains('buka')) return;
+      e.preventDefault(); var tujuan = a.getAttribute('href'), pakaiBack = history.state && history.state.laci;
+      App.laci(false);                                   // history.back() bila laci menambah riwayat
+      if (pakaiBack) window.addEventListener('popstate', function sekali() { window.removeEventListener('popstate', sekali); location.hash = tujuan; });
+      else location.hash = tujuan;
+    });
+  },
+  /** Tombol "Pasang aplikasi" bila browser menawarkan instalasi PWA. */
+  pasangTombolInstal: function () {
+    var tampil = function () { var b = $('#pasangApp'); if (!b || !App._instal) return; b.hidden = false; b.onclick = function () { App._instal.prompt(); App._instal.userChoice.then(function () { App._instal = null; b.hidden = true; }); }; };
+    if (!App._instalDipasang) { App._instalDipasang = true; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); App._instal = e; tampil(); }); }
+    tampil();
+  },
 
   /* ---------- Mulai ---------- */
   mulai: function () {
@@ -38,12 +73,17 @@ var App = {
   layarLogin: function (darurat) {
     API.hangatkan('panel');
     document.body.innerHTML = '<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('masjid', 'b') + '</div><div><b id="lgNama">Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px" id="lgSub">Tebing Suluh · Terintegrasi</div></div></div>' +
-      '<div><span class="chip-emas">Portal Pengurus & Staf</span><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div></div>' +
+      '<div><span class="chip-emas">Portal Pengurus & Staf</span><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
+      '<div class="hero-login-hp"><div class="logo-hp">' + ikon('masjid') + '</div><b>SITARA</b><small id="lgSubHp">Pondok Pesantren An-Nur · Tebing Suluh</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login">' + (darurat ?
         '<h2>Akses Darurat</h2><p class="sub">Hanya untuk keadaan darurat. Setiap percobaan tercatat.</p><form id="fDar" class="grid"><div class="f"><label>Nama pengguna</label><input class="in" name="username" autocomplete="off" required></div><div class="f"><label>Kata sandi</label><input class="in" name="sandi" type="password" autocomplete="off" required></div><button class="btn penuh">Masuk</button></form>'
         : '<h2>Masuk Pengurus</h2><p class="sub">Gunakan akun Google resmi yang terdaftar di lingkungan Pondok Pesantren An-Nur.</p><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
-          '<div class="atau">atau</div><a class="btn dua penuh" href="kasir.html">' + ikon('pembayaran', 'k') + ' Masuk sebagai Kasir Unit Usaha</a>') +
-      '</div></div></div>';
+          '<div class="atau">atau</div><div class="pintasan-login">' +
+          '<a href="kasir.html"><span class="ik-l emas">' + ikon('usaha') + '</span><span><b>Layar kasir</b><small>Kantin, koperasi, laundry</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
+          '<a href="verifikasi.html"><span class="ik-l biru">' + ikon('qr') + '</span><span><b>Cek keaslian kuitansi</b><small>Pindai QR di kuitansi atau struk</small></span>' + ikon('kanan', 'k panah-hp') + '</a></div>' +
+          '<button type="button" class="btn hantu penuh pasang-app" id="pasangApp" hidden>' + ikon('unduh', 'k') + ' Pasang aplikasi di HP ini</button>') +
+      '</div><div class="versi-login">SITARA v' + esc(VERSI_APP) + '</div></div></div>';
+    App.pasangTombolInstal();
     if (darurat) {
       $('#fDar').addEventListener('submit', function (e) {
         e.preventDefault(); var f = UI.form(e.target), b = $('button', e.target);
@@ -52,12 +92,13 @@ var App = {
       return;
     }
     Q('auth.config', {}, { ttl: 600000 }).then(function (c) {
-      $('#lgNama').textContent = c.nama; $('#lgSub').textContent = c.sub + ' · Terintegrasi';
+      $('#lgNama').textContent = c.nama; $('#lgSub').textContent = c.sub + ' · Terintegrasi'; $('#lgSubHp').textContent = c.nama + ' · ' + c.sub;
       if (!c.googleClientId) { $('#gbtn').innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Login Google belum dikonfigurasi. Admin perlu mengisi <b>GOOGLE_CLIENT_ID</b> lewat akses darurat (tambahkan <code>#darurat</code> di alamat).</div></div>'; return; }
       var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
       s.onload = function () {
         google.accounts.id.initialize({ client_id: c.googleClientId, callback: App.saatGoogle, ux_mode: 'popup' });
-        $('#gbtn').innerHTML = ''; google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: 360, locale: 'id' });
+        $('#gbtn').innerHTML = ''; var hp = UI.hp(), lebar = Math.min(360, Math.max(240, $('#gbtn').clientWidth || 300));
+        google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: hp ? 'pill' : 'rectangular', width: lebar, logo_alignment: 'center', locale: 'id' });
       };
       document.head.appendChild(s);
     }).catch(function (er) { $('#gbtn').innerHTML = '<div class="alert gagal">' + ikon('peringatan') + '<div>' + esc(er.message) + '</div></div>'; });
@@ -100,7 +141,8 @@ var App = {
       '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Sinkron Buku Induk">' + (b.sinkron.gagal ? 'Sinkron gagal' : 'Sinkron ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' +
       '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>';
     App.gambarMenu();
-    $('#burger').addEventListener('click', function () { $('#sisi').classList.toggle('buka'); });
+    $('#burger').addEventListener('click', function () { App.laci(true); });
+    App.pasangLaci();
     $('#peranBtn').addEventListener('click', App.menuPeran);
     $('#sinkChip').addEventListener('click', function () {
       if (!Sesi.is('ADMIN')) return UI.toast(b.sinkron.gagal || 'Sinkron Buku Induk terakhir: ' + tgl(b.sinkron.terakhir, true), 'info');
@@ -114,7 +156,7 @@ var App = {
     if (b.me.darurat) setTimeout(function () { UI.toast('Anda masuk dengan akses darurat. Segera isi GOOGLE_CLIENT_ID dan ganti sandi darurat di Pengaturan.', 'tunggu'); }, 600);
   },
   gambarMenu: function () {
-    var b = Sesi.boot, grup = '', html = '<div class="merek"><div class="logo">' + ikon('masjid') + '</div><div><b>SITARA</b><small>' + esc(b.lembaga.nama) + '</small></div></div>';
+    var b = Sesi.boot, grup = '', html = '<div class="merek"><div class="logo">' + ikon('masjid') + '</div><div><b>SITARA</b><small>' + esc(b.lembaga.nama) + '</small></div><button type="button" class="tutup-laci" id="tutupLaci" aria-label="Tutup menu">' + ikon('tutup') + '</button></div>';
     App.menu = b.menu;
     MENU_DEF.forEach(function (m) {
       if (!App.boleh(m.id)) return;
@@ -148,7 +190,7 @@ var App = {
         el.addEventListener('click', function (e) {
           var b = e.target.closest('[data-ak]'); if (!b) return; var k = b.dataset.ak; tutup();
           if (k === 'peran') App.menuPeran();
-          else if (k === 'menu') $('#sisi').classList.add('buka');
+          else if (k === 'menu') App.laci(true);
           else if (k === 'semua') T('auth.keluarSemua', {}).then(function (h) { UI.toast(h.pesan); Sesi.hapus(); location.reload(); }).catch(UI.galat);
           else UI.konfirmasi('Keluar', 'Keluar dari SITARA di perangkat ini?', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); location.hash = ''; location.reload(); } });
         });

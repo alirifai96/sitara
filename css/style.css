@@ -369,3 +369,41 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
   .navbawah a { position: relative; } .bd-nav { display: block; position: absolute; top: 4px; left: 54%; min-width: 16px; height: 16px; border-radius: 8px; background: #DC2626; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; padding: 0 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .ik-hp { transition: none; } }
+
+/* ---------- Login gaya aplikasi HP + laci menu yang mudah ditutup ---------- */
+.hero-login-hp, .tutup-laci, .latar-laci { display: none; }
+.pintasan-login { display: grid; gap: 8px; }
+.pintasan-login a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--garis); border-radius: 12px; color: var(--teks); text-decoration: none; }
+.pintasan-login a:hover { border-color: var(--hijau); background: var(--hijau-muda); }
+.pintasan-login a > span:nth-child(2) { flex: 1; min-width: 0; } .pintasan-login b { display: block; font-size: 14.5px; } .pintasan-login small { color: var(--teks-2); font-size: 12.5px; }
+.ik-l { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; } .ik-l.emas { background: #FAEEDA; color: #854F0B; } .ik-l.biru { background: #E6F1FB; color: #0C447C; }
+.pasang-app { margin-top: 12px; } .versi-login { text-align: center; color: var(--teks-2); font-size: 12px; margin-top: 16px; }
+.sandi-ik input { padding-right: 46px; } .lihat-sandi { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: var(--teks-2); border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+.lihat-sandi[aria-pressed="true"] { color: var(--hijau); } .lihat-sandi:focus-visible { outline: 2px solid var(--hijau); }
+.login-kasir .login-kiri { background: #6B4406; }
+#gbtn { min-height: 44px; display: flex; justify-content: center; }
+@media (max-width: 760px) {
+  .login { display: flex; flex-direction: column; min-height: 100dvh; background: var(--bg); }
+  .login-kiri { padding: calc(36px + env(safe-area-inset-top)) 20px 64px; min-height: 0; text-align: center; justify-content: center; }
+  .login-kiri > .logo-blok, .login-kiri > div:not(.hero-login-hp), .login-kiri .hak-cipta { display: none; }
+  .hero-login-hp { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .hero-login-hp .logo-hp { width: 68px; height: 68px; border-radius: 20px; background: rgba(255,255,255,.12); border: 1px solid rgba(212,160,23,.55); display: grid; place-items: center; color: #F5D67A; margin-bottom: 10px; }
+  .hero-login-hp .logo-hp svg { width: 34px; height: 34px; }
+  .hero-login-hp b { font-size: 24px; letter-spacing: -.01em; } .hero-login-hp small { opacity: .8; font-size: 13px; }
+  .login-kanan { background: none; padding: 0 14px calc(16px + env(safe-area-inset-bottom)); display: block; margin-top: -40px; position: relative; flex: 1; }
+  .kartu-login { background: #fff; border-radius: 20px; padding: 22px 18px; box-shadow: 0 8px 28px rgba(17,24,39,.08); width: 100%; }
+  .kartu-login h2 { font-size: 20px; } .kartu-login .sub { font-size: 13.5px; margin-bottom: 18px; }
+  .kartu-login .atau { margin: 18px 0 12px; }
+  .login-kasir .login-kiri .logo-hp { color: #fff; }
+
+  /* laci menu: latar gelap yang bisa diketuk, tombol X, geser ke kiri, tombol Kembali */
+  .sisi { width: min(300px, 84vw); padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); transition: transform .22s ease; will-change: transform; }
+  .sisi.buka { box-shadow: 8px 0 32px rgba(0,0,0,.25); }
+  .latar-laci { display: block; position: fixed; inset: 0; z-index: 89; background: rgba(17,24,39,.45); opacity: 0; pointer-events: none; transition: opacity .22s; }
+  .latar-laci.buka { opacity: 1; pointer-events: auto; }
+  html.laci-buka, html.laci-buka body { overflow: hidden; }
+  .tutup-laci { display: grid; place-items: center; margin-left: auto; width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; flex: none; }
+  .sisi .merek > div { min-width: 0; } .sisi a { padding: 12px 10px; }
+}
+@media (max-width: 1024px) and (min-width: 761px) { .sisi.buka { box-shadow: 8px 0 32px rgba(0,0,0,.25); } .latar-laci { display: block; position: fixed; inset: 0; z-index: 89; background: rgba(17,24,39,.4); opacity: 0; pointer-events: none; transition: opacity .2s; } .latar-laci.buka { opacity: 1; pointer-events: auto; } .tutup-laci { display: grid; place-items: center; margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgba(255,255,255,.1); color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .sisi, .latar-laci { transition: none; } }

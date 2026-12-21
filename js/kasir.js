@@ -49,13 +49,15 @@ var Kasir = {
   layarLogin: function (pesan) {
     API.hangatkan('kasir');
     var dv = this.dv();
-    document.body.innerHTML = '<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('usaha', 'b') + '</div><div><b>Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px">Tebing Suluh</div></div></div>' +
-      '<div><span class="chip-emas">Kasir Unit Usaha</span><h1>SITARA Kasir</h1><p>Belanja santri dengan kartu RFID atau QR NISN — tetap jalan saat internet putus.</p></div><div style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div></div>' +
+    document.body.innerHTML = '<div id="progres"></div><div class="login login-kasir"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('usaha', 'b') + '</div><div><b>Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px">Tebing Suluh</div></div></div>' +
+      '<div><span class="chip-emas">Kasir Unit Usaha</span><h1>SITARA Kasir</h1><p>Belanja santri dengan kartu RFID atau QR NISN — tetap jalan saat internet putus.</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div>' +
+      '<div class="hero-login-hp"><div class="logo-hp">' + ikon('usaha') + '</div><b>SITARA Kasir</b><small>' + esc(dv.nama || 'Perangkat belum terdaftar') + '</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login"><h2>Masuk Kasir</h2><p class="sub">Gunakan username dan sandi dari Admin.</p>' + (pesan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(pesan) + '</div></div>' : '') +
-      '<form id="fKasir" class="grid"><div class="f"><label>Username</label><input class="in" name="username" autocomplete="username" required autocapitalize="off"></div>' +
-      '<div class="f"><label>Sandi</label><input class="in" name="sandi" type="password" autocomplete="current-password" required></div>' +
+      '<form id="fKasir" class="grid"><div class="f"><label for="kUser">Username</label><div class="input-ik">' + ikon('pengguna1') + '<input class="in" id="kUser" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false"></div></div>' +
+      '<div class="f"><label for="kSandi">Sandi</label><div class="input-ik sandi-ik">' + ikon('gembok') + '<input class="in" id="kSandi" name="sandi" type="password" autocomplete="current-password" required><button type="button" class="lihat-sandi" id="lihatSandi" aria-label="Tampilkan sandi" aria-pressed="false">' + ikon('lihat') + '</button></div></div>' +
       '<div class="f" id="fDv" hidden><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. HP Kasir Kantin Putra 1"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
-      '<button class="btn penuh">Masuk</button></form><div class="atau">atau</div><a class="btn dua penuh" href="./">Kembali ke portal pengurus</a></div></div></div>';
+      '<button class="btn penuh">Masuk</button></form><div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
+    $('#lihatSandi').addEventListener('click', function () { var i = $('#kSandi'), t = i.type === 'password'; i.type = t ? 'text' : 'password'; this.setAttribute('aria-pressed', t ? 'true' : 'false'); this.setAttribute('aria-label', t ? 'Sembunyikan sandi' : 'Tampilkan sandi'); });
     var form = $('#fKasir');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
