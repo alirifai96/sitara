@@ -19,7 +19,7 @@ Router.daftar('pembayaran', {
       if (st.tab === 'tagihan' && UI.hp()) return pembayaranHp(ctx, data, boleh);
       var unit = {}, jenis = {}, periode = {};
       if (st.tab === 'tagihan') data.forEach(function (t) { unit[t.unit] = 1; jenis[t.jenis] = 1; periode[t.periode] = 1; });
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pembayaran & Tagihan</h1><p>Kelola tagihan santri, catat pembayaran tunai, dan cetak kuitansi resmi.</p></div><div class="aksi"><button class="btn dua" id="ekspor">' + ikon('unduh', 'k') + ' Unduh Excel</button>' + (boleh ? '<button class="btn" id="catat">' + ikon('tambah', 'k') + ' Catat Pembayaran Tunai</button>' : '') + '</div></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pembayaran & Tagihan</h1><p>Kelola tagihan santri, catat pembayaran tunai, dan cetak kuitansi resmi.</p></div><div class="aksi"><button class="btn dua" id="ekspor">' + ikon('unduh', 'k') + ' Unduh Excel</button>' + (boleh ? '<button class="btn" id="catat">' + ikon('loket', 'k') + ' Buka Loket</button>' : '') + '</div></div>' +
         '<div class="tab mb"><button data-tab="tagihan" class="' + (st.tab === 'tagihan' ? 'aktif' : '') + '">Daftar Tagihan</button><button data-tab="riwayat" class="' + (st.tab === 'riwayat' ? 'aktif' : '') + '">Riwayat Kuitansi</button></div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="pCari" placeholder="Cari nama santri, NIS, atau no. kuitansi…"></div>' +
         (st.tab === 'tagihan' ? '<select class="in" id="pUnit">' + UI.pilihan(Object.keys(unit).sort(), '', 'Semua Unit') + '</select><select class="in" id="pStatus">' + UI.pilihan([{ v: 'belum', l: 'Belum Lunas' }, { v: 'sebagian', l: 'Sebagian' }, { v: 'lunas', l: 'Lunas' }], st.status || '', 'Semua Status') + '</select>' +
@@ -42,9 +42,9 @@ Router.daftar('pembayaran', {
       t.isi(data);
       ctx.el.addEventListener('click', function (e) {
         var tb = e.target.closest('[data-tab]'); if (tb) { st.tab = tb.dataset.tab; Router.tampilkan({ diam: true }); return; }
-        var b = e.target.closest('[data-bayar]'); if (b) Bayar.buka(b.dataset.bayar);
+        var b = e.target.closest('[data-bayar]'); if (b) Loket.buka(b.dataset.bayar);
       });
-      var c = $('#catat', ctx.el); if (c) c.addEventListener('click', function () { Bayar.buka(); });
+      var c = $('#catat', ctx.el); if (c) c.addEventListener('click', function () { Loket.buka(); });
       $('#ekspor', ctx.el).addEventListener('click', function () {
         if (st.tab === 'tagihan') Ekspor.csv('tagihan', [['NIS', 'nis'], ['Nama', 'nama'], ['Kategori', 'kategori'], ['Unit', 'unit'], ['Kelas', 'kelas'], ['Jenis', 'jenis'], ['Periode', 'periode'], ['Total', 'total'], ['Terbayar', 'terbayar'], ['Sisa', 'sisa'], ['Status', 'status']], t.terakhir);
         else Ekspor.csv('kuitansi', [['Waktu', 'waktu'], ['No', 'no'], ['Santri', 'santri'], ['Unit', 'unit'], ['Metode', 'metode'], ['Nominal', 'total'], ['Status', 'status'], ['Petugas', 'petugas']], t.terakhir);
@@ -61,7 +61,7 @@ Router.daftar('uangsaku', {
     return Q('uangsaku.list', {}).then(function (d) {
       if (ctx.basi()) return;
       var boleh = Sesi.is('ADMIN', 'STAF', 'PETUGAS_UNIT');
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Uang Saku</h1><p>Saldo jajan santri untuk belanja di unit usaha dengan kartu RFID atau QR NISN.</p></div><div class="aksi">' + (boleh ? '<button class="btn" id="tu">' + ikon('tambah', 'k') + ' Top up tunai</button>' : '') + '</div></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Uang Saku</h1><p>Saldo jajan santri untuk belanja di unit usaha dengan kartu RFID atau QR NISN.</p></div><div class="aksi">' + (boleh ? '<button class="btn" id="tu">' + ikon('loket', 'k') + ' Titip saku di loket</button>' : '') + '</div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Total saldo santri', rp(d.ringkas.totalSaldo), 'Dana titipan di kas pusat', 'uangsaku') + kpiKartu('Top up hari ini', rp(d.ringkas.topupHari), '', 'naik', 'biru') + kpiKartu('Belanja hari ini', rp(d.ringkas.belanjaHari), 'Semua unit usaha', 'usaha', 'emas') + '</div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="uCari" placeholder="Cari santri atau ref…"></div><select class="in" id="uJenis">' + UI.pilihan([{ v: 'topup_tunai', l: 'Top up tunai' }, { v: 'belanja', l: 'Belanja' }, { v: 'batal_belanja', l: 'Pembatalan' }], '', 'Semua mutasi') + '</select></div><div id="tblUs"></div></div>';
       var t = new Tabel({ el: $('#tblUs', ctx.el), cari: ['santri', 'ref'], klik: function (r) { location.hash = '#/santri/' + r.id_orang; },
@@ -70,7 +70,7 @@ Router.daftar('uangsaku', {
           { judul: 'Masuk', n: 1, isi: function (r) { return r.masuk ? '<span style="color:#166534">+' + rp(r.masuk) + '</span>' : '–'; } }, { judul: 'Keluar', n: 1, isi: function (r) { return r.keluar ? '<span style="color:#DC2626">−' + rp(r.keluar) + '</span>' : '–'; } },
           { judul: 'Saldo', n: 1, isi: function (r) { return '<b>' + rp(r.saldo) + '</b>'; } }, { judul: 'Ref', isi: function (r) { return '<span class="tbl">' + esc(r.ref) + '</span>'; } }] });
       t.pasangCari($('#uCari', ctx.el)); t.pasangSaring($('#uJenis', ctx.el), 'jenis'); t.isi(d.mutasi);
-      var b = $('#tu', ctx.el); if (b) b.addEventListener('click', function () { Topup.buka(); });
+      var b = $('#tu', ctx.el); if (b) b.addEventListener('click', function () { Loket.buka(); });
     });
   }
 });
@@ -198,9 +198,9 @@ function pembayaranHp(ctx, data, boleh) {
     '<select class="in" id="pUnit">' + UI.pilihan(Object.keys(unit).sort(), st.unit || '', 'Semua unit') + '</select><select class="in" id="pJenis">' + UI.pilihan(Object.keys(jenis).sort(), st.jenis || '', 'Semua jenis tagihan') + '</select>' +
     '<select class="in" id="pPer">' + UI.pilihan(Object.keys(periode).filter(Boolean).sort().reverse().map(function (p) { return { v: p, l: periodeTeks(p) }; }), st.periode || '', 'Semua periode') + '</select></div><div id="pDaftar"></div></div>' +
     '<div class="tab mt" style="margin-top:16px"><button data-tab="riwayat">' + ikon('tagihan', 'k') + ' Lihat riwayat kuitansi</button></div>' +
-    (boleh ? '<button class="btn tombol-apung" id="pCatat">' + ikon('tambah', 'k') + ' Catat pembayaran tunai</button>' : '');
+    (boleh ? '<button class="btn tombol-apung" id="pCatat">' + ikon('loket', 'k') + ' Buka Loket</button>' : '');
   var t = new Tabel({ el: $('#pDaftar', ctx.el), cari: ['nama', 'nis'], urut: 'urutan', kosong: 'Tidak ada santri pada filter ini',
-    klik: function (r) { if (boleh && r.sisa) Bayar.buka(r.id_orang); else location.hash = '#/santri/' + r.id_orang; },
+    klik: function (r) { if (boleh && r.sisa) Loket.buka(r.id_orang); else location.hash = '#/santri/' + r.id_orang; },
     kartu: function (r) {
       var pil = r.st === 'lunas' ? '<span class="pil ok">Lunas</span>' : r.st === 'sebagian' ? '<span class="pil tunggu">Sebagian</span>' : '<span class="pil gagal">' + r.bulan + ' tagihan</span>';
       return UI.itemHp({ av: inisial(r.nama), judul: r.nama, sub: [r.unit, r.kelas, r.kategori === 'MUKIM' ? 'Mukim' : 'Non-mukim'].filter(Boolean).join(' · '), kanan: rp(r.st === 'lunas' ? r.total : r.sisa), kananSub: pil, warna: r.sisa ? '#B91C1C' : '', panah: true });
@@ -227,7 +227,7 @@ function pembayaranHp(ctx, data, boleh) {
   ctx.el.addEventListener('click', function (e) {
     var c = e.target.closest('[data-chip]'); if (c) { st.chip = c.dataset.chip; hitung(); return; }
     var tb = e.target.closest('[data-tab]'); if (tb) { st.tab = tb.dataset.tab; Router.tampilkan({ diam: true }); return; }
-    if (e.target.closest('#pCatat')) Bayar.buka();
+    if (e.target.closest('#pCatat')) Loket.buka();
   });
   hitung();
 }

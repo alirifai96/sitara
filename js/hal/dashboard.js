@@ -21,8 +21,6 @@ Router.daftar('dashboard', {
 
 /* ---------- Beranda HP: kepala hijau + kartu angka + grid ikon per peran (gaya aplikasi) ---------- */
 var IKON_HP = {
-  bayar:      { label: 'Bayar tunai', ikon: 'pembayaran', w: 'g', aksi: function () { Bayar.buka(); }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
-  topup:      { label: 'Top up saku', ikon: 'naik', w: 't', aksi: function () { Topup.buka(); }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
   loket:      { label: 'Loket', ikon: 'loket', w: 'g' },
   tutupkas:   { label: 'Tutup kas', ikon: 'kas', w: 'p', aksi: function () { location.hash = '#/kas'; }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
   riwayat:    { label: 'Riwayat kuitansi', ikon: 'tagihan', w: 'b', aksi: function () { HST.pembayaran = Object.assign(HST.pembayaran || {}, { tab: 'riwayat' }); location.hash = '#/pembayaran'; }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
@@ -40,9 +38,9 @@ var IKON_HP = {
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
 };
 var GRUP_HP = {
-  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan', 'bayar', 'topup'] }],
-  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan', 'bayar', 'topup'] }],
-  ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'bayar', 'topup', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas'] },
+  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
+  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
+  ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas'] },
           { judul: 'Santri & usaha', isi: ['santri', 'usaha'] }, { judul: 'Sistem', isi: ['pengguna', 'pengaturan', 'log'] }],
   KABAG: [{ judul: 'Keuangan', isi: ['kas', 'bukukas', 'tindakan', 'pembayaran', 'tagihan', 'uangsaku'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'log'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'usaha', 'pengguna', 'pengaturan', 'log'] }]

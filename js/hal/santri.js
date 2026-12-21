@@ -54,13 +54,13 @@ function detailSantri(ctx, id) {
         return Object.keys(grup).map(function (u) {
           var g = grup[u], belum = g.reduce(function (a, t) { return a + (t.total - t.terbayar); }, 0);
           return '<div class="blok-unit"><div class="kep"><b>' + esc(u) + '</b><span style="color:var(--teks-2)">· ' + g.length + ' item tagihan</span><span style="margin-left:auto;color:var(--teks-2)">Subtotal belum lunas: <b style="color:var(--teks);font-size:16px">' + rp(belum) + '</b></span>' +
-            (d.boleh.bayar && belum ? '<button class="btn kecil" data-bayar>' + ikon('pembayaran', 'k') + ' Bayar tunai</button>' : '') + '</div><div class="tabel-bungkus"><table class="t"><thead><tr><th>Komponen</th><th>Periode</th><th class="n">Nominal</th><th class="n">Potongan</th><th class="n">Terbayar</th><th>Status</th></tr></thead><tbody>' +
+            (d.boleh.bayar && belum ? '<button class="btn kecil" data-bayar>' + ikon('pembayaran', 'k') + ' Bayar di loket</button>' : '') + '</div><div class="tabel-bungkus"><table class="t"><thead><tr><th>Komponen</th><th>Periode</th><th class="n">Nominal</th><th class="n">Potongan</th><th class="n">Terbayar</th><th>Status</th></tr></thead><tbody>' +
             g.map(function (t) { return '<tr><td><b>' + esc(t.jenis) + '</b></td><td>' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + '</td><td class="n">' + rp(t.nominal) + '</td><td class="n">' + (t.potongan ? rp(t.potongan) : '–') + '</td><td class="n">' + rp(t.terbayar) + '</td><td>' + UI.pilStatus(t.status) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
         }).join('');
       },
       uangsaku: function () {
         return '<div class="grid g3 mb"><div class="kartu kpi"><div class="lbl">Saldo uang saku</div><div class="nil">' + rp(d.saldo) + '</div></div><div class="kartu kpi"><div class="lbl">Belanja hari ini</div><div class="nil">' + rp(d.belanja_hari_ini) + '</div></div><div class="kartu kpi"><div class="lbl">Batas jajan harian</div><div class="nil">' + (s.batas_efektif ? rp(s.batas_efektif) : 'Tanpa batas') + '</div><div class="ket">' + (s.batas_jajan_wali ? 'Diatur wali' : s.batas_jajan_harian ? 'Diatur admin' : 'Bawaan pondok') + '</div></div></div>' +
-          (d.boleh.bayar ? '<div class="mb"><button class="btn dua" data-topup>' + ikon('tambah', 'k') + ' Top up tunai</button></div>' : '') +
+          (d.boleh.bayar ? '<div class="mb"><button class="btn dua" data-topup>' + ikon('uangsaku', 'k') + ' Titip uang saku di loket</button></div>' : '') +
           (d.mutasi.length ? '<div class="kartu"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th class="n">Masuk</th><th class="n">Keluar</th><th class="n">Saldo</th><th>Ref</th></tr></thead><tbody>' + d.mutasi.map(function (m) { return '<tr><td>' + tgl(m.waktu, true) + '</td><td>' + esc(labelMutasi(m.jenis)) + '</td><td class="n" style="color:#166534">' + (m.masuk ? rp(m.masuk) : '–') + '</td><td class="n" style="color:#DC2626">' + (m.keluar ? rp(m.keluar) : '–') + '</td><td class="n"><b>' + rp(m.saldo) + '</b></td><td><span class="tbl">' + esc(m.ref) + '</span></td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada mutasi', '', 'uangsaku'));
       },
       belanja: function () {
@@ -85,8 +85,8 @@ function detailSantri(ctx, id) {
     UI.rpInput($('#lBatas', ctx.el));
     ctx.el.addEventListener('click', function (e) {
       var t = e.target.closest('[data-tab]'); if (t) { ctx.st.tab = t.dataset.tab; Router.tampilkan({ diam: true }); return; }
-      if (e.target.closest('[data-bayar]')) Bayar.buka(s.id);
-      if (e.target.closest('[data-topup]')) Topup.buka(s.id);
+      if (e.target.closest('[data-bayar]')) Loket.buka(s.id);
+      if (e.target.closest('[data-topup]')) Loket.buka(s.id, true);
       if (e.target.closest('[data-kartu]')) daftarKartu(s);
       if (e.target.closest('[data-nonaktif]')) UI.konfirmasi('Kartu hilang', 'Nonaktifkan kartu ' + esc(s.kartu) + ' milik ' + esc(s.nama) + '? Kartu langsung ditolak di kasir dan pos.', 'Nonaktifkan', true).then(function (y) { if (y) T('kartu.nonaktif', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
     });

@@ -475,7 +475,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 }
 .ket-kamera { color: var(--teks-2); font-size: 12.5px; text-align: center; display: block; }
 
-/* ---------- Loket Staf Keuangan (v1.0.8): 3 langkah, 1 kuitansi ---------- */
+/* ---------- Loket Staf Keuangan (v1.0.10): 3 langkah, 1 kuitansi ---------- */
 .loket { max-width: 760px; margin: 0 auto; padding-bottom: 96px; }
 .langkah-loket { display: flex; list-style: none; margin: 0 0 14px; padding: 10px 14px; gap: 6px; background: #fff; border: 1px solid var(--garis); border-radius: 14px; counter-reset: l; }
 .langkah-loket li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--teks-2); counter-increment: l; min-width: 0; white-space: nowrap; }
@@ -541,3 +541,17 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
   .lk-cepat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) { .g-8-4 > .kas-tutup { order: -1; } }
+/* Titip uang saku dibedakan jelas dari tagihan (v1.0.10) */
+.lk-topup { margin: 0 14px 14px; padding: 12px 14px 14px; background: #EFF6FF; border: 1.5px dashed #93C5FD; border-radius: 12px; }
+.lk-topup.isi { border-style: solid; border-color: #2563EB; background: #DBEAFE; }
+.lk-topup.sorot { box-shadow: 0 0 0 4px rgba(37,99,235,.25); }
+.lk-topup-judul { color: #1D4ED8; }
+.lk-topup-ket { margin: 0; font-size: 13px; color: #1E3A8A; line-height: 1.45; }
+.lk-tu-pilih button.aktif { background: #2563EB; border-color: #2563EB; }
+.lk-tu-pilih button[data-tu="0"].aktif { background: #fff; color: #1D4ED8; border-color: #2563EB; }
+.lk-saldo { font-size: 13px; color: #1E3A8A; } .lk-saldo b { font-size: 15px; }
+.lk-rincian h4 { margin: 4px 0 0; font-size: 13px; color: var(--teks-2); display: flex; gap: 6px; align-items: center; text-transform: uppercase; letter-spacing: .04em; }
+.lk-rincian h4.saku { color: #1D4ED8; margin-top: 10px; }
+.chip-hp.lk-tu-pilih { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding: 0; }
+.chip-hp.lk-tu-pilih button { width: 100%; padding: 0 8px; }
+@media (max-width: 760px) { .chip-hp.lk-tu-pilih { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
