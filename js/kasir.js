@@ -229,7 +229,7 @@ var Kasir = {
     var x = this.st.santri;
     if (!x) { el.innerHTML = UI.kosong('Belum ada santri', 'Tempelkan kartu RFID atau pindai QR NISN.', 'santri'); return; }
     var sisa = this.sisaJajan(x);
-    el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px;font-size:22px">' + esc(inisial(x.n)) + '</div><div style="flex:1"><h3>' + esc(x.n) + '</h3><div style="color:var(--teks-2)">' + esc([x.u, x.k, x.km].filter(Boolean).join(' · ')) + '</div></div>' + UI.pilKategori(x.kt) + '</div>' +
+    el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px;font-size:20px">' + esc(inisial(x.n)) + '</div><div style="flex:1"><h3>' + esc(x.n) + '</h3><div style="color:var(--teks-2)">' + esc([x.u, x.k, x.km].filter(Boolean).join(' · ')) + '</div></div>' + UI.pilKategori(x.kt) + '</div>' +
       (x.th ? '<div class="alert gagal mt">' + ikon('blokir') + '<div><b>Kartu ditahan.</b> Saldo minus — wali perlu mengisi saldo dulu.</div></div>' : '') +
       (x.ub ? '<div class="alert gagal mt">' + ikon('blokir') + '<div>Wali memblokir belanja di unit usaha ini.</div></div>' : '') +
       '<div class="saldo-grid"><div><small>Saldo uang saku</small><div class="nil">' + rp(x.sd) + '</div></div><div><small>Sisa jajan hari ini</small><div class="nil" style="color:' + (sisa === 0 ? '#DC2626' : 'var(--emas-tua, #A16207)') + '">' + (sisa == null ? 'Bebas' : rp(sisa)) + '</div></div></div>' +
@@ -333,7 +333,7 @@ var Kasir = {
     var self = this, x = this.st.santri, n = this.st.nominal;
     this.gambarSantri();
     UI.modal({ judul: 'Transaksi berhasil', kaki: '<button class="btn dua" id="sCetak">' + ikon('cetak', 'k') + ' Cetak struk</button><button class="btn" data-tutup>Transaksi baru</button>',
-      isi: '<div class="hasil-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><div style="font-size:30px;font-weight:800" class="angka">' + rp(n) + '</div><div style="color:var(--teks-2)">' + esc(x.n) + ' · ' + esc(self.st.kat) + '</div>' +
+      isi: '<div class="hasil-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><div style="font-size:28px;font-weight:800" class="angka">' + rp(n) + '</div><div style="color:var(--teks-2)">' + esc(x.n) + ' · ' + esc(self.st.kat) + '</div>' +
         '<div class="mt">Sisa saldo <b>' + rp(r.saldo) + '</b></div>' + (r.offline ? '<div class="alert tunggu mt">' + ikon('offline') + '<div>Tersimpan di perangkat. Akan dikirim otomatis saat internet kembali.</div></div>' : '') + '</div>',
       siap: function (el) { $('#sCetak', el).addEventListener('click', function () { var s = Object.assign({ lembaga: self.sal.aturan.lembaga, header: self.sal.aturan.strukHeader }, r.struk); s.footer = s.footer || self.sal.aturan.strukFooter; Struk.pratinjau(s, 'STRUK BELANJA'); }); },
       saatTutup: function () { self.reset(); } });

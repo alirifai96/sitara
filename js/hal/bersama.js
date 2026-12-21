@@ -10,7 +10,7 @@ var Pilih = {
     inp.addEventListener('input', debounce(function () {
       var q = inp.value.trim().toLowerCase(); if (q.length < 2) { hasil.style.display = 'none'; return; }
       var c = data.filter(function (s) { return (s.nama + ' ' + s.nis + ' ' + s.nisn).toLowerCase().indexOf(q) > -1; }).slice(0, 12);
-      hasil.innerHTML = c.length ? c.map(function (s, i) { return '<div data-i="' + i + '" style="padding:10px 14px;border-bottom:1px solid var(--garis-2);cursor:pointer;display:flex;gap:10px;align-items:center"><div class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(inisial(s.nama)) + '</div><div style="flex:1"><b>' + esc(s.nama) + '</b><div style="font-size:12px;color:var(--teks-2)">' + esc(s.nis) + ' · ' + esc(s.unit) + ' ' + esc(s.kelas) + '</div></div>' + UI.pilKategori(s.kategori) + '</div>'; }).join('') : '<div style="padding:14px;color:var(--teks-2)">Tidak ditemukan dalam wewenang Anda.</div>';
+      hasil.innerHTML = c.length ? c.map(function (s, i) { return '<div data-i="' + i + '" style="padding:10px 14px;border-bottom:1px solid var(--garis-2);cursor:pointer;display:flex;gap:10px;align-items:center"><div class="avatar" style="width:30px;height:30px;font-size:12px">' + esc(inisial(s.nama)) + '</div><div style="flex:1"><b>' + esc(s.nama) + '</b><div style="font-size:12px;color:var(--teks-2)">' + esc(s.nis) + ' · ' + esc(s.unit) + ' ' + esc(s.kelas) + '</div></div>' + UI.pilKategori(s.kategori) + '</div>'; }).join('') : '<div style="padding:14px;color:var(--teks-2)">Tidak ditemukan dalam wewenang Anda.</div>';
       hasil.style.display = 'block'; hasil._c = c;
     }, 80));
     hasil.addEventListener('click', function (e) { var r = e.target.closest('[data-i]'); if (r) pilih(hasil._c[Number(r.dataset.i)]); });

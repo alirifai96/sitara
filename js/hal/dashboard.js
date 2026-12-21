@@ -47,7 +47,7 @@ var GRUP_HP = {
 };
 function berandaHp(d) {
   var b = Sesi.boot, me = b.me, k = d.kpi || {}, kiri = null, kanan = null, peran = me.peran;
-  if (peran === 'ADMIN' || peran === 'KABAG') { kiri = ['Tunggakan aktif', rp(k.tunggakan)]; kanan = ['Diterima bulan ini', rpSingkat(k.penerimaanBulan)]; }
+  if (peran === 'ADMIN' || peran === 'KABAG') { kiri = ['Tunggakan aktif', rp(k.tunggakan)]; kanan = ['Diterima bulan ini', 'Rp ' + rpSingkat(k.penerimaanBulan)]; }
   else if ((peran === 'STAF' || peran === 'PETUGAS_UNIT') && d.kas) { kiri = ['Kas saya (belum disetor)', rp(d.kas.total)]; kanan = ['Transaksi', String(d.kas.jumlah)]; }
   else if (peran === 'ADMIN_UNIT') { var pr = k.tagihanBulan ? Math.round(k.terbayarBulan / k.tagihanBulan * 100) : 0; kiri = ['Tunggakan unit ' + (d.unit || ''), rp(k.tunggakan)]; kanan = ['Terbayar', pr + '%']; }
   else if (k.santri != null) { kiri = ['Santri dalam wewenang', String(k.santri)]; }

@@ -79,7 +79,7 @@ Router.daftar('pengguna', {
     });
   }
 });
-function tampilSandi(s) { UI.modal({ judul: 'Sandi Baru', isi: '<p>Catat dan serahkan sandi ini. Sandi tidak ditampilkan lagi.</p><div style="font-size:30px;font-weight:800;letter-spacing:.12em;text-align:center;color:var(--hijau)" class="angka">' + esc(s) + '</div>', kaki: '<button class="btn" data-tutup>Sudah dicatat</button>' }); }
+function tampilSandi(s) { UI.modal({ judul: 'Sandi Baru', isi: '<p>Catat dan serahkan sandi ini. Sandi tidak ditampilkan lagi.</p><div style="font-size:28px;font-weight:800;letter-spacing:.12em;text-align:center;color:var(--hijau)" class="angka">' + esc(s) + '</div>', kaki: '<button class="btn" data-tutup>Sudah dicatat</button>' }); }
 function formPengguna(d, id) {
   var u = d.pengguna.filter(function (x) { return x.id === id; })[0] || { status: 'aktif', peran: [] }, peran = u.peran.slice();
   var barisPeran = function (r, i) {

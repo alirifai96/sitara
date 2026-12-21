@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.0.12';
+var VERSI_APP = '1.0.14';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -7,7 +7,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function debounce(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; }
 function jeda(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
 function rp(n, tanpa) { n = Number(n) || 0; var s = Math.abs(Math.round(n)).toLocaleString('id-ID'); return (n < 0 ? '-' : '') + (tanpa ? '' : 'Rp ') + s; }
-function rpSingkat(n) { n = Number(n) || 0; var a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(1).replace('.0', '') + ' M' : a >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' jt' : a >= 1e3 ? Math.round(n / 1e3) + ' rb' : String(n); }
+function rpSingkat(n) { n = Number(n) || 0; var a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' M' : a >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' jt' : a >= 1e3 ? Math.round(n / 1e3) + ' rb' : String(n); }
 var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 var BULAN_P = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tgl(s, jam) { if (!s) return '-'; s = String(s); var d = s.slice(8, 10), m = Number(s.slice(5, 7)), y = s.slice(0, 4); if (!m) return s; return Number(d) + ' ' + BULAN[m - 1] + ' ' + y + (jam && s.length > 11 ? ', ' + s.slice(11, 16) : ''); }

@@ -8,7 +8,8 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="./img/favicon.png">
   <style>
-    *{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#F6F7F5;color:#111827;min-height:100vh;display:grid;place-items:center;padding:20px}
+    @font-face{font-family:'Inter';font-weight:100 900;font-display:swap;src:url('./font/inter.woff2') format('woff2')}
+    *{box-sizing:border-box;margin:0}body{font-feature-settings:"cv05","cv08";font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#F6F7F5;color:#111827;min-height:100vh;display:grid;place-items:center;padding:20px}
     .k{background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.06);max-width:420px;width:100%;overflow:hidden}
     .h{background:#1B4332;color:#fff;padding:22px 24px;display:flex;gap:14px;align-items:center}.h img{width:48px;height:48px;object-fit:contain;flex:none}.h b{font-size:18px;display:block}.h small{opacity:.8}
     .i{padding:26px 24px;text-align:center}.ik{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:36px;font-weight:800}
@@ -16,6 +17,7 @@
     h1{font-size:20px;margin-bottom:6px}p{color:#6B7280;font-size:14px}dl{text-align:left;margin-top:18px;border-top:1px solid #E5E7EB}
     dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E5E7EB;font-size:14px}dt{color:#6B7280}dd{font-weight:600;text-align:right}
   </style>
+  <link rel="preload" href="./font/inter.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <div class="k"><div class="h"><img src="./img/logo-putih.png" alt="Logo SITARA"><div><b>Pondok Pesantren An-Nur</b><small>Verifikasi keaslian kuitansi & struk SITARA</small></div></div><div class="i" id="isi"><div class="ik wt">…</div><h1>Memeriksa…</h1><p>Mohon tunggu sebentar.</p></div></div>
