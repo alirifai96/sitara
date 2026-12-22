@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.4.2
+# Panduan Instalasi SITARA v1.5.0
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.4.2.zip`. Folder hasil ekstrak `sitara-frontend-v1.4.2` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.5.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.5.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.4.2"
+   git commit -m "SITARA v1.5.0"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -85,10 +85,10 @@ Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahka
 
 ## Pembayaran online Midtrans (v1.4.0)
 1. Daftar/masuk ke dashboard Midtrans (mulai dari **Sandbox** untuk uji coba). Ambil **Server Key** di *Settings → Access Keys*.
-2. Di SITARA: menu **Pembayaran Online** (Admin) → tempel Server Key → **Simpan** → **Uji koneksi**.
+2. Di SITARA: menu **Pembayaran Online** (Admin) → tempel **Server Key** → **Simpan** → **Uji koneksi**. Isi juga **Client Key** (`SB-Mid-client-…` / `Mid-client-…`) agar jendela bayar Midtrans terbuka di dalam Portal Wali tanpa pindah halaman.
 3. Salin **URL notifikasi** dari halaman itu (URL `/exec` backend), tempel di Midtrans *Settings → Payment → Notification URL*.
 4. Atur biaya layanan per metode (VA Rp, QRIS/GoPay/ShopeePay %), centang **Tampilkan tombol Bayar online di Portal Wali**, lalu **Simpan setelan**.
-5. Isi `URL_PORTAL_WALI` di Pengaturan agar wali kembali ke portal setelah membayar.
+5. Isi `URL_PORTAL_WALI` di Pengaturan (mis. `https://username.github.io/sitara/wali.html`). SITARA selalu mengirim alamat kembali ke Midtrans, sehingga wali tidak lagi diarahkan ke halaman contoh *example.com*. Sebaiknya isi juga alamat yang sama di dashboard Midtrans → *Settings → Snap Preferences → Finish/Unfinish/Error URL*.
 6. Setelah uji Sandbox berhasil: ganti Server Key dengan kunci **Production** (`Mid-server-…`), centang **Mode Production**, simpan.
 
 Cara kerja:
@@ -104,6 +104,12 @@ Cara kerja:
 - Android/Chrome/Edge: langsung muncul jendela instalasi. iPhone/iPad: muncul langkah **Bagikan → Tambahkan ke Layar Utama** (harus dibuka di Safari).
 - Keempat aplikasi bisa dipasang terpisah di perangkat yang sama (ikon Portal Wali, SITARA Kasir, Pos SITARA, dan SITARA). Tombol hilang otomatis bila aplikasi sudah dibuka dari layar utama.
 - Instalasi hanya bisa di situs HTTPS (GitHub Pages sudah HTTPS) dan tidak bisa dari browser bawaan WhatsApp/Instagram: buka tautannya di Chrome/Safari.
+
+## Isi uang saku & tabungan dari rumah (v1.5.0)
+- Wali: **Uang saku → Isi uang saku / tabungan** (atau tombol **Isi** di kartu Dompet Beranda) → pilih Uang saku atau Tabungan → nominal (minimal Rp10.000, maksimal sesuai setelan) → metode → **Bayar**.
+- Jendela bayar Midtrans terbuka di dalam aplikasi (butuh Client Key). Selama disiapkan tampil animasi memuat, bukan tab kosong. Bila jendela Midtrans tidak bisa dimuat, halaman Midtrans dibuka di tab yang sama lalu kembali ke Portal Wali setelah membayar.
+- Saldo bertambah otomatis begitu pembayaran diterima (nomor `TO-…`), biaya layanan tidak mengurangi saldo. Uang online tidak masuk Kas Harian staf maupun Buku Kas; tercatat di Laporan → Penerimaan dengan metode "Online".
+- Admin mengatur di menu **Pembayaran Online**: centang/hapus *Wali boleh isi uang saku & tabungan dari rumah* dan batas maksimal per transaksi.
 
 ## Masalah umum
 | Gejala | Solusi |

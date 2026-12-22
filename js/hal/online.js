@@ -15,8 +15,11 @@ Router.daftar('online', {
           kpiKartu('Menunggu bayar', String(r.pending), 'transaksi', 'jam', r.pending ? 'emas' : '') + kpiKartu('Status', siap ? 'Aktif' : 'Nonaktif', s.produksi ? 'Midtrans Production' : 'Midtrans Sandbox (uji coba)', siap ? 'centang' : 'peringatan', siap ? '' : 'merah') + '</div>' +
         (admin ? '<div class="grid g2 mb on-grid"><div class="kartu p on-set"><h3>Sambungan Midtrans</h3>' +
             '<div class="f"><label for="onKey">Server Key</label><div class="baris-aksi"><input class="in" type="password" id="onKey" autocomplete="off" placeholder="' + esc(s.server.ada ? s.server.samar : 'SB-Mid-server-… / Mid-server-…') + '"><button class="btn dua" id="onKeyS">Simpan</button></div><small class="sub">Dari dashboard Midtrans → Settings → Access Keys. Disimpan di Script Properties, tidak pernah ditampilkan utuh.</small></div>' +
+            '<div class="f"><label for="onCk">Client Key</label><input class="in" id="onCk" autocomplete="off" value="' + esc(s.client_key) + '" placeholder="SB-Mid-client-… / Mid-client-…"><small class="sub">Kunci publik untuk membuka jendela bayar Midtrans langsung di dalam Portal Wali (tanpa pindah halaman).</small></div>' +
             '<label class="cek"><input type="checkbox" id="onProd"' + (s.produksi ? ' checked' : '') + '> Mode Production (uang sungguhan)</label>' +
             '<label class="cek"><input type="checkbox" id="onAktif"' + (s.aktif ? ' checked' : '') + '> Tampilkan tombol Bayar online di Portal Wali</label>' +
+            '<label class="cek"><input type="checkbox" id="onTopup"' + (s.topup ? ' checked' : '') + '> Wali boleh isi uang saku & tabungan dari rumah</label>' +
+            '<div class="f mt on-biaya"><label for="onMaks">Maksimal isi saldo per transaksi</label><div class="on-in"><input class="in" id="onMaks" inputmode="numeric" value="' + esc(Number(s.maks_topup || 0).toLocaleString('id-ID')) + '"><span>Rp</span></div></div>' +
             '<div class="f mt"><label>URL notifikasi (tempel di Midtrans → Settings → Payment → Notification URL)</label><div class="baris-aksi"><input class="in" readonly id="onHook" value="' + esc(webhook) + '"><button class="btn dua" id="onHookS">Salin</button></div></div>' +
             '<div class="baris-aksi mt"><button class="btn dua" id="onUji">' + ikon('segar', 'k') + ' Uji koneksi</button><button class="btn" id="onSimpan">' + ikon('simpan', 'k') + ' Simpan setelan</button></div></div>' +
           '<div class="kartu p on-set"><h3>Biaya layanan (dibayar wali)</h3><p class="sub">Ditambahkan di atas tagihan dan ditampilkan sebelum wali membayar. Tagihan tetap lunas sebesar nominalnya.</p>' +
@@ -26,8 +29,8 @@ Router.daftar('online', {
       var t = new Tabel({ el: $('#onTbl', ctx.el), cari: ['santri', 'id', 'no_kuitansi'], kosong: 'Belum ada transaksi online', klik: function (x) { if (x.no_kuitansi) Kuitansi.buka(x.no_kuitansi); },
         kartu: function (x) { return UI.itemHp({ ikon: 'bank', ikonWarna: x.status === 'pending' ? 'emas' : '', judul: x.santri || x.id, pil: pil(x.status), sub: x.metode_label + ' · ' + tgl(x.dibuat, true) + (x.no_kuitansi ? ' · ' + x.no_kuitansi : ''), kanan: rp(x.total), kananSub: x.biaya ? 'biaya ' + rp(x.biaya) : '' }); },
         kolom: [{ judul: 'Dibuat', isi: function (x) { return tgl(x.dibuat, true); } }, { judul: 'Transaksi', isi: function (x) { return '<span class="tbl">' + esc(x.id) + '</span>' + (x.no_kuitansi ? '<div class="sub">' + esc(x.no_kuitansi) + '</div>' : ''); } },
-          { judul: 'Santri', isi: function (x) { return '<b>' + esc(x.santri) + '</b><div class="sub">' + x.items.length + ' tagihan</div>'; } }, { judul: 'Metode', isi: function (x) { return esc(x.metode_label) + (x.payment_type ? '<div class="sub">' + esc(x.payment_type) + '</div>' : ''); } },
-          { judul: 'Tagihan', n: 1, isi: function (x) { return rp(x.nominal); } }, { judul: 'Biaya', n: 1, isi: function (x) { return rp(x.biaya); } }, { judul: 'Total', n: 1, isi: function (x) { return '<b>' + rp(x.total) + '</b>'; } },
+          { judul: 'Santri', isi: function (x) { return '<b>' + esc(x.santri) + '</b><div class="sub">' + (x.jenis === 'saku' ? 'Isi uang saku' : x.jenis === 'tabungan' ? 'Setor tabungan' : x.items.length + ' tagihan') + '</div>'; } }, { judul: 'Metode', isi: function (x) { return esc(x.metode_label) + (x.payment_type ? '<div class="sub">' + esc(x.payment_type) + '</div>' : ''); } },
+          { judul: 'Nominal', n: 1, isi: function (x) { return rp(x.nominal); } }, { judul: 'Biaya', n: 1, isi: function (x) { return rp(x.biaya); } }, { judul: 'Total', n: 1, isi: function (x) { return '<b>' + rp(x.total) + '</b>'; } },
           { judul: 'Status', isi: function (x) { return pil(x.status) + (x.dibayar ? '<div class="sub">' + tgl(x.dibayar, true) + '</div>' : ''); } },
           { judul: '', isi: function (x) { return x.status === 'pending' ? '<button class="btn dua kecil" data-oncek="' + esc(x.id) + '">Cek status</button>' : ''; } }] });
       t.saring.status = function (x) { return st.f === 'semua' || x.status === st.f; };
@@ -40,7 +43,10 @@ Router.daftar('online', {
         if (b.id === 'onHookS') { var h = $('#onHook', ctx.el); h.select(); if (navigator.clipboard) navigator.clipboard.writeText(h.value).then(function () { UI.toast('URL disalin.'); }); else document.execCommand('copy'); return; }
         if (b.id === 'onUji') return UI.tombolSibuk(b, T('online.uji', {}).then(function (x) { UI.toast(x.pesan); })).catch(UI.galat);
         if (b.id === 'onSimpan') {
-          var nilai = { BAYAR_ONLINE_AKTIF: $('#onAktif', ctx.el).checked ? 'ya' : 'tidak', MIDTRANS_PRODUKSI: $('#onProd', ctx.el).checked ? 'ya' : 'tidak' };
+          var ck = $('#onCk', ctx.el).value.trim();
+          if (ck && !/^(SB-)?Mid-client-[\w-]+$/.test(ck)) return UI.toast('Client Key diawali Mid-client- atau SB-Mid-client-.', 'gagal');
+          var nilai = { BAYAR_ONLINE_AKTIF: $('#onAktif', ctx.el).checked ? 'ya' : 'tidak', MIDTRANS_PRODUKSI: $('#onProd', ctx.el).checked ? 'ya' : 'tidak', MIDTRANS_CLIENT_KEY: ck,
+            TOPUP_ONLINE_AKTIF: $('#onTopup', ctx.el).checked ? 'ya' : 'tidak', MAKS_TOPUP_ONLINE: String(angka($('#onMaks', ctx.el).value) || 0) };
           $$('[data-biaya]', ctx.el).forEach(function (i) { nilai[i.dataset.biaya] = String(i.value || '0').replace(/[^\d,.]/g, '').replace(',', '.') || '0'; });
           var lanjut = function () { return UI.tombolSibuk(b, T('pengaturan.simpan', { nilai: nilai }).then(function () { UI.toast('Setelan pembayaran online disimpan.'); Router.muatUlang(); })).catch(UI.galat); };
           if (nilai.MIDTRANS_PRODUKSI === 'ya' && !s.produksi) return UI.konfirmasi('Mode Production', 'Wali akan membayar dengan <b>uang sungguhan</b>. Pastikan Server Key yang tersimpan adalah kunci Production (Mid-server-…).', 'Aktifkan', true).then(function (y) { if (y) lanjut(); });
