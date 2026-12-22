@@ -43,7 +43,7 @@ var Kuitansi = (function () {
     else if (d.boleh_ajukan) b += '<button class="btn bahaya" data-kw="ajukan">' + ikon('mundur', 'k') + ' Ajukan pembatalan</button>';
     return b;
   }
-  function selesai(r) { UI.toast(r.pesan, r.kedaluwarsa ? 'info' : 'ok'); Router.muatUlang(); }
+  function selesai(r) { UI.toast(r.pesan, r.kedaluwarsa ? 'info' : r.tanpa_penyetuju ? 'tunggu' : 'ok'); Router.muatUlang(); }
 
   function formAjukan(d) {
     var pilih = Object.keys(d.alasan).map(function (k, i) { return '<label class="kr-pil"><input type="radio" name="alasan" value="' + esc(k) + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(d.alasan[k]) + '</span></label>'; }).join('');
