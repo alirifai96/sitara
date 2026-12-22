@@ -72,10 +72,13 @@ var App = {
     var ada = Sesi.muat(), bootLama = ada ? Sesi.bootTersimpan() : null;
     if (ada && bootLama) {                     // F5 tanpa menunggu (turbo2 §4.3)
       Sesi.terapkanBoot(bootLama); Data.pulihkanSesi(); App.shell(); Router.tampilkan();
-      API.panggil('auth.boot', {}, { diam: true }).then(function (b) { if (hashData(b) !== hashData(bootLama)) { Sesi.terapkanBoot(b); App.gambarMenu(); } }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') Sesi.berakhir(er.message); });
+      Data._antre('auth.boot', {}, true).then(function (b) { if (hashData(b) !== hashData(bootLama)) { Sesi.terapkanBoot(b); App.gambarMenu(); } }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') Sesi.berakhir(er.message); });
     } else if (ada) {
       document.body.innerHTML = '<div id="progres"></div><div style="display:grid;place-items:center;height:100vh;color:var(--teks-2)">' + ikon('segar', 'b putar') + '</div>';
-      API.panggil('auth.boot', {}).then(function (b) { Sesi.terapkanBoot(b); App.shell(); Router.tampilkan(); }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') { Sesi.hapus(); App.layarLogin(); } else { App.layarLogin(); UI.galat(er); } });
+      var r0 = Router.parse(), d0 = Halaman[r0.id || 'dashboard'];
+      var pb = Data._antre('auth.boot', {}, false);
+      if (d0 && d0.muat) Data.prefetch(d0.muat(r0.q, r0.arg), true);           // ikut tik yang sama → 1 batch
+      pb.then(function (b) { Sesi.terapkanBoot(b); App.shell(); Router.tampilkan(); }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') { Sesi.hapus(); App.layarLogin(); } else { App.layarLogin(); UI.galat(er); } });
     } else App.layarLogin();
   },
 
@@ -164,7 +167,7 @@ var App = {
     });
     window.onhashchange = function () { Router.tampilkan(); };
     App.pasangNiat(); App.polling();
-    Data.prefetch(App.menu.slice(0, 5).reduce(function (a, m) { var d = Halaman[m]; return d && d.muat ? a.concat(d.muat({})) : a; }, []));
+    Data.prefetch(App.menu.slice(0, 8).reduce(function (a, m) { var d = Halaman[m]; return d && d.muat ? a.concat(d.muat({})) : a; }, []));
     if (b.me.darurat) setTimeout(function () { UI.toast('Anda masuk dengan akses darurat. Segera isi GOOGLE_CLIENT_ID dan ganti sandi darurat di Pengaturan.', 'tunggu'); }, 600);
   },
   gambarMenu: function () {

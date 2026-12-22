@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.6.0';
+var VERSI_APP = '1.6.1';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -35,6 +35,9 @@ var API = {
   panggil: function (action, payload, o) {
     o = o || {};
     var self = this, req = { action: action, token: this.token, payload: payload || {} };
+    if (!o.sesudah && !BACA[action] && action !== 'batch' && action.indexOf('auth.') !== 0 && !o.diam && Data.sesudahOtomatis) {
+      try { var ss = Data.sesudahOtomatis(action); if (ss && ss.length) o.sesudah = ss.slice(0, 6); } catch (e) { }
+    }
     if (o.sesudah) req.payload._sesudah = o.sesudah;
     if (!CFG.GAS_API_URL || /GANTI|XXXX/.test(CFG.GAS_API_URL)) return Promise.reject(new ApiError('CONFIG', 'URL backend belum diisi di js/config.js.'));
     if (!o.diam) Muat.mulai();
@@ -123,6 +126,11 @@ var Data = {
           }, function (er) { paket.forEach(function (j) { j.gagal(er); }); });
       })(paket);
     }
+  },
+  /* Daftar baca yang dibutuhkan halaman aktif setelah menulis → ikut dijalankan server di eksekusi yang sama (0 panggilan tambahan). */
+  sesudahOtomatis: function () {
+    var s = Router.saatIni, def = s && Halaman[s.id];
+    return def && def.muat ? def.muat(s.ctx.q, s.ctx.arg) : null;
   },
   setelahTulis: function (minta, hasil) {
     this.epoch++; var c = this.c, self = this;

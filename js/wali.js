@@ -75,6 +75,9 @@ var Wali = {
     $('#wlIsi').addEventListener('click', function (e) { Wali.klik(e); });
     window.addEventListener('popstate', function () { var t = (location.hash.match(/^#\/(\w+)/) || [])[1]; if (t && t !== Wali.tab) Wali.ke(t, true); });
     this.tab = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'beranda';
+    // F5 tanpa menunggu: tampilkan data terakhir (sessionStorage), segarkan di latar
+    Data.pulihkanSesi();
+    Data.sesudahOtomatis = function () { var id = Wali.anak; return [['wali.beranda', {}]].concat(id ? [['wali.anak', { id: id }]] : []); };
     this.muat();
   },
   ke: function (tab, tanpaRiwayat) {
@@ -87,8 +90,11 @@ var Wali = {
     UI.galat(er);
   },
   muat: function () {
-    var self = this;
-    return Q('wali.beranda', {}).then(function (b) {
+    var self = this, pb = Q('wali.beranda', {});
+    // turbo2: data anak terakhir ikut tik yang sama → beranda + anak dalam 1 batch (bukan 2 panggilan berurutan)
+    var simpan0 = ''; try { simpan0 = self.anak || localStorage.getItem(self.KUNCI_ANAK) || (Sesi.me && Sesi.me.anak1) || ''; } catch (e) { }
+    if (simpan0) Q('wali.anak', { id: simpan0 }).catch(function () { });
+    return pb.then(function (b) {
       self.b = b; Sesi.boot = { lembaga: b.lembaga, me: Sesi.me };
       if (!b.anak.length) { $('#wlIsi').innerHTML = UI.kosong('Belum ada data anak', 'Hubungi pondok untuk menghubungkan akun ini dengan data santri.', 'santri'); return; }
       var simpan = ''; try { simpan = localStorage.getItem(self.KUNCI_ANAK) || ''; } catch (e) { }
@@ -97,7 +103,7 @@ var Wali = {
       return Q('wali.anak', { id: self.anak }).then(function (d) { self.d = d; self.ke(self.tab, true); });
     }).catch(function (er) { self.tangani(er); });
   },
-  segarkan: function () { Data.setelahTulis(); return this.muat(); },
+  segarkan: function () { return this.muat(); },   // aksi tulis sudah menandai cache basi & membawa data terbaru (_sesudah)
 
   /* ---------- Gambar halaman ---------- */
   gambar: function () {

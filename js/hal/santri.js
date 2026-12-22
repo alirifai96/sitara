@@ -1,7 +1,7 @@
 /* Halaman: Data Santri (salinan Buku Induk) + Detail Santri. */
 Router.daftar('santri', {
   judul: 'Data Santri', judulAnak: 'Detail Santri',
-  muat: function (q) { return [['santri.list', {}]]; },
+  muat: function (q, arg) { return arg && arg[0] ? [['santri.detail', { id: arg[0] }]] : [['santri.list', {}]]; },
   render: function (ctx) { return ctx.arg[0] ? detailSantri(ctx, ctx.arg[0]) : daftarSantri(ctx); }
 });
 

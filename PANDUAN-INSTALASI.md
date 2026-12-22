@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.6.0
+# Panduan Instalasi SITARA v1.6.1
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.6.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.6.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.6.1.zip`. Folder hasil ekstrak `sitara-frontend-v1.6.1` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.6.0"
+   git commit -m "SITARA v1.6.1"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -128,7 +128,15 @@ Aturan kiriman ke ADAYA (opsi a):
 | `bagi_hasil_usaha` (bagian pondok dari penjualan) | Ya, sebagai pendapatan |
 | `alih_titipan` (pasangan bagi hasil, agar saldo kas tetap) | Tidak |
 
-Saat Kabag menerima setoran tutup kas, sistem otomatis memecahnya jadi dua baris (tagihan & titipan). Selisih kas dibebankan ke baris tagihan supaya saldo titipan santri tetap utuh. Setoran yang ditutup sebelum v1.6.0 tetap tercatat satu baris seperti dulu.
+Saat Kabag menerima setoran tutup kas, sistem otomatis memecahnya jadi dua baris (tagihan & titipan). Selisih kas dibebankan ke baris tagihan supaya saldo titipan santri tetap utuh. Setoran yang ditutup sebelum v1.6.1 tetap tercatat satu baris seperti dulu.
+
+## Lebih cepat (v1.6.1, standar gas-scale-turbo2)
+Tidak ada setelan baru. Ganti `Kode.gs` dan `Wali.gs`, buat **Versi baru** deployment, lalu push frontend.
+- Membuka aplikasi: data akun + beranda diambil dalam **1 panggilan** (sebelumnya 2 berurutan). Portal Wali sama: beranda + data anak sekaligus.
+- Muat ulang halaman (F5) tampil seketika dari data terakhir; pembaruan di latar 1 panggilan. Portal Wali kini juga begini.
+- Simpan/ubah data: data halaman terbaru ikut kembali di respons yang sama, jadi layar langsung terbarui tanpa panggilan kedua.
+- Menu yang diambil lebih dulu saat aplikasi diam: 8 menu teratas (sebelumnya 5).
+- Server: catatan Log Aktivitas ditambahkan tanpa membaca seluruh tabel log, sehingga simpan data tetap cepat walau log makin besar.
 
 ## Masalah umum
 | Gejala | Solusi |
