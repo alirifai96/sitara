@@ -266,6 +266,37 @@ Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bu
 - Guru harus sudah membuat PIN, dan HP guru perlu internet saat membuka QR. Kasir tetap bisa melayani saat offline; QR diperiksa ulang oleh server saat sinkron.
 - Struk dan riwayat kasir mencatat cara bayar **QR Dompet Guru**.
 
+## Laporan baru: unit usaha, rekap tunggakan per kelas, laporan bulanan pimpinan (v1.9.0)
+**Wajib setelah memperbarui backend:** ganti `Kode.gs`, `Laporan.gs`, `Akses.gs`, `Admin.gs` → Deploy → Kelola deployment → Versi baru. Perbarui frontend dari zip v1.9.0 (ada berkas baru `js/lap-ekspor.js`). Tidak perlu menjalankan setup lagi.
+
+**Isi kop & tanda tangan dulu:** Admin → **Pengaturan → tab "Kop & tanda tangan laporan"**: nama lembaga, alamat, telepon/email, kota, serta jabatan dan nama penanda tangan kiri (mis. *Mengetahui, Pengasuh*) dan kanan (mis. *Kepala Bagian Keuangan*). Semua PDF laporan memakai isian ini.
+
+**Halaman Laporan**
+- Jenis laporan tampil sebagai kartu dan dikelompokkan: **Pimpinan**, **Keuangan**, **Unit usaha**.
+- Periode cepat: Hari ini, Minggu ini, Bulan ini, Bulan lalu, 3 bulan, Tahun ini, atau Pilih tanggal.
+- Saringan baru sesuai jenis: unit, kelas, kamar, kategori, jenis tagihan, metode, petugas, unit usaha, kasir, tipe pembeli, cara bayar, status. Ada tombol **Hapus saringan**.
+- Setiap laporan menampilkan 4 kartu ringkasan dan grafik, yang ikut berubah saat disaring.
+
+**Laporan baru**
+- **Penjualan unit usaha**: semua transaksi kantin/koperasi per kasir, kategori, pembeli (santri/guru), cara bayar (kartu, QR NISN, QR Dompet Guru), dan status pencairan.
+- **Pencairan unit usaha**: bagi hasil pondok dan dana yang dibayarkan ke unit usaha.
+- **Rekap tunggakan per kelas**: pilih rentang bulan (bawaan: tahun ajaran berjalan sejak Juli) dan jenis tagihan rutin. Tampil kartu tiap kelas (persen lunas, jumlah santri lunas, sisa) dan matriks santri × bulan (✓ lunas, ½ sebagian, ✗ belum). Klik kartu kelas untuk menyaring. Cocok dicetak dan diberikan ke wali kelas.
+- **Laporan bulanan pimpinan**: satu bulan berisi penerimaan (harian & per jenis), tagihan dan tunggakan per unit, 10 tunggakan terbesar, kas (saldo awal–akhir), saldo uang saku & tabungan, tarik tunai, gaji guru, dan unit usaha, lengkap dengan perbandingan bulan lalu.
+
+**Unduhan**
+- **PDF**: berkop (logo, nama, alamat, garis ganda), judul, periode & saringan, kartu ringkasan, tabel dengan baris jumlah, dan blok tanda tangan. Jendela cetak terbuka; pilih **Simpan sebagai PDF**. Izinkan pop-up bila diminta.
+- **Excel**: judul lembaga & laporan di atas, header hijau, garis tabel, angka berformat ribuan, baris jumlah, dan header beku. Laporan bulanan & rekap kelas berisi beberapa tabel dalam satu lembar.
+- Transaksi yang dibatalkan tetap tampil, tetapi tidak ikut dijumlahkan.
+
+**Siapa melihat apa**
+| Peran | Laporan |
+|---|---|
+| Admin, Kabag | Semua |
+| Staf | Keuangan (tanpa buku kas) |
+| Admin Unit | Laporan keuangan unitnya sendiri |
+| Pengasuh | Laporan bulanan pimpinan saja |
+| Pengelola Unit Usaha | Penjualan & pencairan unit usahanya sendiri |
+
 ## Masalah umum
 - **Kasir/pos: "Email … belum terdaftar"** → email Google yang dipakai belum diisi di Pengguna & Peran untuk akun kasir/pos tersebut.
 - **Guru: "Guru belum membuat PIN"** di kasir → guru membuka menu Dompet lalu **Buat PIN**, atau Admin **Atur ulang PIN**.
