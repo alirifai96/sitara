@@ -21,23 +21,11 @@ var Pos = {
     document.body.innerHTML = '<div id="progres"></div><div class="login login-kasir"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('perizinan', 'b') + '</div><div><b>Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px">Tebing Suluh</div></div></div>' +
       '<div><span class="chip-emas">Pos Gerbang</span><h1>SITARA Pos</h1><p>Validasi izin keluar dan pulang santri dengan kartu RFID atau QR NISN santri, serta catat sambangan wali.</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div>' +
       '<div class="hero-login-hp"><div class="logo-hp">' + ikon('perizinan') + '</div><b>SITARA Pos</b><small>' + esc(dv.nama || 'Perangkat belum terdaftar') + '</small></div></div>' +
-      '<div class="login-kanan"><div class="kartu-login"><h2>Masuk Petugas Pos</h2><p class="sub">Gunakan username dan sandi dari Admin.</p>' +
-      '<form id="fPos" class="grid"><div class="f"><label for="pUser">Username</label><div class="input-ik">' + ikon('pengguna1') + '<input class="in" id="pUser" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false"></div></div>' +
-      '<div class="f"><label for="pSandi">Sandi</label><div class="input-ik">' + ikon('gembok') + '<input class="in" id="pSandi" name="sandi" type="password" autocomplete="current-password" required></div></div>' +
-      '<div class="f" id="fDv" hidden><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. Tablet Pos Gerbang Putra"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
-      '<button class="btn penuh">Masuk</button></form>' + Instal.tombol('Pos', 'dua penuh mt') + '<div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
-    var form = $('#fPos');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var f = UI.form(form), b = $('button.penuh', form), dv = Pos.dv();
-      if (!$('#fDv').hidden && !f.nama_perangkat.trim()) return UI.toast('Isi nama perangkat.', 'tunggu');
-      UI.tombolSibuk(b, T('auth.sandi', { username: f.username, sandi: f.sandi, peran: 'POS', id_perangkat: dv.id || '', nama_perangkat: f.nama_perangkat || '' }).then(function (d) {
-        if (d.perluPerangkat) { $('#fDv').hidden = false; $('[name=nama_perangkat]').focus(); UI.toast('Perangkat baru: beri nama perangkat ini.', 'tunggu'); return; }
-        if (!d.me || d.me.peran !== 'POS') return UI.toast('Akun ini bukan akun petugas pos.', 'gagal');
-        localStorage.setItem(Pos.DV, JSON.stringify({ id: d.id_perangkat, nama: d.nama_perangkat }));
-        Sesi.simpan(d.token, d.me); Pos.layarUtama();
-      })).catch(function (er) { if (/dicabut/i.test(er.message)) { localStorage.removeItem(Pos.DV); $('#fDv').hidden = false; } UI.galat(er); });
-    });
+      '<div class="login-kanan"><div class="kartu-login"><h2>Masuk Petugas Pos</h2><p class="sub">Masuk dengan akun Google yang didaftarkan Admin sebagai petugas pos.</p>' +
+      '<div class="grid"><div class="f" id="fDv"' + (dv.id ? ' hidden' : '') + '><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. Tablet Pos Gerbang Putra"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
+      '<div id="gbtn" class="gbtn"></div><button type="button" class="btn penuh" id="dvLanjut" hidden>Lanjutkan</button><div id="lgPesan"></div></div>' +
+      Instal.tombol('Pos', 'dua penuh mt') + '<div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
+    GoogleMasuk.perangkat({ peran: 'POS', kunci: Pos.DV, dv: function () { return Pos.dv(); }, masuk: function () { Pos.layarUtama(); } });
   },
 
   /* ---------- Kerangka ---------- */

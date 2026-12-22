@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.7.1';
+var VERSI_APP = '1.8.0';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -26,7 +26,7 @@ var Muat = { n: 0, mulai: function () { if (this.n++ === 0) { var b = $('#progre
 /* ---------- Klien API ---------- */
 var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-aksiBaca('ubahTagihan.list tarifSantri.pratinjau daftarwali.list daftarwali.info daftarwali.cari pencairan.list pencairan.hitung pencairan.detail online.list wali.bayarInfo tarik.list tarik.penyelesaian opname.list opname.detail laporan.data wali.tarik notif.status integrasi.status izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
+aksiBaca('guru.list guru.mutasi gaji.list gaji.detail dompet.saya dompet.penerima ubahTagihan.list tarifSantri.pratinjau daftarwali.list daftarwali.info daftarwali.cari pencairan.list pencairan.hitung pencairan.detail online.list wali.bayarInfo tarik.list tarik.penyelesaian opname.list opname.detail laporan.data wali.tarik notif.status integrasi.status izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
 
@@ -461,3 +461,44 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-instal]'); if (b) { e.preventDefault(); Instal.pasang(b.dataset.instal); return; }
   var t = e.target.closest && e.target.closest('[data-instal-tutup]'); if (t) { var k = t.closest('[data-instal-ajak]'); try { localStorage.setItem('instal_tutup_' + k.dataset.instalAjak, Date.now()); } catch (x) { } k.remove(); }
 });
+
+/* v1.8.0 — Tombol "Masuk dengan Google" bersama untuk kasir & pos. cb(credential) dipanggil setelah pengguna memilih akun. */
+var GoogleMasuk = {
+  pasang: function (el, cb) {
+    if (!el) return;
+    el.innerHTML = '<div class="alert info">' + ikon('segar', 'putar') + '<div>Menyiapkan tombol Google…</div></div>';
+    Q('auth.config', {}, { ttl: 600000 }).then(function (c) {
+      if (!c.googleClientId) { el.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Login Google belum dikonfigurasi. Minta Admin mengisi <b>GOOGLE_CLIENT_ID</b>.</div></div>'; return; }
+      var gambar = function () {
+        google.accounts.id.initialize({ client_id: c.googleClientId, callback: function (r) { cb(r.credential); }, ux_mode: 'popup' });
+        el.innerHTML = ''; var lebar = Math.min(360, Math.max(240, el.clientWidth || 300));
+        google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: lebar, logo_alignment: 'center', locale: 'id' });
+      };
+      if (window.google && google.accounts && google.accounts.id) return gambar();
+      var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = gambar;
+      s.onerror = function () { el.innerHTML = '<div class="alert gagal">' + ikon('peringatan') + '<div>Tombol Google gagal dimuat. Periksa internet lalu muat ulang.</div></div>'; };
+      document.head.appendChild(s);
+    }).catch(function (er) { el.innerHTML = '<div class="alert gagal">' + ikon('peringatan') + '<div>' + esc(er.message) + '</div></div>'; });
+  },
+  /* Login perangkat (KASIR/POS): minta nama perangkat bila belum terdaftar, lalu kirim idToken. */
+  perangkat: function (o) {
+    var tunda = null, dv = o.dv(), formDv = $('#fDv'), lanjut = $('#dvLanjut');
+    var kirim = function () {
+      var nama = ($('[name=nama_perangkat]') || {}).value || '';
+      if (!dv.id && !nama.trim()) { formDv.hidden = false; lanjut.hidden = false; $('[name=nama_perangkat]').focus(); UI.toast('Isi nama perangkat ini dulu.', 'tunggu'); return; }
+      var pesan = $('#lgPesan'); if (pesan) pesan.innerHTML = '<div class="alert info">' + ikon('segar', 'putar') + '<div>Memeriksa akun…</div></div>';
+      T('auth.googlePerangkat', { idToken: tunda, peran: o.peran, id_perangkat: dv.id || '', nama_perangkat: nama.trim() }).then(function (d) {
+        if (pesan) pesan.innerHTML = '';
+        if (d.perluPerangkat) { dv = {}; formDv.hidden = false; lanjut.hidden = false; $('[name=nama_perangkat]').focus(); UI.toast('Perangkat baru: beri nama perangkat ini.', 'tunggu'); return; }
+        if (!d.me || d.me.peran !== o.peran) return UI.toast(o.peran === 'POS' ? 'Akun ini bukan akun petugas pos.' : 'Akun ini bukan akun kasir.', 'gagal');
+        localStorage.setItem(o.kunci, JSON.stringify({ id: d.id_perangkat, nama: d.nama_perangkat }));
+        Sesi.simpan(d.token, d.me); o.masuk();
+      }).catch(function (er) {
+        if (pesan) pesan.innerHTML = '<div class="alert gagal">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
+        if (/dicabut/i.test(er.message)) { localStorage.removeItem(o.kunci); dv = {}; formDv.hidden = false; lanjut.hidden = false; }
+      });
+    };
+    if (lanjut) lanjut.addEventListener('click', function () { if (!tunda) return UI.toast('Tekan tombol Masuk dengan Google dulu.', 'tunggu'); kirim(); });
+    GoogleMasuk.pasang($('#gbtn'), function (cred) { tunda = cred; kirim(); });
+  }
+};

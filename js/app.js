@@ -1,6 +1,7 @@
 /* SITARA — app.js: login pengurus, kerangka panel, menu per peran, ganti peran, boot instan. */
 var MENU_DEF = [
   { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', grup: 'Utama' },
+  { id: 'dompet', label: 'Dompet', ikon: 'uangsaku', grup: 'Utama' },
   { id: 'loket', label: 'Loket', ikon: 'loket', grup: 'Utama' },
   { id: 'tindakan', label: 'Perlu Tindakan', ikon: 'tindakan', grup: 'Utama', badge: 'tindakan' },
   { id: 'santri', label: 'Data Santri', ikon: 'santri', grup: 'Keuangan' },
@@ -17,6 +18,8 @@ var MENU_DEF = [
   { id: 'absensi', label: 'Absensi Malam', ikon: 'absensi', grup: 'Kesantrian' },
   { id: 'sambangan', label: 'Sambangan', ikon: 'sambangan', grup: 'Kesantrian' },
   { id: 'kartu', label: 'Kartu RFID', ikon: 'kartu', grup: 'Kesantrian' },
+  { id: 'guru', label: 'Data Guru', ikon: 'guru', grup: 'Guru' },
+  { id: 'gaji', label: 'Gaji Guru', ikon: 'gaji', grup: 'Guru' },
   { id: 'usaha', label: 'Unit Usaha', ikon: 'usaha', grup: 'Usaha' },
   { id: 'pencairan', label: 'Pencairan Usaha', ikon: 'pencairan', grup: 'Usaha' },
   { id: 'pengguna', label: 'Pengguna & Peran', ikon: 'pengguna', grup: 'Sistem' },
@@ -187,8 +190,8 @@ var App = {
     });
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
-    var LBL = { izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku' };
-    var IK = { dashboard: 'rumah' }, urut = Sesi.is('STAF', 'PETUGAS_UNIT') ? ['dashboard', 'loket', 'santri', 'kas', 'tindakan'] : Sesi.is('MUSYRIF') ? ['dashboard', 'absensi', 'izin'] : Sesi.is('PERIZINAN', 'PENGASUH') ? ['dashboard', 'izin', 'tindakan', 'absensi'] : ['dashboard', 'loket', 'pembayaran', 'santri', 'kas', 'usaha', 'pencairan', 'tindakan', 'tagihan', 'bukukas'];
+    var LBL = { izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
+    var IK = { dashboard: 'rumah' }, urut = Sesi.is('GURU') ? ['dompet'] : Sesi.is('STAF', 'PETUGAS_UNIT') ? ['dashboard', 'loket', 'santri', 'kas', 'tindakan'] : Sesi.is('MUSYRIF') ? ['dashboard', 'absensi', 'izin'] : Sesi.is('PERIZINAN', 'PENGASUH') ? ['dashboard', 'izin', 'tindakan', 'absensi'] : ['dashboard', 'loket', 'pembayaran', 'santri', 'kas', 'usaha', 'pencairan', 'tindakan', 'tagihan', 'bukukas'];
     var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);
     $('#navbawah').innerHTML = pilih.map(function (id) { var m = MENU_DEF.filter(function (x) { return x.id === id; })[0]; var bd = m.badge && b.badge[m.badge];
         return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL[id] || m.label) + '</span></a>'; }).join('') +

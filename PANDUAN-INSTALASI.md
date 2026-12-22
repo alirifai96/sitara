@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.7.1
+# Panduan Instalasi SITARA v1.8.0
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -8,8 +8,8 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 ## A. Backend — Google Apps Script
 1. Buka https://script.google.com/home/projects/create dengan **akun Google pemilik aplikasi**. Beri nama proyek `SITARA Backend`.
 2. ⚙ Setelan proyek → centang **Tampilkan file manifes "appsscript.json"**.
-3. Tempel 21 berkas backend (diberikan terpisah dari zip ini), urutannya:
-   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `UbahTagihan.gs` · `Loket.gs` · `Wali.gs` · `Koreksi.gs` · `Izin.gs` · `Tarik.gs` · `Opname.gs` · `Laporan.gs` · `Online.gs` · `Pencairan.gs` · `DaftarWali.gs` · `Integrasi.gs` · `Kasir.gs` · `Admin.gs` · `Setup.gs`.
+3. Tempel 23 berkas backend (diberikan terpisah dari zip ini), urutannya:
+   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `UbahTagihan.gs` · `Guru.gs` · `Gaji.gs` · `Loket.gs` · `Wali.gs` · `Koreksi.gs` · `Izin.gs` · `Tarik.gs` · `Opname.gs` · `Laporan.gs` · `Online.gs` · `Pencairan.gs` · `DaftarWali.gs` · `Integrasi.gs` · `Kasir.gs` · `Admin.gs` · `Setup.gs`.
    Berkas baru: **+** → **Skrip** → ketik nama tanpa `.gs` → tempel isi → **Ctrl+S**.
 4. Pilih fungsi `setupAppEnvironment` → **▷ Jalankan** → izinkan akses (Lanjutan → Buka … (tidak aman) → Izinkan). Tunggu log `✅ Setup selesai.`
 5. **Catat kata sandi darurat** yang tampil di log (hanya sekali). Hilang? Jalankan `resetAksesDarurat`.
@@ -46,8 +46,8 @@ Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (h
 3. Apps Script: jalankan `pasangPemicu` (hangatkan tiap menit, sinkron Buku Induk tiap 15 menit, tagihan bulanan tiap tanggal 1).
 4. Keluar, lalu **Masuk dengan Google** memakai akun yang menjalankan setup (otomatis Admin pertama).
 5. **Pengaturan → Integrasi**: isi URL `/exec` dan kunci API Buku Induk → **Data Santri → Sinkron sekarang**.
-   Mau mencoba dulu? Jalankan `isiDataContoh` (16 santri, PIN `123456`, kartu `A1B2C100…`, kasir `kasir1`/`sitara123`).
-6. **Unit Usaha** → tambah unit. **Pengguna & Peran** → daftarkan pengurus (email Google) dan kasir (username; sandi awal tampil sekali).
+   Mau mencoba dulu? Jalankan `isiDataContoh` (16 santri, PIN `123456`, kartu `A1B2C100…`, kasir `kasir1@annur.sch.id`, 3 guru `guru1–3@annur.sch.id` dengan PIN `246810` dan kartu `G1A2B10…`).
+6. **Unit Usaha** → tambah unit. **Pengguna & Peran** → daftarkan semua pengurus, kasir, dan petugas pos dengan email Google. Guru didaftarkan di menu **Data Guru**.
 7. **Tarif & Tagihan** → jenis, tarif, kalender → Terbitkan tagihan rutin.
 8. HP/tablet kasir: buka `https://USERNAME.github.io/sitara/kasir.html` → login kasir → isi nama perangkat.
 
@@ -188,7 +188,46 @@ Pengelola Unit Usaha kini melihat beranda kantin/koperasinya sendiri:
 
 Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bukan kodenya, dan sapaan melewati panggilan seperti "Bu"/"Pak".
 
+## Login Google untuk kasir & pos, peran Guru, dompet & gaji (v1.8.0)
+**Wajib setelah memperbarui backend:** tambahkan berkas baru `Guru.gs` dan `Gaji.gs`; ganti `Kode.gs`, `Auth.gs`, `Akses.gs`, `Kasir.gs`, `Keuangan.gs`, `Pencairan.gs`, `Setup.gs`; jalankan sekali lagi `setupAppEnvironment` (menambah sheet `Guru`, `Gaji_Batch`, `Gaji_Item`; aman diulang). Deploy → Kelola deployment → Versi baru. Perbarui frontend dari zip v1.8.0.
+
+**1. Kasir & petugas pos kini masuk dengan Google**
+- Sebelum memperbarui, buka **Pengguna & Peran** dan isi **email Google** untuk setiap akun kasir dan petugas pos. Akun yang masih memakai username lama tidak bisa masuk sampai emailnya diisi (tandanya: "Belum ada email" di halaman Unit Usaha).
+- Di HP/tablet kasir dan pos: buka `kasir.html` / `pos.html` → **Masuk dengan Google**. Perangkat yang sudah terdaftar tetap dipakai; perangkat baru diminta nama perangkat sekali.
+- Akun kasir/pos tidak bisa masuk ke panel pengurus, dan sebaliknya.
+- Origin di Google Cloud (Authorized JavaScript origins) sama dengan panel, tidak perlu ditambah.
+
+**2. Data Guru** (menu **Guru → Data Guru**, Admin)
+- **Tambah guru** satu per satu, atau **Impor**: tempel dari Excel dengan baris judul `nama, email, nip, unit, no_wa`.
+- **Kelola** per guru: daftarkan/ganti **kartu RFID** (tempelkan kartu ke pembaca), **atur ulang PIN** (PIN tampil sekali), ubah data, nonaktifkan.
+- Guru masuk ke SITARA dengan Google dan hanya melihat menu **Dompet**: saldo, riwayat, **Buat/Ganti PIN**, dan **Kirim saldo**.
+
+**3. Isi saldo & tarik tunai** (Staf Keuangan, Petugas Keuangan Unit, Admin — menu Data Guru)
+- **Isi**: terima uang tunai → saldo guru bertambah, struk bisa dicetak.
+- **Tarik**: guru mengetik PIN-nya sendiri di perangkat petugas → serahkan uang.
+- Keduanya otomatis masuk **Kas Harian** petugas sebagai titipan (sama seperti titip uang saku santri) dan ikut disetor saat tutup kas.
+
+**4. Belanja di koperasi/kantin**: kasir menempelkan **kartu RFID guru** → pilih kategori & nominal → guru mengetik **PIN**. Tidak ada batas jajan untuk guru. Tetap bisa dipakai saat offline seperti kartu santri.
+
+**5. Kirim saldo**: hanya **guru ke guru**, dari menu Dompet, dengan PIN. Batas sekali kirim diatur di Pengaturan `MAKS_KIRIM_GURU` (bawaan Rp2.000.000). Kirim saldo tidak menyentuh kas.
+
+**6. Gaji ke saldo** (menu **Guru → Gaji Guru**)
+1. Admin → **Ajukan daftar gaji**: pilih bulan, keterangan (Gaji, THR, Insentif…), isi nominal per guru atau **Tempel dari Excel** (`email` atau `nip` + `nominal`).
+2. Kabag Keuangan menerima di **Perlu Tindakan** → buka daftar → centang **"Dana gaji sudah masuk kas"** → **Setujui & kirim ke saldo**. Pengaju tidak bisa menyetujui sendiri.
+3. Saldo semua guru di daftar bertambah sekaligus. Buku Kas mencatat **Dana gaji guru** (titipan, tidak dikirim ke ADAYA).
+4. Guru yang sama tidak bisa masuk dua kali di daftar dengan bulan dan keterangan yang sama (mencegah gaji ganda).
+
+**Peran & hak**
+| Peran | Bisa |
+|---|---|
+| Guru | Melihat saldo & riwayat, buat/ganti PIN, kirim saldo ke guru lain |
+| Staf / Petugas Keuangan Unit | Isi saldo & tarik tunai guru di loket |
+| Admin | Semua di atas + tambah/impor guru, kartu, PIN, ajukan gaji |
+| Kabag Keuangan | Melihat data guru, menyetujui/menolak daftar gaji |
+
 ## Masalah umum
+- **Kasir/pos: "Email … belum terdaftar"** → email Google yang dipakai belum diisi di Pengguna & Peran untuk akun kasir/pos tersebut.
+- **Guru: "Guru belum membuat PIN"** di kasir → guru membuka menu Dompet lalu **Buat PIN**, atau Admin **Atur ulang PIN**.
 | Gejala | Solusi |
 |---|---|
 | "URL backend belum diisi" | Isi `js/config.js`, push ulang |
