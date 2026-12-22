@@ -1,0 +1,115 @@
+/* SITARA — pencairan.js: pencairan penjualan unit usaha (F37).
+ * Pengelola usaha / Kabag / Admin mengajukan s.d. tanggal tertentu → Kabag/Admin (bukan pengaju) mencairkan dari Buku Kas → bukti ber-QR. */
+var Pencairan = (function () {
+  var ST = { menunggu: ['Menunggu dicairkan', 'tunggu'], dicairkan: ['Dicairkan', 'ok'], batal: ['Dibatalkan', 'abu'] };
+  function pil(s) { var l = ST[s] || [s, 'abu']; return '<span class="pil ' + l[1] + '">' + l[0] + '</span>'; }
+  function rentang(r) { return (r.dari && r.dari !== r.sampai ? tgl(r.dari) + ' – ' : 's.d. ') + tgl(r.sampai); }
+  function selesai(x) { UI.toast(x.pesan); Router.muatUlang(); }
+
+  function cetak(id) {
+    Q('pencairan.detail', { id: id }, { paksa: true }).then(function (d) { return Struk.muatQr().then(function () { return d; }); }).then(function (d) {
+      var w = window.open('', '_blank'); if (!w) { UI.toast('Izinkan pop-up untuk mencetak.', 'tunggu'); return; }
+      var qr = d.qr ? Struk.qrSvg((CFG.VERIFIKASI_URL || (location.origin + location.pathname.replace(/[^\/]*$/, '') + 'verifikasi.html')) + '#' + encodeURIComponent(d.qr), 110) : '';
+      var rpT = function (n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); };
+      w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Bukti Pencairan ' + esc(d.id) + '</title><style>@page{size:A4;margin:18mm}body{font:12px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111}' +
+        'h1{font-size:16px;text-align:center;margin:6px 0 2px}.c{text-align:center}.kop{text-align:center;border-bottom:2px solid #1B4332;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{border:1px solid #ccc;padding:5px 8px}th{background:#F1F5F3;text-align:left}.n{text-align:right;font-variant-numeric:tabular-nums}' +
+        '.ring td{font-weight:700}.ttd{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;text-align:center}.ttd div{min-height:90px}.qr{display:flex;gap:12px;align-items:center;margin-top:20px;font-size:10px;color:#555}' +
+        '.cap{display:inline-block;border:2px solid ' + (d.status === 'dicairkan' ? '#166534' : '#B45309') + ';color:' + (d.status === 'dicairkan' ? '#166534' : '#B45309') + ';padding:2px 10px;border-radius:6px;font-weight:700;letter-spacing:.06em}</style></head><body>' +
+        '<div class="kop"><b style="font-size:15px">' + esc(d.lembaga.nama) + '</b><br>' + esc(d.lembaga.sub) + '</div><h1>BUKTI PENCAIRAN HASIL PENJUALAN</h1><div class="c">Nomor ' + esc(d.id) + ' · ' + esc(d.usaha) + '</div>' +
+        '<p>Hasil penjualan <b>' + esc(d.usaha) + '</b> kepada santri (dibayar dari uang saku) periode ' + esc(rentang(d)) + ', ' + d.jumlah + ' transaksi:</p>' +
+        '<table><thead><tr><th>Kategori</th><th class="n">Penjualan</th></tr></thead><tbody>' + d.kategori.map(function (k) { return '<tr><td>' + esc(k.nama) + '</td><td class="n">' + rpT(k.total) + '</td></tr>'; }).join('') + '</tbody>' +
+        '<tfoot><tr><td>Total penjualan</td><td class="n">' + rpT(d.total) + '</td></tr><tr><td>Bagi hasil pondok (' + d.persen + '%)</td><td class="n">−' + rpT(d.bagi) + '</td></tr>' +
+        '<tr class="ring"><td>Dibayarkan ke unit usaha</td><td class="n">' + rpT(d.dibayar) + '</td></tr></tfoot></table>' +
+        '<p>Status: <span class="cap">' + (ST[d.status] || [d.status])[0].toUpperCase() + '</span>' + (d.catatan ? ' — ' + esc(d.catatan) : '') + '</p>' +
+        '<div class="ttd"><div>Yang menyerahkan,<br>' + esc(d.peran_pencair || 'Kabag Keuangan') + '<br><br><br><b>' + esc(d.pencair || '..............................') + '</b>' + (d.waktu_cair && d.status === 'dicairkan' ? '<br><small>' + tgl(d.waktu_cair, true) + '</small>' : '') + '</div>' +
+        '<div>Yang menerima,<br>' + esc(d.usaha) + '<br><br><br><b>' + esc(d.penerima || '..............................') + '</b></div></div>' +
+        '<p style="margin-top:14px;color:#555">Diajukan oleh ' + esc(d.pengaju) + ' (' + esc(d.peran_pengaju) + ') · ' + tgl(d.waktu, true) + '</p>' +
+        (qr ? '<div class="qr">' + qr + '<div>Pindai QR untuk memeriksa keaslian bukti ini.<br>' + esc(d.id) + '</div></div>' : '') +
+        '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+      w.document.close();
+    }).catch(UI.galat);
+  }
+
+  function ajukan(u, hari) {
+    var m = UI.modal({ judul: 'Ajukan pencairan', sub: u.nama, ok: 'Ajukan',
+      isi: '<div class="f"><label for="puSampai">Penjualan s.d. tanggal</label><input class="in" type="date" id="puSampai" value="' + esc(hari) + '" max="' + esc(hari) + '"></div>' +
+        '<div id="puPrev" class="mt"><div class="sk" style="height:120px"></div></div>' +
+        '<div class="f mt"><label for="puCat">Catatan (opsional)</label><input class="in" id="puCat" maxlength="200" placeholder="mis. Pencairan pekan ke-3"></div>',
+      siap: function (el) {
+        var muat = function () {
+          var box = $('#puPrev', el); box.innerHTML = '<div class="sk" style="height:120px"></div>';
+          Q('pencairan.hitung', { id_usaha: u.id, sampai: $('#puSampai', el).value }, { paksa: true }).then(function (h) {
+            el._h = h;
+            box.innerHTML = !h.jumlah ? UI.kosong('Tidak ada penjualan yang belum dicairkan s.d. tanggal ini.') :
+              '<div class="op-angka"><div><small>Penjualan</small><b>' + rp(h.total) + '</b></div><div><small>Bagi hasil ' + h.persen + '%</small><b>−' + rp(h.bagi) + '</b></div><div class="hijau"><small>Dibayarkan</small><b>' + rp(h.dibayar) + '</b></div></div>' +
+              '<p class="sub mt">' + h.jumlah + ' transaksi · ' + tgl(h.dari) + ' – ' + tgl(h.sampai) + '</p>' +
+              (h.kategori.length ? '<div class="op-rinci">' + h.kategori.map(function (k) { return '<span>' + esc(k.nama) + ' ' + rp(k.total) + '</span>'; }).join('') + '</div>' : '') +
+              '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Setelah diajukan, transaksi ini tidak bisa dibatalkan kasir. Uang dicairkan oleh ' + (Sesi.is('PENGELOLA_USAHA') ? 'Kabag Keuangan / Admin' : 'Kabag Keuangan / Admin lain (bukan Anda)') + '.</span></div>';
+          }).catch(function (e) { box.innerHTML = ''; UI.galat(e); });
+        };
+        $('#puSampai', el).addEventListener('change', muat); muat();
+      },
+      saatOk: function (el) {
+        var h = el._h; if (!h || !h.jumlah) { UI.toast('Tidak ada yang bisa diajukan.', 'gagal'); return false; }
+        return T('pencairan.ajukan', { id_usaha: u.id, sampai: h.sampai, total: h.total, catatan: $('#puCat', el).value.trim() }).then(selesai);
+      } });
+    return m;
+  }
+
+  function buka(r) {
+    var kaki = '<button class="btn dua" data-tutup>Tutup</button><button class="btn dua" data-pu="cetak">' + ikon('cetak', 'k') + ' Cetak / PDF</button>';
+    if (r.boleh_batal) kaki += '<button class="btn dua" data-pu="batal">Batalkan</button>';
+    if (r.boleh_cair) kaki += '<button class="btn" data-pu="cair">' + ikon('pencairan', 'k') + ' Cairkan</button>';
+    var baris = function (a, b) { return '<div class="iz-baris"><span>' + a + '</span><b>' + b + '</b></div>'; };
+    var m = UI.modal({ judul: 'Pencairan ' + r.usaha, sub: r.id, kaki: kaki,
+      isi: '<div class="op-angka"><div><small>Penjualan</small><b>' + rp(r.total) + '</b></div><div><small>Bagi hasil ' + r.persen + '%</small><b>−' + rp(r.bagi) + '</b></div><div class="hijau"><small>Dibayarkan</small><b>' + rp(r.dibayar) + '</b></div></div>' +
+        '<div class="iz-detail">' + baris('Periode', esc(rentang(r)) + ' · ' + r.jumlah + ' transaksi') + baris('Diajukan', esc(r.pengaju) + ' (' + esc(r.peran_pengaju) + ') · ' + tgl(r.waktu, true)) +
+        baris('Status', pil(r.status) + (r.status === 'menunggu' ? '' : r.pencair ? ' · ' + esc(r.pencair) + ' · ' + tgl(r.waktu_cair, true) : '')) +
+        (r.penerima ? baris('Diterima oleh', esc(r.penerima)) : '') + (r.catatan ? baris('Catatan', esc(r.catatan)) : '') + '</div>' +
+        (r.status === 'menunggu' && !r.boleh_cair && Sesi.is('KABAG', 'ADMIN') ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Anda pengaju, jadi pencairan dilakukan ' + (Sesi.is('KABAG') ? 'Admin' : 'Kabag Keuangan') + '.</span></div>' : '') });
+    $('.modal-kaki', m.el).classList.add('kw-kaki');
+    $('.modal-kaki', m.el).addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pu]'); if (!b) return; var a = b.dataset.pu;
+      if (a === 'cetak') return cetak(r.id);
+      m.tutup();
+      if (a === 'cair') UI.modal({ judul: 'Cairkan ' + rp(r.dibayar), sub: r.usaha + ' · ' + r.id, ok: 'Cairkan',
+        isi: '<div class="f"><label for="puPen">Nama penerima uang</label><input class="in" id="puPen" maxlength="60" placeholder="mis. Ust. Ahmad (penanggung jawab)"></div>' +
+          '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Rp' + Number(r.dibayar).toLocaleString('id-ID') + ' keluar dari Buku Kas. Baris ini adalah uang titipan santri sehingga tidak dikirim ke ADAYA; bagi hasil pondok ' + rp(r.bagi) + ' dicatat sebagai pendapatan dan dikirim ke ADAYA.</span></div>',
+        siap: function (el) { setTimeout(function () { $('#puPen', el).focus(); }, 50); },
+        saatOk: function (el) { var n = $('#puPen', el).value.trim(); if (n.length < 3) { UI.toast('Tulis nama penerima.', 'gagal'); return false; }
+          return T('pencairan.cairkan', { id: r.id, penerima: n }).then(function (x) { selesai(x); UI.konfirmasi('Cetak bukti', 'Cetak bukti pencairan untuk ditandatangani penerima?', 'Cetak').then(function (y) { if (y) cetak(r.id); }); }); } });
+      else if (a === 'batal') UI.modal({ judul: 'Batalkan pengajuan', ok: 'Batalkan', isi: '<div class="f"><label for="puAl">Alasan</label><input class="in" id="puAl" maxlength="200" placeholder="mis. Salah tanggal"></div>',
+        saatOk: function (el) { return T('pencairan.batal', { id: r.id, alasan: $('#puAl', el).value.trim() }).then(selesai); } });
+    });
+  }
+  return { buka: buka, cetak: cetak, ajukan: ajukan, pil: pil, rentang: rentang };
+})();
+
+Router.daftar('pencairan', {
+  judul: 'Pencairan Usaha',
+  muat: function () { return [['pencairan.list', {}]]; },
+  render: function (ctx) {
+    return Q('pencairan.list', {}).then(function (d) {
+      if (ctx.basi()) return;
+      var totalBelum = d.unit.reduce(function (a, u) { return a + u.belum; }, 0), menunggu = d.rows.filter(function (r) { return r.status === 'menunggu'; });
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pencairan Usaha</h1><p>Hasil penjualan kantin & koperasi (dibayar santri dari uang saku) dicairkan ke unit usaha.</p></div></div>' +
+        '<div class="grid g3 mb">' + kpiKartu('Belum dicairkan', rp(totalBelum), d.unit.length + ' unit usaha', 'usaha', 'emas') +
+          kpiKartu('Menunggu dicairkan', rp(menunggu.reduce(function (a, r) { return a + r.dibayar; }, 0)), menunggu.length + ' pengajuan', 'jam', 'biru') +
+          (d.saldo !== null ? kpiKartu('Saldo Buku Kas', rp(d.saldo), 'Sumber uang pencairan', 'bank') : kpiKartu('Bagi hasil', (d.unit[0] ? d.unit[0].persen : 0) + '%', 'Untuk pondok', 'pencairan')) + '</div>' +
+        '<div class="pu-unit">' + (d.unit.length ? d.unit.map(function (u) {
+          return '<div class="kartu p pu-kartu"><div class="pu-atas"><span class="ik-l emas">' + ikon('usaha') + '</span><div><b>' + esc(u.nama) + '</b><div class="sub">' + esc(u.jenis || '') + ' · bagi hasil ' + u.persen + '%' + (u.aktif ? '' : ' · nonaktif') + '</div></div></div>' +
+            '<div class="pu-angka"><small>Belum dicairkan</small><b>' + rp(u.belum) + '</b><span class="sub">' + (u.trx ? u.trx + ' transaksi sejak ' + tgl(u.dari) : 'Tidak ada') + '</span></div>' +
+            (u.menunggu ? '<div class="pil tunggu">Ada pengajuan menunggu</div>' : '<button class="btn penuh" data-ajukan="' + esc(u.id) + '"' + (u.belum ? '' : ' disabled') + '>' + ikon('pencairan', 'k') + ' Ajukan pencairan</button>') + '</div>';
+        }).join('') : UI.kosong('Belum ada unit usaha.')) + '</div>' +
+        '<div class="kartu mt"><div class="kartu-kepala"><h3>Riwayat pencairan</h3></div><div id="puRiw"></div></div>' +
+        '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Uang titipan santri (setoran uang saku/tabungan dan pencairan usaha) tidak dikirim ke ADAYA. Bagi hasil untuk pondok dikirim sebagai pendapatan.</span></div>';
+      $$('[data-ajukan]', ctx.el).forEach(function (b) { b.addEventListener('click', function () { Pencairan.ajukan(d.unit.filter(function (u) { return u.id === b.dataset.ajukan; })[0], d.hari); }); });
+      var t = new Tabel({ el: $('#puRiw', ctx.el), kosong: 'Belum ada pencairan', klik: function (r) { Pencairan.buka(r); },
+        kartu: function (r) { return UI.itemHp({ ikon: 'pencairan', ikonWarna: r.status === 'menunggu' ? 'emas' : '', judul: esc(r.usaha), pil: Pencairan.pil(r.status), sub: esc(Pencairan.rentang(r)) + ' · ' + r.id, kanan: rp(r.dibayar), kananSub: r.jumlah + ' trx', panah: true }); },
+        kolom: [{ judul: 'Unit usaha', isi: function (r) { return '<b>' + esc(r.usaha) + '</b><div class="sub">' + esc(r.id) + '</div>'; } }, { judul: 'Periode', isi: function (r) { return esc(Pencairan.rentang(r)) + '<div class="sub">' + r.jumlah + ' transaksi</div>'; } },
+          { judul: 'Penjualan', n: 1, isi: function (r) { return rp(r.total); } }, { judul: 'Dibayarkan', n: 1, isi: function (r) { return '<b>' + rp(r.dibayar) + '</b>'; } },
+          { judul: 'Status', isi: function (r) { return Pencairan.pil(r.status) + (r.penerima ? '<div class="sub">' + esc(r.penerima) + '</div>' : ''); } }] });
+      t.isi(d.rows);
+    });
+  }
+});

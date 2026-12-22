@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.5.0
+# Panduan Instalasi SITARA v1.6.0
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.5.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.5.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.6.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.6.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.5.0"
+   git commit -m "SITARA v1.6.0"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -110,6 +110,25 @@ Cara kerja:
 - Jendela bayar Midtrans terbuka di dalam aplikasi (butuh Client Key). Selama disiapkan tampil animasi memuat, bukan tab kosong. Bila jendela Midtrans tidak bisa dimuat, halaman Midtrans dibuka di tab yang sama lalu kembali ke Portal Wali setelah membayar.
 - Saldo bertambah otomatis begitu pembayaran diterima (nomor `TO-…`), biaya layanan tidak mengurangi saldo. Uang online tidak masuk Kas Harian staf maupun Buku Kas; tercatat di Laporan → Penerimaan dengan metode "Online".
 - Admin mengatur di menu **Pembayaran Online**: centang/hapus *Wali boleh isi uang saku & tabungan dari rumah* dan batas maksimal per transaksi.
+
+## Pencairan usaha & pemisahan uang titipan (v1.6.0)
+**Wajib setelah memperbarui backend:** jalankan sekali lagi `setupAppEnvironment` di Apps Script. Fungsi ini aman diulang: ia hanya menambah sheet `Pencairan_Usaha` dan kolom `total_titipan` di `Tutup_Kas`, tanpa menghapus data.
+
+- Menu **Pencairan Usaha** (Admin, Kabag Keuangan, Pengelola Unit Usaha) menampilkan hasil penjualan tiap kantin/koperasi yang belum dicairkan.
+- **Ajukan pencairan** → pilih "penjualan s.d. tanggal" → periksa pratinjau (penjualan, bagi hasil pondok, yang dibayarkan) → Ajukan. Transaksi yang sudah diajukan tidak bisa dibatalkan kasir.
+- **Cairkan**: Kabag Keuangan atau Admin yang **bukan pengaju** menulis nama penerima → uang keluar dari Buku Kas → cetak bukti pencairan ber-QR untuk ditandatangani.
+- Pengajuan yang salah bisa **Dibatalkan** selama belum dicairkan; transaksinya kembali bisa diajukan.
+
+Aturan kiriman ke ADAYA (opsi a):
+| Baris Buku Kas | Dikirim ke ADAYA? |
+|---|---|
+| `setoran_staf` (pembayaran tagihan dari tutup kas) | Ya |
+| `setoran_titipan` (uang saku & tabungan dari tutup kas, dikurangi tarik tunai) | Tidak |
+| `pencairan_usaha` (uang ke kantin/koperasi) | Tidak |
+| `bagi_hasil_usaha` (bagian pondok dari penjualan) | Ya, sebagai pendapatan |
+| `alih_titipan` (pasangan bagi hasil, agar saldo kas tetap) | Tidak |
+
+Saat Kabag menerima setoran tutup kas, sistem otomatis memecahnya jadi dua baris (tagihan & titipan). Selisih kas dibebankan ke baris tagihan supaya saldo titipan santri tetap utuh. Setoran yang ditutup sebelum v1.6.0 tetap tercatat satu baris seperti dulu.
 
 ## Masalah umum
 | Gejala | Solusi |
