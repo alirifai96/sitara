@@ -1298,3 +1298,37 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .chip-cek input:focus-visible + span { outline: 3px solid var(--hijau); outline-offset: 2px; }
 .dl-rapi { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 14px 0 0; font-size: 14px; }
 .dl-rapi dt { color: var(--teks-2); } .dl-rapi dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ===== v1.8.1 — pilihan portal di halaman masuk ===== */
+.portal-judul { display: flex; align-items: center; gap: 12px; margin: 26px 0 14px; color: var(--teks-2); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.portal-judul::before, .portal-judul::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--garis) 30%, var(--garis) 70%, transparent); }
+.portal-wali { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 14px; border-radius: 16px; text-decoration: none; color: #fff; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 140% at 100% 0%, #2D6A4F 0%, transparent 55%), linear-gradient(135deg, #1B4332 0%, #14352A 100%); box-shadow: 0 8px 22px rgba(20, 53, 42, .22); transition: transform .18s ease, box-shadow .18s ease; }
+.portal-wali::after { content: ""; position: absolute; right: -28px; bottom: -42px; width: 130px; height: 130px; border-radius: 50%; border: 18px solid rgba(212, 160, 23, .16); z-index: -1; }
+.portal-wali:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(20, 53, 42, .3); }
+.portal-wali:focus-visible, .portal-ubin:focus-visible { outline: 3px solid var(--emas); outline-offset: 3px; }
+.pw-ik { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(145deg, #F4C542, #D4A017); color: #1B4332; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+.pw-ik svg { width: 22px; height: 22px; }
+.pw-teks { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pw-teks small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #F4C542; }
+.pw-teks b { font-size: 16px; letter-spacing: -.01em; }
+.pw-teks > span { font-size: 13px; color: rgba(255,255,255,.75); line-height: 1.35; }
+.pw-panah { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); transition: background .18s, transform .18s; }
+.portal-wali:hover .pw-panah { background: rgba(255,255,255,.22); transform: translateX(2px); }
+.portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.portal-ubin { display: grid; justify-items: start; align-content: start; gap: 4px; padding: 14px 12px 13px; border: 1px solid var(--garis); border-radius: 14px; background: #fff; color: var(--teks); text-decoration: none; transition: transform .18s ease, border-color .18s, box-shadow .18s; min-width: 0; }
+.portal-ubin:hover { transform: translateY(-2px); border-color: transparent; box-shadow: 0 8px 20px rgba(17, 24, 39, .09); }
+.portal-ubin .pu-ik { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 6px; }
+.portal-ubin .pu-ik svg { width: 18px; height: 18px; }
+.portal-ubin.emas .pu-ik { background: var(--emas-muda); color: #92400E; }
+.portal-ubin.biru .pu-ik { background: var(--info-bg); color: var(--info); }
+.portal-ubin.abu .pu-ik { background: var(--abu-bg); color: var(--abu); }
+.portal-ubin b { font-size: 14px; line-height: 1.2; }
+.portal-ubin small { font-size: 12px; color: var(--teks-2); line-height: 1.3; }
+@media (max-width: 420px) {
+  .portal-grid { gap: 8px; }
+  .portal-ubin { padding: 12px 10px; justify-items: center; text-align: center; }
+  .portal-ubin b { font-size: 13px; } .portal-ubin small { font-size: 11px; }
+  .pw-teks > span { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .portal-wali, .portal-ubin, .pw-panah { transition: none; } .portal-wali:hover, .portal-ubin:hover { transform: none; } }

@@ -97,16 +97,18 @@ var App = {
   layarLogin: function (darurat) {
     API.hangatkan('panel');
     document.body.innerHTML = '<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><div><b id="lgNama">Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px" id="lgSub">Tebing Suluh · Terintegrasi</div></div></div>' +
-      '<div><span class="chip-emas">Portal Pengurus & Staf</span><img class="logo-besar" src="./img/logo-putih.png" alt=""><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
+      '<div><span class="chip-emas">Pengurus, Staf & Guru</span><img class="logo-besar" src="./img/logo-putih.png" alt=""><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
       '<div class="hero-login-hp"><div class="logo-hp"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><b>SITARA</b><small id="lgSubHp">Pondok Pesantren An-Nur · Tebing Suluh</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login">' + (darurat ?
         '<h2>Akses Darurat</h2><p class="sub">Hanya untuk keadaan darurat. Setiap percobaan tercatat.</p><form id="fDar" class="grid"><div class="f"><label>Nama pengguna</label><input class="in" name="username" autocomplete="off" required></div><div class="f"><label>Kata sandi</label><input class="in" name="sandi" type="password" autocomplete="off" required></div><button class="btn penuh">Masuk</button></form>'
-        : '<h2>Masuk Pengurus</h2><p class="sub">Gunakan akun Google resmi yang terdaftar di lingkungan Pondok Pesantren An-Nur.</p><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
-          '<div class="atau">atau</div><div class="pintasan-login">' +
-          '<a href="wali.html"><span class="ik-l hijau">' + ikon('akunwali') + '</span><span><b>Portal Wali Santri</b><small>Tagihan, uang saku, surat bebas</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
-          '<a href="kasir.html"><span class="ik-l emas">' + ikon('usaha') + '</span><span><b>Layar kasir</b><small>Kantin, koperasi, laundry</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
-          '<a href="pos.html"><span class="ik-l biru">' + ikon('perizinan') + '</span><span><b>Layar pos gerbang</b><small>Izin keluar, kembali, sambangan</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
-          '<a href="verifikasi.html"><span class="ik-l abu">' + ikon('qr') + '</span><span><b>Cek keaslian kuitansi</b><small>Pindai QR di kuitansi atau struk</small></span>' + ikon('kanan', 'k panah-hp') + '</a></div>' +
+        : '<h2>Masuk ke SITARA</h2><p class="sub">Pengurus, staf, dan guru masuk dengan akun Google yang terdaftar di Pondok Pesantren An-Nur.</p><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
+          '<div class="portal-judul"><span>Portal lain</span></div>' +
+          '<a class="portal-wali" href="wali.html"><span class="pw-ik">' + ikon('akunwali') + '</span><span class="pw-teks"><small>Untuk orang tua</small><b>Portal Wali Santri</b><span>Tagihan, uang saku, tabungan & surat bebas</span></span><span class="pw-panah">' + ikon('kanan', 'k') + '</span></a>' +
+          '<div class="portal-grid">' +
+          '<a class="portal-ubin emas" href="kasir.html"><span class="pu-ik">' + ikon('usaha') + '</span><b>Kasir</b><small>Kantin & koperasi</small></a>' +
+          '<a class="portal-ubin biru" href="pos.html"><span class="pu-ik">' + ikon('perizinan') + '</span><b>Pos gerbang</b><small>Izin & sambangan</small></a>' +
+          '<a class="portal-ubin abu" href="verifikasi.html"><span class="pu-ik">' + ikon('qr') + '</span><b>Cek kuitansi</b><small>Pindai QR asli</small></a>' +
+          '</div>' +
           Instal.tombol('SITARA', 'hantu penuh pasang-app')) +
       '</div><div class="versi-login">SITARA v' + esc(VERSI_APP) + '</div></div></div>';
     App.pasangTombolInstal();
