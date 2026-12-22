@@ -251,6 +251,21 @@ Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bu
 - Admin melihat transaksi guru di **Pembayaran Online** (jenis "Isi saldo guru"). Uang online tidak masuk Kas Harian loket.
 - Setelah bayar, Midtrans mengembalikan guru ke panel SITARA (folder yang sama dengan Portal Wali di **URL_PORTAL_WALI**).
 
+## Dompet guru baru & bayar pakai QR dari HP (v1.8.2)
+**Wajib setelah memperbarui backend:** ganti `Kode.gs`, `Guru.gs`, `Kasir.gs` → Deploy → Kelola deployment → Versi baru. Perbarui frontend dari zip v1.8.2 (termasuk layar kasir). Tidak perlu menjalankan setup lagi.
+
+**Tampilan Dompet guru**
+- Saldo tampil di kartu hijau-emas seperti kartu bank, dengan tombol mata untuk **menyembunyikan saldo** (diingat di HP masing-masing).
+- Tombol bulat: **Isi saldo** (bila pembayaran online aktif), **Bayar QR**, **Kirim**, **Buat/Ganti PIN**.
+- Ringkasan **Bulan ini** (masuk, keluar, belanja) dan **Riwayat** per tanggal dengan saringan Semua / Masuk / Keluar.
+
+**Bayar pakai QR (pengganti kartu RFID)**
+1. Guru: **Dompet → Bayar QR**. Muncul QR beserta hitung mundur. QR berganti otomatis dan hanya berlaku 10 menit, jadi tangkapan layar lama tidak bisa dipakai.
+2. Kasir: pilih tab **QR** → arahkan kamera ke layar HP guru (tab yang sama dipakai untuk QR NISN santri).
+3. Guru mengetik **PIN** di perangkat kasir, seperti saat memakai kartu.
+- Guru harus sudah membuat PIN, dan HP guru perlu internet saat membuka QR. Kasir tetap bisa melayani saat offline; QR diperiksa ulang oleh server saat sinkron.
+- Struk dan riwayat kasir mencatat cara bayar **QR Dompet Guru**.
+
 ## Masalah umum
 - **Kasir/pos: "Email … belum terdaftar"** → email Google yang dipakai belum diisi di Pengguna & Peran untuk akun kasir/pos tersebut.
 - **Guru: "Guru belum membuat PIN"** di kasir → guru membuka menu Dompet lalu **Buat PIN**, atau Admin **Atur ulang PIN**.

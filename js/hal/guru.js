@@ -365,26 +365,93 @@ var Dompet = {
   }
 };
 
+/* ================= Dompet guru: tampilan kartu premium (v1.8.2) ================= */
+var DG_SEMBUNYI = 'sitara_dompet_sembunyi';
+function dgSembunyi() { try { return localStorage.getItem(DG_SEMBUNYI) === '1'; } catch (e) { return false; } }
+function dgTanggal(w) {
+  var t = String(w || '').slice(0, 10), n = new Date(), h = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+  var k = new Date(n.getTime() - 864e5), kk = k.getFullYear() + '-' + ('0' + (k.getMonth() + 1)).slice(-2) + '-' + ('0' + k.getDate()).slice(-2);
+  return t === h ? 'Hari ini' : t === kk ? 'Kemarin' : tgl(t);
+}
+function dgRiwayat(rows, saring) {
+  var x = rows.filter(function (r) { return saring === 'masuk' ? r.masuk > 0 : saring === 'keluar' ? r.keluar > 0 : true; });
+  if (!x.length) return UI.kosong(saring === 'semua' ? 'Belum ada transaksi' : 'Tidak ada transaksi ' + saring, 'Isi saldo, gaji, dan belanja akan tampil di sini.', 'uangsaku');
+  var grup = '', h = '';
+  x.forEach(function (r) {
+    var g = dgTanggal(r.waktu); if (g !== grup) { grup = g; h += '<div class="dg-tgl">' + esc(g) + '</div>'; }
+    var masuk = r.masuk > 0, ik = r.jenis === 'gaji' ? 'gaji' : /kirim/.test(r.jenis) ? 'tukar' : r.jenis === 'belanja' ? 'usaha' : /online/.test(r.jenis) ? 'bank' : masuk ? 'tambah' : 'penarikan';
+    h += '<div class="dg-baris"><span class="dg-bik ' + (masuk ? 'masuk' : 'keluar') + ' j-' + esc(r.jenis) + '">' + ikon(ik, 'k') + '</span><div class="dg-bisi"><b>' + esc(r.label) + '</b><small>' + esc(r.ket || '') + '</small></div>' +
+      '<div class="dg-bn ' + (masuk ? 'masuk' : '') + '"><b>' + (masuk ? '+' + rp(r.masuk) : '−' + rp(r.keluar)) + '</b><small>' + String(r.waktu || '').slice(11, 16) + '</small></div></div>';
+  });
+  return '<div class="dg-daftar">' + h + '</div>';
+}
+Dompet.qr = function (d) {
+  var self = this, habis = 0, putar = null, tutup = false;
+  var m = UI.modal({ judul: 'Bayar dengan QR', sub: 'Tunjukkan ke kasir koperasi atau kantin', kaki: false,
+    isi: '<div class="dq"><div class="dq-kartu"><div class="dq-kepala"><span>' + ikon('qr', 'k') + ' QR Dompet Guru</span><b id="dqWaktu">--:--</b></div><div class="dq-qr" id="dqQr">' + UI.sk(220) + '</div>' +
+      '<div class="dq-nama"><b>' + esc(d.nama) + '</b><small>Saldo <span id="dqSaldo">' + rp(d.saldo) + '</span></small></div></div>' +
+      '<ol class="dq-langkah"><li>Kasir memilih <b>QR</b> lalu memindai layar ini.</li><li>Ketik <b>PIN</b> Anda di perangkat kasir.</li></ol>' +
+      '<p class="bantu">' + ikon('gembok', 'k') + '<span>QR berganti otomatis dan hanya berlaku beberapa menit. Tangkapan layar tidak bisa dipakai lagi, dan tanpa PIN tidak ada yang bisa membayar atas nama Anda.</span></p>' +
+      '<button class="btn dua penuh" id="dqUlang">' + ikon('segar', 'k') + ' Perbarui QR</button></div>',
+    saatTutup: function () { tutup = true; clearInterval(putar); } });
+  var el = m.el;
+  var detak = function () {
+    var s = Math.max(0, Math.round((habis - Date.now()) / 1000)), w = $('#dqWaktu', el);
+    if (w) { w.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); w.classList.toggle('hampir', s < 60); }
+    if (s <= 0) { var q = $('#dqQr', el); if (q && !q.classList.contains('basi')) { q.classList.add('basi'); } }
+    if (habis - Date.now() < (habis - Date.now() > 0 ? 8 * 60000 : 0) && !self._qrMuat) ambil();   // perbarui tiap ±2 menit
+  };
+  var ambil = function () {
+    if (tutup) return; self._qrMuat = true;
+    Promise.all([T('dompet.qr', {}, { diam: true }), Struk.muatQr()]).then(function (h) {
+      self._qrMuat = false; if (tutup) return;
+      var r = h[0]; habis = r.berlaku;
+      $('#dqQr', el).classList.remove('basi'); $('#dqQr', el).innerHTML = Struk.qrSvg(r.kode, 240); $('#dqSaldo', el).textContent = rp(r.saldo); detak();
+    }).catch(function (er) { self._qrMuat = false; if (tutup) return; $('#dqQr', el).innerHTML = '<div class="alert gagal">' + ikon('peringatan') + '<div>' + esc(er.message || 'QR gagal dimuat. Periksa internet.') + '</div></div>'; });
+  };
+  $('#dqUlang', el).addEventListener('click', function () { habis = 0; ambil(); });
+  ambil(); putar = setInterval(detak, 1000);
+};
+
 Router.daftar('dompet', {
   judul: 'Dompet',
   muat: function () { return [['dompet.saya', {}]]; },
   render: function (ctx) {
     return Q('dompet.saya', {}).then(function (d) {
       if (ctx.basi()) return;
-      ctx.el.innerHTML = '<div class="dompet-hero"><div class="dh-atas"><div><small>Assalamu\'alaikum,</small><b>' + esc(d.nama) + '</b><span>' + esc([d.nip ? 'NIP ' + d.nip : '', d.unit].filter(String).join(' · ') || 'Guru') + '</span></div>' + ikon('uangsaku', 'b') + '</div>' +
-        '<div class="dh-saldo"><small>Saldo Anda</small><b>' + rp(d.saldo) + '</b></div>' +
-        '<div class="dh-aksi">' + (d.online ? '<button class="btn" data-topup>' + ikon('tambah', 'k') + ' Isi saldo</button>' : '') + '<button class="btn' + (d.online ? ' dua' : '') + '" data-kirim' + (d.punyaPin ? '' : ' disabled') + '>' + ikon('kirim', 'k') + ' Kirim saldo</button><button class="btn dua" data-pin>' + ikon('gembok', 'k') + (d.punyaPin ? ' Ganti PIN' : ' Buat PIN') + '</button></div></div>' +
-        (!d.punyaPin ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Buat PIN dulu.</b> PIN 6 angka dibutuhkan untuk belanja di koperasi, tarik tunai, dan kirim saldo. <button class="btn kecil mt" data-pin>Buat PIN sekarang</button></div></div>' : '') +
+      var sb = dgSembunyi(), saring = (window.HST && HST.dompet && HST.dompet.saring) || 'semua';
+      var nb = new Date(), bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][nb.getMonth()] + ' ' + nb.getFullYear();
+      var maks = Math.max(1, d.bulan.masuk, d.bulan.keluar);
+      var aksi = [d.online ? ['topup', 'tambah', 'Isi saldo', ''] : null, ['qr', 'qr', 'Bayar QR', d.punyaPin ? '' : 'Buat PIN dulu'], ['kirim', 'kirim', 'Kirim', d.punyaPin ? '' : 'Buat PIN dulu'], ['pin', 'gembok', d.punyaPin ? 'Ganti PIN' : 'Buat PIN', '']].filter(Boolean);
+      ctx.el.innerHTML = '<div class="dg">' +
+        '<div class="dg-sapa"><div><small>Assalamu\'alaikum,</small><h1>' + esc(typeof namaSapa === 'function' ? namaSapa(d.nama) : d.nama) + '</h1></div>' + (d.unit ? '<div class="dg-unit">' + String(d.unit).split(/,\s*/).map(function (u) { return '<span>' + esc(u) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
+        '<div class="dg-kartu"><div class="dgk-motif" aria-hidden="true"></div>' +
+          '<div class="dgk-atas"><span class="dgk-logo"><img src="./img/logo-putih.png" alt="">SITARA</span><span class="dgk-jenis">Dompet Guru</span></div>' +
+          '<div class="dgk-saldo"><small>Saldo tersedia</small><div><b id="dgSaldo" class="' + (sb ? 'samar' : '') + '">' + (sb ? 'Rp ••••••' : rp(d.saldo)) + '</b><button class="dgk-mata" id="dgMata" aria-label="' + (sb ? 'Tampilkan saldo' : 'Sembunyikan saldo') + '" aria-pressed="' + sb + '">' + ikon('lihat', 'k') + '</button></div></div>' +
+          '<div class="dgk-bawah"><div><small>Pemegang</small><b>' + esc(d.nama) + '</b></div><div class="dgk-kartu-no"><small>Kartu RFID</small><b>' + esc(d.kartu || 'Belum ada') + '</b></div><span class="dgk-chip" aria-hidden="true"></span></div>' +
+        '</div>' +
+        '<div class="dg-aksi">' + aksi.map(function (a) { return '<button class="dga" data-dga="' + a[0] + '"' + (a[3] ? ' disabled title="' + a[3] + '"' : '') + '><span class="dga-ik">' + ikon(a[1]) + '</span><span>' + a[2] + '</span></button>'; }).join('') + '</div>' +
         '<div id="dpTunda"></div>' +
+        (!d.punyaPin ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Buat PIN dulu.</b> PIN 6 angka dibutuhkan untuk belanja (kartu atau QR), tarik tunai, dan kirim saldo. <button class="btn kecil mt" data-dga="pin">Buat PIN sekarang</button></div></div>' : '') +
         (d.terkunci ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div>PIN terkunci 15 menit karena 3 kali salah.</div></div>' : '') +
-        '<div class="grid g3 mb">' + kpiKartu('Masuk bulan ini', rp(d.bulan.masuk), 'gaji, isi saldo, kiriman', 'tambah', 'biru') + kpiKartu('Belanja bulan ini', rp(d.bulan.belanja), 'di koperasi & kantin', 'usaha', 'emas') +
-        kpiKartu('Kartu RFID', d.kartu || 'Belum ada', d.kartu ? 'Tempel kartu di kasir + ketik PIN' : 'Minta Admin mendaftarkan kartu', 'kartu', d.kartu ? '' : 'merah') + '</div>' +
-        '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Riwayat saldo</h3><small>60 transaksi terakhir</small></div></div>' + Guru.daftarMutasi(d.mutasi) + '</div>' +
-        '<div class="bantu info">' + ikon('info', 'k') + '<span>' + (d.online ? '<b>Isi saldo online</b>: tombol Isi saldo (transfer VA, QRIS, GoPay, ShopeePay). ' : '') + '<b>Isi saldo' + (d.online ? ' tunai' : '') + '</b> atau <b>tarik tunai</b>: datang ke loket Staf Keuangan; untuk tarik tunai Anda mengetik PIN sendiri di perangkat petugas. <b>Belanja</b>: tempelkan kartu di kasir koperasi lalu ketik PIN.</span></div>';
+        (!d.kartu ? '<div class="alert info mb">' + ikon('info') + '<div>Belum punya kartu RFID? Tidak masalah: bayar di kasir dengan <b>Bayar QR</b>, atau minta Admin mendaftarkan kartu.</div></div>' : '') +
+        '<div class="dg-ringkas"><div class="dgr-kepala"><b>Bulan ini</b><small>' + bulan + '</small></div><div class="dgr-isi">' +
+          '<div class="dgr masuk"><small>Masuk</small><b>' + rp(d.bulan.masuk) + '</b><i style="width:' + Math.round(d.bulan.masuk / maks * 100) + '%"></i></div>' +
+          '<div class="dgr keluar"><small>Keluar</small><b>' + rp(d.bulan.keluar) + '</b><i style="width:' + Math.round(d.bulan.keluar / maks * 100) + '%"></i></div>' +
+          '<div class="dgr belanja"><small>Belanja</small><b>' + rp(d.bulan.belanja) + '</b><i style="width:' + Math.round(d.bulan.belanja / maks * 100) + '%"></i></div></div></div>' +
+        '<div class="kartu dg-riwayat"><div class="dgr-kepala"><b>Riwayat</b><div class="dg-saring" role="tablist">' + ['semua', 'masuk', 'keluar'].map(function (k) { return '<button role="tab" data-saring="' + k + '" class="' + (k === saring ? 'aktif' : '') + '" aria-selected="' + (k === saring) + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div><div id="dgRiwayat">' + dgRiwayat(d.mutasi, saring) + '</div></div>' +
+        '<div class="dg-tips">' + [['qr', 'Belanja', 'Tempel kartu atau tunjukkan QR, lalu ketik PIN di kasir.'], ['loket', 'Tunai', 'Isi saldo atau tarik tunai di loket Staf Keuangan.'], ['gaji', 'Gaji', 'Gaji yang disetujui Kabag langsung masuk ke saldo ini.']].map(function (t) { return '<div>' + ikon(t[0], 'k') + '<span><b>' + t[1] + '</b>' + t[2] + '</span></div>'; }).join('') + '</div>' +
+        '</div>';
       ctx.el.addEventListener('click', function (e) {
-        if (e.target.closest('[data-pin]')) return Dompet.pin(d.punyaPin);
-        if (e.target.closest('[data-kirim]')) return Dompet.kirim(d);
-        if (e.target.closest('[data-topup]')) return Dompet.topup(d);
+        var a = e.target.closest('[data-dga]');
+        if (a) { var k = a.dataset.dga; return k === 'pin' ? Dompet.pin(d.punyaPin) : k === 'kirim' ? Dompet.kirim(d) : k === 'topup' ? Dompet.topup(d) : Dompet.qr(d); }
+        if (e.target.closest('#dgMata')) {
+          var sbx = !dgSembunyi(); try { localStorage.setItem(DG_SEMBUNYI, sbx ? '1' : '0'); } catch (x) { }
+          var b = $('#dgSaldo', ctx.el); b.textContent = sbx ? 'Rp ••••••' : rp(d.saldo); b.classList.toggle('samar', sbx);
+          var mb = $('#dgMata', ctx.el); mb.setAttribute('aria-pressed', sbx); mb.setAttribute('aria-label', sbx ? 'Tampilkan saldo' : 'Sembunyikan saldo'); return;
+        }
+        var sr = e.target.closest('[data-saring]');
+        if (sr) { saring = sr.dataset.saring; if (window.HST) { HST.dompet = HST.dompet || {}; HST.dompet.saring = saring; } $$('[data-saring]', ctx.el).forEach(function (x) { var on = x.dataset.saring === saring; x.classList.toggle('aktif', on); x.setAttribute('aria-selected', on); }); $('#dgRiwayat', ctx.el).innerHTML = dgRiwayat(d.mutasi, saring); return; }
         var l = e.target.closest('[data-lanjut]'); if (l) return Dompet.lanjut(l.dataset.lanjut);
       });
       var cb = null; try { cb = sessionStorage.getItem('sitara_cek_bayar'); sessionStorage.removeItem('sitara_cek_bayar'); } catch (x) { }
