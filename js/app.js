@@ -9,6 +9,10 @@ var MENU_DEF = [
   { id: 'uangsaku', label: 'Uang Saku', ikon: 'uangsaku', grup: 'Keuangan' },
   { id: 'kas', label: 'Kas Harian', ikon: 'kas', grup: 'Keuangan' },
   { id: 'bukukas', label: 'Buku Kas', ikon: 'bukukas', grup: 'Keuangan' },
+  { id: 'izin', label: 'Perizinan', ikon: 'perizinan', grup: 'Kesantrian' },
+  { id: 'absensi', label: 'Absensi Malam', ikon: 'absensi', grup: 'Kesantrian' },
+  { id: 'sambangan', label: 'Sambangan', ikon: 'sambangan', grup: 'Kesantrian' },
+  { id: 'kartu', label: 'Kartu RFID', ikon: 'kartu', grup: 'Kesantrian' },
   { id: 'usaha', label: 'Unit Usaha', ikon: 'usaha', grup: 'Usaha' },
   { id: 'pengguna', label: 'Pengguna & Peran', ikon: 'pengguna', grup: 'Sistem' },
   { id: 'akunwali', label: 'Akun Wali', ikon: 'akunwali', grup: 'Sistem' },
@@ -83,7 +87,8 @@ var App = {
           '<div class="atau">atau</div><div class="pintasan-login">' +
           '<a href="wali.html"><span class="ik-l hijau">' + ikon('akunwali') + '</span><span><b>Portal Wali Santri</b><small>Tagihan, uang saku, surat bebas</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
           '<a href="kasir.html"><span class="ik-l emas">' + ikon('usaha') + '</span><span><b>Layar kasir</b><small>Kantin, koperasi, laundry</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
-          '<a href="verifikasi.html"><span class="ik-l biru">' + ikon('qr') + '</span><span><b>Cek keaslian kuitansi</b><small>Pindai QR di kuitansi atau struk</small></span>' + ikon('kanan', 'k panah-hp') + '</a></div>' +
+          '<a href="pos.html"><span class="ik-l biru">' + ikon('perizinan') + '</span><span><b>Layar pos gerbang</b><small>Izin keluar, kembali, sambangan</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
+          '<a href="verifikasi.html"><span class="ik-l abu">' + ikon('qr') + '</span><span><b>Cek keaslian kuitansi</b><small>Pindai QR di kuitansi atau struk</small></span>' + ikon('kanan', 'k panah-hp') + '</a></div>' +
           '<button type="button" class="btn hantu penuh pasang-app" id="pasangApp" hidden>' + ikon('unduh', 'k') + ' Pasang aplikasi di HP ini</button>') +
       '</div><div class="versi-login">SITARA v' + esc(VERSI_APP) + '</div></div></div>';
     App.pasangTombolInstal();
@@ -169,8 +174,8 @@ var App = {
     });
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
-    var LBL = { loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', bukukas: 'Buku kas', uangsaku: 'Saku' };
-    var IK = { dashboard: 'rumah' }, urut = Sesi.is('STAF', 'PETUGAS_UNIT') ? ['dashboard', 'loket', 'santri', 'kas', 'tindakan'] : ['dashboard', 'loket', 'pembayaran', 'santri', 'kas', 'usaha', 'tindakan', 'tagihan', 'bukukas'];
+    var LBL = { izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', bukukas: 'Buku kas', uangsaku: 'Saku' };
+    var IK = { dashboard: 'rumah' }, urut = Sesi.is('STAF', 'PETUGAS_UNIT') ? ['dashboard', 'loket', 'santri', 'kas', 'tindakan'] : Sesi.is('MUSYRIF') ? ['dashboard', 'absensi', 'izin'] : Sesi.is('PERIZINAN', 'PENGASUH') ? ['dashboard', 'izin', 'tindakan', 'absensi'] : ['dashboard', 'loket', 'pembayaran', 'santri', 'kas', 'usaha', 'tindakan', 'tagihan', 'bukukas'];
     var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);
     $('#navbawah').innerHTML = pilih.map(function (id) { var m = MENU_DEF.filter(function (x) { return x.id === id; })[0]; var bd = m.badge && b.badge[m.badge];
         return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL[id] || m.label) + '</span></a>'; }).join('') +

@@ -1,8 +1,8 @@
 /* SITARA — service worker: aset statis saja. API Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'sitara-1.0.20';
-var ASET = ['./', './index.html', './kasir.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './css/style.css?v=1.0.20',
-  './js/config.js?v=1.0.20', './js/ikon.js?v=1.0.20', './js/core.js?v=1.0.20', './js/struk.js?v=1.0.20', './js/app.js?v=1.0.20', './js/kasir.js?v=1.0.20',
-  './js/hal/dashboard.js?v=1.0.20', './js/hal/bersama.js?v=1.0.20', './js/hal/loket.js?v=1.0.20', './js/pindai.js?v=1.0.20', './js/hal/santri.js?v=1.0.20', './js/hal/tagihan.js?v=1.0.20', './js/hal/keuangan.js?v=1.0.20', './js/hal/kuitansi.js?v=1.0.20', './js/hal/admin.js?v=1.0.20', './js/hal/akunwali.js?v=1.0.20', './js/wali.js?v=1.0.20', './wali.html', './manifest-wali.json',
+var VERSI = 'sitara-1.1.1';
+var ASET = ['./', './index.html', './kasir.html', './pos.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './manifest-pos.json', './css/style.css?v=1.1.1',
+  './js/config.js?v=1.1.1', './js/ikon.js?v=1.1.1', './js/core.js?v=1.1.1', './js/struk.js?v=1.1.1', './js/app.js?v=1.1.1', './js/kasir.js?v=1.1.1', './js/pos.js?v=1.1.1',
+  './js/hal/dashboard.js?v=1.1.1', './js/hal/bersama.js?v=1.1.1', './js/hal/loket.js?v=1.1.1', './js/pindai.js?v=1.1.1', './js/hal/santri.js?v=1.1.1', './js/hal/tagihan.js?v=1.1.1', './js/hal/keuangan.js?v=1.1.1', './js/hal/kuitansi.js?v=1.1.1', './js/hal/kesantrian.js?v=1.1.1', './js/hal/admin.js?v=1.1.1', './js/hal/akunwali.js?v=1.1.1', './js/wali.js?v=1.1.1', './wali.html', './manifest-wali.json',
   './img/icon-192.png', './img/icon-512.png', './img/logo-ikon.png', './img/logo-putih.png', './img/favicon.png', './font/inter.woff2'];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });
@@ -23,7 +23,7 @@ self.addEventListener('fetch', function (e) {
   }
   if (req.mode === 'navigate') {                                                      // halaman: jaringan-dulu, cadangan offline
     e.respondWith(fetch(req).then(function (r) { var c = r.clone(); caches.open(VERSI).then(function (x) { x.put(req, c); }); return r; }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (h) { return h || caches.match(url.pathname.indexOf('kasir') > -1 ? './kasir.html' : url.pathname.indexOf('wali') > -1 ? './wali.html' : url.pathname.indexOf('verifikasi') > -1 ? './verifikasi.html' : './index.html'); });
+      return caches.match(req, { ignoreSearch: true }).then(function (h) { return h || caches.match(url.pathname.indexOf('kasir') > -1 ? './kasir.html' : url.pathname.indexOf('pos.html') > -1 ? './pos.html' : url.pathname.indexOf('wali') > -1 ? './wali.html' : url.pathname.indexOf('verifikasi') > -1 ? './verifikasi.html' : './index.html'); });
     }));
     return;
   }

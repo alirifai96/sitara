@@ -1,0 +1,212 @@
+/* SITARA — Layar Pos gerbang (F8, F24, F25).
+ * Santri dikenali dari kartu RFID atau QR NISN miliknya (tanpa kartu izin) → Catat KELUAR / KEMBALI.
+ * Ketik nama hanya cadangan bila kartu santri tertinggal atau rusak.
+ * Tab: Pindai · Di luar (terlambat di atas) · Sambangan. Tombol besar, bisa satu tangan di tablet.
+ * Catatan: layar pos membutuhkan internet (mode offline pos belum tersedia).
+ */
+var Pos = {
+  DV: 'sitara_pos_dv', tab: 'pindai', hasil: null, boot: null,
+  dv: function () { try { return JSON.parse(localStorage.getItem(this.DV) || '{}'); } catch (e) { return {}; } },
+  mulai: function () {
+    window.addEventListener('online', function () { Pos.status(); });
+    window.addEventListener('offline', function () { Pos.status(); });
+    if (Sesi.muat() && Sesi.me && Sesi.me.peran === 'POS') return this.layarUtama();
+    this.layarLogin();
+  },
+
+  /* ---------- Login + perangkat ---------- */
+  layarLogin: function () {
+    API.hangatkan('pos');
+    var dv = this.dv();
+    document.body.innerHTML = '<div id="progres"></div><div class="login login-kasir"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('perizinan', 'b') + '</div><div><b>Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px">Tebing Suluh</div></div></div>' +
+      '<div><span class="chip-emas">Pos Gerbang</span><h1>SITARA Pos</h1><p>Validasi izin keluar dan pulang santri dengan kartu RFID atau QR NISN santri, serta catat sambangan wali.</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div>' +
+      '<div class="hero-login-hp"><div class="logo-hp">' + ikon('perizinan') + '</div><b>SITARA Pos</b><small>' + esc(dv.nama || 'Perangkat belum terdaftar') + '</small></div></div>' +
+      '<div class="login-kanan"><div class="kartu-login"><h2>Masuk Petugas Pos</h2><p class="sub">Gunakan username dan sandi dari Admin.</p>' +
+      '<form id="fPos" class="grid"><div class="f"><label for="pUser">Username</label><div class="input-ik">' + ikon('pengguna1') + '<input class="in" id="pUser" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false"></div></div>' +
+      '<div class="f"><label for="pSandi">Sandi</label><div class="input-ik">' + ikon('gembok') + '<input class="in" id="pSandi" name="sandi" type="password" autocomplete="current-password" required></div></div>' +
+      '<div class="f" id="fDv" hidden><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. Tablet Pos Gerbang Putra"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
+      '<button class="btn penuh">Masuk</button></form><div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
+    var form = $('#fPos');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = UI.form(form), b = $('button.penuh', form), dv = Pos.dv();
+      if (!$('#fDv').hidden && !f.nama_perangkat.trim()) return UI.toast('Isi nama perangkat.', 'tunggu');
+      UI.tombolSibuk(b, T('auth.sandi', { username: f.username, sandi: f.sandi, peran: 'POS', id_perangkat: dv.id || '', nama_perangkat: f.nama_perangkat || '' }).then(function (d) {
+        if (d.perluPerangkat) { $('#fDv').hidden = false; $('[name=nama_perangkat]').focus(); UI.toast('Perangkat baru: beri nama perangkat ini.', 'tunggu'); return; }
+        if (!d.me || d.me.peran !== 'POS') return UI.toast('Akun ini bukan akun petugas pos.', 'gagal');
+        localStorage.setItem(Pos.DV, JSON.stringify({ id: d.id_perangkat, nama: d.nama_perangkat }));
+        Sesi.simpan(d.token, d.me); Pos.layarUtama();
+      })).catch(function (er) { if (/dicabut/i.test(er.message)) { localStorage.removeItem(Pos.DV); $('#fDv').hidden = false; } UI.galat(er); });
+    });
+  },
+
+  /* ---------- Kerangka ---------- */
+  layarUtama: function () {
+    var dv = this.dv();
+    document.body.innerHTML = '<div id="progres"></div><div class="kasir-app pos-app"><div class="kasir-atas"><div class="logo">' + ikon('perizinan') + '</div><div><b>Pos Gerbang</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="pStatus"></div><button class="btn ikon" id="pKeluar" title="Keluar" aria-label="Keluar">' + ikon('keluar') + '</button></div></div>' +
+      '<nav class="pos-tab" id="pTab" aria-label="Menu pos"><button data-t="pindai">' + ikon('rfid') + '<span>Pindai</span></button><button data-t="luar">' + ikon('perizinan') + '<span>Di luar</span><i id="bLuar"></i></button><button data-t="sambang">' + ikon('sambangan') + '<span>Sambangan</span><i id="bSb"></i></button></nav>' +
+      '<main class="pos-isi" id="pIsi"></main></div>';
+    $('#pKeluar').addEventListener('click', function () { UI.konfirmasi('Keluar', 'Keluar dari akun pos di perangkat ini?', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); Pos.layarLogin(); } }); });
+    $('#pTab').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) Pos.ke(b.dataset.t); });
+    var self = this;
+    document.addEventListener('keydown', function (e) {                   // pembaca RFID USB mengetik ke kolom pindai walau fokus hilang
+      if (self.tab !== 'pindai' || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+      var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+      if (document.querySelector('.latar')) return;
+      var i = $('#pKode'); if (i) i.focus();
+    }, true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { self.segarkan(); if (self.tab !== 'pindai') self.ke(self.tab); } else Pindai.henti(); });
+    setInterval(function () { self.segarkan(); }, 60000);
+    this.status(); this.segarkan(); this.ke('pindai');
+  },
+  status: function () { var el = $('#pStatus'); if (!el) return; var on = navigator.onLine; el.className = 'status-koneksi' + (on ? '' : ' off'); el.innerHTML = '<span class="on">' + (on ? 'Online' : 'Offline') + '</span><span>' + (on ? jamSaja(sekarangPos()) : 'Butuh internet') + '</span>'; },
+  segarkan: function () {
+    var self = this;
+    return API.panggil('pos.boot', {}, { diam: true }).then(function (b) {
+      self.boot = b; self.status();
+      var l = $('#bLuar'), s = $('#bSb');
+      if (l) { l.textContent = b.hitung.luar || ''; l.className = b.hitung.terlambat ? 'merah' : ''; }
+      if (s) s.textContent = b.hitung.sambangan || '';
+    }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') return; self.status(); });
+  },
+  ke: function (t) {
+    this.tab = t; Pindai.henti();
+    $$('#pTab [data-t]').forEach(function (b) { b.classList.toggle('aktif', b.dataset.t === t); b.setAttribute('aria-current', b.dataset.t === t ? 'page' : 'false'); });
+    if (t === 'pindai') this.gambarPindai(); else if (t === 'luar') this.gambarLuar(); else this.gambarSambang();
+  },
+
+  /* ---------- Tab Pindai ---------- */
+  gambarPindai: function () {
+    var isi = $('#pIsi'), self = this;
+    isi.innerHTML = '<div class="pos-grid"><section class="kartu p pos-pindai"><h2>Kenali santri</h2><p class="sub">Tempel kartu RFID santri atau pindai QR NISN-nya. Ketik nama hanya bila kartu tertinggal.</p>' +
+      '<form id="fKode" class="pos-cari"><div class="input-ik">' + ikon('cari') + '<input class="in" id="pKode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kartu RFID santri"></div><button class="btn">Cari</button></form>' +
+      '<button class="btn dua penuh pos-kam-b" id="pKam" type="button">' + ikon('kamera', 'k') + ' Pindai QR NISN santri</button><div class="pos-kam" id="pKamBox" hidden><video id="pVid" playsinline muted></video><button class="btn dua kecil" type="button" id="pKamTutup">Tutup kamera</button></div></section>' +
+      '<section id="pHasil" class="pos-hasil">' + this.htmlKosong() + '</section></div>';
+    var inp = $('#pKode');
+    if (UI.hp()) { inp.setAttribute('inputmode', 'none'); inp.addEventListener('pointerdown', function () { if (inp.getAttribute('inputmode') === 'none') { inp.setAttribute('inputmode', 'search'); inp.blur(); setTimeout(function () { inp.focus(); }, 0); } }); }
+    setTimeout(function () { inp.focus({ preventScroll: true }); }, 60);
+    $('#fKode').addEventListener('submit', function (e) { e.preventDefault(); var v = inp.value.trim(); if (v) self.cari(v); });
+    $('#pKam').addEventListener('click', function () {
+      $('#pKamBox').hidden = false; $('#pKam').hidden = true;
+      Pindai.mulai($('#pVid'), function (teks) { $('#pKamBox').hidden = true; $('#pKam').hidden = false; self.cari(teks); }).catch(function (er) { $('#pKamBox').hidden = true; $('#pKam').hidden = false; UI.galat(er); });
+    });
+    $('#pKamTutup').addEventListener('click', function () { Pindai.henti(); $('#pKamBox').hidden = true; $('#pKam').hidden = false; inp.focus(); });
+    if (this.hasil) this.tampilHasil(this.hasil);
+  },
+  htmlKosong: function () { return '<div class="kartu p pos-tunggu">' + ikon('rfid') + '<b>Siap memindai</b><span>Hasil pemeriksaan izin tampil di sini.</span></div>'; },
+  cari: function (kode) {
+    var self = this, el = $('#pHasil'), inp = $('#pKode');
+    if (el) el.innerHTML = '<div class="kartu p">' + UI.sk(28, '60%') + UI.sk(16, '40%') + UI.sk(90) + '</div>';
+    API.panggil('pos.cari', { kode: kode }).then(function (r) {
+      if (inp) inp.value = '';
+      if (r.pilihan) return self.tampilPilihan(r.pilihan, kode);
+      self.hasil = r; self.tampilHasil(r);
+      if (navigator.vibrate) navigator.vibrate(r.nada === 'ok' ? 40 : [80, 60, 80]);
+    }).catch(function (er) {
+      if (inp) { inp.value = ''; inp.focus(); }
+      if (el) el.innerHTML = '<div class="kartu p pos-status gagal"><div class="pos-ikon">' + ikon('blokir') + '</div><b>' + esc(er.message) + '</b><span>Coba tempel ulang atau ketik nama.</span></div>';
+    });
+  },
+  tampilPilihan: function (daftar, q) {
+    var el = $('#pHasil'), self = this; if (!el) return;
+    el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><h3>' + (daftar.length ? 'Pilih santri' : 'Tidak ditemukan') + '</h3><small>“' + esc(q) + '”</small></div>' +
+      (daftar.length ? '<div class="daftar-hp">' + daftar.map(function (s) { return '<button class="item-hp" data-id="' + esc(s.id) + '">' + UI.itemHp({ av: inisial(s.nama), judul: s.nama, sub: [s.kelas, s.kamar].filter(Boolean).join(' · '), pil: s.izin ? '<span class="pil info">' + esc(s.izin) + '</span>' : '', panah: true }) + '</button>'; }).join('') + '</div>'
+        : UI.kosong('Tidak ada santri MUKIM dengan nama itu', 'Periksa ejaan, atau tempel kartu.', 'cari')) + '</div>';
+    el.addEventListener('click', function h(e) {
+      var b = e.target.closest('[data-id]'); if (!b) return; el.removeEventListener('click', h);
+      API.panggil('pos.santri', { id: b.dataset.id }).then(function (r) { self.hasil = r; self.tampilHasil(r); }).catch(UI.galat);
+    });
+  },
+  tampilHasil: function (r) {
+    var el = $('#pHasil'), self = this; if (!el) return;
+    var s = r.santri, iz = r.izin, ik = { ok: 'centang', gagal: 'blokir', tunggu: 'jam', info: 'info' }[r.nada] || 'info';
+    var baris = function (l, v) { return v ? '<div><span>' + esc(l) + '</span><b>' + esc(v) + '</b></div>' : ''; };
+    el.innerHTML = '<div class="kartu pos-kartu"><div class="pos-santri"><div class="avatar besar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b><span>' + esc([s.kelas, s.unit, s.kamar].filter(Boolean).join(' · ')) + '</span></div></div>' +
+      '<div class="pos-status ' + esc(r.nada) + '"><div class="pos-ikon">' + ikon(ik) + '</div><b>' + esc(r.pesan) + '</b></div>' +
+      (iz ? '<div class="pos-izin">' + baris('Jenis', iz.jenis === 'pulang' ? 'Izin pulang' : 'Izin keluar') + baris('Keluar', iz.jenis === 'keluar' ? 'Hari ini' : tgl(iz.tgl_keluar)) +
+        baris('Kembali paling lambat', waktuIzin(iz.rencana_kembali)) + baris('Penjemput', iz.penjemput) + baris('Tujuan', iz.tujuan) + baris('Alasan', iz.alasan) + (iz.keluar_pos ? baris('Keluar pos', waktuIzin(iz.keluar_pos)) : '') + '</div>' : '') +
+      '<div class="pos-aksi">' + (r.aksi === 'keluar' ? '<button class="btn pos-besar" data-aksi="keluar">' + ikon('keluar', 'k') + ' Catat KELUAR</button>' : r.aksi === 'kembali' ? '<button class="btn pos-besar ' + (iz && iz.status === 'terlambat' ? 'bahaya-isi' : '') + '" data-aksi="kembali">' + ikon('rumah', 'k') + ' Catat KEMBALI</button>' : '') +
+      '<button class="btn dua" data-aksi="sambang">' + ikon('sambangan', 'k') + ' Catat sambangan</button><button class="btn hantu" data-aksi="ulang">Pindai santri lain</button></div></div>';
+    el.onclick = function (e) {
+      var b = e.target.closest('[data-aksi]'); if (!b) return; var a = b.dataset.aksi;
+      if (a === 'ulang') { self.hasil = null; el.innerHTML = self.htmlKosong(); var i = $('#pKode'); if (i) i.focus(); return; }
+      if (a === 'sambang') { self.sambangUntuk = s; self.ke('sambang'); return; }
+      UI.tombolSibuk(b, API.panggil(a === 'keluar' ? 'pos.keluar' : 'pos.kembali', { id: iz.id }).then(function (x) {
+        UI.toast(x.pesan, x.terlambat ? 'tunggu' : 'ok'); self.hasil = null; self.segarkan();
+        el.innerHTML = '<div class="kartu p pos-status ok selesai"><div class="pos-ikon">' + ikon('centang') + '</div><b>' + esc(x.pesan) + '</b><span>Siap memindai santri berikutnya.</span></div>';
+        var i = $('#pKode'); if (i) i.focus();
+      })).catch(UI.galat);
+    };
+  },
+
+  /* ---------- Tab Di luar ---------- */
+  gambarLuar: function () {
+    var isi = $('#pIsi'), self = this;
+    isi.innerHTML = '<div class="kartu">' + UI.sk(60) + UI.sk(60) + '</div>';
+    API.panggil('pos.diluar', {}).then(function (rows) {
+      if (self.tab !== 'luar') return;
+      var telat = rows.filter(function (r) { return r.status === 'terlambat'; }).length;
+      var bl = $('#bLuar'); if (bl) { bl.textContent = rows.length || ''; bl.className = telat ? 'merah' : ''; }
+      isi.innerHTML = '<div class="kepala-pos"><h2>Santri di luar <span class="pil info">' + rows.length + '</span>' + (telat ? ' <span class="pil gagal">' + telat + ' terlambat</span>' : '') + '</h2><button class="btn dua kecil" id="pSegar">' + ikon('segar', 'k') + ' Segarkan</button></div>' +
+        '<div class="kartu">' + (rows.length ? '<div class="daftar-hp">' + rows.map(function (r) {
+          return '<button class="item-hp" data-id="' + esc(r.id_orang) + '">' + UI.itemHp({ ikon: r.jenis === 'pulang' ? 'rumah' : 'perizinan', ikonWarna: r.status === 'terlambat' ? 'merah' : '', judul: r.santri, pil: r.status === 'terlambat' ? '<span class="pil gagal">Terlambat</span>' : '',
+            sub: (r.jenis === 'pulang' ? 'Pulang' : 'Keluar') + ' · ' + r.kamar + ' · kembali ' + waktuIzin(r.rencana_kembali), panah: true }) + '</button>';
+        }).join('') + '</div>' : UI.kosong('Semua santri di dalam pondok', '', 'centang')) + '</div>';
+      $('#pSegar').addEventListener('click', function () { self.gambarLuar(); self.segarkan(); });
+      isi.onclick = function (e) { var b = e.target.closest('[data-id]'); if (!b) return; API.panggil('pos.santri', { id: b.dataset.id }).then(function (r) { self.hasil = r; self.ke('pindai'); }).catch(UI.galat); };
+    }).catch(UI.galat);
+  },
+
+  /* ---------- Tab Sambangan ---------- */
+  gambarSambang: function () {
+    var isi = $('#pIsi'), self = this, s = this.sambangUntuk, jadwal = this.boot && this.boot.jadwal;
+    isi.onclick = null;
+    isi.innerHTML = '<div class="pos-grid"><section class="kartu p"><h2>Catat kunjungan</h2>' + (jadwal ? '<p class="sub">Jadwal sambangan: <b>' + esc(jadwal) + '</b>. Di luar jadwal tetap bisa dicatat dan ditandai.</p>' : '') +
+      '<form id="fSb" class="grid"><div class="f"><label>Santri yang dikunjungi</label><div id="sbSantri">' + (s ? this.htmlSantriSb(s) : '<div class="input-ik">' + ikon('cari') + '<input class="in" id="sbCari" placeholder="Ketik nama santri, lalu Enter" autocomplete="off"></div><div id="sbPilih"></div>') + '</div></div>' +
+      '<div class="f"><label for="sbNama">Nama pengunjung</label><input class="in" id="sbNama" name="nama_pengunjung" maxlength="80" required></div>' +
+      '<div class="f"><label>Hubungan</label><div class="kr-alasan">' + ['Ayah', 'Ibu', 'Kakak', 'Paman/Bibi', 'Kakek/Nenek', 'Lainnya'].map(function (h, i) { return '<label class="kr-pil"><input type="radio" name="hubungan" value="' + h + '"' + (i === 0 ? ' checked' : '') + '><span>' + h + '</span></label>'; }).join('') + '</div></div>' +
+      '<div class="grid g2 iz-g2"><div class="f"><label for="sbHp">No. HP</label><input class="in" id="sbHp" name="no_hp" inputmode="tel" maxlength="20" placeholder="opsional"></div><div class="f"><label for="sbCat">Catatan</label><input class="in" id="sbCat" name="catatan" maxlength="200" placeholder="mis. membawa makanan"></div></div>' +
+      '<button class="btn pos-besar" id="sbSimpan">' + ikon('simpan', 'k') + ' Catat datang</button></form></section>' +
+      '<section class="kartu"><div class="kartu-kepala"><h3>Kunjungan hari ini</h3><button class="btn dua kecil" id="sbSegar">' + ikon('segar', 'k') + '</button></div><div id="sbDaftar">' + UI.sk(56) + '</div></section></div>';
+    var pilihSantri = function (x) { self.sambangUntuk = x; $('#sbSantri').innerHTML = self.htmlSantriSb(x); pasangGanti(); $('#sbNama').focus(); };
+    var pasangGanti = function () { var g = $('#sbGanti'); if (g) g.addEventListener('click', function () { self.sambangUntuk = null; self.gambarSambang(); }); };
+    pasangGanti();
+    var c = $('#sbCari');
+    if (c) { setTimeout(function () { c.focus(); }, 50); c.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return; e.preventDefault(); var q = c.value.trim(); if (!q) return;
+      API.panggil('pos.cari', { kode: q }).then(function (r) {
+        if (r.santri) return pilihSantri(r.santri);
+        $('#sbPilih').innerHTML = r.pilihan.length ? '<div class="daftar-hp sb-pilih">' + r.pilihan.map(function (x) { return '<button type="button" class="item-hp" data-sid="' + esc(x.id) + '" data-n="' + esc(x.nama) + '" data-k="' + esc(x.kamar || '') + '">' + UI.itemHp({ av: inisial(x.nama), judul: x.nama, sub: [x.kelas, x.kamar].filter(Boolean).join(' · ') }) + '</button>'; }).join('') + '</div>' : '<p class="sub">Tidak ditemukan.</p>';
+      }).catch(UI.galat);
+    }); }
+    $('#fSb').addEventListener('click', function (e) { var b = e.target.closest('[data-sid]'); if (b) pilihSantri({ id: b.dataset.sid, nama: b.dataset.n, kamar: b.dataset.k }); });
+    $('#fSb').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = UI.form($('#fSb'));
+      if (!self.sambangUntuk) return UI.toast('Pilih santri yang dikunjungi.', 'gagal');
+      if (!String(f.nama_pengunjung || '').trim()) return UI.toast('Isi nama pengunjung.', 'gagal');
+      UI.tombolSibuk($('#sbSimpan'), API.panggil('pos.sambangan.catat', { id_orang: self.sambangUntuk.id, nama_pengunjung: f.nama_pengunjung, hubungan: f.hubungan, no_hp: f.no_hp, catatan: f.catatan }).then(function (r) {
+        UI.toast(r.pesan, r.di_luar_jadwal ? 'tunggu' : 'ok'); self.sambangUntuk = null; self.segarkan(); self.gambarSambang();
+      })).catch(UI.galat);
+    });
+    $('#sbSegar').addEventListener('click', function () { self.daftarSambang(); });
+    this.daftarSambang();
+  },
+  htmlSantriSb: function (s) { return '<div class="sb-terpilih"><div class="avatar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b><small>' + esc(s.kamar || '') + '</small></div><button type="button" class="btn hantu kecil" id="sbGanti">Ganti</button></div>'; },
+  daftarSambang: function () {
+    var el = $('#sbDaftar'), self = this; if (!el) return;
+    API.panggil('pos.sambangan.list', {}).then(function (rows) {
+      if (!$('#sbDaftar')) return;
+      el.innerHTML = rows.length ? '<div class="daftar-hp">' + rows.map(function (k) {
+        return '<div class="item-hp">' + UI.itemHp({ ikon: 'sambangan', ikonWarna: k.di_luar_jadwal ? 'emas' : '', judul: k.santri, pil: k.di_luar_jadwal ? '<span class="pil tunggu">Di luar jadwal</span>' : '',
+          sub: k.nama_pengunjung + (k.hubungan ? ' (' + k.hubungan + ')' : '') + ' · datang ' + jamSaja(k.jam_datang) + (k.jam_pulang ? ', pulang ' + jamSaja(k.jam_pulang) : '') }) +
+          (k.jam_pulang ? '' : '<button class="btn dua kecil" data-pulang="' + esc(k.id) + '">Pulang</button>') + '</div>';
+      }).join('') + '</div>' : UI.kosong('Belum ada kunjungan hari ini', '', 'sambangan');
+      el.onclick = function (e) { var b = e.target.closest('[data-pulang]'); if (!b) return; UI.tombolSibuk(b, API.panggil('pos.sambangan.pulang', { id: b.dataset.pulang }).then(function (r) { UI.toast(r.pesan); self.daftarSambang(); })).catch(UI.galat); };
+    }).catch(UI.galat);
+  }
+};
+function sekarangPos() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+
+Pos.mulai();
+if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () { }); });

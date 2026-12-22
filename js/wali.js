@@ -65,7 +65,7 @@ var Wali = {
   layarUtama: function () {
     document.body.innerHTML = '<div id="progres"></div><div class="wl-app"><header class="wl-atas"><img src="./img/logo-ikon.png" alt=""><div><b>Portal Wali</b><small id="wlNama">' + esc(Sesi.me.nama || '') + '</small></div></header>' +
       '<div class="wl-anak" id="wlAnak"></div><main id="wlIsi" class="wl-isi">' + UI.sk(140) + UI.sk(90) + '</main>' +
-      '<nav class="navbawah wl-nav">' + [['beranda', 'rumah', 'Beranda'], ['tagihan', 'tagihan', 'Tagihan'], ['saku', 'uangsaku', 'Uang saku'], ['akun', 'pengguna1', 'Akun']].map(function (t) {
+      '<nav class="navbawah wl-nav">' + [['beranda', 'rumah', 'Beranda'], ['tagihan', 'tagihan', 'Tagihan'], ['saku', 'uangsaku', 'Uang saku'], ['izin', 'perizinan', 'Izin'], ['akun', 'pengguna1', 'Akun']].map(function (t) {
         return '<a href="#" data-tab="' + t[0] + '">' + ikon(t[1]) + '<span>' + t[2] + '</span></a>'; }).join('') + '</nav></div>';
     $('.wl-nav').addEventListener('click', function (e) { var a = e.target.closest('[data-tab]'); if (!a) return; e.preventDefault(); Wali.ke(a.dataset.tab); });
     $('#wlAnak').addEventListener('click', function (e) { var b = e.target.closest('[data-anak]'); if (!b) return; Wali.anak = b.dataset.anak; try { localStorage.setItem(Wali.KUNCI_ANAK, Wali.anak); } catch (x) { } Wali.muat(); });
@@ -99,7 +99,50 @@ var Wali = {
   /* ---------- Gambar halaman ---------- */
   gambar: function () {
     var el = $('#wlIsi'); if (!el || !this.d) return;
+    if (this.tab === 'izin') return this.gambarIzin(el);
     el.innerHTML = this['h_' + this.tab](this.d);
+  },
+  /* ---------- Izin pulang (F23), sambangan (F25) ---------- */
+  gambarIzin: function (el) {
+    var self = this, d = this.d, idA = d.santri.id;
+    el.innerHTML = this.kepalaAnak(d) + UI.sk(120) + UI.sk(80);
+    Q('wali.izin', {}).then(function (z) {
+      if (self.tab !== 'izin' || !$('#wlIsi')) return;
+      self.z = z;
+      var a = z.anak.filter(function (x) { return x.id === idA; })[0] || {}, izin = z.izin.filter(function (r) { return r.id_orang === idA; }), kunjung = z.sambangan.filter(function (k) { return k.id_orang === idA; });
+      var aktif = izin.filter(function (r) { return ['menunggu_musyrif', 'menunggu_acc', 'siap', 'keluar', 'terlambat'].indexOf(r.status) > -1; });
+      var lama = izin.filter(function (r) { return aktif.indexOf(r) === -1; });
+      var kartuAktif = function (r) {
+        var langkah = [['menunggu_musyrif', 'Musyrif'], ['menunggu_acc', 'Perizinan'], ['siap', 'Siap keluar'], ['keluar', 'Di luar']], idx = { menunggu_musyrif: 0, menunggu_acc: 1, siap: 2, keluar: 3, terlambat: 3 }[r.status];
+        return '<section class="kartu wl-izin"><div class="wl-blok-kepala p"><b>' + (r.jenis === 'pulang' ? 'Izin pulang' : 'Izin keluar') + '</b>' + pilIzin(r) + '</div>' +
+          '<div class="wl-izin-isi"><div class="wl-langkah">' + langkah.map(function (l, i) { return '<span class="' + (i < idx ? 'ok' : i === idx ? 'kini' : '') + '">' + (i < idx ? ikon('centang', 'k') : '') + l[1] + '</span>'; }).join('') + '</div>' +
+          '<div class="iz-detail"><div class="iz-baris"><span>Waktu</span><b>' + esc(rentangIzin(r)) + '</b></div><div class="iz-baris"><span>Alasan</span><b>' + esc(r.alasan) + '</b></div>' + (r.penjemput ? '<div class="iz-baris"><span>Penjemput</span><b>' + esc(r.penjemput) + '</b></div>' : '') + '</div>' +
+          (r.status === 'siap' ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Saat menjemput, santri cukup menempelkan kartu RFID atau QR NISN-nya di pos gerbang.</span></div>' : '') +
+          (['menunggu_musyrif', 'menunggu_acc', 'siap'].indexOf(r.status) > -1 ? '<button type="button" class="btn hantu kecil mt" data-batal-izin="' + esc(r.id) + '">Batalkan izin</button>' : '') + '</div></section>';
+      };
+      el.innerHTML = self.kepalaAnak(d) +
+        (!a.mukim ? '<div class="alert info">' + ikon('info') + '<div>Perizinan pulang hanya untuk santri MUKIM (tinggal di asrama).</div></div>'
+          : (aktif.length ? aktif.map(kartuAktif).join('') : '<section class="kartu wl-blok wl-izin-kosong"><span class="ik-hp">' + ikon('perizinan') + '</span><div><b>Tidak ada izin aktif</b><small>Ajukan izin pulang; musyrif memeriksa, lalu petugas perizinan memberi ACC.</small></div></section>') +
+            (!aktif.length ? '<button type="button" class="btn penuh wl-tombol" data-aksi="izin">' + ikon('tambah', 'k') + ' Ajukan izin pulang</button>' : '')) +
+        (lama.length ? '<section class="kartu"><div class="wl-blok-kepala p"><b>Riwayat izin</b></div><div class="daftar-hp">' + lama.slice(0, 10).map(function (r) {
+          return '<div class="item-hp">' + UI.itemHp({ ikon: r.jenis === 'pulang' ? 'rumah' : 'perizinan', ikonWarna: r.status === 'ditolak' || r.terlambat ? 'merah' : '', judul: (r.jenis === 'pulang' ? 'Pulang · ' : 'Keluar · ') + tgl(r.tgl_keluar), pil: pilIzin(r) + (r.terlambat && r.status === 'kembali' ? ' <span class="pil gagal">Terlambat</span>' : ''), sub: r.alasan + (r.catatan_musyrif || r.catatan_acc ? ' — ' + (r.catatan_acc || r.catatan_musyrif) : '') }) + '</div>'; }).join('') + '</div></section>' : '') +
+        '<section class="kartu"><div class="wl-blok-kepala p"><b>Riwayat sambangan</b>' + (z.jadwal ? '<span class="wl-abu">Jadwal: ' + esc(z.jadwal) + '</span>' : '') + '</div>' +
+          (kunjung.length ? '<div class="daftar-hp">' + kunjung.slice(0, 10).map(function (k) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'sambangan', judul: k.nama_pengunjung + (k.hubungan ? ' (' + k.hubungan + ')' : ''), sub: tgl(k.jam_datang, true) + (k.jam_pulang ? '–' + jamSaja(k.jam_pulang) : '') + (k.catatan ? ' · ' + k.catatan : ''), pil: k.di_luar_jadwal ? '<span class="pil tunggu">Di luar jadwal</span>' : '' }) + '</div>'; }).join('') + '</div>' : '<p class="wl-abu p">Belum ada kunjungan tercatat.</p>') + '</section>';
+    }).catch(function (er) { self.tangani(er); });
+  },
+  a_izin: function () {
+    var d = this.d, besok = (function () { var t = new Date(Date.now() + 864e5); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); })();
+    UI.modal({ judul: 'Ajukan izin pulang', sub: d.santri.nama, ok: 'Kirim pengajuan',
+      isi: '<div class="grid g2 iz-g2"><div class="f"><label for="wiTgl">Tanggal keluar</label><input class="in" type="date" id="wiTgl" name="tgl_keluar" min="' + hariIniLokal() + '" value="' + besok + '"></div>' +
+        '<div class="f"><label for="wiKembali">Kembali ke pondok</label><input class="in" type="datetime-local" id="wiKembali" name="rencana_kembali"></div></div>' +
+        '<div class="f"><label for="wiAlasan">Alasan</label><input class="in" id="wiAlasan" name="alasan" maxlength="200" placeholder="mis. Acara pernikahan kakak"></div>' +
+        '<div class="grid g2 iz-g2"><div class="f"><label for="wiJemput">Penjemput</label><input class="in" id="wiJemput" name="penjemput" maxlength="80" placeholder="Nama penjemput"></div><div class="f"><label for="wiTujuan">Tujuan</label><input class="in" id="wiTujuan" name="tujuan" maxlength="120" placeholder="opsional"></div></div>' +
+        '<div class="bantu info">' + ikon('info', 'k') + '<span>Musyrif memeriksa dulu, lalu petugas perizinan memberi ACC. Setelah ACC, santri keluar di pos dengan kartu RFID atau QR NISN-nya.</span></div>',
+      saatOk: function (el) {
+        var f = UI.form(el);
+        if (!f.rencana_kembali) { UI.toast('Isi tanggal dan jam kembali.', 'gagal'); return false; }
+        return T('wali.izinAjukan', { id_orang: d.santri.id, tgl_keluar: f.tgl_keluar, rencana_kembali: f.rencana_kembali, alasan: f.alasan, penjemput: f.penjemput, tujuan: f.tujuan }).then(function (r) { UI.toast(r.pesan); Wali.gambar(); });
+      } });
   },
   kepalaAnak: function (d) {
     var s = d.santri;
@@ -176,6 +219,7 @@ var Wali = {
     if ((b = e.target.closest('[data-subs]'))) { this.subSaku = b.dataset.subs; return this.gambar(); }
     if ((b = e.target.closest('[data-kw]'))) return T('wali.kuitansi', { no: b.dataset.kw }).then(function (k) { Struk.pratinjau(k, 'KUITANSI PEMBAYARAN'); }).catch(this.tangani);
     if ((b = e.target.closest('[data-surat]'))) return T('wali.suratLihat', { no: b.dataset.surat }).then(function (x) { Wali.tampilSurat(x); }).catch(this.tangani);
+    if ((b = e.target.closest('[data-batal-izin]'))) { var id = b.dataset.batalIzin; return UI.konfirmasi('Batalkan izin', 'Batalkan pengajuan izin ini? Pos akan menolak santri ini.', 'Batalkan', true).then(function (y) { if (y) T('wali.izinBatal', { id: id }).then(function (r) { UI.toast(r.pesan); Wali.gambar(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-aksi]'))) { var f = this['a_' + b.dataset.aksi]; if (f) f.call(this, b); }
   },
   a_jajan: function () {

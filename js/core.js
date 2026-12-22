@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.0.20';
+var VERSI_APP = '1.1.1';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -26,7 +26,7 @@ var Muat = { n: 0, mulai: function () { if (this.n++ === 0) { var b = $('#progre
 /* ---------- Klien API ---------- */
 var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-aksiBaca('kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
+aksiBaca('izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
 
@@ -299,12 +299,12 @@ var Grafik = {
   batang: function (data, o) {
     o = o || {}; var W = Grafik.lebar(o.lebar), H = o.tinggi || (W < 500 ? 200 : 240), pl = 48, pr = 12, pt = 14, pb = 30, seri = o.seri || [{ k: 'v', w: WARNA[0] }];
     var maks = 1; data.forEach(function (d) { seri.forEach(function (s) { maks = Math.max(maks, d[s.k] || 0); }); });
-    var langkah = Grafik.langkah(maks), atas = Math.ceil(maks / langkah) * langkah || 1, y = function (v) { return pt + (H - pt - pb) * (1 - v / atas); };
+    var langkah = o.angka ? Math.max(1, Math.round(Grafik.langkah(maks))) : Grafik.langkah(maks), atas = Math.ceil(maks / langkah) * langkah || 1, y = function (v) { return pt + (H - pt - pb) * (1 - v / atas); };
     var lebarG = (W - pl - pr) / Math.max(1, data.length), bw = Math.min(36, (lebarG * .7) / seri.length);
-    var grid = ''; for (var v = 0; v <= atas; v += langkah) grid += '<line class="garis-grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (o.persen ? v + '%' : rpSingkat(v)) + '</text>';
+    var grid = ''; for (var v = 0; v <= atas; v += langkah) grid += '<line class="garis-grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (o.persen ? v + '%' : o.angka ? v : rpSingkat(v)) + '</text>';
     var bar = data.map(function (d, i) {
       var x0 = pl + i * lebarG + (lebarG - bw * seri.length) / 2;
-      return seri.map(function (s, j) { var val = d[s.k] || 0; return '<rect x="' + (x0 + j * bw) + '" y="' + y(val) + '" width="' + (bw - 2) + '" height="' + Math.max(0, y(0) - y(val)) + '" rx="4" fill="' + s.w + '"><title>' + esc(d.l) + ' · ' + esc(s.l || '') + ' ' + (o.persen ? val + '%' : rp(val)) + '</title></rect>'; }).join('') +
+      return seri.map(function (s, j) { var val = d[s.k] || 0; return '<rect x="' + (x0 + j * bw) + '" y="' + y(val) + '" width="' + (bw - 2) + '" height="' + Math.max(0, y(0) - y(val)) + '" rx="4" fill="' + s.w + '"><title>' + esc(d.l) + ' · ' + esc(s.l || '') + ' ' + (o.persen ? val + '%' : o.angka ? val : rp(val)) + '</title></rect>'; }).join('') +
         '<text x="' + (pl + i * lebarG + lebarG / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(d.l) + '</text>';
     }).join('');
     return '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Grafik batang') + '">' + grid + '<line class="sumbu" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>' + bar + '</svg>';
@@ -403,3 +403,9 @@ var Router = {
   pasang();
   var j = 0; new MutationObserver(function () { if (!j) j = requestAnimationFrame(function () { j = 0; pasang(); }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* Perizinan (dipakai panel & Portal Wali) */
+var PIL_IZIN = { menunggu_musyrif: 'tunggu', menunggu_acc: 'tunggu', siap: 'info', keluar: 'ungu', terlambat: 'gagal', kembali: 'ok', ditolak: 'gagal', dibatalkan: 'abu', hangus: 'abu' };
+function pilIzin(r) { return '<span class="pil ' + (PIL_IZIN[r.status] || 'abu') + '">' + esc(r.label || r.status) + '</span>'; }
+function waktuIzin(s) { s = String(s || ''); return s ? tgl(s.slice(0, 10)) + (s.length > 10 ? ' ' + s.slice(11, 16) : '') : '-'; }
+function rentangIzin(r) { return r.jenis === 'keluar' ? 'Hari ini, kembali ' + String(r.rencana_kembali).slice(11, 16) : tgl(r.tgl_keluar) + ' → ' + waktuIzin(r.rencana_kembali); }
