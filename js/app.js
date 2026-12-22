@@ -16,6 +16,7 @@ var MENU_DEF = [
   { id: 'usaha', label: 'Unit Usaha', ikon: 'usaha', grup: 'Usaha' },
   { id: 'pengguna', label: 'Pengguna & Peran', ikon: 'pengguna', grup: 'Sistem' },
   { id: 'akunwali', label: 'Akun Wali', ikon: 'akunwali', grup: 'Sistem' },
+  { id: 'notifikasi', label: 'Notifikasi & Integrasi', ikon: 'pesan', grup: 'Sistem' },
   { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Sistem' },
   { id: 'log', label: 'Log Aktivitas', ikon: 'log', grup: 'Sistem' }
 ];

@@ -38,6 +38,7 @@ var IKON_HP = {
   pengguna:   { label: 'Pengguna', ikon: 'pengguna', w: 'b' },
   akunwali:   { label: 'Akun wali', ikon: 'akunwali', w: 'g' },
   pengaturan: { label: 'Pengaturan', ikon: 'pengaturan', w: 'p' },
+  notifikasi: { label: 'Notifikasi', ikon: 'pesan', w: 'g' },
   log:        { label: 'Log aktivitas', ikon: 'log', w: 't' },
   izin:       { label: 'Perizinan', ikon: 'perizinan', w: 'b' },
   izinbaru:   { label: 'Catat izin', ikon: 'tambah', w: 'g', peran: ['MUSYRIF', 'ADMIN'], aksi: function () { Izin.form(); } },
@@ -50,12 +51,12 @@ var GRUP_HP = {
   STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
   PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
   ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas'] },
-          { judul: 'Santri & usaha', isi: ['santri', 'izin', 'absensi', 'kartu', 'usaha'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'pengaturan', 'log'] }],
+          { judul: 'Santri & usaha', isi: ['santri', 'izin', 'absensi', 'kartu', 'usaha'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'notifikasi', 'pengaturan', 'log'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan'] }, { judul: 'Lainnya', isi: ['santri'] }],
   PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'santri'] }],
   ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan'] }],
-  KABAG: [{ judul: 'Keuangan', isi: ['kas', 'bukukas', 'tindakan', 'pembayaran', 'tagihan', 'uangsaku'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'log'] }],
+  KABAG: [{ judul: 'Keuangan', isi: ['kas', 'bukukas', 'tindakan', 'pembayaran', 'tagihan', 'uangsaku'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'notifikasi', 'log'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'usaha', 'pengguna', 'pengaturan', 'log'] }]
 };
 function berandaHp(d, z) {
