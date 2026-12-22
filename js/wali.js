@@ -24,7 +24,7 @@ var Wali = {
       '<div class="f"><label for="wlPin">PIN</label><input class="in pin-masuk" id="wlPin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••" required></div>' +
       '<div class="wl-pin-awal">' + ikon('info', 'k') + '<span><b>Pertama kali masuk?</b> PIN awal Anda adalah <b>4 angka terakhir nomor HP</b>. Setelah masuk, Anda diminta membuat PIN baru 6 angka.</span></div>' +
       '<button class="btn penuh besar">Masuk</button></form>' +
-      '<p class="wl-bantu">' + ikon('info', 'k') + ' Lupa PIN, nomor HP berganti, atau tidak bisa masuk? Hubungi bagian keuangan pondok untuk reset PIN.</p></div>' +
+      '<p class="wl-bantu">' + ikon('info', 'k') + ' Lupa PIN, nomor HP berganti, atau tidak bisa masuk? Hubungi bagian keuangan pondok untuk reset PIN.</p>' + Instal.tombol('Portal Wali', 'dua penuh') + '</div>' +
       '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a></div>';
     var pin = $('#wlPin'); pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
     if (hpLalu) setTimeout(function () { pin.focus(); }, 60);
@@ -157,7 +157,7 @@ var Wali = {
     var b = (this.b.anak.filter(function (a) { return a.id === d.santri.id; })[0]) || {}, batas = b.batas || 0, pakai = d.belanja_hari_ini || 0, pr = batas ? Math.min(100, Math.round(pakai / batas * 100)) : 0;
     var belum = d.tagihan.filter(function (t) { return t.status !== 'lunas'; });
     var tempo = belum.filter(function (t) { return t.jatuh_tempo && String(t.jatuh_tempo) <= hariIniLokal(); }).length;
-    return this.kepalaAnak(d) +
+    return this.kepalaAnak(d) + (UI.hp() ? Instal.ajakan('Portal Wali', 'wali') : '') +
       '<section class="wl-dompet"><div class="wl-dompet-atas"><span>' + ikon('uangsaku', 'k') + ' Dompet santri</span><button type="button" data-ke="saku">Riwayat ' + ikon('kanan', 'k') + '</button></div>' +
         '<div class="wl-dompet-isi"><button type="button" data-ke="saku"><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Untuk jajan di kantin</span></button>' +
         '<button type="button" data-ke="saku" data-sub="tabungan"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Simpanan, tidak untuk jajan</span></button></div></section>' +
@@ -303,6 +303,7 @@ var Wali = {
         (s.boleh ? '<button type="button" class="btn penuh" data-aksi="surat">' + ikon('tambah', 'k') + ' Buat surat bebas</button>' : '<button type="button" class="btn dua penuh" data-ke="tagihan">Lihat tagihan</button>') +
         (s.daftar.length ? '<div class="daftar-hp mt">' + s.daftar.map(function (x) { var habis = String(x.sampai) < hariIniLokal(); return '<button type="button" class="item-hp klik wl-baris" data-surat="' + esc(x.no) + '">' + UI.itemHp({ ikon: 'suratbebas', judul: x.keperluan, sub: x.no + ' · berlaku s.d. ' + tgl(x.sampai), kananSub: habis ? '<span class="pil abu">Kedaluwarsa</span>' : '<span class="pil ok">Berlaku</span>', kanan: '', panah: true }) + '</button>'; }).join('') + '</div>' : '') + '</section>' +
       '<section class="kartu daftar-hp">' +
+        (Instal.terpasang() ? '' : '<button type="button" class="item-hp klik wl-baris" data-instal="Portal Wali">' + UI.itemHp({ ikon: 'unduh', ikonWarna: 'hijau', judul: 'Pasang aplikasi di HP', sub: 'Buka Portal Wali langsung dari layar utama', panah: true }) + '</button>') +
         '<button type="button" class="item-hp klik wl-baris" data-aksi="sandi">' + UI.itemHp({ ikon: 'gembok', judul: 'Ganti PIN masuk', sub: 'PIN 6 angka untuk masuk Portal Wali', panah: true }) + '</button>' +
         '<button type="button" class="item-hp klik wl-baris" data-aksi="semua">' + UI.itemHp({ ikon: 'keluar', judul: 'Keluar dari perangkat lain', sub: 'Bila akun pernah dipakai di HP lain', panah: true }) + '</button>' +
         '<button type="button" class="item-hp klik wl-baris" data-aksi="keluar">' + UI.itemHp({ ikon: 'keluar', ikonWarna: 'merah', judul: 'Keluar' }) + '</button></section>' +

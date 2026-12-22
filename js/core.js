@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.4.1';
+var VERSI_APP = '1.4.2';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -409,3 +409,47 @@ var PIL_IZIN = { menunggu_musyrif: 'tunggu', menunggu_acc: 'tunggu', siap: 'info
 function pilIzin(r) { return '<span class="pil ' + (PIL_IZIN[r.status] || 'abu') + '">' + esc(r.label || r.status) + '</span>'; }
 function waktuIzin(s) { s = String(s || ''); return s ? tgl(s.slice(0, 10)) + (s.length > 10 ? ' ' + s.slice(11, 16) : '') : '-'; }
 function rentangIzin(r) { return r.jenis === 'keluar' ? 'Hari ini, kembali ' + String(r.rencana_kembali).slice(11, 16) : tgl(r.tgl_keluar) + ' → ' + waktuIzin(r.rencana_kembali); }
+
+/* ---------- Pasang aplikasi (PWA) — dipakai panel, Portal Wali, Kasir, Pos ----------
+ * Android/Chrome/Edge: memakai prompt instalasi asli (beforeinstallprompt).
+ * iPhone/iPad (Safari): tidak ada prompt → tampilkan langkah Bagikan → Tambahkan ke Layar Utama.
+ * Browser lain / prompt belum tersedia: tampilkan langkah lewat menu browser.
+ * Sudah terpasang (dibuka sebagai aplikasi): tombol disembunyikan.
+ */
+var Instal = {
+  ev: null,
+  terpasang: function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) || navigator.standalone === true; },
+  ios: function () { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+  /** Tombol pasang; tersembunyi otomatis bila sudah terpasang. nama = nama aplikasi untuk teks panduan. */
+  tombol: function (nama, kelas) {
+    if (this.terpasang()) return '';
+    return '<button type="button" class="btn ' + (kelas || 'hantu penuh') + ' instal-app" data-instal="' + esc(nama || 'SITARA') + '">' + ikon('unduh', 'k') + ' Pasang aplikasi ' + esc(nama || '') + '</button>';
+  },
+  /** Kartu ajakan kecil yang bisa ditutup (sekali tutup tidak muncul 30 hari). */
+  ajakan: function (nama, kunci) {
+    if (this.terpasang()) return '';
+    try { var t = Number(localStorage.getItem('instal_tutup_' + kunci) || 0); if (Date.now() - t < 30 * 864e5) return ''; } catch (e) { }
+    return '<div class="instal-ajak" data-instal-ajak="' + esc(kunci) + '"><span class="instal-ik">' + ikon('unduh') + '</span><div><b>Pasang ' + esc(nama) + ' di HP</b><small>Buka lebih cepat dari layar utama, tampil layar penuh.</small></div>' +
+      '<button type="button" class="btn kecil" data-instal="' + esc(nama) + '">Pasang</button><button type="button" class="btn ikon kecil" data-instal-tutup aria-label="Tutup">' + ikon('tutup', 'k') + '</button></div>';
+  },
+  pasang: function (nama) {
+    var self = this;
+    if (this.terpasang()) return UI.toast('Aplikasi sudah terpasang di perangkat ini.', 'info');
+    if (this.ev) {
+      var e = this.ev; this.ev = null; e.prompt();
+      return e.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { UI.toast('Aplikasi dipasang. Buka dari layar utama.'); $$('.instal-app,.instal-ajak').forEach(function (b) { b.remove(); }); } }).catch(function () { });
+    }
+    var ios = this.ios(), langkah = ios
+      ? ['Buka halaman ini di <b>Safari</b> (bukan Chrome/WhatsApp).', 'Ketuk tombol <b>Bagikan</b> ' + ikon('kirim', 'k') + ' di bawah layar.', 'Pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.']
+      : ['Buka halaman ini di <b>Chrome</b> atau <b>Edge</b> (bukan dari dalam WhatsApp).', 'Ketuk menu <b>⋮</b> di pojok kanan atas.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>, lalu <b>Instal</b>.'];
+    UI.modal({ judul: 'Pasang ' + (nama || 'aplikasi'), sub: ios ? 'iPhone / iPad' : 'Android / laptop', kaki: '<button class="btn" data-tutup>Mengerti</button>',
+      isi: '<ol class="instal-langkah">' + langkah.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol><p class="bantu">' + ikon('info', 'k') + '<span>Setelah terpasang, ikon ' + esc(nama || 'SITARA') + ' muncul di layar utama dan terbuka tanpa bilah browser.</span></p>' });
+    return null;
+  }
+};
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); Instal.ev = e; $$('.instal-app').forEach(function (b) { b.hidden = false; }); });
+window.addEventListener('appinstalled', function () { Instal.ev = null; $$('.instal-app,.instal-ajak').forEach(function (b) { b.remove(); }); });
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-instal]'); if (b) { e.preventDefault(); Instal.pasang(b.dataset.instal); return; }
+  var t = e.target.closest && e.target.closest('[data-instal-tutup]'); if (t) { var k = t.closest('[data-instal-ajak]'); try { localStorage.setItem('instal_tutup_' + k.dataset.instalAjak, Date.now()); } catch (x) { } k.remove(); }
+});

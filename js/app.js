@@ -62,9 +62,7 @@ var App = {
   },
   /** Tombol "Pasang aplikasi" bila browser menawarkan instalasi PWA. */
   pasangTombolInstal: function () {
-    var tampil = function () { var b = $('#pasangApp'); if (!b || !App._instal) return; b.hidden = false; b.onclick = function () { App._instal.prompt(); App._instal.userChoice.then(function () { App._instal = null; b.hidden = true; }); }; };
-    if (!App._instalDipasang) { App._instalDipasang = true; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); App._instal = e; tampil(); }); }
-    tampil();
+    /* digantikan helper bersama Instal (core.js) */
   },
 
   /* ---------- Mulai ---------- */
@@ -94,7 +92,7 @@ var App = {
           '<a href="kasir.html"><span class="ik-l emas">' + ikon('usaha') + '</span><span><b>Layar kasir</b><small>Kantin, koperasi, laundry</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
           '<a href="pos.html"><span class="ik-l biru">' + ikon('perizinan') + '</span><span><b>Layar pos gerbang</b><small>Izin keluar, kembali, sambangan</small></span>' + ikon('kanan', 'k panah-hp') + '</a>' +
           '<a href="verifikasi.html"><span class="ik-l abu">' + ikon('qr') + '</span><span><b>Cek keaslian kuitansi</b><small>Pindai QR di kuitansi atau struk</small></span>' + ikon('kanan', 'k panah-hp') + '</a></div>' +
-          '<button type="button" class="btn hantu penuh pasang-app" id="pasangApp" hidden>' + ikon('unduh', 'k') + ' Pasang aplikasi di HP ini</button>') +
+          Instal.tombol('SITARA', 'hantu penuh pasang-app')) +
       '</div><div class="versi-login">SITARA v' + esc(VERSI_APP) + '</div></div></div>';
     App.pasangTombolInstal();
     if (darurat) {
@@ -197,6 +195,7 @@ var App = {
         '<div class="kartu daftar-hp">' +
         (banyak ? '<button type="button" class="item-hp klik" data-ak="peran" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--garis-2)">' + UI.itemHp({ ikon: 'pengguna', judul: 'Ganti peran', sub: me.peranList.length + ' peran tersedia', panah: true }) + '</button>' : '') +
         '<button type="button" class="item-hp klik" data-ak="menu" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--garis-2)">' + UI.itemHp({ ikon: 'menu', judul: 'Semua menu', sub: 'Daftar lengkap menu peran ini', panah: true }) + '</button>' +
+        (Instal.terpasang() ? '' : '<button type="button" class="item-hp klik" data-instal="SITARA" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--garis-2)">' + UI.itemHp({ ikon: 'unduh', ikonWarna: 'hijau', judul: 'Pasang aplikasi di HP', sub: 'Buka SITARA langsung dari layar utama', panah: true }) + '</button>') +
         '<button type="button" class="item-hp klik" data-ak="semua" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--garis-2)">' + UI.itemHp({ ikon: 'gembok', judul: 'Keluar dari perangkat lain', sub: 'Akhiri sesi di HP/laptop lain', panah: true }) + '</button>' +
         '<button type="button" class="item-hp klik" data-ak="keluar" style="width:100%;text-align:left;background:none;border:0">' + UI.itemHp({ ikon: 'keluar', ikonWarna: 'merah', judul: 'Keluar', sub: 'Keluar dari SITARA di HP ini' }) + '</button></div>' +
         '<p style="color:var(--teks-2);font-size:12px;text-align:center;margin:4px 0 0">SITARA v' + esc(Sesi.boot.versi || '') + ' · ' + esc(Sesi.boot.lembaga.nama) + '</p>',

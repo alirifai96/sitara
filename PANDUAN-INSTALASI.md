@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.4.1
+# Panduan Instalasi SITARA v1.4.2
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.4.1.zip`. Folder hasil ekstrak `sitara-frontend-v1.4.1` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.4.2.zip`. Folder hasil ekstrak `sitara-frontend-v1.4.2` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.4.1"
+   git commit -m "SITARA v1.4.2"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -98,6 +98,12 @@ Cara kerja:
 - Uang online masuk ke saldo Midtrans lalu ke rekening bank pondok, **tidak** masuk Buku Kas (Buku Kas = uang tunai di brankas), sehingga opname kas tetap cocok. Rekap harian ke ADAYA memisahkan tunai dan online.
 - Bila tagihan ternyata sudah dibayar tunai saat wali membayar online, kelebihannya otomatis masuk uang saku santri.
 - Catatan: Apps Script menjawab notifikasi dengan pengalihan (302), sehingga dashboard Midtrans bisa menandai notifikasi "gagal". Itu wajar: SITARA tetap memprosesnya, dan pemeriksaan tiap menit menjadi cadangan.
+
+## Pasang aplikasi di HP (v1.4.2)
+- Tombol **Pasang aplikasi** ada di layar masuk Portal Wali, Kasir, Pos, dan portal pengurus; juga di menu **Akun** (Portal Wali & pengurus di HP) dan ikon ⬇ di bilah atas Kasir/Pos. Portal Wali menampilkan kartu ajakan kecil di Beranda HP (bisa ditutup, muncul lagi 30 hari kemudian).
+- Android/Chrome/Edge: langsung muncul jendela instalasi. iPhone/iPad: muncul langkah **Bagikan → Tambahkan ke Layar Utama** (harus dibuka di Safari).
+- Keempat aplikasi bisa dipasang terpisah di perangkat yang sama (ikon Portal Wali, SITARA Kasir, Pos SITARA, dan SITARA). Tombol hilang otomatis bila aplikasi sudah dibuka dari layar utama.
+- Instalasi hanya bisa di situs HTTPS (GitHub Pages sudah HTTPS) dan tidak bisa dari browser bawaan WhatsApp/Instagram: buka tautannya di Chrome/Safari.
 
 ## Masalah umum
 | Gejala | Solusi |

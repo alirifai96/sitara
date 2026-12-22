@@ -25,7 +25,7 @@ var Pos = {
       '<form id="fPos" class="grid"><div class="f"><label for="pUser">Username</label><div class="input-ik">' + ikon('pengguna1') + '<input class="in" id="pUser" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false"></div></div>' +
       '<div class="f"><label for="pSandi">Sandi</label><div class="input-ik">' + ikon('gembok') + '<input class="in" id="pSandi" name="sandi" type="password" autocomplete="current-password" required></div></div>' +
       '<div class="f" id="fDv" hidden><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. Tablet Pos Gerbang Putra"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
-      '<button class="btn penuh">Masuk</button></form><div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
+      '<button class="btn penuh">Masuk</button></form>' + Instal.tombol('Pos', 'dua penuh mt') + '<div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
     var form = $('#fPos');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -44,7 +44,7 @@ var Pos = {
   layarUtama: function () {
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app pos-app"><div class="kasir-atas"><div class="logo">' + ikon('perizinan') + '</div><div><b>Pos Gerbang</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
-      '<div class="kanan"><div class="status-koneksi" id="pStatus"></div><button class="btn ikon" id="pKeluar" title="Keluar" aria-label="Keluar">' + ikon('keluar') + '</button></div></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="pStatus"></div>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Pos" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh') + '</button>') + '<button class="btn ikon" id="pKeluar" title="Keluar" aria-label="Keluar">' + ikon('keluar') + '</button></div></div>' +
       '<nav class="pos-tab" id="pTab" aria-label="Menu pos"><button data-t="pindai">' + ikon('rfid') + '<span>Pindai</span></button><button data-t="luar">' + ikon('perizinan') + '<span>Di luar</span><i id="bLuar"></i></button><button data-t="sambang">' + ikon('sambangan') + '<span>Sambangan</span><i id="bSb"></i></button></nav>' +
       '<main class="pos-isi" id="pIsi"></main></div>';
     $('#pKeluar').addEventListener('click', function () { UI.konfirmasi('Keluar', 'Keluar dari akun pos di perangkat ini?', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); Pos.layarLogin(); } }); });

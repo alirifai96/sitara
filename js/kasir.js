@@ -56,7 +56,7 @@ var Kasir = {
       '<form id="fKasir" class="grid"><div class="f"><label for="kUser">Username</label><div class="input-ik">' + ikon('pengguna1') + '<input class="in" id="kUser" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false"></div></div>' +
       '<div class="f"><label for="kSandi">Sandi</label><div class="input-ik sandi-ik">' + ikon('gembok') + '<input class="in" id="kSandi" name="sandi" type="password" autocomplete="current-password" required><button type="button" class="lihat-sandi" id="lihatSandi" aria-label="Tampilkan sandi" aria-pressed="false">' + ikon('lihat') + '</button></div></div>' +
       '<div class="f" id="fDv" hidden><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. HP Kasir Kantin Putra 1"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
-      '<button class="btn penuh">Masuk</button></form><div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
+      '<button class="btn penuh">Masuk</button></form>' + Instal.tombol('Kasir', 'dua penuh mt') + '<div class="atau">atau</div><a class="btn hantu penuh" href="./">' + ikon('kiri', 'k') + ' Kembali ke portal pengurus</a></div></div></div>';
     $('#lihatSandi').addEventListener('click', function () { var i = $('#kSandi'), t = i.type === 'password'; i.type = t ? 'text' : 'password'; this.setAttribute('aria-pressed', t ? 'true' : 'false'); this.setAttribute('aria-label', t ? 'Sembunyikan sandi' : 'Tampilkan sandi'); });
     var form = $('#fKasir');
     form.addEventListener('submit', function (e) {
@@ -81,7 +81,7 @@ var Kasir = {
   layarUtama: function () {
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
-      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button><button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
       '<ol class="langkah-kasir" id="kLangkah" aria-label="Langkah transaksi"><li data-l="1">Santri</li><li data-l="2">Belanja</li><li data-l="3">PIN</li></ol>' +
       '<div class="kasir-isi"><div class="grid"><div class="kartu p" id="kKartuId"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
       '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
@@ -175,7 +175,7 @@ var Kasir = {
   detektor: function () {
     if (this._det) return this._det;
     var pakaiJsQr = function () {
-      return muatSkrip('https://cdn.jsdelivr.net/npm/jsqr@1.4.1/dist/jsQR.js').then(function () {
+      return muatSkrip('https://cdn.jsdelivr.net/npm/jsqr@1.4.2/dist/jsQR.js').then(function () {
         return function (v, k, c) {
           if (!v.videoWidth) return Promise.resolve('');
           var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
