@@ -478,7 +478,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 }
 .ket-kamera { color: var(--teks-2); font-size: 13px; text-align: center; display: block; }
 
-/* ---------- Loket Staf Keuangan (v1.4.0): 3 langkah, 1 kuitansi ---------- */
+/* ---------- Loket Staf Keuangan (v1.4.1): 3 langkah, 1 kuitansi ---------- */
 .loket { max-width: 760px; margin: 0 auto; padding-bottom: 96px; }
 .langkah-loket { display: flex; list-style: none; margin: 0 0 14px; padding: 10px 14px; gap: 6px; background: #fff; border: 1px solid var(--garis); border-radius: 14px; counter-reset: l; }
 .langkah-loket li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--teks-2); counter-increment: l; min-width: 0; white-space: nowrap; }
@@ -544,7 +544,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
   .lk-cepat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) { .g-8-4 > .kas-tutup { order: -1; } }
-/* Titip uang saku dibedakan jelas dari tagihan (v1.4.0) */
+/* Titip uang saku dibedakan jelas dari tagihan (v1.4.1) */
 .lk-topup { margin: 0 14px 14px; padding: 12px 14px 14px; background: #EFF6FF; border: 1.5px dashed #93C5FD; border-radius: 12px; }
 .lk-topup.isi { border-style: solid; border-color: #2563EB; background: #DBEAFE; }
 .lk-topup.sorot { box-shadow: 0 0 0 4px rgba(37,99,235,.25); }
@@ -558,7 +558,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 .chip-hp.lk-tu-pilih { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding: 0; }
 .chip-hp.lk-tu-pilih button { width: 100%; padding: 0 8px; }
 @media (max-width: 760px) { .chip-hp.lk-tu-pilih { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Logo SITARA (v1.4.0) */
+/* Logo SITARA (v1.4.1) */
 .sisi .merek img.logo { background: none; padding: 0; object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .logo-blok .logo img { width: 80%; height: 80%; object-fit: contain; }
 .hero-login-hp .logo-hp img { width: 78%; height: 78%; object-fit: contain; }
@@ -574,7 +574,7 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 @keyframes muncul { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 @keyframes geser { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-/* ================= Tipografi (v1.4.0): satu skala, hierarki jelas, angka rata ================= */
+/* ================= Tipografi (v1.4.1): satu skala, hierarki jelas, angka rata ================= */
 body { font-size: var(--fs-base); line-height: 1.5; font-feature-settings: "cv05", "cv08", "calt", "kern"; text-rendering: optimizeLegibility; }
 h1, h2, h3, h4 { font-weight: 700; line-height: 1.25; letter-spacing: -0.011em; color: inherit; text-wrap: balance; }
 h1 { letter-spacing: -0.022em; } h2 { letter-spacing: -0.017em; }
@@ -620,7 +620,7 @@ td, .nil, .in, .total-hp, .lk-total, .lk-kembali, .lk-rincian, .angka-hp, .pch, 
   .navbawah a { font-size: var(--fs-2xs); font-weight: 500; letter-spacing: .01em; } .navbawah a.aktif { font-weight: 700; }
 }
 
-/* ---------- Tarif & Tagihan (v1.4.0): kartu per jenis, kalender ketuk, mobile friendly ---------- */
+/* ---------- Tarif & Tagihan (v1.4.1): kartu per jenis, kalender ketuk, mobile friendly ---------- */
 .tg-ringkas { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--hijau); color: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
 .tg-ringkas small { display: block; opacity: .8; font-size: var(--fs-sm); } .tg-ringkas b { display: block; font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .tg-ringkas span { font-size: var(--fs-sm); opacity: .8; }
 .tg-ringkas .btn.dua { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
@@ -773,7 +773,7 @@ body:has(.wl-app), body:has(.wl-login) { background: #F4F6F4; }
 @media (max-width: 560px) { .surat-bebas { padding: 18px; font-size: 13px; } .sb-kop img { height: 40px; } .wl-menu .ik-hp { width: 48px; height: 48px; } }
 .wl-isi .seg button { padding: 10px 6px; white-space: nowrap; }
 
-/* ---------- Detail santri (v1.4.0) ---------- */
+/* ---------- Detail santri (v1.4.1) ---------- */
 .sd-profil { padding: 20px; display: grid; gap: 16px; margin-bottom: 14px; }
 .sd-atas { display: flex; gap: 16px; align-items: center; } .sd-nama { flex: 1; min-width: 0; } .sd-nama h2 { font-size: var(--fs-3xl); line-height: 1.2; }
 .sd-meta { color: var(--teks-2); font-size: var(--fs-sm); margin: 2px 0 8px; font-variant-numeric: tabular-nums; } .sd-nama .chips { gap: 6px; }
@@ -980,7 +980,7 @@ a.aw-tombol { display: flex; text-decoration: none; }
 .baris-aksi > .sandi-bungkus { flex: 1; min-width: 0; } .baris-aksi > .sandi-bungkus .in { width: 100%; }
 .nt-atas .f { margin-bottom: 12px; }
 
-/* ===== v1.4.0 — Loket: tagihan dulu, dana (titip saku / tabungan) terpisah ===== */
+/* ===== v1.4.1 — Loket: tagihan dulu, dana (titip saku / tabungan) terpisah ===== */
 .lk-lewati { margin: 2px 2px 0; font-size: var(--fs-sm); color: var(--teks-2); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .lk-pilih-dana { display: grid; gap: 10px; text-align: left; }
 .lk-pilih-dana h3 { font-size: var(--fs-lg); margin: 0; } .lk-pilih-dana .sub { margin: -4px 0 0; color: var(--teks-2); font-size: var(--fs-sm); }
@@ -999,7 +999,7 @@ a.aw-tombol { display: flex; text-decoration: none; }
 .lk-dana-kepala.saku { background: linear-gradient(135deg, #1D4ED8, #3B82F6); } .lk-dana-kepala.tabung { background: linear-gradient(135deg, #6D28D9, #8B5CF6); }
 .lk-dana-kepala .btn.hantu { color: #fff; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.12); }
 
-/* ===== v1.4.0 — Nama santri di daftar dikecilkan ===== */
+/* ===== v1.4.1 — Nama santri di daftar dikecilkan ===== */
 .lk-item .jd, .daftar-hp .item-hp .jd { font-size: var(--fs-base); }
 .lk-item .sb, .daftar-hp .item-hp .sb { font-size: var(--fs-xs); }
 .lk-item .ujung .nl, .daftar-hp .item-hp .ujung .nl { font-size: var(--fs-base); }
@@ -1011,7 +1011,7 @@ a.aw-tombol { display: flex; text-decoration: none; }
   .lk-item .ujung .nl, .daftar-hp .item-hp .ujung .nl { font-size: var(--fs-base); }
 }
 
-/* ===== v1.4.0 — Portal Wali lebih menarik ===== */
+/* ===== v1.4.1 — Portal Wali lebih menarik ===== */
 .wl-app { background: #F3F6F4; }
 .wl-atas { background: linear-gradient(120deg, #064E33 0%, #0B7A4F 100%); padding-bottom: 12px; }
 .wl-atas img { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.12); padding: 3px; }
@@ -1070,7 +1070,7 @@ a.aw-tombol { display: flex; text-decoration: none; }
 .lk-kembali b { font-variant-numeric: tabular-nums; }
 .lk-kembali .lk-pas { font-style: normal; font-size: var(--fs-xs); font-weight: 600; color: var(--hijau); background: #fff; border-radius: 999px; padding: 2px 8px; margin-left: 8px; align-self: center; }
 
-/* ===== v1.4.0 — Tarik tunai (F29) ===== */
+/* ===== v1.4.1 — Tarik tunai (F29) ===== */
 .tr-hasil { margin-top: 10px; max-height: 55vh; overflow: auto; }
 .tr-sumber { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tr-src { cursor: pointer; } .tr-src input { position: absolute; opacity: 0; }
@@ -1092,7 +1092,7 @@ a.aw-tombol { display: flex; text-decoration: none; }
 .wl-kode small { display: block; opacity: .9; font-size: var(--fs-xs); } .wl-kode b { display: block; font-size: 34px; letter-spacing: .18em; font-variant-numeric: tabular-nums; margin: 4px 0; } .wl-kode span { display: block; font-size: var(--fs-xs); opacity: .85; }
 .wl-isi .seg button { font-size: var(--fs-sm); }
 
-/* ===== v1.4.0 — Opname kas (F35) ===== */
+/* ===== v1.4.1 — Opname kas (F35) ===== */
 .op-pec { display: grid; gap: 6px; }
 .op-baris { display: grid; grid-template-columns: 1fr 96px 120px; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--garis-2); }
 .op-nom { font-weight: 600; } .op-nom small { display: block; font-weight: 400; color: var(--teks-2); font-size: var(--fs-2xs); }
@@ -1104,7 +1104,7 @@ a.aw-tombol { display: flex; text-decoration: none; }
 .op-rinci { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .op-rinci span { font-size: var(--fs-xs); background: var(--abu-bg, #F1F5F9); border-radius: 999px; padding: 3px 9px; }
 @media (max-width: 560px) { .op-baris { grid-template-columns: 1fr 80px 100px; } .op-angka b { font-size: var(--fs-md); } }
 
-/* ===== v1.4.0 — Laporan (F11) ===== */
+/* ===== v1.4.1 — Laporan (F11) ===== */
 .lp-jenis { flex-wrap: wrap; }
 .lp-saring { flex-wrap: wrap; }
 .lp-tgl { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--teks-2); } .lp-tgl .in { width: auto; }
@@ -1123,7 +1123,7 @@ a.aw-tombol { display: flex; text-decoration: none; }
   .lp-saring select.in { width: 100%; }
 }
 
-/* ===== v1.4.0 — Pembayaran online Midtrans ===== */
+/* ===== v1.4.1 — Pembayaran online Midtrans ===== */
 label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; cursor: pointer; font-size: var(--fs-sm); } label.cek input { width: 18px; height: 18px; accent-color: var(--hijau); }
 .on-set h3 { margin: 0 0 10px; font-size: var(--fs-lg); }
 .on-in { display: flex; align-items: center; gap: 8px; } .on-in .in { width: 110px; text-align: right; } .on-in span { font-size: var(--fs-sm); color: var(--teks-2); }
@@ -1146,3 +1146,25 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .wl-tunggu { text-align: center; padding: 10px 0; } .wl-tunggu p { margin: 10px 0 4px; } .wl-tunggu small { color: var(--teks-2); }
 .wl-putar .ik { width: 40px; height: 40px; color: var(--hijau); }
 .wl-centang { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--hijau); color: #fff; } .wl-centang .ik { width: 34px; height: 34px; }
+
+/* ===== v1.4.1 — hasil audit UI/UX ===== */
+@media (max-width: 720px) {
+  .sinkron-chip { padding: 0; width: 38px; height: 38px; justify-content: center; }
+  .chip-peran-hp { min-height: 34px; padding: 6px 14px; font-size: var(--fs-sm); }
+}
+.daftar-hp .item-hp .jd .pil, .lk-item .jd .pil { font-size: 11px; line-height: 17px; }
+.nama-sel .pil { font-size: 11px; padding: 0 8px; line-height: 18px; }
+.nama-sel .pil.mukim { background: var(--hijau-muda); color: var(--hijau); } .nama-sel .pil.nonmukim { background: #F1F5F9; color: #475569; }
+/* Portal Wali di laptop: menu bawah tetap bertumpuk ikon + label */
+.wl-nav { justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.wl-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; color: var(--teks-2); text-decoration: none; font-weight: 500; }
+.wl-nav a.aktif { font-weight: 700; }
+.wl-nav a .ik { width: 22px; height: 22px; }
+@media (min-width: 600px) { body:has(.wl-app) { background: #E8EFEB; } .wl-app { background: #F3F6F4; box-shadow: 0 0 0 1px #E1E8E4, 0 10px 40px rgba(6,78,51,.08); } .wl-atas, .wl-anak { border-radius: 0; } .wl-anak { border-radius: 0 0 26px 26px; } }
+.wl-dompet-atas button { min-height: 32px; padding: 6px 8px 6px 12px; }
+.wl-blok-kepala.p + .wl-abu.p, section.kartu > p.wl-abu.p { padding: 12px 16px 16px; }
+.wl-izin .wl-blok-kepala, .kartu > .wl-blok-kepala.p { flex-wrap: wrap; gap: 4px 10px; }
+.lp-legenda { display: flex; gap: 14px; font-size: var(--fs-xs); color: var(--teks-2); padding: 4px 0 6px; } .lp-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.lp-grafik { max-width: 760px; }
+@media (max-width: 720px) { .chip-hp, .lp-jenis, .seg-gulir { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); } }
+.sinkron-chip { min-height: 34px; }

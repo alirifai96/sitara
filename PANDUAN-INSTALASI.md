@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.4.0
+# Panduan Instalasi SITARA v1.4.1
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.4.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.4.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.4.1.zip`. Folder hasil ekstrak `sitara-frontend-v1.4.1` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.4.0"
+   git commit -m "SITARA v1.4.1"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main

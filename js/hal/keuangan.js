@@ -12,7 +12,7 @@ var Ekspor = {
 function isiKw(isi) { var l = { tagihan: 'Tagihan', saku: 'Titip saku', tabungan: 'Tabungan' }; return (isi || ['tagihan']).map(function (x) { return l[x] || x; }).join(' + '); }
 
 Router.daftar('pembayaran', {
-  judul: 'Pembayaran & Tagihan',
+  judul: 'Pembayaran',
   muat: function () { return [['tagihan.list', {}]]; },
   render: function (ctx) {
     var st = ctx.st; st.tab = st.tab || 'tagihan';
@@ -28,8 +28,7 @@ Router.daftar('pembayaran', {
         (st.tab === 'tagihan' ? '<select class="in" id="pUnit">' + UI.pilihan(Object.keys(unit).sort(), '', 'Semua Unit') + '</select><select class="in" id="pStatus">' + UI.pilihan([{ v: 'belum', l: 'Belum Lunas' }, { v: 'sebagian', l: 'Sebagian' }, { v: 'lunas', l: 'Lunas' }], st.status || '', 'Semua Status') + '</select>' +
           '<select class="in" id="pJenis">' + UI.pilihan(Object.keys(jenis).sort(), '', 'Semua Jenis') + '</select><select class="in" id="pPer">' + UI.pilihan(Object.keys(periode).sort().reverse().map(function (p) { return { v: p, l: periodeTeks(p) }; }), '', 'Semua Periode') + '</select>' : '') + '</div><div id="tblBayar"></div></div>';
       var t = st.tab === 'tagihan' ? new Tabel({ el: $('#tblBayar', ctx.el), cari: ['nama', 'nis', 'jenis'], klik: function (r) { location.hash = '#/santri/' + r.id_orang; },
-        kolom: [{ judul: 'NIS', isi: function (r) { return '<span class="angka" style="color:var(--teks-2)">' + esc(r.nis) + '</span>'; } },
-          { judul: 'Nama Santri', urut: 'nama', isi: function (r) { return '<div class="nama-sel"><div class="avatar">' + esc(inisial(r.nama)) + '</div><b>' + esc(r.nama) + '</b> ' + UI.pilKategori(r.kategori) + '</div>'; } },
+        kolom: [{ judul: 'Nama Santri', urut: 'nama', isi: function (r) { return '<div class="nama-sel"><div class="avatar">' + esc(inisial(r.nama)) + '</div><div><b>' + esc(r.nama) + '</b> ' + UI.pilKategori(r.kategori) + '<div class="sub">NIS ' + esc(r.nis) + '</div></div></div>'; } },
           { judul: 'Unit & Kelas', isi: function (r) { return esc(r.unit) + ' · ' + esc(r.kelas); } }, { judul: 'Jenis Tagihan', isi: function (r) { return esc(r.jenis) + '<div class="sub">' + esc(periodeTeks(r.periode)) + '</div>'; } },
           { judul: 'Total', n: 1, urut: 'total', isi: function (r) { return rp(r.total); } }, { judul: 'Terbayar', n: 1, isi: function (r) { return rp(r.terbayar); } },
           { judul: 'Sisa', n: 1, urut: 'sisa', isi: function (r) { return r.sisa ? '<span style="color:#DC2626">' + rp(r.sisa) + '</span>' : rp(0); } }, { judul: 'Status', isi: function (r) { return UI.pilStatus(r.status); } },

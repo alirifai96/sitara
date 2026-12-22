@@ -101,7 +101,7 @@ Router.daftar('laporan', {
       if (d.jenis === 'ringkasan') {
         var per = {}; rows.forEach(function (r) { per[r.bulan] = per[r.bulan] || { l: (BULAN[Number(r.bulan.slice(5, 7)) - 1] || r.bulan) + ' ' + r.bulan.slice(2, 4), a: 0, b: 0 }; per[r.bulan].a += r.ditagih; per[r.bulan].b += r.diterima; });
         var data = Object.keys(per).sort().map(function (k) { return per[k]; });
-        $('#lpGrafik', ctx.el).innerHTML = data.length ? Grafik.batang(data, { seri: [{ k: 'a', w: '#94A3B8', l: 'Ditagih' }, { k: 'b', w: '#1B4332', l: 'Diterima' }] }) : UI.kosong('Belum ada data', '', 'laporan');
+        $('#lpGrafik', ctx.el).innerHTML = data.length ? '<div class="lp-legenda"><span><i style="background:#94A3B8"></i>Ditagih</span><span><i style="background:#1B4332"></i>Diterima</span></div><div class="lp-grafik">' + Grafik.batang(data, { seri: [{ k: 'a', w: '#94A3B8', l: 'Ditagih' }, { k: 'b', w: '#1B4332', l: 'Diterima' }] }) + '</div>' : UI.kosong('Belum ada data', '', 'laporan');
       }
       var namaBerkas = function () { return 'laporan-' + d.jenis + '-' + (pakaiTgl ? d.dari + '_' + d.sampai : hari); };
       var sub = function () { return (pakaiTgl ? 'Periode ' + tgl(d.dari) + ' – ' + tgl(d.sampai) : 'Per ' + tgl(hari)) + [['#lpUnit', 'Unit'], ['#lpKelas', 'Kelas'], ['#lpStatus', 'Status']].map(function (x) { var s = $(x[0], ctx.el); return s && s.value ? ' · ' + x[1] + ' ' + s.value : ''; }).join(''); };
