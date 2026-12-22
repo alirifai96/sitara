@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.6.2';
+var VERSI_APP = '1.7.0';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -26,7 +26,7 @@ var Muat = { n: 0, mulai: function () { if (this.n++ === 0) { var b = $('#progre
 /* ---------- Klien API ---------- */
 var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-aksiBaca('daftarwali.list daftarwali.info daftarwali.cari pencairan.list pencairan.hitung pencairan.detail online.list wali.bayarInfo tarik.list tarik.penyelesaian opname.list opname.detail laporan.data wali.tarik notif.status integrasi.status izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
+aksiBaca('ubahTagihan.list tarifSantri.pratinjau daftarwali.list daftarwali.info daftarwali.cari pencairan.list pencairan.hitung pencairan.detail online.list wali.bayarInfo tarik.list tarik.penyelesaian opname.list opname.detail laporan.data wali.tarik notif.status integrasi.status izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
 
@@ -224,7 +224,7 @@ var UI = {
   pilStatus: function (s) {
     var m = { lunas: ['ok', 'Lunas'], sah: ['ok', 'Sah'], diterima: ['ok', 'Diterima'], aktif: ['ok', 'Aktif'], disetujui: ['ok', 'Disetujui'], online: ['ok', 'Online'],
       sebagian: ['tunggu', 'Sebagian'], menunggu: ['tunggu', 'Menunggu'], diajukan: ['tunggu', 'Menunggu ACC'], draf: ['abu', 'Draf'], offline: ['tunggu', 'Offline'],
-      belum: ['gagal', 'Belum Lunas'], ditolak: ['gagal', 'Ditolak'], dikembalikan: ['gagal', 'Dikembalikan'], batal: ['abu', 'Batal'], kedaluwarsa: ['abu', 'Kedaluwarsa'], ditarik: ['abu', 'Ditarik'], nonaktif: ['abu', 'Nonaktif'], ditahan: ['gagal', 'Ditahan'], dicabut: ['abu', 'Dicabut'], diganti: ['abu', 'Diganti'] };
+      belum: ['gagal', 'Belum Lunas'], ditolak: ['gagal', 'Ditolak'], dikembalikan: ['gagal', 'Dikembalikan'], batal: ['abu', 'Batal'], kedaluwarsa: ['abu', 'Kedaluwarsa'], ditarik: ['abu', 'Ditarik'], nonaktif: ['abu', 'Nonaktif'], ditahan: ['gagal', 'Ditahan'], dicabut: ['abu', 'Dicabut'], diganti: ['abu', 'Diganti'], dibatalkan: ['abu', 'Dibatalkan'], terjadwal: ['info', 'Terjadwal'], selesai: ['abu', 'Selesai'] };
     var x = m[s] || ['abu', s || '-']; return '<span class="pil ' + x[0] + '">' + esc(x[1]) + '</span>';
   },
   pilKategori: function (k) { return k === 'MUKIM' ? '<span class="pil mukim">MUKIM</span>' : '<span class="pil nonmukim">NONMUKIM</span>'; },

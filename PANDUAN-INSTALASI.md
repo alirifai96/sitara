@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.6.2
+# Panduan Instalasi SITARA v1.7.0
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -8,8 +8,8 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 ## A. Backend — Google Apps Script
 1. Buka https://script.google.com/home/projects/create dengan **akun Google pemilik aplikasi**. Beri nama proyek `SITARA Backend`.
 2. ⚙ Setelan proyek → centang **Tampilkan file manifes "appsscript.json"**.
-3. Tempel 14 berkas backend (diberikan terpisah dari zip ini), urutannya:
-   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `Loket.gs` · `Wali.gs` · `Koreksi.gs` · `Izin.gs` · `Integrasi.gs` · `Kasir.gs` · `Admin.gs` · `Setup.gs`.
+3. Tempel 21 berkas backend (diberikan terpisah dari zip ini), urutannya:
+   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `UbahTagihan.gs` · `Loket.gs` · `Wali.gs` · `Koreksi.gs` · `Izin.gs` · `Tarik.gs` · `Opname.gs` · `Laporan.gs` · `Online.gs` · `Pencairan.gs` · `DaftarWali.gs` · `Integrasi.gs` · `Kasir.gs` · `Admin.gs` · `Setup.gs`.
    Berkas baru: **+** → **Skrip** → ketik nama tanpa `.gs` → tempel isi → **Ctrl+S**.
 4. Pilih fungsi `setupAppEnvironment` → **▷ Jalankan** → izinkan akses (Lanjutan → Buka … (tidak aman) → Izinkan). Tunggu log `✅ Setup selesai.`
 5. **Catat kata sandi darurat** yang tampil di log (hanya sekali). Hilang? Jalankan `resetAksesDarurat`.
@@ -150,6 +150,31 @@ Tidak ada setelan baru. Ganti `Kode.gs` dan `Wali.gs`, buat **Versi baru** deplo
 
 Pengamanan: daftar nama tidak dibuka (minimal 3 huruf, maksimal 8 hasil), batas 6 pengisian per perangkat per hari dan 400 per hari, jebakan bot, serta sakelar **Dibuka/Ditutup** di menu Pengajuan Nomor Wali.
 Notifikasi WA "Nomor wali disetujui" bisa dinyalakan di menu Notifikasi WA (centang jenisnya bila daftar jenis sudah pernah diatur).
+
+## Ubah jumlah tagihan per santri & tarif khusus (v1.7.0)
+**Wajib setelah memperbarui backend:** tambahkan berkas baru `UbahTagihan.gs`, ganti `Keuangan.gs`, `Data.gs`, `Setup.gs`, `Kode.gs`, lalu jalankan sekali lagi `setupAppEnvironment` (menambah sheet `Ubah_Tagihan` dan `Tarif_Santri`; aman diulang). Deploy → Kelola deployment → Versi baru.
+
+**Ubah satu tagihan yang sudah terbit**
+1. Buka **Data Santri** → pilih santri → tab **Tagihan** → ikon pensil (HP: **Ubah jumlah**) di baris tagihan.
+2. Isi nominal baru (dan potongan bila ada) serta **alasan** → Simpan.
+3. Total baru tidak boleh lebih kecil dari yang sudah dibayar. Bila total baru sama dengan yang sudah dibayar, tagihan otomatis **Lunas**. Tagihan yang sedang dibayar online oleh wali dikunci sampai selesai atau kedaluwarsa.
+
+**Tarif khusus per santri** (untuk tagihan rutin bulanan)
+1. Di tab **Tagihan** detail santri → **Atur tarif khusus**.
+2. Pilih jenis tagihan rutin, nominal per bulan (isi **0** bila dibebaskan), bulan mulai, dan bulan selesai (kosongkan bila tanpa batas).
+3. Centang **Sesuaikan juga tagihan yang sudah terbit** bila tagihan bulan itu sudah keluar. Kotak biru menampilkan tagihan mana saja yang akan ikut berubah.
+4. Mulai bulan berikutnya tagihan rutin santri itu terbit dengan nominal khusus. Nominal 0 = tagihan tidak diterbitkan.
+5. **Hentikan** (Admin/Kabag): tarif berhenti setelah bulan ini; tagihan bulan depan kembali ke tarif biasa. Tagihan yang sudah terbit tidak berubah.
+6. Potongan yatim/dhuafa/beasiswa tidak dihitung lagi dari tarif khusus, kecuali dicentang **Potongan tetap dihitung**.
+
+**Siapa yang boleh**
+| Peran | Ubah tagihan / tarif khusus |
+|---|---|
+| Admin | Langsung berlaku |
+| Admin Unit | Hanya unitnya; diajukan → disetujui **Kabag Keuangan** (atau Admin) |
+| Kabag Keuangan | Menyetujui/menolak (tidak bisa menyetujui pengajuannya sendiri) dan menghentikan tarif khusus |
+
+Pengajuan muncul di **Perlu Tindakan** Kabag dan di **Tarif & Tagihan → tab Perubahan**, beserta riwayat semua perubahan (siapa, kapan, alasan, dari berapa menjadi berapa). Semua perubahan juga tercatat di Log Aktivitas.
 
 ## Masalah umum
 | Gejala | Solusi |

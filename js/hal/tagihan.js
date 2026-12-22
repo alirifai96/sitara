@@ -3,15 +3,16 @@ Router.daftar('tagihan', {
   judul: 'Tarif & Tagihan',
   muat: function () { return [['tarif.data', {}]]; },
   render: function (ctx) {
-    var st = ctx.st; st.tab = ctx.q.batch ? 'unit' : (st.tab === 'tarif' ? 'jenis' : st.tab || (Sesi.is('KABAG') ? 'unit' : 'jenis'));
+    var st = ctx.st, bolehUbahTab = Sesi.is('ADMIN', 'KABAG', 'ADMIN_UNIT'); st.tab = ctx.q.batch ? 'unit' : ctx.q.tab === 'ubah' && bolehUbahTab ? 'ubah' : (st.tab === 'tarif' ? 'jenis' : st.tab || (Sesi.is('KABAG') ? 'unit' : 'jenis'));
+    if (st.tab === 'ubah' && !bolehUbahTab) st.tab = 'jenis';
     st.ubahKal = st.ubahKal || {};
     var ta = st.ta || '';
-    return Promise.all([Q('tarif.data', ta ? { ta: ta } : {}), st.tab === 'unit' ? Q('tagihan.batch', {}) : Promise.resolve(null)]).then(function (h) {
+    return Promise.all([Q('tarif.data', ta ? { ta: ta } : {}), st.tab === 'unit' ? Q('tagihan.batch', {}) : Promise.resolve(null), st.tab === 'ubah' ? Q('ubahTagihan.list', {}) : Promise.resolve(null)]).then(function (h) {
       if (ctx.basi()) return;
-      var d = h[0], batch = h[1]; st.ta = d.ta;
+      var d = h[0], batch = h[1], ubahData = h[2]; st.ta = d.ta;
       var hp = UI.hp(), ubahKal = st.ubahKal;
       var namaJ = {}; d.jenis.forEach(function (j) { namaJ[j.id] = j; });
-      var tabs = { jenis: 'Jenis & tarif', kalender: 'Kalender', unit: 'Insidental' };
+      var tabs = { jenis: 'Jenis & tarif', kalender: 'Kalender', unit: 'Insidental' }; if (bolehUbahTab) tabs.ubah = 'Perubahan';
       var y0 = Number(d.ta.slice(0, 4)), bulan = ['07', '08', '09', '10', '11', '12', '01', '02', '03', '04', '05', '06'].map(function (m) { return (Number(m) >= 7 ? y0 : y0 + 1) + '-' + m; });
       var bulanKini = bulanIniTeks(), proyKini = (d.proyeksi.filter(function (p) { return p.periode === bulanKini; })[0] || {}).total;
       var tarifDari = function (id) { return d.tarif.filter(function (t) { return t.id_jenis === id; }).sort(function (a, b) { return lingkup(a) - lingkup(b) || String(a.jenjang + a.kelas).localeCompare(b.jenjang + b.kelas); }); };
@@ -23,6 +24,7 @@ Router.daftar('tagihan', {
           (besar ? '<small>' + BULAN[Number(b.slice(5)) - 1] + '</small>' : '') + '<b>' + NILAI[v][0] + '</b></button>';
       };
       var isi = {
+        ubah: function () { return isiTabUbah(ctx, ubahData); },
         jenis: function () {
           var unitList = []; d.jenis.forEach(function (j) { if (unitList.indexOf(j.unit) < 0) unitList.push(j.unit); });
           var fu = st.unit && unitList.indexOf(st.unit) > -1 ? st.unit : '';
@@ -87,7 +89,11 @@ Router.daftar('tagihan', {
           (Sesi.is('ADMIN') ? '<button class="btn dua kecil" id="terbitRutin">' + ikon('kirim', 'k') + ' Terbitkan sekarang</button>' : '') + '</div>' +
         '<div class="seg tg-tab mb" role="tablist">' + Object.keys(tabs).map(function (k) { return '<button type="button" role="tab" data-tab="' + k + '" class="' + (st.tab === k ? 'aktif' : '') + '" aria-selected="' + (st.tab === k) + '">' + tabs[k] + '</button>'; }).join('') + '</div>' + isi[st.tab]();
       ctx.el.addEventListener('click', function (e) {
-        var t = e.target.closest('[data-tab]'); if (t) { st.tab = t.dataset.tab; if (ctx.q.batch) location.hash = '#/tagihan'; else Router.tampilkan({ diam: true }); return; }
+        var t = e.target.closest('[data-tab]'); if (t) { st.tab = t.dataset.tab; if (ctx.q.batch || ctx.q.tab) location.hash = '#/tagihan'; else Router.tampilkan({ diam: true }); return; }
+        var fu = e.target.closest('[data-fubah]'); if (fu) { st.fUbah = fu.dataset.fubah; Router.tampilkan({ diam: true }); return; }
+        var up = e.target.closest('[data-ut-putus]'); if (up) { var z = up.dataset.utPutus.split('|'); return UbahTg.putuskan(z[0], z[1], z[2] === '1'); }
+        var ub = e.target.closest('[data-ut-batal]'); if (ub) { var z2 = ub.dataset.utBatal.split('|'); if (z2[0] === 'tarif') return UbahTg.hentikan({ id: z2[1], status: 'diajukan', jenis: '' }); return UbahTg.batalUbah(z2[1]); }
+        var uh = e.target.closest('[data-ut-henti]'); if (uh) { var rr = ubahData.tarif.filter(function (x) { return x.id === uh.dataset.utHenti; })[0]; return UbahTg.hentikan(rr); }
         var u = e.target.closest('[data-unit]'); if (u) { st.unit = u.dataset.unit; Router.tampilkan({ diam: true }); return; }
         var s = e.target.closest('[data-sel]');
         if (s && d.boleh.kalender) { var urut = ['penuh', 'separuh', 'tidak'], v = urut[(urut.indexOf(s.dataset.v) + 1) % 3], k = s.dataset.sel; if (v === (d.kalender[k] || 'penuh')) delete ubahKal[k]; else ubahKal[k] = v; Router.tampilkan({ diam: true }); return; }
@@ -175,4 +181,120 @@ function putuskan(batch, setuju) {
   UI.modal({ judul: setuju ? 'Setujui tagihan unit' : 'Kembalikan ke Admin Unit', ok: setuju ? 'Setujui & Terbitkan' : 'Kembalikan',
     isi: (setuju ? '<p>Tagihan langsung terbit dan tampil di portal wali.</p>' : '') + '<div class="f"><label>Catatan' + (setuju ? '' : ' <span class="wajib">*</span>') + '</label><textarea class="in" name="catatan"></textarea></div>',
     saatOk: function (el) { var c = UI.form(el).catatan; if (!setuju && !c.trim()) { UI.toast('Isi catatan pengembalian.', 'tunggu'); return false; } return T('tagihan.putuskan', { batch: batch, setuju: setuju, catatan: c }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+}
+
+/* ================= v1.7.0 — Ubah tagihan per santri & tarif khusus ================= */
+var UbahTg = {
+  /* Form ubah satu tagihan yang sudah terbit. t: {id, jenis, periode, jatuh_tempo, nominal, potongan, total, terbayar} */
+  formUbah: function (t, namaSantri, langsung) {
+    UI.modal({ judul: 'Ubah jumlah tagihan', sub: namaSantri + ' · ' + t.jenis + ' ' + (t.periode ? periodeTeks(t.periode) : 'jatuh tempo ' + tgl(t.jatuh_tempo)), ok: langsung ? 'Simpan perubahan' : 'Ajukan ke Kabag',
+      isi: '<div class="ut-lama"><div><small>Sekarang</small><b>' + rp(t.total) + '</b>' + (t.potongan ? '<span>nominal ' + rp(t.nominal) + ' − potongan ' + rp(t.potongan) + '</span>' : '') + '</div><div><small>Sudah dibayar</small><b>' + (t.terbayar ? rp(t.terbayar) : '–') + '</b></div></div>' +
+        '<div class="grid g2"><div class="f"><label>Nominal baru <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" value="' + Number(t.nominal).toLocaleString('id-ID') + '"></div></div>' +
+        '<div class="f"><label>Potongan</label><div class="rp-in"><input class="in" name="potongan" inputmode="numeric" value="' + (t.potongan ? Number(t.potongan).toLocaleString('id-ID') : '') + '" placeholder="0"></div></div></div>' +
+        '<div class="ut-hasil" id="utHasil"></div>' +
+        '<div class="f"><label>Alasan <span class="wajib">*</span></label><input class="in" name="alasan" maxlength="200" placeholder="mis. Keringanan karena orang tua sakit"></div>' +
+        (langsung ? '<p class="bantu">' + ikon('info', 'k') + '<span>Perubahan langsung berlaku dan tercatat di log.</span></p>' : '<p class="bantu">' + ikon('info', 'k') + '<span>Tagihan tetap seperti sekarang sampai disetujui Kabag Keuangan.</span></p>'),
+      siap: function (el) {
+        UI.rpInput($('[name=nominal]', el)); UI.rpInput($('[name=potongan]', el));
+        var hitung = function () {
+          var n = angka($('[name=nominal]', el).value), p = angka($('[name=potongan]', el).value), tot = n - p, sel = tot - t.total;
+          var salah = p > n ? 'Potongan lebih besar dari nominal.' : tot < t.terbayar ? 'Total baru kurang dari yang sudah dibayar (' + rp(t.terbayar) + ').' : '';
+          $('#utHasil', el).className = 'ut-hasil' + (salah ? ' salah' : '');
+          $('#utHasil', el).innerHTML = salah ? ikon('peringatan', 'k') + '<span>' + salah + '</span>' : '<span>Total baru</span><b>' + rp(tot) + '</b>' + (sel ? '<em class="' + (sel < 0 ? 'turun' : 'naik') + '">' + (sel < 0 ? '−' : '+') + rp(Math.abs(sel)) + '</em>' : '') +
+            (t.terbayar ? '<small>Sisa ' + rp(Math.max(0, tot - t.terbayar)) + (tot === t.terbayar ? ' · menjadi lunas' : '') + '</small>' : '');
+        };
+        el.addEventListener('input', hitung); hitung();
+        setTimeout(function () { var i = $('[name=nominal]', el); i.focus(); i.select(); }, 80);
+      },
+      saatOk: function (el) {
+        var f = UI.form(el), n = angka(f.nominal), p = angka(f.potongan);
+        if (p > n || n - p < t.terbayar) { UI.toast('Periksa nominal dan potongan.', 'tunggu'); return false; }
+        if (n === t.nominal && p === (t.potongan || 0)) { UI.toast('Nominal belum diubah.', 'tunggu'); return false; }
+        if (String(f.alasan).trim().length < 5) { UI.toast('Tulis alasan perubahan.', 'tunggu'); $('[name=alasan]', el).focus(); return false; }
+        return T('ubahTagihan.ajukan', { id_tagihan: t.id, nominal: n, potongan: p, alasan: f.alasan }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); });
+      } });
+  },
+  /* Form tarif khusus per santri. s: santri, u: data d.ubah dari santri.detail */
+  formTarif: function (s, u) {
+    var jenis = u.jenis_rutin, kini = bulanIniTeks();
+    UI.modal({ judul: 'Tarif khusus santri', sub: s.nama, lebar: true, ok: u.langsung ? 'Aktifkan' : 'Ajukan ke Kabag',
+      isi: '<div class="f"><label>Jenis tagihan rutin <span class="wajib">*</span></label><select class="in" name="id_jenis">' + UI.pilihan(jenis.map(function (j) { return { v: j.id, l: j.unit + ' · ' + j.nama + ' (biasa ' + rp(j.tarif) + ')' }; }), jenis[0] && jenis[0].id) + '</select></div>' +
+        '<div class="grid g3"><div class="f"><label>Nominal per bulan <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div><span class="bantu">Isi 0 bila dibebaskan.</span></div>' +
+        '<div class="f"><label>Mulai bulan <span class="wajib">*</span></label><input class="in" type="month" name="mulai" value="' + kini + '"></div>' +
+        '<div class="f"><label>Sampai bulan</label><input class="in" type="month" name="sampai"><span class="bantu">Kosongkan bila tanpa batas.</span></div></div>' +
+        '<label class="cek-baris" id="tsPotBaris"><input type="checkbox" name="pakai_potongan"> Potongan ' + esc(s.kategori_potongan || '') + ' tetap dihitung dari nominal ini</label>' +
+        '<label class="cek-baris"><input type="checkbox" name="sesuaikan" checked> Sesuaikan juga tagihan yang sudah terbit mulai bulan tersebut</label>' +
+        '<div class="ts-pratinjau" id="tsPra"></div>' +
+        '<div class="f"><label>Alasan <span class="wajib">*</span></label><input class="in" name="alasan" maxlength="200" placeholder="mis. Anak guru, SPP setengah"></div>' +
+        (u.langsung ? '' : '<p class="bantu">' + ikon('info', 'k') + '<span>Berlaku setelah disetujui Kabag Keuangan.</span></p>'),
+      siap: function (el) {
+        UI.rpInput($('[name=nominal]', el));
+        var potBaris = $('#tsPotBaris', el);
+        var pra = debounce(function () {
+          var f = UI.form(el), j = jenis.filter(function (x) { return x.id === f.id_jenis; })[0];
+          potBaris.hidden = !(j && j.potongan);
+          if (!f.sesuaikan || !f.mulai || f.nominal === '') { $('#tsPra', el).innerHTML = ''; return; }
+          API.panggil('tarifSantri.pratinjau', { id_orang: s.id, id_jenis: f.id_jenis, nominal: angka(f.nominal), mulai: f.mulai, sampai: f.sampai || '', pakai_potongan: !!f.pakai_potongan }, { diam: true }).then(function (r) {
+            var h = r.ubah.length ? '<b>' + r.ubah.length + ' tagihan terbit ikut berubah:</b> ' + r.ubah.map(function (x) { return periodeTeks(x.periode) + ' ' + rp(x.total_lama) + ' → ' + rp(x.total_baru); }).join(', ') : 'Belum ada tagihan terbit yang perlu disesuaikan.';
+            if (r.lewati.length) h += '<br><span class="merah">Tidak bisa disesuaikan: ' + r.lewati.map(function (x) { return periodeTeks(x.periode) + ' (' + x.alasan + ')'; }).join(', ') + '</span>';
+            $('#tsPra', el).innerHTML = ikon('info', 'k') + '<div>' + h + '</div>';
+          }).catch(function () { });
+        }, 400);
+        el.addEventListener('input', pra); el.addEventListener('change', pra); pra();
+        setTimeout(function () { $('[name=nominal]', el).focus(); }, 80);
+      },
+      saatOk: function (el) {
+        var f = UI.form(el);
+        if (f.nominal === '' || f.nominal == null) { UI.toast('Isi nominal per bulan (0 bila dibebaskan).', 'tunggu'); return false; }
+        if (!f.mulai) { UI.toast('Pilih bulan mulai.', 'tunggu'); return false; }
+        if (f.sampai && f.sampai < f.mulai) { UI.toast('Bulan selesai harus setelah bulan mulai.', 'tunggu'); return false; }
+        if (String(f.alasan).trim().length < 5) { UI.toast('Tulis alasan tarif khusus.', 'tunggu'); return false; }
+        return T('tarifSantri.simpan', { id_orang: s.id, id_jenis: f.id_jenis, nominal: angka(f.nominal), mulai: f.mulai, sampai: f.sampai || '', pakai_potongan: !!f.pakai_potongan, sesuaikan: !!f.sesuaikan, alasan: f.alasan })
+          .then(function (r) { UI.toast(r.pesan); Router.muatUlang(); });
+      } });
+  },
+  putuskan: function (jenis, id, setuju) {
+    var aksi = jenis === 'tarif' ? 'tarifSantri.putuskan' : 'ubahTagihan.putuskan';
+    UI.modal({ judul: setuju ? 'Setujui perubahan' : 'Tolak perubahan', ok: setuju ? 'Setujui' : 'Tolak',
+      isi: (setuju ? '<p>' + (jenis === 'tarif' ? 'Tarif khusus langsung aktif untuk tagihan berikutnya.' : 'Jumlah tagihan langsung berubah dan tampil di portal wali.') + '</p>' : '') +
+        '<div class="f"><label>Catatan' + (setuju ? '' : ' <span class="wajib">*</span>') + '</label><textarea class="in" name="catatan" maxlength="200"></textarea></div>',
+      saatOk: function (el) { var c = UI.form(el).catatan; if (!setuju && !String(c).trim()) { UI.toast('Isi alasan penolakan.', 'tunggu'); return false; } return T(aksi, { id: id, setuju: setuju, catatan: c }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+  },
+  hentikan: function (r) {
+    var ajuan = r.status === 'diajukan';
+    UI.konfirmasi(ajuan ? 'Batalkan pengajuan' : 'Hentikan tarif khusus', ajuan ? 'Pengajuan tarif khusus ' + esc(r.jenis) + ' dibatalkan.' : 'Tarif khusus ' + esc(r.jenis) + ' untuk ' + esc(r.santri) + ' berhenti. Tagihan mulai bulan depan kembali ke tarif biasa; tagihan yang sudah terbit tidak berubah.', ajuan ? 'Batalkan' : 'Hentikan', true)
+      .then(function (y) { if (y) T('tarifSantri.hentikan', { id: r.id }).then(function (x) { UI.toast(x.pesan); Router.muatUlang(); }).catch(UI.galat); });
+  },
+  batalUbah: function (id) {
+    UI.konfirmasi('Batalkan pengajuan', 'Pengajuan perubahan tagihan ini dibatalkan.', 'Batalkan', true).then(function (y) { if (y) T('ubahTagihan.batal', { id: id }).then(function (x) { UI.toast(x.pesan); Router.muatUlang(); }).catch(UI.galat); });
+  },
+  labelTarif: function (r) { return rp(r.nominal) + '/bln · ' + periodeTeks(r.mulai) + (r.sampai ? ' s.d. ' + periodeTeks(r.sampai) : ' dst.') + (r.pakai_potongan ? ' · potongan tetap' : ''); }
+};
+
+/* Tab "Perubahan" di halaman Tarif & Tagihan */
+function isiTabUbah(ctx, x) {
+  var st = ctx.st, f = st.fUbah || 'tunggu', hp = UI.hp(), me = x.me, fokus = ctx.q.ref || '';
+  var tunggu = function (r) { return r.status === 'diajukan'; };
+  var nT = x.ubah.filter(tunggu).length + x.tarif.filter(tunggu).length;
+  var ubah = f === 'tunggu' ? x.ubah.filter(tunggu) : f === 'tarif' ? [] : x.ubah;
+  var tarif = f === 'tunggu' ? x.tarif.filter(tunggu) : f === 'ubah' ? [] : x.tarif;
+  var aksi = function (r, jenis) {
+    if (r.status === 'diajukan' && x.boleh.putuskan && r.id_pengaju !== me) return '<button class="btn kecil" data-ut-putus="' + jenis + '|' + esc(r.id) + '|1">Setujui</button><button class="btn bahaya kecil" data-ut-putus="' + jenis + '|' + esc(r.id) + '|0">Tolak</button>';
+    if (r.status === 'diajukan' && r.id_pengaju === me) return '<button class="btn hantu kecil" data-ut-batal="' + jenis + '|' + esc(r.id) + '">Batalkan</button>';
+    if (jenis === 'tarif' && x.boleh.hentikan && (r.status === 'aktif' || r.status === 'terjadwal')) return '<button class="btn hantu kecil" data-ut-henti="' + esc(r.id) + '">Hentikan</button>';
+    return '';
+  };
+  var kartuUbah = function (r) { var a = aksi(r, 'ubah');
+    return '<div class="ut-item' + (fokus === r.id ? ' pilih' : '') + '"><div class="ut-atas"><div><span class="pil garis">Ubah tagihan</span> <a href="#/santri/' + esc(r.id_orang) + '"><b>' + esc(r.santri) + '</b></a><small>' + esc(r.jenis) + ' ' + esc(r.periode ? periodeTeks(r.periode) : '') + ' · ' + esc(r.unit) + '</small></div>' + UI.pilStatus(r.status) + '</div>' +
+      '<div class="ut-angka"><s>' + rp(r.total_lama) + '</s>' + ikon('kanan', 'k') + '<b>' + rp(r.total_baru) + '</b>' + (r.potongan_baru ? '<small>(nominal ' + rp(r.nominal_baru) + ' − potongan ' + rp(r.potongan_baru) + ')</small>' : '') + '</div>' +
+      '<p class="ut-alasan">' + esc(r.alasan) + '</p>' + (r.catatan ? '<p class="ut-cat">Catatan: ' + esc(r.catatan) + '</p>' : '') +
+      '<small class="ut-oleh">' + (r.otomatis ? 'Otomatis dari tarif khusus' : 'Diajukan ' + esc(r.oleh)) + ' · ' + tgl(r.waktu, true) + (r.penyetuju && r.status !== 'diajukan' ? ' · diputus ' + esc(r.penyetuju) : '') + '</small>' + (a ? '<div class="ut-aksi">' + a + '</div>' : '') + '</div>'; };
+  var kartuTarif = function (r) { var a = aksi(r, 'tarif');
+    return '<div class="ut-item' + (fokus === r.id ? ' pilih' : '') + '"><div class="ut-atas"><div><span class="pil info">Tarif khusus</span> <a href="#/santri/' + esc(r.id_orang) + '"><b>' + esc(r.santri) + '</b></a><small>' + esc(r.jenis) + ' · ' + esc(r.unit) + '</small></div>' + UI.pilStatus(r.status) + '</div>' +
+      '<div class="ut-angka"><b>' + esc(UbahTg.labelTarif(r)) + '</b></div><p class="ut-alasan">' + esc(r.alasan) + '</p>' + (r.catatan ? '<p class="ut-cat">Catatan: ' + esc(r.catatan) + '</p>' : '') +
+      '<small class="ut-oleh">Diajukan ' + esc(r.oleh) + ' · ' + tgl(r.waktu, true) + (r.sesuaikan ? ' · tagihan terbit ikut disesuaikan' : '') + '</small>' + (a ? '<div class="ut-aksi">' + a + '</div>' : '') + '</div>'; };
+  var semua = tarif.map(function (r) { return { w: r.waktu, h: kartuTarif(r) }; }).concat(ubah.map(function (r) { return { w: r.waktu, h: kartuUbah(r) }; })).sort(function (a, b) { return String(b.w).localeCompare(String(a.w)); });
+  return '<div class="kartu"><div class="kartu-kepala"><div><h3>Perubahan tagihan per santri</h3><small>' + (Sesi.is('ADMIN_UNIT') ? 'Pengajuan Anda disetujui Kabag Keuangan sebelum berlaku.' : x.boleh.putuskan ? 'Tinjau pengajuan dari Admin Unit. Untuk mengubah, buka detail santri → tab Tagihan.' : '') + '</small></div></div>' +
+    '<div class="chip-hp mb">' + [['tunggu', 'Menunggu (' + nT + ')'], ['ubah', 'Ubah tagihan'], ['tarif', 'Tarif khusus'], ['semua', 'Semua']].map(function (c) { return '<button type="button" data-fubah="' + c[0] + '" class="' + (f === c[0] ? 'aktif' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+    (semua.length ? '<div class="ut-daftar">' + semua.map(function (z) { return z.h; }).join('') + '</div>' : UI.kosong(f === 'tunggu' ? 'Tidak ada yang menunggu' : 'Belum ada perubahan', 'Ubah jumlah tagihan atau atur tarif khusus dari halaman detail santri.', 'tagihan')) + '</div>';
 }

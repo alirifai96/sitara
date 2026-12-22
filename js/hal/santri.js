@@ -55,17 +55,24 @@ function detailSantri(ctx, id) {
     var daftar = function (rows, kosong) { return rows.length ? '<div class="daftar-hp">' + rows.join('') + '</div>' : kosong; };
     var isiTab = {
       tagihan: function () {
-        var list = st.ftg === 'semua' ? d.tagihan : belumTg, grup = {};
+        var list = st.ftg === 'semua' ? d.tagihan : belumTg, grup = {}, ux = d.ubah || { ubah_tunggu: {}, tarif_khusus: [], jenis_rutin: [] };
+        var bisaUbah = function (t) { return ux.bolehUbah && (!ux.unitSaya || t.unit === ux.unitSaya) && !ux.ubah_tunggu[t.id]; };
+        var tandaTunggu = function (t) { var w = ux.ubah_tunggu[t.id]; return w ? ' <span class="pil tunggu">Diajukan jadi ' + rp(w.total_baru) + '</span>' : ''; };
+        var tombolUbah = function (t) { return bisaUbah(t) ? '<button type="button" class="btn ikon kecil" data-ubahtg="' + esc(t.id) + '" title="Ubah jumlah tagihan" aria-label="Ubah jumlah ' + esc(t.jenis) + '">' + ikon('ubah', 'k') + '</button>' : ''; };
+        var khusus = ux.tarif_khusus.length || (ux.bolehUbah && ux.jenis_rutin.length) ? '<section class="ts-blok"><div class="ts-kep"><div><b>Tarif khusus</b><small>' + (ux.tarif_khusus.length ? 'Tagihan rutin santri ini memakai nominal berikut' : 'Belum ada. Tagihan rutin memakai tarif biasa.') + '</small></div>' +
+            (ux.bolehUbah && ux.jenis_rutin.length ? '<button type="button" class="btn dua kecil" id="tsBaru">' + ikon('tambah', 'k') + ' Atur tarif khusus</button>' : '') + '</div>' +
+            ux.tarif_khusus.map(function (r) { return '<div class="ts-baris"><div><b>' + esc(r.jenis) + '</b><small>' + esc(UbahTg.labelTarif(r)) + ' · ' + esc(r.alasan) + '</small></div>' + UI.pilStatus(r.status) +
+              ((r.status === 'diajukan' && r.id_pengaju === Sesi.boot.me.id) || (r.status !== 'diajukan' && Sesi.is('ADMIN', 'KABAG')) ? '<button type="button" class="btn hantu kecil" data-tshenti="' + esc(r.id) + '">' + (r.status === 'diajukan' ? 'Batalkan' : 'Hentikan') + '</button>' : '') + '</div>'; }).join('') + '</section>' : '';
         list.forEach(function (t) { (grup[t.unit] = grup[t.unit] || []).push(t); });
-        return '<div class="sd-alat"><div class="seg"><button type="button" data-ftg="belum" class="' + (st.ftg === 'belum' ? 'aktif' : '') + '">Belum lunas <b>' + belumTg.length + '</b></button><button type="button" data-ftg="semua" class="' + (st.ftg === 'semua' ? 'aktif' : '') + '">Semua <b>' + d.tagihan.length + '</b></button></div></div>' +
+        return khusus + '<div class="sd-alat"><div class="seg"><button type="button" data-ftg="belum" class="' + (st.ftg === 'belum' ? 'aktif' : '') + '">Belum lunas <b>' + belumTg.length + '</b></button><button type="button" data-ftg="semua" class="' + (st.ftg === 'semua' ? 'aktif' : '') + '">Semua <b>' + d.tagihan.length + '</b></button></div></div>' +
           (!list.length ? UI.kosong(st.ftg === 'belum' ? 'Semua tagihan lunas' : 'Belum ada tagihan', '', 'centang') : Object.keys(grup).map(function (u) {
             var g = grup[u], sisa = g.reduce(function (a, t) { return a + Math.max(0, t.total - t.terbayar); }, 0);
             return '<section class="sd-unit"><div class="sd-unit-kep"><div><b>' + esc(u) + '</b><small>' + g.length + ' tagihan</small></div><div class="sd-unit-sisa">' + (sisa ? '<small>Sisa</small><b>' + rp(sisa) + '</b>' : '<span class="pil ok">Lunas</span>') + '</div>' +
                 (d.boleh.bayar && sisa ? '<button class="btn kecil" data-bayar>' + ikon('loket', 'k') + ' Bayar</button>' : '') + '</div>' +
               (hp ? daftar(g.map(function (t) { var si = Math.max(0, t.total - t.terbayar);
-                  return '<div class="item-hp">' + UI.itemHp({ judul: t.jenis, sub: (t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (t.potongan ? ' · potongan ' + rp(t.potongan) : '') + (t.terbayar && si ? ' · dibayar ' + rp(t.terbayar) : ''), kanan: rp(si || t.total), kananSub: UI.pilStatus(t.status) }) + '</div>'; }), '')
-                : '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Komponen</th><th class="n">Tagihan</th><th class="n">Terbayar</th><th class="n">Sisa</th><th>Status</th></tr></thead><tbody>' +
-                  g.map(function (t) { return '<tr><td><b>' + esc(t.jenis) + '</b><div class="sub">' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (t.potongan ? ' · potongan ' + rp(t.potongan) : '') + '</div></td><td class="n">' + rp(t.total) + '</td><td class="n">' + (t.terbayar ? rp(t.terbayar) : '–') + '</td><td class="n"><b>' + rp(Math.max(0, t.total - t.terbayar)) + '</b></td><td>' + UI.pilStatus(t.status) + '</td></tr>'; }).join('') + '</tbody></table></div>') + '</section>';
+                  return '<div class="item-hp sd-tg-hp">' + UI.itemHp({ judul: t.jenis, sub: (t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (t.potongan ? ' · potongan ' + rp(t.potongan) : '') + (t.terbayar && si ? ' · dibayar ' + rp(t.terbayar) : ''), kanan: rp(si || t.total), kananSub: UI.pilStatus(t.status) }) + (tandaTunggu(t) || bisaUbah(t) ? '<div class="sd-tg-ubah">' + tandaTunggu(t) + (bisaUbah(t) ? '<button type="button" class="btn hantu kecil" data-ubahtg="' + esc(t.id) + '">' + ikon('ubah', 'k') + ' Ubah jumlah</button>' : '') + '</div>' : '') + '</div>'; }), '')
+                : '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Komponen</th><th class="n">Tagihan</th><th class="n">Terbayar</th><th class="n">Sisa</th><th>Status</th>' + (ux.bolehUbah ? '<th></th>' : '') + '</tr></thead><tbody>' +
+                  g.map(function (t) { return '<tr><td><b>' + esc(t.jenis) + '</b><div class="sub">' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (t.potongan ? ' · potongan ' + rp(t.potongan) : '') + tandaTunggu(t) + '</div></td><td class="n">' + rp(t.total) + '</td><td class="n">' + (t.terbayar ? rp(t.terbayar) : '–') + '</td><td class="n"><b>' + rp(Math.max(0, t.total - t.terbayar)) + '</b></td><td>' + UI.pilStatus(t.status) + '</td>' + (ux.bolehUbah ? '<td>' + tombolUbah(t) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>') + '</section>';
           }).join(''));
       },
       uangsaku: function () {
@@ -115,6 +122,9 @@ function detailSantri(ctx, id) {
     ctx.el.addEventListener('click', function (e) {
       var t = e.target.closest('[data-tab]'); if (t) { st.tab = t.dataset.tab; Router.tampilkan({ diam: true }); return; }
       var f = e.target.closest('[data-ftg]'); if (f) { st.ftg = f.dataset.ftg; Router.tampilkan({ diam: true }); return; }
+      var ut = e.target.closest('[data-ubahtg]'); if (ut) { var tg = d.tagihan.filter(function (x) { return x.id === ut.dataset.ubahtg; })[0]; if (tg) return UbahTg.formUbah(tg, s.nama, d.ubah.langsung); }
+      if (e.target.closest('#tsBaru')) return UbahTg.formTarif(s, d.ubah);
+      var th = e.target.closest('[data-tshenti]'); if (th) { var tk = d.ubah.tarif_khusus.filter(function (x) { return x.id === th.dataset.tshenti; })[0]; if (tk) return UbahTg.hentikan(tk); }
       if (e.target.closest('[data-bayar]')) return Loket.buka(s.id);
       if (e.target.closest('[data-topup]')) return Loket.buka(s.id, true);
       if (e.target.closest('#dsCabut')) return UI.konfirmasi('Cabut dispensasi', 'Wali tidak bisa menerbitkan surat bebas sampai tagihan lunas.', 'Cabut', true).then(function (y) { if (y) T('dispensasi.cabut', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
