@@ -33,19 +33,22 @@ var Guru = {
   },
   form: function (g, unit) {
     g = g || {};
+    if (g.sumber === 'bi') return UI.modal({ judul: g.nama, sub: 'Data dari Buku Induk', ok: 'Mengerti', kaki: '<button class="btn" data-tutup>Mengerti</button>',
+      isi: '<div class="alert info">' + ikon('info') + '<div>Nama, email, NIP, unit mengajar, nomor WA, dan status guru ini diambil dari <b>Buku Induk</b>. Ubah di Buku Induk, lalu tekan <b>Sinkron data</b>. Kartu RFID, PIN, dan saldo tetap dikelola di SITARA.</div></div>' +
+        '<dl class="dl-rapi"><dt>Email</dt><dd>' + esc(g.email || '-') + '</dd><dt>NIP</dt><dd>' + esc(g.nip || '-') + '</dd><dt>Unit</dt><dd>' + esc(g.unit || '-') + '</dd><dt>WhatsApp</dt><dd>' + esc(g.no_wa || '-') + '</dd><dt>Status</dt><dd>' + (g.aktif ? 'Aktif' : 'Nonaktif') + '</dd></dl>' });
     UI.modal({ judul: g.id ? 'Ubah data guru' : 'Tambah guru', lebar: true, ok: 'Simpan',
       isi: '<div class="grid g2"><div class="f"><label>Nama lengkap <span class="wajib">*</span></label><input class="in" name="nama" value="' + esc(g.nama || '') + '"></div>' +
         '<div class="f"><label>Email Google <span class="wajib">*</span></label><input class="in" name="email" type="email" value="' + esc(g.email || '') + '" placeholder="nama@gmail.com"><small style="color:var(--teks-2)">Dipakai guru untuk masuk SITARA.</small></div>' +
         '<div class="f"><label>NIP / nomor pegawai</label><input class="in" name="nip" value="' + esc(g.nip || '') + '"></div>' +
-        '<div class="f"><label>Unit mengajar</label><select class="in" name="unit">' + UI.pilihan(unit.map(function (u) { return { v: u, l: u }; }), g.unit || '', '— Pilih unit —') + '</select></div>' +
+        '<div class="f"><label>Unit mengajar <small style="color:var(--teks-2);font-weight:400">· boleh lebih dari satu</small></label><div class="gr-unit">' + unit.map(function (u) { return '<label class="chip-cek"><input type="checkbox" name="unit_' + esc(u) + '"' + ((g.units || []).indexOf(u) > -1 ? ' checked' : '') + '><span>' + esc(u) + '</span></label>'; }).join('') + '</div></div>' +
         '<div class="f"><label>Nomor WhatsApp</label><input class="in" name="no_wa" inputmode="tel" value="' + esc(g.no_wa || '') + '" placeholder="08…"></div>' +
         (g.id ? '<label class="cek-baris" style="align-self:end"><input type="checkbox" name="aktif"' + (g.aktif ? ' checked' : '') + '> Akun aktif</label>' : '') + '</div>' +
         (g.id ? '' : '<p class="bantu">' + ikon('info', 'k') + '<span>Setelah disimpan, daftarkan kartu RFID dan minta guru membuat PIN di menu Dompet.</span></p>'),
-      saatOk: function (el) { var f = UI.form(el); return T('guru.simpan', { id: g.id || '', nama: f.nama, email: f.email, nip: f.nip, unit: f.unit, no_wa: f.no_wa, aktif: g.id ? !!f.aktif : true }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+      saatOk: function (el) { var f = UI.form(el), un = unit.filter(function (u) { var c = $('[name="unit_' + u + '"]', el); return c && c.checked; }); return T('guru.simpan', { id: g.id || '', nama: f.nama, email: f.email, nip: f.nip, unit: un, no_wa: f.no_wa, aktif: g.id ? !!f.aktif : true }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
   },
   impor: function () {
     UI.modal({ judul: 'Impor data guru', lebar: true, ok: 'Impor',
-      isi: '<p>Salin dari Excel atau Google Sheets (dengan baris judul), lalu tempel di sini. Kolom: <b>nama, email, nip, unit, no_wa</b>.</p>' +
+      isi: '<p>Salin dari Excel atau Google Sheets (dengan baris judul), lalu tempel di sini. Kolom: <b>nama, email, nip, unit, no_wa</b>. Guru yang mengajar di beberapa unit: tulis unitnya dipisah koma, mis. <code>SMP, MADIN</code>.</p>' +
         '<textarea class="in mono" name="teks" rows="9" placeholder="nama\temail\tnip\tunit\tno_wa\nUst. Hasan Basri\thasan@gmail.com\t1987001\tSMP\t0812…"></textarea><div id="impInfo" class="bantu"></div>',
       siap: function (el) { el.addEventListener('input', function () { var r = Guru.urai(UI.form(el).teks); $('#impInfo', el).textContent = r.length ? r.length + ' guru terbaca.' : ''; }); },
       saatOk: function (el) {
@@ -70,7 +73,7 @@ var Guru = {
       isi: '<div class="gr-kelola"><button type="button" data-k="mutasi">' + ikon('log') + '<span><b>Riwayat saldo</b><small>Saldo ' + rp(g.saldo) + '</small></span></button>' +
         '<button type="button" data-k="kartu">' + ikon('kartu') + '<span><b>' + (g.uid ? 'Ganti kartu RFID' : 'Daftarkan kartu RFID') + '</b><small>' + (g.uid ? esc(g.uid) : 'Belum ada kartu') + '</small></span></button>' +
         '<button type="button" data-k="pin">' + ikon('gembok') + '<span><b>Atur ulang PIN</b><small>' + (g.punyaPin ? 'PIN sudah dibuat' : 'Guru belum membuat PIN') + '</small></span></button>' +
-        '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>Ubah data guru</b><small>Nama, email, NIP, unit, status</small></span></button></div>' });
+        '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di Buku Induk' : 'Nama, email, NIP, unit, status') + '</small></span></button></div>' });
     m.el.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; m.tutup(); var k = b.dataset.k; if (k === 'mutasi') Guru.mutasi(g); else if (k === 'kartu') Guru.kartu(g); else if (k === 'pin') Guru.pin(g); else Guru.form(g, unit); });
   },
   pin: function (g) {
@@ -127,7 +130,7 @@ Router.daftar('guru', {
       var pinPil = function (g) { return g.terkunci ? '<span class="pil gagal">Terkunci</span>' : g.punyaPin ? '<span class="pil ok">Ada</span>' : '<span class="pil tunggu">Belum</span>'; };
       var t = new Tabel({ el: $('#grTbl', ctx.el), cari: ['nama', 'nip', 'email'], urut: 'nama', kosong: 'Belum ada guru. Tambahkan atau impor dari Excel.', klik: function (g) { Guru.mutasi(g); },
         kartu: function (g) { return UI.itemHp({ av: inisial(g.nama), judul: g.nama, pil: g.aktif ? '' : '<span class="pil abu">Nonaktif</span>', sub: [g.nip, g.unit].filter(String).join(' · ') || g.email, kanan: rp(g.saldo), kananSub: (g.uid ? 'Kartu ✓' : 'Tanpa kartu') + ' · PIN ' + (g.terkunci ? 'terkunci' : g.punyaPin ? '✓' : 'belum'), subHtml: aksiHp(g) }); },
-        kolom: [{ judul: 'Guru', isi: function (g) { return '<b>' + esc(g.nama) + '</b>' + (g.aktif ? '' : ' <span class="pil abu">Nonaktif</span>') + '<div class="sub">' + esc([g.nip, g.unit, g.email].filter(String).join(' · ')) + '</div>'; } },
+        kolom: [{ judul: 'Guru', isi: function (g) { return '<b>' + esc(g.nama) + '</b>' + (g.aktif ? '' : ' <span class="pil abu">Nonaktif</span>') + (g.sumber === 'bi' ? ' <span class="pil info" title="Data dari Buku Induk">BI</span>' : '') + '<div class="sub">' + esc([g.nip, g.unit, g.email].filter(String).join(' · ')) + '</div>'; } },
           { judul: 'Kartu', isi: function (g) { return g.uid ? '<span class="tbl mono">' + esc(g.uid) + '</span>' : '<span class="pil tunggu">Belum</span>'; } },
           { judul: 'PIN', isi: pinPil }, { judul: 'Saldo', n: 1, isi: function (g) { return '<b>' + rp(g.saldo) + '</b>'; } }, { judul: '', n: 1, isi: aksi }] });
       t.isi(d.guru); t.pasangCari($('#grCari', ctx.el));
@@ -235,6 +238,88 @@ Router.daftar('gaji', {
 
 /* ================= Dompet (peran Guru) ================= */
 var Dompet = {
+  /* ---- Isi saldo online (Midtrans Snap, v1.8.1) ---- */
+  muat: function (teks) {
+    var o = $('#dpMuatBayar');
+    if (teks === false) { if (o) { o.classList.add('hilang'); setTimeout(function () { o.remove(); }, 250); } return; }
+    if (!o) { o = document.createElement('div'); o.id = 'dpMuatBayar'; o.className = 'wl-muat-bayar'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="wl-muat-kartu"><div class="wl-muat-ik"><span class="cincin"></span>' + ikon('gembok') + '</div><b>' + esc(teks || 'Menyiapkan pembayaran…') + '</b><small>Koneksi aman ke Midtrans. Jangan tutup halaman ini.</small><div class="wl-muat-bar"><i></i></div></div>';
+  },
+  _snapJs: null,
+  muatSnap: function (r) {
+    if (window.snap && window.snap.pay) return Promise.resolve();
+    if (!r.client_key) return Promise.reject(new Error('tanpa client key'));
+    if (!this._snapJs) this._snapJs = new Promise(function (ok, gagal) {
+      var sc = document.createElement('script'); sc.src = r.sandbox ? 'https://app.sandbox.midtrans.com/snap/snap.js' : 'https://app.midtrans.com/snap/snap.js';
+      sc.setAttribute('data-client-key', r.client_key); sc.onload = ok; sc.onerror = function () { Dompet._snapJs = null; gagal(new Error('snap.js gagal dimuat')); };
+      document.head.appendChild(sc); setTimeout(function () { gagal(new Error('snap.js lambat')); }, 12000);
+    });
+    return this._snapJs;
+  },
+  bukaSnap: function (r) {
+    var self = this; this.muat('Membuka halaman pembayaran…');
+    this.muatSnap(r).then(function () {
+      self.muat(false);
+      window.snap.pay(r.token, {
+        onSuccess: function () { self.tunggu(r.id); }, onPending: function () { self.tunggu(r.id); },
+        onError: function () { UI.toast('Pembayaran gagal. Silakan coba lagi.', 'gagal'); Router.muatUlang(); },
+        onClose: function () { T('dompet.topupCek', { id: r.id }, { diam: true }).then(function (c) { if (c.status === 'lunas') self.tunggu(r.id); else { UI.toast('Pembayaran belum selesai. Anda bisa melanjutkannya dari kartu kuning.', 'info'); Router.muatUlang(); } }).catch(function () { Router.muatUlang(); }); }
+      });
+    }).catch(function () { self.muat('Mengalihkan ke halaman pembayaran…'); location.href = r.url; });
+  },
+  lanjut: function (id) {
+    var self = this;
+    Q('dompet.topupInfo', {}).then(function (z) { var r = z.rows.filter(function (x) { return x.id === id; })[0]; if (!r || !r.token) return Router.muatUlang(); self.bukaSnap({ id: r.id, token: r.token, url: r.url, client_key: z.client_key, sandbox: z.sandbox }); }).catch(UI.galat);
+  },
+  topup: function (d) {
+    var self = this, m = UI.modal({ judul: 'Isi saldo online', sub: 'Saldo sekarang ' + rp(d.saldo), ok: 'Lanjut bayar', isi: UI.sk(220) });
+    Q('dompet.topupInfo', {}).then(function (z) {
+      var el = m.el, isi = $('.modal-isi', el);
+      if (!z.aktif) { isi.innerHTML = UI.kosong('Isi saldo online belum dibuka', 'Silakan isi saldo di loket Staf Keuangan.', 'uangsaku'); return; }
+      var biaya = function (mt, n) { return !mt ? 0 : mt.tipe === 'rp' ? Math.round(mt.nilai) : Math.ceil(n * mt.nilai / 100); };
+      var sub = $('.modal-kepala small', el); if (z.sandbox && sub) sub.textContent += ' · MODE UJI COBA';
+      isi.innerHTML = '<div class="f"><label for="dpTopN">Nominal</label><div class="chip-hp wl-chip-nom">' + [50000, 100000, 200000, 500000].map(function (n) { return '<button type="button" class="chip" data-nom="' + n + '">' + rp(n) + '</button>'; }).join('') + '</div>' +
+          '<div class="rp-in"><input class="in besar" id="dpTopN" name="nominal" inputmode="numeric" placeholder="0"></div><small class="sub">Minimal Rp10.000' + (z.maks ? ', maksimal ' + rp(z.maks) : '') + ', kelipatan Rp1.000.</small></div>' +
+        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (mt, i) { return '<label><input type="radio" name="metode" value="' + mt.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(mt.label) + '</b><small>' + esc(mt.sub) + ' · biaya ' + (mt.tipe === 'rp' ? rp(mt.nilai) : String(mt.nilai).replace('.', ',') + '%') + '</small></span></label>'; }).join('') + '</div></div>' +
+        '<div class="wl-rincian" id="dpRinci"></div><p class="bantu">' + ikon('info', 'k') + '<span>Saldo bertambah otomatis begitu pembayaran diterima. Biaya layanan dibayar terpisah, tidak mengurangi saldo.</span></p>';
+      var nom = $('#dpTopN', el); UI.rpInput(nom);
+      var hitung = function () {
+        var n = angka(nom.value), mid = ($('[name=metode]:checked', el) || {}).value, mt = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(mt, n) : 0;
+        $('#dpRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div><div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>';
+        $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
+        var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? 'Bayar ' + rp(n + b) : 'Isi nominal';
+      };
+      $$('[data-nom]', el).forEach(function (c) { c.addEventListener('click', function () { nom.value = Number(c.dataset.nom).toLocaleString('id-ID'); hitung(); }); });
+      isi.addEventListener('input', hitung); isi.addEventListener('change', hitung); hitung(); setTimeout(function () { nom.focus(); }, 60);
+      $('[data-ok]', el).addEventListener('click', function () {
+        var n = angka(nom.value), mt = ($('[name=metode]:checked', el) || {}).value;
+        if (n < 10000) return UI.toast('Nominal minimal Rp10.000.', 'tunggu');
+        if (z.maks && n > z.maks) return UI.toast('Nominal maksimal ' + rp(z.maks) + '.', 'tunggu');
+        if (n % 1000) return UI.toast('Bulatkan nominal ke ribuan.', 'tunggu');
+        m.tutup(); self.muat('Menyiapkan pembayaran…');
+        T('dompet.topupBuat', { nominal: n, metode: mt, kembali: location.origin + location.pathname }).then(function (r) { self.bukaSnap(r); }).catch(function (er) { self.muat(false); UI.galat(er); });
+      });
+    }).catch(UI.galat);
+  },
+  tunggu: function (id) {
+    var selesai = false, n = 0;
+    var m = UI.modal({ judul: 'Menunggu pembayaran', kaki: '<button class="btn dua" data-tutup>Tutup</button><button class="btn" id="dpCekB">Saya sudah bayar</button>',
+      isi: '<div class="wl-tunggu"><span class="wl-putar">' + ikon('segar', 'k putar') + '</span><p>Selesaikan pembayaran di halaman Midtrans. Saldo bertambah otomatis di sini.</p><small id="dpTungguS">Memeriksa status…</small></div>',
+      saatTutup: function () { selesai = true; Router.muatUlang(); } });
+    var cek = function (manual) {
+      if (selesai) return;
+      T('dompet.topupCek', { id: id }, { diam: true }).then(function (r) {
+        if (selesai) return;
+        var s = $('#dpTungguS', m.el); if (s) s.textContent = r.pesan || r.status;
+        if (r.status === 'lunas') { selesai = true; $('.modal-isi', m.el).innerHTML = '<div class="wl-tunggu ok"><span class="wl-centang">' + ikon('centang') + '</span><p><b>Saldo berhasil diisi</b></p><small>No. ' + esc(r.no_kuitansi || '') + '. Saldo sudah bisa dipakai belanja.</small></div>'; UI.toast('Saldo berhasil diisi.'); return; }
+        if (r.status !== 'pending') { selesai = true; UI.toast(r.pesan || 'Pembayaran tidak selesai.', 'tunggu'); m.tutup(); return; }
+        if (manual) UI.toast('Belum ada pembayaran masuk. Coba lagi sebentar.', 'info');
+      }).catch(function () { });
+    };
+    $('#dpCekB', m.el).addEventListener('click', function () { cek(true); });
+    var putar = function () { if (selesai || ++n > 75) return; if (!document.hidden) cek(false); setTimeout(putar, 8000); };
+    setTimeout(function () { cek(false); setTimeout(putar, 6000); }, 1500);
+  },
   pin: function (ada) {
     UI.modal({ judul: ada ? 'Ganti PIN' : 'Buat PIN', ok: 'Simpan PIN',
       isi: '<p>PIN 6 angka dipakai di kasir koperasi, saat tarik tunai di loket, dan saat mengirim saldo. Jangan beri tahu siapa pun.</p>' +
@@ -288,17 +373,32 @@ Router.daftar('dompet', {
       if (ctx.basi()) return;
       ctx.el.innerHTML = '<div class="dompet-hero"><div class="dh-atas"><div><small>Assalamu\'alaikum,</small><b>' + esc(d.nama) + '</b><span>' + esc([d.nip ? 'NIP ' + d.nip : '', d.unit].filter(String).join(' · ') || 'Guru') + '</span></div>' + ikon('uangsaku', 'b') + '</div>' +
         '<div class="dh-saldo"><small>Saldo Anda</small><b>' + rp(d.saldo) + '</b></div>' +
-        '<div class="dh-aksi"><button class="btn" data-kirim' + (d.punyaPin ? '' : ' disabled') + '>' + ikon('kirim', 'k') + ' Kirim saldo</button><button class="btn dua" data-pin>' + ikon('gembok', 'k') + (d.punyaPin ? ' Ganti PIN' : ' Buat PIN') + '</button></div></div>' +
+        '<div class="dh-aksi">' + (d.online ? '<button class="btn" data-topup>' + ikon('tambah', 'k') + ' Isi saldo</button>' : '') + '<button class="btn' + (d.online ? ' dua' : '') + '" data-kirim' + (d.punyaPin ? '' : ' disabled') + '>' + ikon('kirim', 'k') + ' Kirim saldo</button><button class="btn dua" data-pin>' + ikon('gembok', 'k') + (d.punyaPin ? ' Ganti PIN' : ' Buat PIN') + '</button></div></div>' +
         (!d.punyaPin ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Buat PIN dulu.</b> PIN 6 angka dibutuhkan untuk belanja di koperasi, tarik tunai, dan kirim saldo. <button class="btn kecil mt" data-pin>Buat PIN sekarang</button></div></div>' : '') +
+        '<div id="dpTunda"></div>' +
         (d.terkunci ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div>PIN terkunci 15 menit karena 3 kali salah.</div></div>' : '') +
         '<div class="grid g3 mb">' + kpiKartu('Masuk bulan ini', rp(d.bulan.masuk), 'gaji, isi saldo, kiriman', 'tambah', 'biru') + kpiKartu('Belanja bulan ini', rp(d.bulan.belanja), 'di koperasi & kantin', 'usaha', 'emas') +
         kpiKartu('Kartu RFID', d.kartu || 'Belum ada', d.kartu ? 'Tempel kartu di kasir + ketik PIN' : 'Minta Admin mendaftarkan kartu', 'kartu', d.kartu ? '' : 'merah') + '</div>' +
         '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Riwayat saldo</h3><small>60 transaksi terakhir</small></div></div>' + Guru.daftarMutasi(d.mutasi) + '</div>' +
-        '<div class="bantu info">' + ikon('info', 'k') + '<span><b>Isi saldo</b> atau <b>tarik tunai</b>: datang ke loket Staf Keuangan; untuk tarik tunai Anda mengetik PIN sendiri di perangkat petugas. <b>Belanja</b>: tempelkan kartu di kasir koperasi lalu ketik PIN.</span></div>';
+        '<div class="bantu info">' + ikon('info', 'k') + '<span>' + (d.online ? '<b>Isi saldo online</b>: tombol Isi saldo (transfer VA, QRIS, GoPay, ShopeePay). ' : '') + '<b>Isi saldo' + (d.online ? ' tunai' : '') + '</b> atau <b>tarik tunai</b>: datang ke loket Staf Keuangan; untuk tarik tunai Anda mengetik PIN sendiri di perangkat petugas. <b>Belanja</b>: tempelkan kartu di kasir koperasi lalu ketik PIN.</span></div>';
       ctx.el.addEventListener('click', function (e) {
         if (e.target.closest('[data-pin]')) return Dompet.pin(d.punyaPin);
         if (e.target.closest('[data-kirim]')) return Dompet.kirim(d);
+        if (e.target.closest('[data-topup]')) return Dompet.topup(d);
+        var l = e.target.closest('[data-lanjut]'); if (l) return Dompet.lanjut(l.dataset.lanjut);
       });
+      var cb = null; try { cb = sessionStorage.getItem('sitara_cek_bayar'); sessionStorage.removeItem('sitara_cek_bayar'); } catch (x) { }
+      if (cb) Dompet.tunggu(cb);
+      if (d.online) Q('dompet.topupInfo', {}).then(function (z) {
+        if (ctx.basi()) return;
+        var tunda = z.rows.filter(function (r) { return r.status === 'pending'; });
+        var box = $('#dpTunda', ctx.el); if (!box || !tunda.length) return;
+        box.innerHTML = tunda.map(function (r) { return '<div class="alert tunggu mb">' + ikon('jam') + '<div><b>Isi saldo ' + rp(r.nominal) + ' belum dibayar</b><small style="display:block">' + esc(r.metode_label) + ' · berlaku sampai ' + tgl(r.kedaluwarsa, true) + '</small><div class="aksi mt"><button class="btn kecil" data-lanjut="' + esc(r.id) + '">Lanjutkan bayar</button><button class="btn kecil dua" data-batalon="' + esc(r.id) + '">Batalkan</button></div></div></div>'; }).join('');
+        box.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-batalon]'); if (!b) return;
+          UI.konfirmasi('Batalkan pembayaran?', 'Transaksi isi saldo ini dibatalkan. Anda bisa membuat yang baru.', 'Batalkan', true).then(function (y) { if (y) UI.tombolSibuk(b, T('dompet.topupBatal', { id: b.dataset.batalon }).then(function (r) { UI.toast(r.pesan || 'Dibatalkan.'); Router.muatUlang(); })).catch(UI.galat); });
+        });
+      }).catch(function () { });
     });
   }
 });

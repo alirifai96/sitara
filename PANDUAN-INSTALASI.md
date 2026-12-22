@@ -225,6 +225,32 @@ Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bu
 | Admin | Semua di atas + tambah/impor guru, kartu, PIN, ajukan gaji |
 | Kabag Keuangan | Melihat data guru, menyetujui/menolak daftar gaji |
 
+## Guru mengajar di beberapa unit, data guru dari Buku Induk, isi saldo guru online (v1.8.1)
+**Wajib setelah memperbarui backend:** ganti `Kode.gs`, `Guru.gs`, `Auth.gs`, `Data.gs`, `Online.gs`, `Admin.gs`, `Setup.gs`; jalankan sekali lagi `setupAppEnvironment` (menambah kolom `status`, `id_bi`, `sumber`, `disinkron_pada` di sheet `Guru` dan kolom `catatan` di `Sinkron_Log`; aman diulang). Deploy → Kelola deployment → Versi baru. Perbarui frontend dari zip v1.8.1.
+**Di proyek Apps Script Buku Induk:** ganti isi berkas `EksporSitara.gs` dengan versi v1.8.1 → Deploy → Kelola deployment → Versi baru.
+
+**1. Satu guru, beberapa unit**
+- Di **Data Guru → Tambah/Ubah**, unit mengajar kini berupa tombol pilihan; centang semua unit tempat guru mengajar (mis. SMP + MADIN).
+- **Impor** dari Excel: tulis unit dipisah koma, mis. `SMP, MADIN`. Penulisan `MTs`, `Aliyah`, `Diniyah` dikenali otomatis.
+- Semua unit tampil di Data Guru, di Dompet guru, dan di kasir.
+
+**2. Data guru dari Buku Induk**
+- SITARA mengambil data guru saat **sinkron Buku Induk** (otomatis tiap 15 menit, atau **Sinkron sekarang**). Sheet guru dicari otomatis (`Guru`, `Data_Guru`, `Pegawai`, `PTK`, `GTK`, `Tenaga_Pendidik`, …). Kolom yang dipakai: ID guru, nama, **email Google**, NIP/NUPTK, unit mengajar, no. HP, status.
+- Bila Buku Induk punya sheet penugasan (`Guru_Unit`, `Penugasan`, `Tugas_Mengajar`, …: satu baris per guru per unit), semua unit aktif guru digabung.
+- Uji dulu di Buku Induk: jalankan `cekEksporSitara()` → Log menampilkan sheet & kolom guru yang terdeteksi, jumlah guru, guru yang mengajar >1 unit, dan **guru tanpa email**.
+- **Email Google wajib** di Buku Induk. Guru tanpa email dilewati (tidak bisa masuk) dan namanya muncul di log sinkron.
+- Guru yang sudah dibuat manual di SITARA dicocokkan lewat email atau NIP; **saldo, kartu RFID, PIN, dan riwayat tetap**. Setelah itu datanya ditandai **BI** dan nama/email/NIP/unit/WA/status hanya bisa diubah di Buku Induk.
+- Guru berstatus nonaktif/pensiun/keluar di Buku Induk, atau yang dihapus dari sheet guru, otomatis **nonaktif** di SITARA (tidak bisa masuk, tidak bisa belanja). Saldonya tetap tersimpan; aktif kembali bila statusnya dikembalikan.
+- Kartu RFID, PIN, isi/tarik saldo, dan gaji tetap dikelola di SITARA.
+- Bila Buku Induk belum punya sheet guru, tidak ada yang berubah: guru tetap diisi manual.
+
+**3. Guru isi saldo online**
+- Syarat: **Pembayaran Online** sudah aktif (v1.4.0). Di **Pembayaran Online → Setelan** ada pilihan baru **"Guru boleh isi saldo dompet secara online"** (bawaan: ya).
+- Guru: **Dompet → Isi saldo** → pilih nominal (min. Rp10.000, kelipatan Rp1.000, maks. sesuai `MAKS_TOPUP_ONLINE`) dan metode (VA, QRIS, GoPay, ShopeePay) → bayar di halaman Midtrans. Saldo bertambah otomatis; biaya layanan dibayar terpisah dan tidak mengurangi saldo.
+- Pembayaran yang belum selesai tampil sebagai kartu kuning di Dompet (**Lanjutkan bayar** / **Batalkan**).
+- Admin melihat transaksi guru di **Pembayaran Online** (jenis "Isi saldo guru"). Uang online tidak masuk Kas Harian loket.
+- Setelah bayar, Midtrans mengembalikan guru ke panel SITARA (folder yang sama dengan Portal Wali di **URL_PORTAL_WALI**).
+
 ## Masalah umum
 - **Kasir/pos: "Email … belum terdaftar"** → email Google yang dipakai belum diisi di Pengguna & Peran untuk akun kasir/pos tersebut.
 - **Guru: "Guru belum membuat PIN"** di kasir → guru membuka menu Dompet lalu **Buat PIN**, atau Admin **Atur ulang PIN**.

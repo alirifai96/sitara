@@ -78,6 +78,8 @@ var App = {
   /* ---------- Mulai ---------- */
   mulai: function () {
     if (location.hash === '#darurat') return App.layarLogin(true);
+    var qb = location.search.match(/[?&](?:bayar|order_id)=([^&]+)/);   // kembali dari Midtrans (isi saldo guru)
+    if (qb) { try { sessionStorage.setItem('sitara_cek_bayar', decodeURIComponent(qb[1])); } catch (e) { } history.replaceState(null, '', location.pathname + '#/dompet'); }
     var ada = Sesi.muat(), bootLama = ada ? Sesi.bootTersimpan() : null;
     if (ada && bootLama) {                     // F5 tanpa menunggu (turbo2 §4.3)
       Sesi.terapkanBoot(bootLama); Data.pulihkanSesi(); App.shell(); Router.tampilkan();

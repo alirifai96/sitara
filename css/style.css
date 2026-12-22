@@ -1288,3 +1288,13 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .gr-aksi-hp { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .gr-kelola { display: grid; gap: 8px; } .gr-kelola button { display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; background: var(--surface); border: 1px solid var(--garis); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
 .gr-kelola button:hover { border-color: var(--hijau); } .gr-kelola small { display: block; color: var(--abu); font-size: var(--fs-xs); }
+
+/* ===== v1.8.1 — guru multi-unit, sumber Buku Induk ===== */
+.gr-unit { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-cek { position: relative; cursor: pointer; }
+.chip-cek input { position: absolute; opacity: 0; pointer-events: none; }
+.chip-cek span { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border: 1.5px solid var(--garis); border-radius: 999px; font-weight: 600; font-size: 14px; background: var(--surface); }
+.chip-cek input:checked + span { border-color: var(--hijau); background: var(--hijau); color: #fff; }
+.chip-cek input:focus-visible + span { outline: 3px solid var(--hijau); outline-offset: 2px; }
+.dl-rapi { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 14px 0 0; font-size: 14px; }
+.dl-rapi dt { color: var(--teks-2); } .dl-rapi dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
