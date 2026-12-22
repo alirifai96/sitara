@@ -1,8 +1,8 @@
 /* SITARA — service worker: aset statis saja. API Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'sitara-1.6.1';
-var ASET = ['./', './index.html', './kasir.html', './pos.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './manifest-pos.json', './css/style.css?v=1.6.1',
-  './js/config.js?v=1.6.1', './js/ikon.js?v=1.6.1', './js/core.js?v=1.6.1', './js/struk.js?v=1.6.1', './js/app.js?v=1.6.1', './js/kasir.js?v=1.6.1', './js/pos.js?v=1.6.1',
-  './js/hal/dashboard.js?v=1.6.1', './js/hal/bersama.js?v=1.6.1', './js/hal/loket.js?v=1.6.1', './js/pindai.js?v=1.6.1', './js/hal/santri.js?v=1.6.1', './js/hal/tagihan.js?v=1.6.1', './js/hal/keuangan.js?v=1.6.1', './js/hal/kuitansi.js?v=1.6.1', './js/hal/tarik.js?v=1.6.1', './js/hal/opname.js?v=1.6.1', './js/hal/pencairan.js?v=1.6.1', './js/hal/laporan.js?v=1.6.1', './js/hal/online.js?v=1.6.1', './js/hal/kesantrian.js?v=1.6.1', './js/hal/integrasi.js?v=1.6.1', './js/hal/admin.js?v=1.6.1', './js/hal/akunwali.js?v=1.6.1', './js/wali.js?v=1.6.1', './wali.html', './manifest-wali.json',
+var VERSI = 'sitara-1.6.2';
+var ASET = ['./', './index.html', './kasir.html', './pos.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './manifest-pos.json', './css/style.css?v=1.6.2',
+  './js/config.js?v=1.6.2', './js/ikon.js?v=1.6.2', './js/core.js?v=1.6.2', './js/struk.js?v=1.6.2', './js/app.js?v=1.6.2', './js/kasir.js?v=1.6.2', './js/pos.js?v=1.6.2',
+  './js/hal/dashboard.js?v=1.6.2', './js/hal/bersama.js?v=1.6.2', './js/hal/loket.js?v=1.6.2', './js/pindai.js?v=1.6.2', './js/hal/santri.js?v=1.6.2', './js/hal/tagihan.js?v=1.6.2', './js/hal/keuangan.js?v=1.6.2', './js/hal/kuitansi.js?v=1.6.2', './js/hal/tarik.js?v=1.6.2', './js/hal/opname.js?v=1.6.2', './js/hal/pencairan.js?v=1.6.2', './js/hal/daftarwali.js?v=1.6.2', './js/hal/laporan.js?v=1.6.2', './js/hal/online.js?v=1.6.2', './js/hal/kesantrian.js?v=1.6.2', './js/hal/integrasi.js?v=1.6.2', './js/hal/admin.js?v=1.6.2', './js/hal/akunwali.js?v=1.6.2', './js/wali.js?v=1.6.2', './wali.html', './manifest-wali.json',
   './img/icon-192.png', './img/icon-512.png', './img/logo-ikon.png', './img/logo-putih.png', './img/favicon.png', './font/inter.woff2'];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });

@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.6.1
+# Panduan Instalasi SITARA v1.6.2
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.6.1.zip`. Folder hasil ekstrak `sitara-frontend-v1.6.1` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.6.2.zip`. Folder hasil ekstrak `sitara-frontend-v1.6.2` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.6.1"
+   git commit -m "SITARA v1.6.2"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -128,7 +128,7 @@ Aturan kiriman ke ADAYA (opsi a):
 | `bagi_hasil_usaha` (bagian pondok dari penjualan) | Ya, sebagai pendapatan |
 | `alih_titipan` (pasangan bagi hasil, agar saldo kas tetap) | Tidak |
 
-Saat Kabag menerima setoran tutup kas, sistem otomatis memecahnya jadi dua baris (tagihan & titipan). Selisih kas dibebankan ke baris tagihan supaya saldo titipan santri tetap utuh. Setoran yang ditutup sebelum v1.6.1 tetap tercatat satu baris seperti dulu.
+Saat Kabag menerima setoran tutup kas, sistem otomatis memecahnya jadi dua baris (tagihan & titipan). Selisih kas dibebankan ke baris tagihan supaya saldo titipan santri tetap utuh. Setoran yang ditutup sebelum v1.6.2 tetap tercatat satu baris seperti dulu.
 
 ## Lebih cepat (v1.6.1, standar gas-scale-turbo2)
 Tidak ada setelan baru. Ganti `Kode.gs` dan `Wali.gs`, buat **Versi baru** deployment, lalu push frontend.
@@ -137,6 +137,19 @@ Tidak ada setelan baru. Ganti `Kode.gs` dan `Wali.gs`, buat **Versi baru** deplo
 - Simpan/ubah data: data halaman terbaru ikut kembali di respons yang sama, jadi layar langsung terbarui tanpa panggilan kedua.
 - Menu yang diambil lebih dulu saat aplikasi diam: 8 menu teratas (sebelumnya 5).
 - Server: catatan Log Aktivitas ditambahkan tanpa membaca seluruh tabel log, sehingga simpan data tetap cepat walau log makin besar.
+
+## Halaman umum isi nomor WhatsApp wali (v1.6.2)
+**Wajib setelah memperbarui backend:** jalankan sekali lagi `setupAppEnvironment` (menambah sheet `Pendaftaran_Wali`; aman diulang).
+
+1. Admin membuka menu **Pengajuan Nomor Wali** (atau tombol di halaman Akun Wali) → **Salin** atau **Bagikan** tautan `…/daftar-wali.html` ke grup WhatsApp wali santri.
+2. Orang tua membuka tautan tanpa login → mengetik minimal 3 huruf nama anak → memilih anaknya → mengisi **nama orang tua/wali** dan **nomor WhatsApp** → Simpan.
+3. Santri yang nomor walinya sudah tercatat, atau sudah diisi dan menunggu/disetujui, **tidak muncul lagi** di pencarian.
+4. Admin meninjau di **Pengajuan Nomor Wali** (juga muncul di Perlu Tindakan) → **Setujui** (boleh banyak sekaligus) atau **Tolak** dengan alasan. Yang ditolak bisa dicari dan diisi lagi.
+5. Setelah disetujui, wali langsung bisa masuk **Portal Wali** dengan nomor itu dan PIN awal 4 angka terakhir nomor HP. Nomor yang sama untuk beberapa anak otomatis digabung (kakak-adik) dalam satu akun.
+6. Data yang disetujui dikirim ke **Buku Induk** (aksi `terima.wali.sitara`). Pasang penerimanya: lihat `integrasi-penerima/PANDUAN-PENERIMA-SITARA.md` bagian C. Sinkron dari Buku Induk tidak menghapus nomor yang sudah disetujui walau Buku Induk belum diperbarui.
+
+Pengamanan: daftar nama tidak dibuka (minimal 3 huruf, maksimal 8 hasil), batas 6 pengisian per perangkat per hari dan 400 per hari, jebakan bot, serta sakelar **Dibuka/Ditutup** di menu Pengajuan Nomor Wali.
+Notifikasi WA "Nomor wali disetujui" bisa dinyalakan di menu Notifikasi WA (centang jenisnya bila daftar jenis sudah pernah diatur).
 
 ## Masalah umum
 | Gejala | Solusi |

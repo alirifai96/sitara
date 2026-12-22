@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Isi Nomor WhatsApp Wali Santri — Pondok Pesantren An-Nur</title>
+  <meta name="description" content="Pendataan nomor WhatsApp orang tua/wali santri Pondok Pesantren An-Nur untuk Portal Wali SITARA.">
+  <meta name="theme-color" content="#1B4332">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="./img/favicon.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preload" href="./font/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face{font-family:'Inter';font-weight:100 900;font-display:swap;src:url('./font/inter.woff2') format('woff2')}
+    *{box-sizing:border-box;margin:0}
+    body{font-feature-settings:"cv05","cv08";font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#F6F7F5;color:#111827;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px calc(32px + env(safe-area-inset-bottom))}
+    .k{background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.06);max-width:460px;width:100%;overflow:hidden}
+    .h{background:#1B4332;color:#fff;padding:20px 22px;display:flex;gap:14px;align-items:center}
+    .h img{width:46px;height:46px;object-fit:contain;flex:none}.h b{font-size:17px;display:block;letter-spacing:-.01em}.h small{opacity:.8;font-size:13px}
+    .i{padding:22px}
+    h1{font-size:20px;letter-spacing:-.01em;margin-bottom:6px}
+    p{color:#4B5563;font-size:14.5px;line-height:1.55}
+    .langkah{display:flex;gap:6px;margin:0 0 18px}.langkah span{flex:1;height:4px;border-radius:4px;background:#E5E7EB}.langkah span.on{background:#1B4332}
+    label{display:block;font-size:13.5px;font-weight:600;margin:16px 0 6px}
+    .in{width:100%;height:50px;border:1px solid #D1D5DB;border-radius:12px;padding:0 14px;font:16px Inter,system-ui,sans-serif;color:#111827;background:#fff}
+    .in:focus{outline:2px solid #1B4332;outline-offset:1px;border-color:#1B4332}
+    .in.salah{border-color:#DC2626}
+    .cari{position:relative}.cari svg{position:absolute;left:14px;top:15px;width:20px;height:20px;color:#6B7280}.cari .in{padding-left:44px}
+    .bantu{font-size:12.5px;color:#6B7280;margin-top:6px;line-height:1.45}
+    .hasil{display:grid;gap:8px;margin-top:12px}
+    .hasil button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #E5E7EB;background:#fff;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;min-height:56px}
+    .hasil button:hover,.hasil button:focus-visible{border-color:#1B4332;background:#F1F7F3;outline:none}
+    .av{width:38px;height:38px;border-radius:50%;background:#E7F0EA;color:#1B4332;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+    .hasil b{display:block;font-size:15px}.hasil small{color:#6B7280;font-size:13px}
+    .info{background:#F3F4F6;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#4B5563;margin-top:12px;line-height:1.5}
+    .info.kuning{background:#FEF9C3;color:#854D0E}.info.merah{background:#FEE2E2;color:#991B1B}
+    .terpilih{display:flex;align-items:center;gap:12px;border:1.5px solid #1B4332;background:#F1F7F3;border-radius:14px;padding:12px 14px}
+    .terpilih div{flex:1;min-width:0}.terpilih b{display:block}.terpilih small{color:#4B5563;font-size:13px}
+    .ganti{border:0;background:none;color:#1B4332;font:600 14px Inter,sans-serif;cursor:pointer;padding:8px}
+    .cek{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13.5px;color:#374151;margin-top:16px;line-height:1.45}
+    .cek input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#1B4332}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;padding:0 18px;border-radius:12px;border:1px solid #1B4332;background:#1B4332;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;margin-top:20px}
+    .btn.dua{background:#fff;color:#1B4332}.btn[disabled]{opacity:.55;cursor:wait}
+    .galat{color:#B91C1C;font-size:13px;margin-top:6px}
+    .ok{width:76px;height:76px;border-radius:50%;background:#DCFCE7;color:#166534;display:grid;place-items:center;margin:4px auto 14px}
+    .ok svg{width:40px;height:40px}.tengah{text-align:center}
+    .sk{height:56px;border-radius:12px;background:linear-gradient(90deg,#F3F4F6,#E5E7EB,#F3F4F6);background-size:200% 100%;animation:sk 1.2s infinite}
+    @keyframes sk{to{background-position:-200% 0}}
+    .jebak{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+    .kaki{font-size:12px;color:#9CA3AF;text-align:center;padding:0 22px 20px}
+  </style>
+</head>
+<body>
+  <main class="k">
+    <div class="h"><img src="./img/logo-putih.png" alt="Logo"><div><b id="lgNama">Pondok Pesantren An-Nur</b><small>Pendataan nomor WhatsApp wali santri</small></div></div>
+    <div class="i" id="isi"><div class="sk"></div></div>
+    <div class="kaki">Data hanya dipakai pondok untuk Portal Wali dan pemberitahuan resmi.</div>
+  </main>
+  <script src="./js/config.js?v=1.6.2"></script>
+  <script>
+  (function () {
+    'use strict';
+    var URL_API = (window.CONFIG || {}).GAS_API_URL || '', isi = document.getElementById('isi'), pilih = null, tCari = null, nomorCari = 0;
+    var IK_CARI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    var IK_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function inisial(n) { return String(n || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase(); }
+    function perangkat() { var k = 'sitara_dw_perangkat', v = ''; try { v = localStorage.getItem(k) || ''; if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, v); } } catch (e) { } return v; }
+    function api(action, payload) {
+      if (!URL_API || /GANTI|XXXX/.test(URL_API)) return Promise.reject(new Error('Alamat server belum diatur. Hubungi pondok.'));
+      payload = payload || {}; payload.perangkat = perangkat();
+      return fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: payload }), redirect: 'follow' })
+        .then(function (r) { return r.json(); }, function () { throw new Error('Tidak dapat terhubung. Periksa internet lalu coba lagi.'); })
+        .then(function (r) { if (!r.ok) { var e = new Error((r.error && r.error.message) || 'Terjadi kesalahan.'); e.fields = r.error && r.error.fields; throw e; } return r.data; });
+    }
+    function langkah(n) { return '<div class="langkah">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= n ? 'on' : '') + '"></span>'; }).join('') + '</div>'; }
+
+    function layarTutup(pesan) { isi.innerHTML = '<h1>Pendataan ditutup</h1><p>' + esc(pesan || 'Pengisian nomor wali sedang tidak dibuka. Silakan hubungi bagian keuangan pondok.') + '</p>'; }
+
+    function layarCari(q) {
+      pilih = null;
+      isi.innerHTML = langkah(1) + '<h1>Cari nama anak</h1><p>Ketik nama santri (minimal 3 huruf), lalu pilih anak Bapak/Ibu.</p>' +
+        '<label for="dwQ">Nama santri</label><div class="cari">' + IK_CARI + '<input class="in" id="dwQ" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="Contoh: Ahmad Fauzi" value="' + esc(q || '') + '"></div>' +
+        '<div class="bantu">Nama yang nomor walinya sudah tercatat tidak muncul lagi.</div><div id="dwHasil" class="hasil"></div>';
+      var inp = document.getElementById('dwQ');
+      inp.addEventListener('input', function () { clearTimeout(tCari); tCari = setTimeout(function () { cari(inp.value); }, 350); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tCari); cari(inp.value); } });
+      setTimeout(function () { inp.focus(); }, 50);
+      if (q) cari(q);
+    }
+    function cari(q) {
+      var box = document.getElementById('dwHasil'), bersih = String(q || '').replace(/[^a-zA-Z0-9]/g, '');
+      if (!box) return;
+      if (bersih.length < 3) { box.innerHTML = ''; return; }
+      var no = ++nomorCari;
+      box.innerHTML = '<div class="sk"></div><div class="sk"></div>';
+      api('daftarwali.cari', { q: q }).then(function (d) {
+        if (no !== nomorCari) return;
+        if (!d.hasil.length) { box.innerHTML = '<div class="info">Nama tidak ditemukan. Periksa ejaan, coba sebagian nama saja, atau nomor wali anak ini mungkin sudah tercatat. Bila ragu, hubungi bagian keuangan pondok.</div>'; return; }
+        box.innerHTML = d.hasil.map(function (s, i) { return '<button type="button" data-i="' + i + '"><span class="av">' + esc(inisial(s.nama)) + '</span><span><b>' + esc(s.nama) + '</b><small>' + esc([s.unit, s.kelas ? 'Kelas ' + s.kelas : ''].filter(Boolean).join(' · ')) + '</small></span></button>'; }).join('') +
+          (d.lebih ? '<div class="info">Ada ' + d.jumlah + ' nama yang cocok. Ketik nama lebih lengkap agar anak Bapak/Ibu muncul.</div>' : '');
+        Array.prototype.forEach.call(box.querySelectorAll('[data-i]'), function (b) { b.addEventListener('click', function () { layarIsi(d.hasil[Number(b.dataset.i)], q); }); });
+      }).catch(function (e) { if (no === nomorCari) box.innerHTML = '<div class="info merah">' + esc(e.message) + '</div>'; });
+    }
+
+    function layarIsi(s, qLama) {
+      pilih = s;
+      isi.innerHTML = langkah(2) + '<h1>Data orang tua/wali</h1><p>Nomor ini dipakai untuk masuk Portal Wali dan menerima pemberitahuan dari pondok.</p>' +
+        '<div class="terpilih" style="margin-top:16px"><span class="av">' + esc(inisial(s.nama)) + '</span><div><b>' + esc(s.nama) + '</b><small>' + esc([s.unit, s.kelas ? 'Kelas ' + s.kelas : ''].filter(Boolean).join(' · ')) + '</small></div><button type="button" class="ganti" id="dwGanti">Ganti</button></div>' +
+        '<form id="dwForm" novalidate>' +
+          '<label for="dwNama">Nama orang tua/wali</label><input class="in" id="dwNama" name="nama_wali" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Contoh: Budi Santoso" required><div class="galat" id="gNama"></div>' +
+          '<label for="dwHp">Nomor WhatsApp</label><input class="in" id="dwHp" name="no_wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="0812 3456 7890" required><div class="galat" id="gHp"></div>' +
+          '<div class="bantu">Pastikan nomor aktif di WhatsApp. Nomor yang sama boleh dipakai untuk kakak/adik.</div>' +
+          '<div class="jebak" aria-hidden="true"><label for="dwSitus">Situs</label><input id="dwSitus" name="situs" tabindex="-1" autocomplete="off"></div>' +
+          '<label class="cek"><input type="checkbox" id="dwSetuju"> Saya orang tua/wali dari anak ini, dan data yang saya isi benar.</label>' +
+          '<button class="btn" type="submit" id="dwKirim">Simpan</button></form>';
+      document.getElementById('dwGanti').addEventListener('click', function () { layarCari(qLama); });
+      var nama = document.getElementById('dwNama'), hp = document.getElementById('dwHp'), btn = document.getElementById('dwKirim');
+      setTimeout(function () { nama.focus(); }, 50);
+      hp.addEventListener('input', function () { var d = hp.value.replace(/\D/g, ''); if (d.indexOf('62') === 0) d = '0' + d.slice(2); hp.value = d.replace(/(\d{4})(?=\d)/g, '$1 ').trim(); });
+      document.getElementById('dwForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var gN = document.getElementById('gNama'), gH = document.getElementById('gHp'), d = hp.value.replace(/\D/g, ''), ok = true;
+        gN.textContent = ''; gH.textContent = ''; nama.classList.remove('salah'); hp.classList.remove('salah');
+        if (nama.value.trim().length < 3) { gN.textContent = 'Tulis nama orang tua/wali.'; nama.classList.add('salah'); ok = false; }
+        if (!/^08\d{8,12}$/.test(d)) { gH.textContent = 'Nomor HP diawali 08, 10–14 angka.'; hp.classList.add('salah'); ok = false; }
+        if (!document.getElementById('dwSetuju').checked) { if (ok) alert('Centang pernyataan bahwa Bapak/Ibu adalah orang tua/wali anak ini.'); ok = false; }
+        if (!ok) return;
+        btn.disabled = true; btn.textContent = 'Menyimpan…';
+        api('daftarwali.kirim', { id_orang: s.id, nama_wali: nama.value.trim(), no_wa: d, situs: document.getElementById('dwSitus').value }).then(function (r) { layarSelesai(r, s); }).catch(function (er) {
+          btn.disabled = false; btn.textContent = 'Simpan';
+          var f = er.fields || {};
+          if (f.nama_wali) { gN.textContent = er.message; nama.classList.add('salah'); } else if (f.no_wa) { gH.textContent = er.message; hp.classList.add('salah'); } else alert(er.message);
+        });
+      });
+    }
+
+    function layarSelesai(r, s) {
+      isi.innerHTML = langkah(3) + '<div class="tengah"><div class="ok">' + IK_OK + '</div><h1>Terima kasih</h1><p>' + esc(r.pesan) + '</p></div>' +
+        '<div class="info kuning">Setelah disetujui pondok, masuk Portal Wali dengan <b>nomor WhatsApp ini</b> dan <b>PIN awal 4 angka terakhir nomor HP</b>, lalu buat PIN baru.</div>' +
+        '<button class="btn dua" type="button" id="dwLagi">Daftarkan anak lain</button>';
+      document.getElementById('dwLagi').addEventListener('click', function () { layarCari(''); });
+    }
+
+    api('daftarwali.info', {}).then(function (d) {
+      if (d.lembaga) document.getElementById('lgNama').textContent = d.lembaga;
+      if (!d.aktif) return layarTutup();
+      layarCari('');
+    }).catch(function (e) { layarTutup(e.message); });
+  })();
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@ var Pindai = {
   detektor: function () {
     if (this._det) return this._det;
     var self = this, pakaiJsQr = function () {
-      return self.muatSkrip('https://cdn.jsdelivr.net/npm/jsqr@1.6.1/dist/jsQR.js').then(function () {
+      return self.muatSkrip('https://cdn.jsdelivr.net/npm/jsqr@1.6.2/dist/jsQR.js').then(function () {
         return function (v, k, c) {
           if (!v.videoWidth) return Promise.resolve('');
           var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);

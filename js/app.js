@@ -21,6 +21,7 @@ var MENU_DEF = [
   { id: 'pencairan', label: 'Pencairan Usaha', ikon: 'pencairan', grup: 'Usaha' },
   { id: 'pengguna', label: 'Pengguna & Peran', ikon: 'pengguna', grup: 'Sistem' },
   { id: 'akunwali', label: 'Akun Wali', ikon: 'akunwali', grup: 'Sistem' },
+  { id: 'daftarwali', label: 'Pengajuan Nomor Wali', ikon: 'pengguna1', grup: 'Sistem' },
   { id: 'notifikasi', label: 'Notifikasi & Integrasi', ikon: 'pesan', grup: 'Sistem' },
   { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Sistem' },
   { id: 'log', label: 'Log Aktivitas', ikon: 'log', grup: 'Sistem' }

@@ -57,7 +57,7 @@ Router.daftar('akunwali', {
       };
       var list = d.filter(cocok), dipilih = d.filter(function (w) { return st.pilih[w.id]; });
       ctx.el.innerHTML = '<div class="kepala"><div><h1>Akun Wali</h1><p>Wali masuk Portal Wali dengan <b>nomor HP</b> yang tercatat di Buku Induk dan <b>PIN awal 4 angka terakhir nomor HP</b>. Saat pertama masuk, wali wajib membuat PIN baru 6 angka. Akun tidak perlu dibuat satu per satu.</p></div>' +
-          '<div class="aksi"><button type="button" class="btn dua" id="awCetak">' + ikon('cetak', 'k') + ' Cetak kartu cara masuk</button></div></div>' +
+          '<div class="aksi"><a class="btn dua" href="#/daftarwali">' + ikon('pengguna1', 'k') + ' Pengajuan nomor wali</a><button type="button" class="btn dua" id="awCetak">' + ikon('cetak', 'k') + ' Cetak kartu cara masuk</button></div></div>' +
         '<div class="aw-ringkas">' + [['belum', 'Belum pernah masuk', 'emas'], ['aktif', 'Sudah aktif', 'hijau'], ['masalah', 'Perlu bantuan', 'merah'], ['tinjau', 'Data perlu dirapikan', 'abu']].map(function (x) {
           return '<button type="button" data-f="' + x[0] + '" class="' + x[2] + (st.f === x[0] ? ' aktif' : '') + '"><b>' + (hit[x[0]] || 0) + '</b><small>' + x[1] + '</small></button>'; }).join('') + '</div>' +
         (hit.tinjau ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>' + hit.tinjau + ' wali belum bisa masuk</b> karena nomor HP kosong atau dipakai wali lain. Perbaiki nomornya di Buku Induk, lalu tekan Sinkron. <button class="btn hantu kecil" data-f="tinjau">Lihat</button></div></div>' : '') +
