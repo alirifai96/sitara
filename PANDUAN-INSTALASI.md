@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.2.0
+# Panduan Instalasi SITARA v1.2.2
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.2.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.2.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.2.2.zip`. Folder hasil ekstrak `sitara-frontend-v1.2.2` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.2.0"
+   git commit -m "SITARA v1.2.2"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -58,9 +58,9 @@ Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahka
 - Backend berubah: Deploy → Kelola deployment → ✏ → Versi baru → Deploy (URL tetap).
 - Frontend berubah: `git add .` → `git commit -m "…"` → `git push`, lalu Ctrl+Shift+R.
 - Data diubah langsung di Sheets: jalankan `bersihkanCache` agar segera terlihat.
-- Ada berkas `.gs` baru atau tabel baru (mis. v1.2.0 menambah `Koreksi.gs` dan sheet `Persetujuan_Koreksi`): tempel berkasnya, jalankan **`setupAppEnvironment` sekali lagi** (aman diulang: data dan rahasia tidak ditimpa), lalu Deploy versi baru.
+- Ada berkas `.gs` baru atau tabel baru (mis. v1.2.2 menambah `Koreksi.gs` dan sheet `Persetujuan_Koreksi`): tempel berkasnya, jalankan **`setupAppEnvironment` sekali lagi** (aman diulang: data dan rahasia tidak ditimpa), lalu Deploy versi baru.
 
-## Pembatalan kuitansi (v1.2.0)
+## Pembatalan kuitansi (v1.2.2)
 - Staf/petugas: **Pembayaran → Riwayat Kuitansi** → ketuk kuitansi → **Ajukan pembatalan** → pilih alasan + jelaskan. Hanya kuitansi yang dicatat sendiri.
 - Kabag Keuangan / Admin: **Perlu Tindakan** → **Tinjau** → lihat dampaknya → **Setujui pembatalan** atau **Tolak** (wajib alasan).
 - Pencatat dan pengaju tidak bisa menyetujui. Nominal ≥ `AMBANG_KOREKSI` (bawaan Rp500.000, ubah di Pengaturan) perlu **Kabag dan Admin**. Pengajuan kedaluwarsa setelah 7 hari.

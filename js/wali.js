@@ -2,6 +2,7 @@
  * Satu akun untuk semua anak. Beranda per anak · Tagihan & kuitansi · Uang saku, jajan, PIN, tabungan · Akun & surat bebas.
  * Bayar online menyusul (Tahap 3); pembayaran tunai tetap di loket pondok.
  */
+function salamWaktu() { var j = new Date().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; }
 var Wali = {
   tab: 'beranda', anak: '', d: null, subSaku: 'mutasi', subTagihan: 'belum',
   KUNCI_ANAK: 'sitara_wali_anak',
@@ -63,7 +64,7 @@ var Wali = {
 
   /* ---------- Kerangka aplikasi ---------- */
   layarUtama: function () {
-    document.body.innerHTML = '<div id="progres"></div><div class="wl-app"><header class="wl-atas"><img src="./img/logo-ikon.png" alt=""><div><b>Portal Wali</b><small id="wlNama">' + esc(Sesi.me.nama || '') + '</small></div></header>' +
+    document.body.innerHTML = '<div id="progres"></div><div class="wl-app"><header class="wl-atas"><img src="./img/logo-ikon.png" alt=""><div><small class="wl-salam">' + salamWaktu() + ',</small><b id="wlNama">' + esc(Sesi.me.nama || 'Wali santri') + '</b></div><span class="wl-label">Portal Wali</span></header>' +
       '<div class="wl-anak" id="wlAnak"></div><main id="wlIsi" class="wl-isi">' + UI.sk(140) + UI.sk(90) + '</main>' +
       '<nav class="navbawah wl-nav">' + [['beranda', 'rumah', 'Beranda'], ['tagihan', 'tagihan', 'Tagihan'], ['saku', 'uangsaku', 'Uang saku'], ['izin', 'perizinan', 'Izin'], ['akun', 'pengguna1', 'Akun']].map(function (t) {
         return '<a href="#" data-tab="' + t[0] + '">' + ikon(t[1]) + '<span>' + t[2] + '</span></a>'; }).join('') + '</nav></div>';
@@ -145,22 +146,28 @@ var Wali = {
       } });
   },
   kepalaAnak: function (d) {
-    var s = d.santri;
-    return '<section class="wl-kartu-anak"><div class="avatar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b><small>' + esc([s.unit, s.kelas, s.kamar ? 'Kamar ' + s.kamar : ''].filter(Boolean).join(' · ')) + '</small><small>NIS ' + esc(s.nis) + '</small></div></section>';
+    var s = d.santri, info = [s.unit ? ikon('santri', 'k') + esc(s.unit) : '', s.kelas ? 'Kelas ' + esc(s.kelas) : '', s.kamar ? ikon('rumah', 'k') + esc(s.kamar) : ''].filter(Boolean);
+    return '<section class="wl-kartu-anak"><div class="avatar">' + esc(inisial(s.nama)) + '</div><div class="wl-anak-teks"><b>' + esc(s.nama) + '</b><small>NIS ' + esc(s.nis) + '</small>' +
+      '<div class="wl-anak-chip">' + info.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>' +
+      '<span class="wl-status ' + (d.tunggakan ? 'merah' : 'hijau') + '">' + (d.tunggakan ? 'Ada tagihan' : 'Lunas') + '</span></section>';
   },
   h_beranda: function (d) {
     var b = (this.b.anak.filter(function (a) { return a.id === d.santri.id; })[0]) || {}, batas = b.batas || 0, pakai = d.belanja_hari_ini || 0, pr = batas ? Math.min(100, Math.round(pakai / batas * 100)) : 0;
     var belum = d.tagihan.filter(function (t) { return t.status !== 'lunas'; });
+    var tempo = belum.filter(function (t) { return t.jatuh_tempo && String(t.jatuh_tempo) <= hariIniLokal(); }).length;
     return this.kepalaAnak(d) +
-      '<div class="wl-angka"><button type="button" data-ke="tagihan" class="' + (d.tunggakan ? 'merah' : 'hijau') + '"><small>Tagihan belum lunas</small><b>' + rp(d.tunggakan) + '</b><span>' + (d.tunggakan ? belum.length + ' tagihan · lihat' : 'Semua lunas') + '</span></button>' +
-        '<button type="button" data-ke="saku"><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Saldo jajan</span></button>' +
-        '<button type="button" data-ke="saku" data-sub="tabungan" class="ungu"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Tidak untuk jajan</span></button></div>' +
-      '<section class="kartu wl-blok"><div class="wl-blok-kepala"><b>Jajan hari ini</b><span>' + rp(pakai) + (batas ? ' dari ' + rp(batas) : '') + '</span></div>' +
+      '<section class="wl-dompet"><div class="wl-dompet-atas"><span>' + ikon('uangsaku', 'k') + ' Dompet santri</span><button type="button" data-ke="saku">Riwayat ' + ikon('kanan', 'k') + '</button></div>' +
+        '<div class="wl-dompet-isi"><button type="button" data-ke="saku"><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Untuk jajan di kantin</span></button>' +
+        '<button type="button" data-ke="saku" data-sub="tabungan"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Simpanan, tidak untuk jajan</span></button></div></section>' +
+      '<button type="button" data-ke="tagihan" class="wl-tagihan ' + (d.tunggakan ? 'merah' : 'hijau') + '"><span class="ik-hp">' + ikon(d.tunggakan ? 'tagihan' : 'centang') + '</span>' +
+        '<span class="wl-tagihan-teks"><small>' + (d.tunggakan ? 'Tagihan belum lunas' : 'Tagihan') + '</small><b>' + (d.tunggakan ? rp(d.tunggakan) : 'Semua lunas') + '</b>' +
+        '<em>' + (d.tunggakan ? belum.length + ' tagihan' + (tempo ? ' · ' + tempo + ' sudah jatuh tempo' : '') : 'Alhamdulillah, tidak ada tunggakan') + '</em></span>' + ikon('kanan', 'k panah-hp') + '</button>' +
+      '<section class="kartu wl-blok"><div class="wl-blok-kepala"><b>' + ikon('usaha', 'k') + ' Jajan hari ini</b><span>' + rp(pakai) + (batas ? ' dari ' + rp(batas) : '') + '</span></div>' +
         (batas ? '<div class="wl-bar"><i style="width:' + pr + '%" class="' + (pr >= 90 ? 'merah' : pr >= 60 ? 'emas' : '') + '"></i></div>' : '<small class="wl-abu">Belum ada batas jajan harian.</small>') +
         (d.santri.status_kartu === 'ditahan' ? '<div class="alert gagal mt">' + ikon('blokir') + '<div>Kartu jajan ditahan karena saldo minus. Isi saldo di loket pondok.</div></div>' : '') + '</section>' +
-      '<div class="wl-menu">' + [['jajan', 'saring', 'Atur jajan'], ['pin', 'gembok', 'PIN jajan'], ['keTabungan', 'tabungan', 'Pindah ke tabungan'], ['surat', 'suratbebas', 'Surat bebas']].map(function (m) {
-        return '<button type="button" data-aksi="' + m[0] + '"><span class="ik-hp">' + ikon(m[1]) + '</span><span>' + m[2] + '</span></button>'; }).join('') + '</div>' +
-      '<div class="alert info">' + ikon('info') + '<div>Pembayaran tunai dan titip uang saku dilayani di <b>loket keuangan pondok</b>. Pembayaran online akan segera tersedia.</div></div>' +
+      '<section class="kartu wl-menu-kartu"><div class="wl-blok-kepala"><b>Layanan</b></div><div class="wl-menu">' + [['jajan', 'saring', 'Atur jajan'], ['pin', 'gembok', 'PIN jajan'], ['keTabungan', 'tabungan', 'Pindah ke tabungan'], ['surat', 'suratbebas', 'Surat bebas']].map(function (m) {
+        return '<button type="button" data-aksi="' + m[0] + '"><span class="ik-hp">' + ikon(m[1]) + '</span><span>' + m[2] + '</span></button>'; }).join('') + '</div></section>' +
+      '<div class="wl-info">' + ikon('info', 'k') + '<span>Pembayaran tunai dan titip uang saku dilayani di <b>loket keuangan pondok</b>. Pembayaran online akan segera tersedia.</span></div>' +
       (d.kuitansi.length ? '<section class="kartu"><div class="wl-blok-kepala p"><b>Pembayaran terakhir</b><button type="button" class="btn hantu kecil" data-ke="tagihan">Semua</button></div><div class="daftar-hp">' + d.kuitansi.slice(0, 3).map(this.barisKw).join('') + '</div></section>' : '');
   },
   barisKw: function (k) {
@@ -190,8 +197,8 @@ var Wali = {
       : sub === 'tabungan' ? (d.tabungan_mutasi.length ? d.tabungan_mutasi.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'tabungan', judul: { setor_tunai: 'Setoran tunai', pindah_dari_saku: 'Pindah dari uang saku', tarik: 'Penarikan', batal_setor: 'Pembatalan setoran' }[r.jenis] || r.jenis, sub: tgl(r.waktu, true) + ' · saldo ' + rp(r.saldo), kanan: (r.masuk ? '+' + rp(r.masuk) : '−' + rp(r.keluar)), warna: r.masuk ? '#166534' : '#B91C1C' }) + '</div>'; }).join('') : UI.kosong('Tabungan masih kosong', 'Setor di loket pondok atau pindahkan dari uang saku.', 'tabungan'))
       : (d.mutasi.length ? d.mutasi.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: r.masuk ? 'naik' : 'uangsaku', judul: labelMutasiWali(r.jenis), sub: tgl(r.waktu, true) + ' · saldo ' + rp(r.saldo), kanan: (r.masuk ? '+' + rp(r.masuk) : '−' + rp(r.keluar)), warna: r.masuk ? '#166534' : '' }) + '</div>'; }).join('') : UI.kosong('Belum ada mutasi', '', 'uangsaku'));
     return this.kepalaAnak(d) +
-      '<div class="wl-angka dua"><div><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Batas jajan ' + (j.batas_efektif ? rp(j.batas_efektif) + '/hari' : 'tidak dibatasi') + '</span></div>' +
-        '<div class="ungu"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Tidak untuk jajan</span></div></div>' +
+      '<section class="wl-dompet"><div class="wl-dompet-isi"><div class="wl-dompet-kotak"><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Batas jajan ' + (j.batas_efektif ? rp(j.batas_efektif) + '/hari' : 'tidak dibatasi') + '</span></div>' +
+        '<div class="wl-dompet-kotak"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Tidak untuk jajan</span></div></div></section>' +
       '<div class="wl-tombol"><button type="button" class="btn dua" data-aksi="jajan">' + ikon('saring', 'k') + ' Atur jajan</button><button type="button" class="btn dua" data-aksi="pin">' + ikon('gembok', 'k') + ' PIN jajan</button><button type="button" class="btn dua" data-aksi="keTabungan">' + ikon('tabungan', 'k') + ' Ke tabungan</button></div>' +
       ((j.kategori_diblokir.length || j.usaha_diblokir.length) ? '<p class="wl-catatan">' + ikon('blokir', 'k') + ' Diblokir: ' + esc(j.kategori_diblokir.concat(j.usaha.filter(function (u) { return j.usaha_diblokir.indexOf(u.id) > -1; }).map(function (u) { return u.nama; })).join(', ')) + '</p>' : '') +
       '<div class="seg penuh mb"><button type="button" data-subs="mutasi" class="' + (sub === 'mutasi' ? 'aktif' : '') + '">Mutasi</button><button type="button" data-subs="belanja" class="' + (sub === 'belanja' ? 'aktif' : '') + '">Belanja</button><button type="button" data-subs="tabungan" class="' + (sub === 'tabungan' ? 'aktif' : '') + '">Tabungan</button></div>' +
