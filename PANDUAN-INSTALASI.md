@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.7.0
+# Panduan Instalasi SITARA v1.7.1
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -175,6 +175,18 @@ Notifikasi WA "Nomor wali disetujui" bisa dinyalakan di menu Notifikasi WA (cent
 | Kabag Keuangan | Menyetujui/menolak (tidak bisa menyetujui pengajuannya sendiri) dan menghentikan tarif khusus |
 
 Pengajuan muncul di **Perlu Tindakan** Kabag dan di **Tarif & Tagihan → tab Perubahan**, beserta riwayat semua perubahan (siapa, kapan, alasan, dari berapa menjadi berapa). Semua perubahan juga tercatat di Log Aktivitas.
+
+## Beranda Pengelola Unit Usaha (v1.7.1)
+Ganti `Kode.gs`, `Keuangan.gs`, dan `Pencairan.gs`, lalu Deploy → Kelola deployment → Versi baru (tidak perlu menjalankan setup lagi). Perbarui frontend dari zip v1.7.1.
+
+Pengelola Unit Usaha kini melihat beranda kantin/koperasinya sendiri:
+- Penjualan hari ini (dibanding kemarin) dan bulan ini.
+- **Belum dicairkan**: penjualan yang belum diajukan, setelah dipotong bagi hasil pondok.
+- **Status pencairan**: sudah diajukan dan menunggu Kabag, atau sudah berapa hari belum diajukan (merah bila ≥ 7 hari), plus pencairan terakhir.
+- Perangkat kasir yang aktif hari ini dan transaksi offline yang belum terkirim.
+- Grafik penjualan 14 hari, kategori terlaris hari ini, dan transaksi terbaru.
+
+Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bukan kodenya, dan sapaan melewati panggilan seperti "Bu"/"Pak".
 
 ## Masalah umum
 | Gejala | Solusi |

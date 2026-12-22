@@ -27,6 +27,11 @@ var MENU_DEF = [
   { id: 'log', label: 'Log Aktivitas', ikon: 'log', grup: 'Sistem' }
 ];
 
+/* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
+function labelPeranAktif(b) {
+  var k = Sesi.me.konteks || '', r = (b.me.peranList || []).filter(function (x) { return x.peran === b.me.peran && (x.konteks || '') === k; })[0];
+  return r ? r.label : b.me.labelPeran + (k ? ' · ' + String(k).split(',')[0] : '');
+}
 var App = {
   menu: [],
   boleh: function (id) { return !!Halaman[id] && App.menu.indexOf(id) > -1; },
@@ -153,7 +158,7 @@ var App = {
   shell: function () {
     var b = Sesi.boot; App.menu = b.menu;
     document.body.innerHTML = '<div id="progres"></div><div class="shell"><aside class="sisi" id="sisi"></aside><div class="utama"><header class="atas"><button class="btn ikon burger" id="burger" aria-label="Menu">' + ikon('menu') + '</button>' +
-      '<div class="judul" id="judul">SITARA</div><div class="kanan"><button class="peran-btn" id="peranBtn">' + ikon('pengguna1', 'k') + '<span>Peran aktif: ' + esc(b.me.labelPeran) + (Sesi.me.konteks ? ' · ' + esc(String(Sesi.me.konteks).split(',')[0]) : '') + '</span> ' + ikon('bawah', 'k') + '</button>' +
+      '<div class="judul" id="judul">SITARA</div><div class="kanan"><button class="peran-btn" id="peranBtn">' + ikon('pengguna1', 'k') + '<span>Peran aktif: ' + esc(labelPeranAktif(b)) + '</span> ' + ikon('bawah', 'k') + '</button>' +
       '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Sinkron Buku Induk">' + (b.sinkron.gagal ? 'Sinkron gagal' : 'Sinkron ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' +
       '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>';
     App.gambarMenu();

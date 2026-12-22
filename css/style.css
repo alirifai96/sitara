@@ -1251,3 +1251,9 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .ut-alasan { margin: 0; font-size: var(--fs-sm); } .ut-cat { margin: 0; font-size: var(--fs-sm); color: #B91C1C; }
 .ut-oleh { font-size: var(--fs-xs); color: var(--abu); } .ut-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 560px) { .ts-baris { grid-template-columns: minmax(0, 1fr) auto; } .ts-baris .btn { grid-column: 1 / -1; justify-self: start; } .ut-lama { grid-template-columns: 1fr; } }
+
+/* ===== v1.7.1 — beranda pengelola unit usaha ===== */
+.pu-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.pu-st-item { padding: 14px 20px 16px; display: grid; gap: 6px; justify-items: start; border-top: 1px solid var(--garis); }
+.pu-st-item p { margin: 0; font-size: var(--fs-sm); } .pu-st-item small { color: var(--abu); font-size: var(--fs-xs); }
+.pu-st-nama { font-size: var(--fs-base); }

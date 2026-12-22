@@ -12,8 +12,9 @@ Router.daftar('dashboard', {
       if (d.peran === 'ADMIN' || d.peran === 'KABAG') h += dashKeuangan(d);
       else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
+      else if (d.peran === 'PENGELOLA_USAHA') h += berandaUsaha(d, me);
       else if (z) h += dashKesantrian(d, z, me);
-      else h += '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(me.nama.split(' ')[0]) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="grid g3"><div class="kartu kpi"><div class="lbl">Santri dalam wewenang<span class="ikb">' + ikon('santri') + '</span></div><div class="nil">' + d.kpi.santri + '</div><div class="ket">Menu kesantrian dibuka pada tahap berikutnya</div></div></div>';
+      else h += '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="grid g3"><div class="kartu kpi"><div class="lbl">Santri dalam wewenang<span class="ikb">' + ikon('santri') + '</span></div><div class="nil">' + d.kpi.santri + '</div><div class="ket">Menu kesantrian dibuka pada tahap berikutnya</div></div></div>';
       if (d.tindakan && d.tindakan.length) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Perlu Tindakan</h3><div class="kanan"><a href="#/tindakan" class="btn hantu kecil">Lihat semua ' + ikon('kanan', 'k') + '</a></div></div>' + daftarTindakan(d.tindakan) + '</div>';
       if (UI.hp()) h = berandaHp(d, z) + '<div class="ringkasan-hp"><h3 class="judul-bagian-hp">Ringkasan</h3>' + h + '</div>';
       ctx.el.innerHTML = h;
@@ -61,6 +62,7 @@ var GRUP_HP = {
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan'] }, { judul: 'Lainnya', isi: ['santri'] }],
   PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'santri'] }],
+  PENGELOLA_USAHA: [{ isi: ['usaha', 'pencairan'] }],
   ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan', 'laporan'] }],
   KABAG: [{ judul: 'Keuangan', isi: ['tindakan', 'kas', 'bukukas', 'penarikan', 'opname', 'pembayaran', 'tagihan', 'uangsaku', 'laporan', 'online'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'pencairan', 'notifikasi', 'log'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'usaha', 'pencairan', 'pengguna', 'pengaturan', 'log'] }]
@@ -70,6 +72,7 @@ function berandaHp(d, z) {
   if (peran === 'ADMIN' || peran === 'KABAG') { kiri = ['Tunggakan aktif', rp(k.tunggakan)]; kanan = ['Diterima bulan ini', 'Rp ' + rpSingkat(k.penerimaanBulan)]; }
   else if ((peran === 'STAF' || peran === 'PETUGAS_UNIT') && d.kas) { kiri = ['Kas saya (belum disetor)', rp(d.kas.total)]; kanan = ['Transaksi', String(d.kas.jumlah)]; }
   else if (peran === 'ADMIN_UNIT') { var pr = k.tagihanBulan ? Math.round(k.terbayarBulan / k.tagihanBulan * 100) : 0; kiri = ['Tunggakan unit ' + (d.unit || ''), rp(k.tunggakan)]; kanan = ['Terbayar', pr + '%']; }
+  else if (peran === 'PENGELOLA_USAHA' && d.usaha) { var jum = function (f) { return d.usaha.reduce(function (a, u) { return a + f(u); }, 0); }; kiri = ['Penjualan hari ini', rp(jum(function (u) { return u.hari; }))]; kanan = ['Belum dicairkan', 'Rp ' + rpSingkat(jum(function (u) { return u.belum.dibayar; }))]; }
   else if (z) { kiri = ['Sedang di luar pondok', String(z.hitung.luar)]; kanan = ['Terlambat kembali', String(z.hitung.terlambat)]; }
   else if (k.santri != null) { kiri = ['Santri dalam wewenang', String(k.santri)]; }
   var jam = new Date().getHours(), salam = 'Assalamu\'alaikum,';
@@ -123,6 +126,50 @@ function dashKas(d) {
     kpiKartu('Setoran menunggu diterima', d.menunggu, d.menunggu ? '<span class="pil tunggu">Menunggu Kabag</span>' : 'Tidak ada', 'jam', 'biru') + '</div>' +
     '<div class="kartu"><div class="kartu-kepala"><h3>Transaksi tunai terakhir</h3><div class="kanan"><a class="btn kecil" href="#/kas">Tutup kas</a></div></div>' +
     (d.terbaru.length ? '<table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Santri</th><th>Ref</th><th class="n">Nominal</th></tr></thead><tbody>' + d.terbaru.map(function (i) { return '<tr><td>' + jamSaja(i.waktu) + '</td><td>' + esc(i.jenis) + '</td><td>' + esc(i.santri) + '</td><td><span class="tbl">' + esc(i.ref) + '</span></td><td class="n"><b>' + rp(i.nominal) + '</b></td></tr>'; }).join('') + '</tbody></table>' : UI.kosong('Belum ada transaksi tunai', 'Transaksi yang Anda catat akan tampil di sini.', 'pembayaran')) + '</div>';
+}
+/* Nama untuk sapaan: lewati gelar/panggilan di depan (Bu, Pak, Ust., H., dst.). */
+function namaSapa(nama) {
+  var k = String(nama || '').trim().split(/\s+/), gelar = /^(bu|ibu|pak|bapak|bpk\.?|ust\.?|ustadz|ustadzah|ustaz|ustazah|kh\.?|h\.|hj\.?|dr\.?|drs\.?|ir\.?|gus|ning|mbak|mas)$/i;
+  while (k.length > 1 && gelar.test(k[0])) k.shift();
+  return k[0] || '';
+}
+/* Beranda Pengelola Unit Usaha (v1.7.1) */
+function berandaUsaha(d, me) {
+  var us = d.usaha || [], jum = function (f) { return us.reduce(function (a, u) { return a + f(u); }, 0); };
+  if (!us.length) return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="kartu">' + UI.kosong('Belum terhubung ke unit usaha', 'Minta Admin memilihkan unit usaha untuk akun Anda di menu Pengguna.', 'usaha') + '</div>';
+  var satu = us.length === 1 ? us[0] : null;
+  var sub = satu ? esc(satu.nama) + ' · ' + esc(satu.jenis || 'Unit usaha') + (satu.lokasi ? ' · ' + esc(satu.lokasi) : '') + (satu.jam_buka ? ' · buka ' + esc(satu.jam_buka) : '') + (satu.aktif ? '' : ' <span class="pil gagal">Nonaktif</span>') : us.length + ' unit usaha yang Anda kelola';
+  var hari = jum(function (u) { return u.hari; }), trx = jum(function (u) { return u.trx; }), kemarin = jum(function (u) { return u.kemarin; });
+  var tren = kemarin ? Math.round((hari - kemarin) / kemarin * 1000) / 10 : null;
+  var trenTeks = tren == null ? (trx ? 'Rata-rata ' + rp(Math.round(hari / trx)) + ' per transaksi' : 'Belum ada penjualan hari ini') : '<span class="pil ' + (tren >= 0 ? 'ok' : 'gagal') + '">' + (tren >= 0 ? '+' : '') + String(tren).replace('.', ',') + '%</span> vs kemarin';
+  var belum = jum(function (u) { return u.belum.dibayar; }), belumTotal = jum(function (u) { return u.belum.total; }), bagi = jum(function (u) { return u.belum.bagi; });
+  var dvAktif = jum(function (u) { return u.perangkat.aktif; }), dvHari = jum(function (u) { return u.perangkat.hariIni; }), antre = jum(function (u) { return u.perangkat.antrean; });
+  var h = '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>' + sub + '</p></div><div class="aksi"><a class="btn dua" href="#/usaha">' + ikon('usaha', 'k') + ' Detail penjualan</a><a class="btn" href="#/pencairan">' + ikon('pencairan', 'k') + ' Pencairan</a></div></div>';
+  h += '<div class="grid g4 mb">' +
+    kpiKartu('Penjualan hari ini', rp(hari), trx + ' transaksi · ' + trenTeks, 'naik') +
+    kpiKartu('Penjualan bulan ini', rp(jum(function (u) { return u.bulan; })), jum(function (u) { return u.trxBulan; }) + ' transaksi · ' + periodeTeks(hariIni().slice(0, 7)), 'laporan', 'biru') +
+    kpiKartu('Belum dicairkan', rp(belum), belumTotal ? 'Penjualan ' + rp(belumTotal) + (bagi ? ' − bagi hasil pondok ' + rp(bagi) : '') : 'Semua penjualan sudah dicairkan', 'pencairan', 'emas') +
+    kpiKartu('Perangkat kasir', dvHari + ' / ' + dvAktif, antre ? '<span class="pil tunggu">' + antre + ' belum terkirim</span> dari perangkat offline' : dvAktif ? 'Aktif hari ini dari yang terdaftar' : 'Belum ada perangkat terdaftar', 'kartu', antre ? 'merah' : '') + '</div>';
+  // status pencairan per usaha
+  h += '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Status pencairan</h3><small>Hasil penjualan dicairkan oleh Kabag Keuangan setelah Anda mengajukan.</small></div><div class="kanan"><a class="btn hantu kecil" href="#/pencairan">Riwayat ' + ikon('kanan', 'k') + '</a></div></div><div class="pu-status">' + us.map(function (u) {
+    var b = u.belum, st;
+    if (u.menunggu) st = '<span class="pil tunggu">Diajukan</span><p><b>' + rp(u.menunggu.dibayar) + '</b> penjualan s.d. ' + tgl(u.menunggu.sampai) + ' menunggu dicairkan Kabag Keuangan.</p>';
+    else if (b.total) st = (b.hari >= 7 ? '<span class="pil gagal">' + b.hari + ' hari belum diajukan</span>' : '<span class="pil garis">Belum diajukan</span>') + '<p><b>' + rp(b.dibayar) + '</b> dari ' + b.trx + ' transaksi sejak ' + tgl(b.dari) + ' siap diajukan.</p><a class="btn kecil" href="#/pencairan">' + ikon('pencairan', 'k') + ' Ajukan pencairan</a>';
+    else st = '<span class="pil ok">Beres</span><p>Tidak ada penjualan yang menunggu pencairan.</p>';
+    return '<div class="pu-st-item">' + (satu ? '' : '<b class="pu-st-nama">' + esc(u.nama) + '</b>') + st +
+      (u.terakhir ? '<small>Terakhir dicairkan ' + tgl(u.terakhir.waktu, true) + ': ' + rp(u.terakhir.dibayar) + (u.terakhir.penerima ? ' diterima ' + esc(u.terakhir.penerima) : '') + '</small>' : '<small>Belum pernah ada pencairan.</small>') + '</div>';
+  }).join('') + '</div></div>';
+  var adaSeri = d.seri.some(function (x) { return x.total; });
+  h += '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penjualan 14 hari terakhir</h3><small>' + (satu ? esc(satu.nama) : 'Semua unit Anda') + '</small></div></div><div style="padding:8px 16px 12px">' +
+    (adaSeri ? Grafik.batang(d.seri.map(function (x) { return { l: String(Number(x.tanggal.slice(8))), v: x.total }; }), { label: 'Penjualan per hari' }) : UI.kosong('Belum ada penjualan', 'Penjualan dari kasir akan tampil di sini.', 'usaha')) + '</div></div>' +
+    '<div class="kartu"><div class="kartu-kepala"><div><h3>Kategori terlaris hari ini</h3><small>Berdasarkan nominal</small></div></div><div style="padding:18px 20px">' +
+    (d.kategori.length ? Grafik.batangH(d.kategori.slice(0, 6).map(function (x) { return { l: x.nama, v: x.total }; })) : UI.kosong('Belum ada penjualan hari ini', '', 'usaha')) + '</div></div></div>';
+  h += '<div class="kartu"><div class="kartu-kepala"><div><h3>Transaksi terbaru</h3><small>Belanja santri di kasir</small></div><div class="kanan"><a class="btn kecil" href="#/usaha">Lihat semua</a></div></div>' +
+    (d.terbaru.length ? (UI.hp() ? '<div class="daftar-hp">' + d.terbaru.map(function (t) { return '<div class="item-hp">' + UI.itemHp({ judul: t.santri || 'Santri', sub: (t.kategori ? t.kategori + ' · ' : '') + tgl(t.waktu, true), kanan: rp(t.nominal) }) + '</div>'; }).join('') + '</div>'
+      : '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Santri</th><th>Kategori</th><th>Cara</th><th class="n">Nominal</th></tr></thead><tbody>' +
+      d.terbaru.map(function (t) { return '<tr><td style="color:var(--teks-2)">' + tgl(t.waktu, true) + '</td><td><b>' + esc(t.santri) + '</b></td><td>' + esc(t.kategori) + '</td><td>' + (t.cara === 'rfid' ? 'Kartu RFID' : t.cara === 'qr' ? 'QR' : esc(t.cara || '-')) + '</td><td class="n"><b>' + rp(t.nominal) + '</b></td></tr>'; }).join('') + '</tbody></table></div>')
+      : UI.kosong('Belum ada transaksi', 'Belanja santri di kasir akan tampil di sini.', 'usaha')) + '</div>';
+  return h;
 }
 function dashUnit(d) {
   var k = d.kpi, persen = k.tagihanBulan ? Math.round(k.terbayarBulan / k.tagihanBulan * 1000) / 10 : 0;
