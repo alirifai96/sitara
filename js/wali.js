@@ -103,6 +103,7 @@ var Wali = {
     if (this.tab === 'izin') return this.gambarIzin(el);
     el.innerHTML = this['h_' + this.tab](this.d);
     if (this.tab === 'saku' && this.subSaku === 'tarik') this.isiTarik();
+    if (this.tab === 'tagihan' && this.b.online) this.isiOnline();
   },
   /* ---------- Izin pulang (F23), sambangan (F25) ---------- */
   gambarIzin: function (el) {
@@ -168,17 +169,18 @@ var Wali = {
         (d.santri.status_kartu === 'ditahan' ? '<div class="alert gagal mt">' + ikon('blokir') + '<div>Kartu jajan ditahan karena saldo minus. Isi saldo di loket pondok.</div></div>' : '') + '</section>' +
       '<section class="kartu wl-menu-kartu"><div class="wl-blok-kepala"><b>Layanan</b></div><div class="wl-menu">' + [['jajan', 'saring', 'Atur jajan'], ['pin', 'gembok', 'PIN jajan'], ['keTabungan', 'tabungan', 'Pindah ke tabungan'], ['surat', 'suratbebas', 'Surat bebas']].map(function (m) {
         return '<button type="button" data-aksi="' + m[0] + '"><span class="ik-hp">' + ikon(m[1]) + '</span><span>' + m[2] + '</span></button>'; }).join('') + '</div></section>' +
-      '<div class="wl-info">' + ikon('info', 'k') + '<span>Pembayaran tunai dan titip uang saku dilayani di <b>loket keuangan pondok</b>. Pembayaran online akan segera tersedia.</span></div>' +
+      '<div class="wl-info">' + ikon('info', 'k') + '<span>' + (this.b.online ? 'Bayar tagihan online lewat <b>VA, QRIS, GoPay, atau ShopeePay</b> di menu Tagihan. Titip uang saku tetap di loket pondok.' : 'Pembayaran tunai dan titip uang saku dilayani di <b>loket keuangan pondok</b>. Pembayaran online akan segera tersedia.') + '</span></div>' +
       (d.kuitansi.length ? '<section class="kartu"><div class="wl-blok-kepala p"><b>Pembayaran terakhir</b><button type="button" class="btn hantu kecil" data-ke="tagihan">Semua</button></div><div class="daftar-hp">' + d.kuitansi.slice(0, 3).map(this.barisKw).join('') + '</div></section>' : '');
   },
   barisKw: function (k) {
-    return '<button type="button" class="item-hp klik wl-baris" data-kw="' + esc(k.no) + '">' + UI.itemHp({ ikon: 'tagihan', ikonWarna: 'hijau', judul: k.no, sub: tgl(k.waktu, true) + ' · ' + (k.metode === 'tunai' ? 'Tunai' : k.metode), kanan: rp(k.total), kananSub: k.status === 'sah' ? 'Lunas' : 'Dibatalkan', panah: true }) + '</button>';
+    return '<button type="button" class="item-hp klik wl-baris" data-kw="' + esc(k.no) + '">' + UI.itemHp({ ikon: 'tagihan', ikonWarna: 'hijau', judul: k.no, sub: tgl(k.waktu, true) + ' · ' + ({ tunai: 'Tunai', va: 'Virtual Account', qris: 'QRIS', ewallet: 'E-wallet' }[k.metode] || k.metode), kanan: rp(k.total), kananSub: k.status === 'sah' ? 'Lunas' : 'Dibatalkan', panah: true }) + '</button>';
   },
   h_tagihan: function (d) {
     var st = this.subTagihan, list = d.tagihan.filter(function (t) { return st === 'semua' || t.status !== 'lunas'; }), grup = {};
     list.forEach(function (t) { (grup[t.unit] = grup[t.unit] || []).push(t); });
     return this.kepalaAnak(d) +
       '<div class="wl-ringkas ' + (d.tunggakan ? 'merah' : 'hijau') + '"><small>Total belum lunas</small><b>' + rp(d.tunggakan) + '</b></div>' +
+      (this.b.online ? '<div id="wlOnline"></div>' + (d.tunggakan ? '<button type="button" class="btn penuh wl-bayar" data-aksi="bayarOnline">' + ikon('bank', 'k') + ' Bayar online · VA, QRIS, e-wallet</button>' : '') : '') +
       '<div class="seg penuh mb"><button type="button" data-subt="belum" class="' + (st === 'belum' ? 'aktif' : '') + '">Belum lunas</button><button type="button" data-subt="semua" class="' + (st === 'semua' ? 'aktif' : '') + '">Semua</button><button type="button" data-subt="kuitansi" class="' + (st === 'kuitansi' ? 'aktif' : '') + '">Kuitansi</button></div>' +
       (st === 'kuitansi' ? (d.kuitansi.length ? '<section class="kartu daftar-hp">' + d.kuitansi.map(this.barisKw).join('') + '</section>' : UI.kosong('Belum ada pembayaran', '', 'tagihan'))
         : !list.length ? UI.kosong(st === 'belum' ? 'Semua tagihan lunas' : 'Belum ada tagihan', st === 'belum' ? 'Alhamdulillah, tidak ada tagihan yang menunggu.' : '', 'centang')
@@ -190,7 +192,7 @@ var Wali = {
                 kanan: rp(s || t.total), kananSub: UI.pilStatus(t.status) }) + '</div>';
             }).join('') + '</div></section>';
           }).join('')) +
-      '<p class="wl-catatan">' + ikon('info', 'k') + ' Bayar tunai di loket pondok. Setelah dibayar, kuitansi muncul di sini dan bisa dicek keasliannya lewat QR.</p>';
+      '<p class="wl-catatan">' + ikon('info', 'k') + (this.b.online ? ' Bayar online di atas atau tunai di loket pondok.' : ' Bayar tunai di loket pondok.') + ' Setelah dibayar, kuitansi muncul di sini dan bisa dicek keasliannya lewat QR.</p>';
   },
   h_saku: function (d) {
     var sub = this.subSaku, j = d.jajan;
@@ -204,6 +206,66 @@ var Wali = {
       ((j.kategori_diblokir.length || j.usaha_diblokir.length) ? '<p class="wl-catatan">' + ikon('blokir', 'k') + ' Diblokir: ' + esc(j.kategori_diblokir.concat(j.usaha.filter(function (u) { return j.usaha_diblokir.indexOf(u.id) > -1; }).map(function (u) { return u.nama; })).join(', ')) + '</p>' : '') +
       '<div class="seg penuh mb"><button type="button" data-subs="mutasi" class="' + (sub === 'mutasi' ? 'aktif' : '') + '">Mutasi</button><button type="button" data-subs="belanja" class="' + (sub === 'belanja' ? 'aktif' : '') + '">Belanja</button><button type="button" data-subs="tabungan" class="' + (sub === 'tabungan' ? 'aktif' : '') + '">Tabungan</button><button type="button" data-subs="tarik" class="' + (sub === 'tarik' ? 'aktif' : '') + '">Tarik tunai</button></div>' +
       (sub === 'tarik' ? '<div id="wlTarik">' + UI.sk(90) + UI.sk(60) + '</div>' : '<section class="kartu daftar-hp">' + isiSub + '</section>');
+  },
+  /* ---------- Pembayaran online Midtrans (F5 + F34) ---------- */
+  isiOnline: function () {
+    var self = this;
+    return Q('wali.bayarInfo', {}, { paksa: true }).then(function (z) {
+      self.online = z; var el = $('#wlOnline'); if (!el) return;
+      var tunda = z.rows.filter(function (r) { return r.status === 'pending'; });
+      el.innerHTML = tunda.map(function (r) { return '<section class="wl-tunda"><div><small>Menunggu pembayaran · ' + esc(r.metode_label) + '</small><b>' + rp(r.total) + '</b><span>' + esc(r.santri) + ' · bayar sebelum ' + tgl(r.kedaluwarsa, true) + '</span></div>' +
+        '<div class="wl-tunda-aksi"><a class="btn kecil" href="' + esc(r.url) + '" target="_blank" rel="noopener" data-lanjut="' + esc(r.id) + '">Lanjutkan bayar</a><button type="button" class="btn dua kecil" data-cek-online="' + esc(r.id) + '">Cek status</button><button type="button" class="btn hantu kecil" data-batal-online="' + esc(r.id) + '">Batalkan</button></div></section>'; }).join('');
+    }).catch(function (er) { self.tangani(er); });
+  },
+  a_bayarOnline: function () {
+    var self = this, z = this.online, d = this.d;
+    if (!z) return this.isiOnline().then(function () { if (self.online) self.a_bayarOnline(); });
+    var tunda = z.tertunda || {}, belum = d.tagihan.filter(function (t) { return t.status !== 'lunas' && t.total - t.terbayar > 0; });
+    if (!belum.length) return UI.toast('Tidak ada tagihan yang perlu dibayar.', 'info');
+    var biaya = function (m, n) { return !m ? 0 : m.tipe === 'rp' ? Math.round(m.nilai) : Math.ceil(n * m.nilai / 100); };
+    UI.modal({ judul: 'Bayar online', sub: d.santri.nama + (z.sandbox ? ' · MODE UJI COBA' : ''), ok: 'Lanjut bayar',
+      isi: '<div class="f"><label>Tagihan yang dibayar</label><div class="wl-pil-tg">' + belum.map(function (t) { var sisa = t.total - t.terbayar, kunci = tunda[t.id];
+          return '<label class="' + (kunci ? 'mati' : '') + '"><input type="checkbox" name="tg" value="' + esc(t.id) + '" data-n="' + sisa + '"' + (kunci ? ' disabled' : ' checked') + '><span><b>' + esc(t.jenis) + '</b><small>' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (kunci ? ' · sedang menunggu pembayaran' : '') + '</small></span><em>' + rp(sisa) + '</em></label>'; }).join('') + '</div></div>' +
+        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(m.label) + '</b><small>' + esc(m.sub) + ' · biaya ' + (m.tipe === 'rp' ? rp(m.nilai) : String(m.nilai).replace('.', ',') + '%') + '</small></span></label>'; }).join('') + '</div></div>' +
+        '<div class="wl-rincian" id="wlRinci"></div>' +
+        '<p class="bantu">' + ikon('info', 'k') + '<span>Halaman pembayaran Midtrans terbuka di tab baru. Biaya layanan dibayar terpisah dan tidak mengurangi tagihan. Batas waktu bayar 24 jam.</span></p>',
+      siap: function (el) {
+        var hitung = function () {
+          var n = $$('[name=tg]:checked', el).reduce(function (a, x) { return a + Number(x.dataset.n); }, 0), mid = ($('[name=metode]:checked', el) || {}).value, m = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(m, n) : 0;
+          $('#wlRinci', el).innerHTML = '<div><span>Tagihan</span><b>' + rp(n) + '</b></div><div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>';
+          var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? 'Bayar ' + rp(n + b) : 'Pilih tagihan';
+        };
+        el.addEventListener('change', hitung); hitung();
+      },
+      saatOk: function (el) {
+        var ids = $$('[name=tg]:checked', el).map(function (x) { return x.value; }), metode = $('[name=metode]:checked', el).value;
+        if (!ids.length) { UI.toast('Pilih minimal satu tagihan.', 'tunggu'); return false; }
+        var tab = window.open('', '_blank');                         // dibuka langsung di klik agar tidak diblokir browser
+        if (tab) tab.document.write('<p style="font:16px system-ui;padding:24px">Menyiapkan halaman pembayaran…</p>');
+        return T('wali.bayarBuat', { items: ids, metode: metode }).then(function (r) {
+          if (tab) tab.location.href = r.url; else location.href = r.url;
+          self.tungguOnline(r.id, r.url);
+        }, function (er) { if (tab) tab.close(); throw er; });
+      } });
+  },
+  tungguOnline: function (id, url) {
+    var self = this, selesai = false, n = 0;
+    var m = UI.modal({ judul: 'Menunggu pembayaran', kaki: '<button class="btn dua" data-tutup>Tutup</button><a class="btn dua" href="' + esc(url) + '" target="_blank" rel="noopener">Buka halaman bayar</a><button class="btn" id="wlCekB">Saya sudah bayar</button>',
+      isi: '<div class="wl-tunggu"><span class="wl-putar">' + ikon('segar', 'k putar') + '</span><p>Selesaikan pembayaran di halaman Midtrans. Status lunas muncul otomatis di sini.</p><small id="wlTungguS">Memeriksa status…</small></div>',
+      saatTutup: function () { selesai = true; self.segarkan(); } });
+    var cek = function (manual) {
+      if (selesai) return;
+      T('wali.bayarCek', { id: id }, { diam: true }).then(function (r) {
+        if (selesai) return;
+        var s = $('#wlTungguS', m.el); if (s) s.textContent = r.pesan || r.status;
+        if (r.status === 'lunas') { selesai = true; m.el.querySelector('.modal-isi').innerHTML = '<div class="wl-tunggu ok"><span class="wl-centang">' + ikon('centang') + '</span><p><b>Pembayaran diterima</b></p><small>Kuitansi ' + esc(r.no_kuitansi || '') + ' tersedia di menu Tagihan → Kuitansi.</small></div>'; UI.toast('Pembayaran diterima. Terima kasih!'); return; }
+        if (r.status !== 'pending') { selesai = true; UI.toast(r.pesan || 'Pembayaran tidak selesai.', 'tunggu'); m.tutup(); return; }
+        if (manual) UI.toast('Belum ada pembayaran masuk. Coba lagi sebentar.', 'info');
+      }).catch(function () { });
+    };
+    $('#wlCekB', m.el).addEventListener('click', function () { cek(true); });
+    var putar = function () { if (selesai || ++n > 75) return; if (!document.hidden) cek(false); setTimeout(putar, 8000); };
+    setTimeout(putar, 6000);
   },
   /* ---------- Tarik tunai (F29) ---------- */
   isiTarik: function () {
@@ -255,6 +317,9 @@ var Wali = {
     if ((b = e.target.closest('[data-subs]'))) { this.subSaku = b.dataset.subs; return this.gambar(); }
     if ((b = e.target.closest('[data-kw]'))) return T('wali.kuitansi', { no: b.dataset.kw }).then(function (k) { Struk.pratinjau(k, 'KUITANSI PEMBAYARAN'); }).catch(this.tangani);
     if ((b = e.target.closest('[data-surat]'))) return T('wali.suratLihat', { no: b.dataset.surat }).then(function (x) { Wali.tampilSurat(x); }).catch(this.tangani);
+    if ((b = e.target.closest('[data-cek-online]'))) { return UI.tombolSibuk(b, T('wali.bayarCek', { id: b.dataset.cekOnline }).then(function (r) { UI.toast(r.pesan || r.status, r.status === 'lunas' ? 'ok' : 'info'); Wali.segarkan(); })).catch(Wali.tangani); }
+    if ((b = e.target.closest('[data-lanjut]'))) { var idl = b.dataset.lanjut, ul = b.getAttribute('href'); setTimeout(function () { Wali.tungguOnline(idl, ul); }, 300); return; }
+    if ((b = e.target.closest('[data-batal-online]'))) { var ido = b.dataset.batalOnline; return UI.konfirmasi('Batalkan pembayaran online', 'Batalkan transaksi ini? Jangan batalkan bila Anda sudah membayar.', 'Batalkan', true).then(function (y) { if (y) T('wali.bayarBatal', { id: ido }).then(function (r) { UI.toast(r.pesan || r.status); Wali.segarkan(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-batal-tarik]'))) { var idt = b.dataset.batalTarik; return UI.konfirmasi('Batalkan tarik tunai', 'Batalkan pengajuan ini? Saldo dilepas kembali.', 'Batalkan', true).then(function (y) { if (y) T('wali.tarikBatal', { id: idt }).then(function (r) { UI.toast(r.pesan); Wali.segarkan(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-batal-izin]'))) { var id = b.dataset.batalIzin; return UI.konfirmasi('Batalkan izin', 'Batalkan pengajuan izin ini? Pos akan menolak santri ini.', 'Batalkan', true).then(function (y) { if (y) T('wali.izinBatal', { id: id }).then(function (r) { UI.toast(r.pesan); Wali.gambar(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-aksi]'))) { var f = this['a_' + b.dataset.aksi]; if (f) f.call(this, b); }

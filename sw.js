@@ -1,8 +1,8 @@
 /* SITARA — service worker: aset statis saja. API Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'sitara-1.3.0';
-var ASET = ['./', './index.html', './kasir.html', './pos.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './manifest-pos.json', './css/style.css?v=1.3.0',
-  './js/config.js?v=1.3.0', './js/ikon.js?v=1.3.0', './js/core.js?v=1.3.0', './js/struk.js?v=1.3.0', './js/app.js?v=1.3.0', './js/kasir.js?v=1.3.0', './js/pos.js?v=1.3.0',
-  './js/hal/dashboard.js?v=1.3.0', './js/hal/bersama.js?v=1.3.0', './js/hal/loket.js?v=1.3.0', './js/pindai.js?v=1.3.0', './js/hal/santri.js?v=1.3.0', './js/hal/tagihan.js?v=1.3.0', './js/hal/keuangan.js?v=1.3.0', './js/hal/kuitansi.js?v=1.3.0', './js/hal/tarik.js?v=1.3.0', './js/hal/opname.js?v=1.3.0', './js/hal/laporan.js?v=1.3.0', './js/hal/kesantrian.js?v=1.3.0', './js/hal/integrasi.js?v=1.3.0', './js/hal/admin.js?v=1.3.0', './js/hal/akunwali.js?v=1.3.0', './js/wali.js?v=1.3.0', './wali.html', './manifest-wali.json',
+var VERSI = 'sitara-1.4.0';
+var ASET = ['./', './index.html', './kasir.html', './pos.html', './verifikasi.html', './manifest.json', './manifest-kasir.json', './manifest-pos.json', './css/style.css?v=1.4.0',
+  './js/config.js?v=1.4.0', './js/ikon.js?v=1.4.0', './js/core.js?v=1.4.0', './js/struk.js?v=1.4.0', './js/app.js?v=1.4.0', './js/kasir.js?v=1.4.0', './js/pos.js?v=1.4.0',
+  './js/hal/dashboard.js?v=1.4.0', './js/hal/bersama.js?v=1.4.0', './js/hal/loket.js?v=1.4.0', './js/pindai.js?v=1.4.0', './js/hal/santri.js?v=1.4.0', './js/hal/tagihan.js?v=1.4.0', './js/hal/keuangan.js?v=1.4.0', './js/hal/kuitansi.js?v=1.4.0', './js/hal/tarik.js?v=1.4.0', './js/hal/opname.js?v=1.4.0', './js/hal/laporan.js?v=1.4.0', './js/hal/online.js?v=1.4.0', './js/hal/kesantrian.js?v=1.4.0', './js/hal/integrasi.js?v=1.4.0', './js/hal/admin.js?v=1.4.0', './js/hal/akunwali.js?v=1.4.0', './js/wali.js?v=1.4.0', './wali.html', './manifest-wali.json',
   './img/icon-192.png', './img/icon-512.png', './img/logo-ikon.png', './img/logo-putih.png', './img/favicon.png', './font/inter.woff2'];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });

@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.3.0
+# Panduan Instalasi SITARA v1.4.0
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.3.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.3.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.4.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.4.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.3.0"
+   git commit -m "SITARA v1.4.0"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -58,7 +58,7 @@ Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahka
 - Backend berubah: Deploy → Kelola deployment → ✏ → Versi baru → Deploy (URL tetap).
 - Frontend berubah: `git add .` → `git commit -m "…"` → `git push`, lalu Ctrl+Shift+R.
 - Data diubah langsung di Sheets: jalankan `bersihkanCache` agar segera terlihat.
-- Ada berkas `.gs` baru atau tabel baru (mis. v1.3.0 menambah `Tarik.gs`, `Opname.gs`, `Laporan.gs` serta sheet `Penarikan` dan `Opname_Kas`): tempel berkasnya, jalankan **`setupAppEnvironment` sekali lagi** (aman diulang: data dan rahasia tidak ditimpa), lalu Deploy versi baru.
+- Ada berkas `.gs` baru atau tabel baru (mis. v1.3.0 menambah `Tarik.gs`, `Opname.gs`, `Laporan.gs`; v1.4.0 menambah `Online.gs` dan sheet `Bayar_Online`): tempel berkasnya, jalankan **`setupAppEnvironment` sekali lagi** (aman diulang: data dan rahasia tidak ditimpa), lalu Deploy versi baru.
 
 ## Pembatalan kuitansi
 - Staf/petugas: **Pembayaran → Riwayat Kuitansi** → ketuk kuitansi → **Ajukan pembatalan** → pilih alasan + jelaskan. Hanya kuitansi yang dicatat sendiri.
@@ -82,6 +82,22 @@ Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahka
 ## Laporan (v1.3.0)
 - Menu **Laporan**: Ringkasan penerimaan (dengan grafik), Tunggakan per santri, Penerimaan/kuitansi, Saldo uang saku & tabungan, Tarik tunai, Buku kas (Kabag/Admin).
 - Pilih rentang tanggal, cari, saring unit/kelas/status, ketuk judul kolom untuk mengurutkan. **Excel** mengunduh berkas .xlsx sesuai saringan; **PDF** membuka halaman cetak → pilih "Simpan sebagai PDF".
+
+## Pembayaran online Midtrans (v1.4.0)
+1. Daftar/masuk ke dashboard Midtrans (mulai dari **Sandbox** untuk uji coba). Ambil **Server Key** di *Settings → Access Keys*.
+2. Di SITARA: menu **Pembayaran Online** (Admin) → tempel Server Key → **Simpan** → **Uji koneksi**.
+3. Salin **URL notifikasi** dari halaman itu (URL `/exec` backend), tempel di Midtrans *Settings → Payment → Notification URL*.
+4. Atur biaya layanan per metode (VA Rp, QRIS/GoPay/ShopeePay %), centang **Tampilkan tombol Bayar online di Portal Wali**, lalu **Simpan setelan**.
+5. Isi `URL_PORTAL_WALI` di Pengaturan agar wali kembali ke portal setelah membayar.
+6. Setelah uji Sandbox berhasil: ganti Server Key dengan kunci **Production** (`Mid-server-…`), centang **Mode Production**, simpan.
+
+Cara kerja:
+- Wali: menu **Tagihan → Bayar online** → pilih tagihan dan metode → rincian tagihan + biaya layanan + total tampil → **Bayar** → halaman Midtrans terbuka di tab baru. Batas bayar 24 jam.
+- Tagihan dilunasi sebesar nominal; biaya layanan dicatat terpisah. Kuitansi muncul di Portal Wali dan Riwayat Kuitansi (metode VA/QRIS/E-wallet).
+- Pelunasan otomatis lewat notifikasi Midtrans (tanda tangan diverifikasi) dan dicek ulang ke API Midtrans. Bila notifikasi tidak sampai, pemicu tiap menit memeriksa transaksi yang masih menunggu.
+- Uang online masuk ke saldo Midtrans lalu ke rekening bank pondok, **tidak** masuk Buku Kas (Buku Kas = uang tunai di brankas), sehingga opname kas tetap cocok. Rekap harian ke ADAYA memisahkan tunai dan online.
+- Bila tagihan ternyata sudah dibayar tunai saat wali membayar online, kelebihannya otomatis masuk uang saku santri.
+- Catatan: Apps Script menjawab notifikasi dengan pengalihan (302), sehingga dashboard Midtrans bisa menandai notifikasi "gagal". Itu wajar: SITARA tetap memprosesnya, dan pemeriksaan tiap menit menjadi cadangan.
 
 ## Masalah umum
 | Gejala | Solusi |
