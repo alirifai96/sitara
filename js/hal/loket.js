@@ -60,7 +60,7 @@ Router.daftar('loket', {
         var l2 = $('#lkL2', ctx.el); if (l2) l2.textContent = L.mode === 'dana' ? (L.dana === 'tabung' ? 'Tabungan' : 'Uang saku') : 'Tagihan';
         $$('#lkLangkah li', ctx.el).forEach(function (li) { var l = Number(li.dataset.l); li.className = L.hasil ? 'selesai' : l < n ? 'selesai klik' : l === n ? 'kini' : ''; li.setAttribute('aria-current', l === n ? 'step' : 'false'); });
         if (L.hasil) return gambarSelesai();
-        if (n === 1) gambar1(); else if (n === 2) gambar2(); else gambar3();
+        if (n === 1) gambar1(); else if (n === 2) { gambar2(); bannerTarik(); } else gambar3();
         window.scrollTo(0, 0);
       }
 
@@ -156,13 +156,21 @@ Router.daftar('loket', {
           h.forEach(function (det, i) {
             var id = ids[i], t = (det.tagihan || []).filter(function (x) { return x.status !== 'lunas' && x.total - x.terbayar > 0; });
             t.sort(function (a, b) { return String(a.periode || a.jatuh_tempo).localeCompare(String(b.periode || b.jatuh_tempo)); });
-            L.tg[id] = t;
+            L.tg[id] = t; L.siap = L.siap || {}; L.siap[id] = det.tarik_siap || [];
             if (t[0] && !L.fokusSaku && L.pilih[t[0].id] === undefined) L.pilih[t[0].id] = t[0].total - t[0].terbayar;     // tagihan tertua langsung dicentang
           });
         });
       }
 
       /* ---------- Langkah 2: keranjang ---------- */
+      /** Penarikan yang sudah disetujui untuk santri ini: bisa langsung dicairkan di loket (kode dari wali). */
+      function bannerTarik() {
+        var ada = []; L.anak.forEach(function (id) { ((L.siap || {})[id] || []).forEach(function (r) { ada.push(Object.assign({ santri: S[id].nama }, r)); }); });
+        if (!ada.length || !isi) return;
+        isi.insertAdjacentHTML('afterbegin', '<div class="lk-tarik">' + ada.map(function (r, i) { return '<div class="lk-tarik-it">' + ikon('penarikan', 'k') + '<span><b>Tarik tunai siap dicairkan</b><small>' + esc(r.santri.split(' ')[0]) + ' · ' + esc(r.sumber_label) + ' · ' + rp(r.nominal) + '</small></span><button type="button" class="btn kecil" data-cair-lk="' + i + '">Cairkan</button></div>'; }).join('') + '</div>');
+        $$('[data-cair-lk]', isi).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var r = ada[Number(b.dataset.cairLk)];
+          Tarik.cairkan(r, function (x) { var id = L.anak.filter(function (a) { return S[a].nama === r.santri; })[0]; if (id) { L.siap[id] = L.siap[id].filter(function (y) { return y.id !== r.id; }); if (r.sumber === 'tabungan') S[id].tabungan = x.struk.saldo; else S[id].saldo = x.struk.saldo; } Data.setelahTulis(); langkah(2); }); }); });
+      }
       function adaTagihan() { return L.anak.some(function (id) { return (L.tg[id] || []).length > 0; }); }
       /** Pindah ke transaksi dana (titip saku / setor tabungan) untuk santri yang sama, dengan kuitansi baru. */
       function mulaiDana(jenis) {

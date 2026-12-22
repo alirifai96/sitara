@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.2.2
+# Panduan Instalasi SITARA v1.3.0
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -19,14 +19,14 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
-1. Ekstrak `sitara-frontend-v1.2.2.zip`. Folder hasil ekstrak `sitara-frontend-v1.2.2` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
+1. Ekstrak `sitara-frontend-v1.3.0.zip`. Folder hasil ekstrak `sitara-frontend-v1.3.0` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
 2. Edit `js/config.js`: isi `GAS_API_URL` dengan URL `/exec` dari A6.
 3. Buat repository **Public** di https://github.com/new (tanpa README), mis. `sitara`.
 4. Dari dalam folder itu (PowerShell/Terminal):
    ```
    git init
    git add .
-   git commit -m "SITARA v1.2.2"
+   git commit -m "SITARA v1.3.0"
    git branch -M main
    git remote add origin https://github.com/USERNAME/sitara.git
    git push -u origin main
@@ -58,14 +58,30 @@ Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahka
 - Backend berubah: Deploy → Kelola deployment → ✏ → Versi baru → Deploy (URL tetap).
 - Frontend berubah: `git add .` → `git commit -m "…"` → `git push`, lalu Ctrl+Shift+R.
 - Data diubah langsung di Sheets: jalankan `bersihkanCache` agar segera terlihat.
-- Ada berkas `.gs` baru atau tabel baru (mis. v1.2.2 menambah `Koreksi.gs` dan sheet `Persetujuan_Koreksi`): tempel berkasnya, jalankan **`setupAppEnvironment` sekali lagi** (aman diulang: data dan rahasia tidak ditimpa), lalu Deploy versi baru.
+- Ada berkas `.gs` baru atau tabel baru (mis. v1.3.0 menambah `Tarik.gs`, `Opname.gs`, `Laporan.gs` serta sheet `Penarikan` dan `Opname_Kas`): tempel berkasnya, jalankan **`setupAppEnvironment` sekali lagi** (aman diulang: data dan rahasia tidak ditimpa), lalu Deploy versi baru.
 
-## Pembatalan kuitansi (v1.2.2)
+## Pembatalan kuitansi
 - Staf/petugas: **Pembayaran → Riwayat Kuitansi** → ketuk kuitansi → **Ajukan pembatalan** → pilih alasan + jelaskan. Hanya kuitansi yang dicatat sendiri.
 - Kabag Keuangan / Admin: **Perlu Tindakan** → **Tinjau** → lihat dampaknya → **Setujui pembatalan** atau **Tolak** (wajib alasan).
 - Pencatat dan pengaju tidak bisa menyetujui. Nominal ≥ `AMBANG_KOREKSI` (bawaan Rp500.000, ubah di Pengaturan) perlu **Kabag dan Admin**. Pengajuan kedaluwarsa setelah 7 hari.
 - Setelah disetujui: tagihan kembali belum lunas, titip saku/setoran tabungan ditarik, QR kuitansi terbaca "dibatalkan". Kas staf yang belum ditutup otomatis berkurang; bila sudah disetor, pengembalian tercatat di Buku Kas (`koreksi_batal`).
 - Bila saldo saku santri sudah terpakai belanja, pembatalan ditolak sistem; selesaikan manual dengan wali.
+
+## Tarik tunai & pengembalian saldo (v1.3.0)
+- Pengajuan: wali lewat **Portal Wali → Uang saku → Tarik tunai**, atau staf/Kabag lewat menu **Tarik Tunai → Ajukan**. Saldo langsung **ditahan** (tidak bisa dibelanjakan di kasir).
+- Persetujuan: **Kabag Keuangan** (menu Perlu Tindakan). Nominal ≥ `AMBANG_KOREKSI` perlu Kabag **dan** Admin. Pengaju tidak bisa menyetujui. Pengajuan kedaluwarsa setelah 7 hari.
+- Setelah disetujui wali melihat **kode 6 angka** di Portal Wali (dan WhatsApp bila notifikasi `tarik` aktif). Kode berlaku 3 hari, sekali pakai, salah 5 kali = dikunci. Staf tidak bisa melihat kode.
+- Pencairan: di **Loket**, pilih santri → muncul kotak kuning "Tarik tunai siap dicairkan" → **Cairkan** → ketik kode dari wali → bukti penarikan tercetak. Uang keluar dari kas staf (tercatat di Kas Harian).
+- Santri keluar/lulus: **Tarik Tunai → Santri keluar** menampilkan tunggakan, sisa uang saku, dan tabungan, lalu **Ajukan pengembalian saldo**.
+
+## Opname kas akhir bulan (v1.3.0)
+- Menu **Opname Kas** (Kabag/Admin): isi jumlah lembar/keping per pecahan → uang fisik, saldo Buku Kas, dan selisih terhitung otomatis. Selisih wajib diberi keterangan.
+- Berita acara disahkan orang kedua: dibuat Kabag → disahkan Admin, atau sebaliknya. Saat disahkan, selisih dibukukan sebagai `koreksi_opname` di Buku Kas.
+- **Cetak / PDF** menghasilkan berita acara ber-QR (bisa dicek di halaman verifikasi).
+
+## Laporan (v1.3.0)
+- Menu **Laporan**: Ringkasan penerimaan (dengan grafik), Tunggakan per santri, Penerimaan/kuitansi, Saldo uang saku & tabungan, Tarik tunai, Buku kas (Kabag/Admin).
+- Pilih rentang tanggal, cari, saring unit/kelas/status, ketuk judul kolom untuk mengurutkan. **Excel** mengunduh berkas .xlsx sesuai saringan; **PDF** membuka halaman cetak → pilih "Simpan sebagai PDF".
 
 ## Masalah umum
 | Gejala | Solusi |

@@ -102,6 +102,7 @@ var Wali = {
     var el = $('#wlIsi'); if (!el || !this.d) return;
     if (this.tab === 'izin') return this.gambarIzin(el);
     el.innerHTML = this['h_' + this.tab](this.d);
+    if (this.tab === 'saku' && this.subSaku === 'tarik') this.isiTarik();
   },
   /* ---------- Izin pulang (F23), sambangan (F25) ---------- */
   gambarIzin: function (el) {
@@ -201,8 +202,36 @@ var Wali = {
         '<div class="wl-dompet-kotak"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Tidak untuk jajan</span></div></div></section>' +
       '<div class="wl-tombol"><button type="button" class="btn dua" data-aksi="jajan">' + ikon('saring', 'k') + ' Atur jajan</button><button type="button" class="btn dua" data-aksi="pin">' + ikon('gembok', 'k') + ' PIN jajan</button><button type="button" class="btn dua" data-aksi="keTabungan">' + ikon('tabungan', 'k') + ' Ke tabungan</button></div>' +
       ((j.kategori_diblokir.length || j.usaha_diblokir.length) ? '<p class="wl-catatan">' + ikon('blokir', 'k') + ' Diblokir: ' + esc(j.kategori_diblokir.concat(j.usaha.filter(function (u) { return j.usaha_diblokir.indexOf(u.id) > -1; }).map(function (u) { return u.nama; })).join(', ')) + '</p>' : '') +
-      '<div class="seg penuh mb"><button type="button" data-subs="mutasi" class="' + (sub === 'mutasi' ? 'aktif' : '') + '">Mutasi</button><button type="button" data-subs="belanja" class="' + (sub === 'belanja' ? 'aktif' : '') + '">Belanja</button><button type="button" data-subs="tabungan" class="' + (sub === 'tabungan' ? 'aktif' : '') + '">Tabungan</button></div>' +
-      '<section class="kartu daftar-hp">' + isiSub + '</section>';
+      '<div class="seg penuh mb"><button type="button" data-subs="mutasi" class="' + (sub === 'mutasi' ? 'aktif' : '') + '">Mutasi</button><button type="button" data-subs="belanja" class="' + (sub === 'belanja' ? 'aktif' : '') + '">Belanja</button><button type="button" data-subs="tabungan" class="' + (sub === 'tabungan' ? 'aktif' : '') + '">Tabungan</button><button type="button" data-subs="tarik" class="' + (sub === 'tarik' ? 'aktif' : '') + '">Tarik tunai</button></div>' +
+      (sub === 'tarik' ? '<div id="wlTarik">' + UI.sk(90) + UI.sk(60) + '</div>' : '<section class="kartu daftar-hp">' + isiSub + '</section>');
+  },
+  /* ---------- Tarik tunai (F29) ---------- */
+  isiTarik: function () {
+    var self = this, idA = this.d.santri.id;
+    Q('wali.tarik', {}, { paksa: true }).then(function (z) {
+      var el = $('#wlTarik'); if (!el) return;
+      var a = z.anak.filter(function (x) { return x.id === idA; })[0] || {}, rows = z.rows.filter(function (r) { return r.id_orang === idA; });
+      var lbl = { menunggu: ['Menunggu persetujuan', 'tunggu'], disetujui: ['Siap diambil', 'info'], dicairkan: ['Sudah diambil', 'ok'], ditolak: ['Ditolak', 'gagal'], batal: ['Dibatalkan', 'abu'], kedaluwarsa: ['Kedaluwarsa', 'abu'] };
+      var siap = rows.filter(function (r) { return r.status === 'disetujui'; });
+      el.innerHTML = siap.map(function (r) { return '<section class="wl-kode"><small>Kode pengambilan · ' + esc(r.sumber_label) + ' ' + rp(r.nominal) + '</small><b>' + esc(r.kode.slice(0, 3) + ' ' + r.kode.slice(3)) + '</b><span>Tunjukkan ke petugas loket. Berlaku s.d. ' + tgl(r.kode_sampai, true) + ', sekali pakai.</span></section>'; }).join('') +
+        '<section class="kartu wl-blok"><div class="wl-blok-kepala"><b>' + ikon('penarikan', 'k') + ' Tarik tunai</b></div>' +
+          '<p class="wl-abu">Bisa ditarik: uang saku <b>' + rp(Math.max(0, a.saku_bebas || 0)) + '</b> · tabungan <b>' + rp(Math.max(0, a.tabungan_bebas || 0)) + '</b>. Disetujui Kabag Keuangan, lalu kode muncul di sini.</p>' +
+          '<button type="button" class="btn penuh" data-aksi="tarik">' + ikon('tambah', 'k') + ' Ajukan tarik tunai</button></section>' +
+        (rows.length ? '<section class="kartu daftar-hp">' + rows.map(function (r) { var l = lbl[r.status] || [r.status, 'abu'];
+          return '<div class="item-hp">' + UI.itemHp({ ikon: 'penarikan', ikonWarna: r.status === 'ditolak' ? 'merah' : '', judul: r.sumber_label + ' · ' + rp(r.nominal), sub: tgl(r.waktu, true) + ' · ' + r.alasan + (r.catatan ? ' — ' + r.catatan : ''), kananSub: '<span class="pil ' + l[1] + '">' + l[0] + '</span>' + (r.status === 'menunggu' || r.status === 'disetujui' ? '<button type="button" class="btn hantu kecil" data-batal-tarik="' + esc(r.id) + '">Batalkan</button>' : ''), kanan: '' }) + '</div>'; }).join('') + '</section>' : '');
+      self.tarikData = a;
+    }).catch(function (er) { self.tangani(er); });
+  },
+  a_tarik: function () {
+    var self = this, d = this.d, a = this.tarikData || {};
+    UI.modal({ judul: 'Ajukan tarik tunai', sub: d.santri.nama, ok: 'Kirim pengajuan',
+      isi: '<div class="f"><label>Ambil dari</label><div class="wl-pilih wl-pilih-ok"><label><input type="radio" name="sumber" value="saku" checked><span>Uang saku · ' + rp(Math.max(0, a.saku_bebas || 0)) + '</span></label><label><input type="radio" name="sumber" value="tabungan"><span>Tabungan · ' + rp(Math.max(0, a.tabungan_bebas || 0)) + '</span></label></div></div>' +
+        '<div class="f"><label>Nominal</label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' +
+        '<div class="f"><label>Alasan</label><input class="in" name="alasan" maxlength="200" placeholder="mis. Ongkos pulang liburan"></div>' +
+        '<p class="bantu">' + ikon('info', 'k') + '<span>Saldo langsung ditahan. Setelah Kabag Keuangan menyetujui, kode 6 angka muncul di sini. Ambil uangnya di loket pondok dalam 3 hari.</span></p>',
+      siap: function (el) { UI.rpInput($('[name=nominal]', el)); },
+      saatOk: function (el) { var f = UI.form(el); if (!angka(f.nominal)) { UI.toast('Isi nominal.', 'tunggu'); return false; }
+        return T('wali.tarikAjukan', { id_orang: d.santri.id, sumber: f.sumber, nominal: angka(f.nominal), alasan: f.alasan }).then(function (r) { UI.toast(r.pesan); self.segarkan(); }); } });
   },
   h_akun: function (d) {
     var s = d.surat;
@@ -226,6 +255,7 @@ var Wali = {
     if ((b = e.target.closest('[data-subs]'))) { this.subSaku = b.dataset.subs; return this.gambar(); }
     if ((b = e.target.closest('[data-kw]'))) return T('wali.kuitansi', { no: b.dataset.kw }).then(function (k) { Struk.pratinjau(k, 'KUITANSI PEMBAYARAN'); }).catch(this.tangani);
     if ((b = e.target.closest('[data-surat]'))) return T('wali.suratLihat', { no: b.dataset.surat }).then(function (x) { Wali.tampilSurat(x); }).catch(this.tangani);
+    if ((b = e.target.closest('[data-batal-tarik]'))) { var idt = b.dataset.batalTarik; return UI.konfirmasi('Batalkan tarik tunai', 'Batalkan pengajuan ini? Saldo dilepas kembali.', 'Batalkan', true).then(function (y) { if (y) T('wali.tarikBatal', { id: idt }).then(function (r) { UI.toast(r.pesan); Wali.segarkan(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-batal-izin]'))) { var id = b.dataset.batalIzin; return UI.konfirmasi('Batalkan izin', 'Batalkan pengajuan izin ini? Pos akan menolak santri ini.', 'Batalkan', true).then(function (y) { if (y) T('wali.izinBatal', { id: id }).then(function (r) { UI.toast(r.pesan); Wali.gambar(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-aksi]'))) { var f = this['a_' + b.dataset.aksi]; if (f) f.call(this, b); }
   },
