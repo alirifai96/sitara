@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.9
+# Panduan Instalasi SITARA v2.0.10
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,34 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Laporan total saldo santri, guru & wali (v2.0.10)
+
+**Memperbarui:** tempel `Laporan.gs` dan `Kode.gs`, lalu buat **Versi baru**. Push frontend v2.0.10.
+
+**Cara melihat:** menu **Laporan** → kartu **Total saldo: santri, guru & wali**.
+
+**Empat angka di atas**
+- **Uang saku santri**: jumlah saldo jajan semua santri.
+- **Tabungan santri**: jumlah tabungan semua santri.
+- **Dompet guru**: jumlah saldo dompet semua guru.
+- **Dompet wali**: jumlah saldo dompet semua wali.
+
+**Grafik** menampilkan *Total semua saldo*, yaitu seluruh uang titipan yang sedang dipegang pondok, beserta komposisinya.
+
+**Tabel**
+- Tabel merinci tiap pemilik yang punya saldo, urut santri → guru → wali.
+- Kolomnya: uang saku, tabungan, dompet guru, dompet wali, dan jumlah.
+- Bisa disaring per **Pemilik** (santri/guru/wali), **Unit**, dan **Status**; saldo minus ditandai.
+- Santri atau guru yang sudah nonaktif tetap ikut bila masih punya saldo, dengan tanda *nonaktif*.
+- Angka menunjukkan keadaan saat dibuka (bukan per periode). Bisa diunduh PDF (dengan kop dan tanda tangan) atau Excel.
+
+**Yang bisa melihat:** Admin, Kabag, Staf Keuangan, dan Pengasuh.
+
+**Tempat lain untuk melihat saldo**
+- **Uang Saku**: total saldo santri.
+- **Data Guru**: total dompet guru.
+- **Laporan → Saldo uang saku & tabungan**: rincian per santri beserta saldo yang ditahan untuk tarik tunai.
 
 ## Kirim tagihan ke wali dari halaman santri (v2.0.9)
 
