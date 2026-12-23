@@ -191,6 +191,54 @@ var Rekening = (function () {
       saatOk: function (el) { return T('rekening.cekSaldo', { tanggal: $('#rkT', el).value, saldo_bank: angka($('#rkSB', el).value), keterangan: $('#rkKC', el).value.trim() }).then(selesai); } });
   }
 
+
+  /* ---------- Rekap PDF untuk Pengasuh */
+  function rekap() {
+    var d0 = hariIni(), awal = d0.slice(0, 8) + '01';
+    UI.modal({ judul: 'Rekap Rekening Online', sub: 'Dokumen berkop untuk diserahkan ke Pengasuh', ok: 'Buat PDF',
+      isi: '<div class="grid g2"><div class="f"><label for="rpDari">Dari tanggal</label><input class="in" type="date" id="rpDari" value="' + awal + '" max="' + d0 + '"></div>' +
+        '<div class="f"><label for="rpSampai">Sampai tanggal</label><input class="in" type="date" id="rpSampai" value="' + d0 + '" max="' + d0 + '"></div></div>' +
+        '<div class="bantu info">' + ikon('info', 'k') + '<span>Berisi saldo per pos (awal, masuk, keluar, akhir), pencairan Midtrans yang disetujui, pemakaian dana, pembayaran yang belum cair, dan cek saldo bank. Tanda tangan: Pengasuh dan Kepala Bagian Keuangan (atur nama di Pengaturan → Laporan).</span></div>',
+      saatOk: function (el) {
+        return Q('rekening.rekap', { dari: $('#rpDari', el).value, sampai: $('#rpSampai', el).value }, { paksa: true }).then(cetakRekap);
+      } });
+  }
+  function cetakRekap(d) {
+    var R = function (n) { n = Number(n) || 0; return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('id-ID'); };
+    var T = Ekspor.tabelHtml, per = d.per, lay = d.layanan;
+    var kpi = '<div class="kpi"><div><small>Saldo awal</small><b>Rp' + R(d.total.awal) + '</b></div><div><small>Masuk</small><b>Rp' + R(d.total.masuk) + '</b></div><div><small>Keluar</small><b>Rp' + R(d.total.keluar) + '</b></div><div><small>Saldo akhir</small><b>Rp' + R(d.total.akhir) + '</b><em>per ' + tgl(d.sampai) + '</em></div></div>';
+    var ringkas = '<h3>A. Ringkasan posisi dana per ' + tgl(d.sampai) + '</h3><table><tbody>' +
+      [['Pendapatan unit (syahriah, SPP, dll.)', per.pendapatan], ['Biaya layanan online', per.layanan], ['Potongan Midtrans (beban)', per.beban], ['Selisih pencairan', per.selisih]].map(function (x) { return '<tr><td>' + x[0] + '</td><td class="n">' + R(x[1]) + '</td></tr>'; }).join('') +
+      '<tr class="grup"><td>Dana milik yayasan</td><td class="n">' + R(per.pendapatan + per.layanan + per.beban + per.selisih) + '</td></tr>' +
+      '<tr><td>Dana titipan (uang saku, tabungan, dompet wali, saldo guru, pengembalian) — <i>bukan pendapatan</i></td><td class="n">' + R(per.titipan) + '</td></tr>' +
+      '</tbody><tfoot><tr><td>Saldo rekening menurut buku</td><td class="n">' + R(d.total.akhir) + '</td></tr></tfoot></table>' +
+      '<p class="cat">Biaya layanan diterima periode ini Rp' + R(lay.diterima) + ' · potongan Midtrans Rp' + R(lay.potongan) + ' · ' + (lay.diterima - lay.potongan >= 0 ? 'lebih Rp' + R(lay.diterima - lay.potongan) : '<b>kurang Rp' + R(lay.potongan - lay.diterima) + '</b> (ditanggung pendapatan)') + '.</p>';
+    var tPos = '<div class="bag"><h3>B. Saldo per pos</h3>' + T([['Pos', 'pos'], ['Unit', function (x) { return x.unit || '-'; }], ['Saldo awal', 'awal', 'jumlah'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Saldo akhir', 'akhir', 'jumlah']], d.pos, { grup: function (x) { return x.label_kategori; } }) + '</div>';
+    var tCair = '<h3>C. Pencairan dana Midtrans (disetujui dalam periode)</h3>' + T([['Nomor', 'id'], ['Dana masuk', function (r) { return tgl(r.tanggal_cair); }], ['Trx', 'jumlah', 1], ['Kotor', 'kotor', 'jumlah'], ['Potongan', 'potongan', 'jumlah'], ['Masuk bank', 'bank', 'jumlah'], ['Selisih', 'selisih', 'jumlah'], ['Disiapkan / disetujui', function (r) { return r.pengaju + ' / ' + r.penyetuju; }]], d.pencairan) +
+      (d.pencairan.some(function (r) { return r.selisih; }) ? '<p class="cat">Penjelasan selisih: ' + d.pencairan.filter(function (r) { return r.selisih; }).map(function (r) { return esc(r.id) + ' — ' + esc(r.ket_selisih); }).join('; ') + '</p>' : '');
+    var JN = { pemakaian: 'Pemakaian', tarik_tunai: 'Tarik tunai ke kas', pembalik: 'Pembatalan kuitansi' };
+    var tMut = '<h3>D. Pemakaian dana & koreksi</h3>' + T([['Tanggal', function (r) { return tgl(r.waktu); }], ['Jenis', function (r) { return JN[r.jenis] || r.jenis; }], ['Pos', function (r) { return r.pos + (r.unit ? ' · ' + r.unit : ''); }], ['Keterangan', 'keterangan'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Oleh', 'oleh']], d.mutasi);
+    var tLain = '<div class="bag"><h3>E. Catatan pengawasan</h3><table><tbody>' +
+      '<tr><td>Pembayaran online belum cair (posisi saat dicetak)</td><td class="n">' + d.belum.jumlah + ' trx · Rp' + R(d.belum.total) + (d.belum.jumlah ? ' · tertua ' + d.belum.tertua + ' hari' : '') + '</td></tr>' +
+      '<tr><td>Pencairan menunggu persetujuan Kabag</td><td class="n">' + d.proses.jumlah + ' trx · Rp' + R(d.proses.total) + '</td></tr>' +
+      '<tr><td>Cek saldo bank terakhir</td><td class="n">' + (d.cek ? tgl(d.cek.tanggal) + ': bank Rp' + R(d.cek.bank) + ' · buku Rp' + R(d.cek.buku) + (d.cek.selisih ? ' · selisih Rp' + R(d.cek.selisih) + ' (' + esc(d.cek.keterangan) + ')' : ' · cocok') : '<b>Belum pernah dicek</b>') + '</td></tr>' +
+      '</tbody></table><p class="cat">Semua angka berasal dari pembukuan SITARA (Buku Bank). Dana titipan hanya boleh dipakai untuk pemiliknya. Setiap pencairan disiapkan Admin/Staf dan disetujui Kabag Keuangan yang berbeda orang.</p></div>';
+    Ekspor.dokumen({ judul: 'Rekap Rekening Online (Pembayaran Online)', sub: 'Periode ' + tgl(d.dari) + ' s.d. ' + tgl(d.sampai), kop: d.kop,
+      meta: [['Rekening', 'Rekening yayasan (dana Midtrans)'], ['Pencairan', d.pencairan.length + ' kali'], ['Disusun oleh', d.dicetak_oleh]],
+      isi: kpi + ringkas + tPos + tCair + tMut + tLain });
+  }
+
+  /* ---------- Ajukan pencairan dari kepala halaman */
+  function ajukan() {
+    Q('rekening.belumCair', {}, { paksa: true }).then(function (x) {
+      if (!x.rows.length) { UI.toast(x.proses ? 'Semua pembayaran online sudah diajukan dan menunggu persetujuan Kabag.' : 'Tidak ada pembayaran online yang belum cair.', 'tunggu'); return; }
+      UI.modal({ judul: 'Ajukan pencairan', sub: x.rows.length + ' pembayaran online belum cair', kaki: false,
+        isi: '<div class="rk-pilihan"><button class="kartu p" data-cara="csv">' + ikon('tambah') + '<b>Unggah CSV Midtrans</b><span class="sub">Disarankan. Dicocokkan otomatis per transaksi beserta potongannya.</span></button>' +
+          '<button class="kartu p" data-cara="manual">' + ikon('centang') + '<b>Pilih manual</b><span class="sub">Untuk data lama atau bila CSV tidak tersedia. Isi total potongan sendiri.</span></button></div>',
+        siap: function (el, tutup) { el.addEventListener('click', function (e) { var b = e.target.closest('[data-cara]'); if (!b) return; tutup(); if (b.dataset.cara === 'csv') ajukanCsv(); else ajukanManual(x.rows); }); } });
+    }).catch(UI.galat);
+  }
+
   /* ---------- tab */
   function tabRingkasan(el, d) {
     var grup = {}, urut = [];
@@ -249,7 +297,7 @@ var Rekening = (function () {
     ['rkDari', 'rkSampai', 'rkPosF'].forEach(function (id) { $('#' + id, el).addEventListener('change', function () { st.dari = $('#rkDari', el).value; st.sampai = $('#rkSampai', el).value; st.pos = $('#rkPosF', el).value; muat(); }); });
     muat();
   }
-  return { tabRingkasan: tabRingkasan, tabBelum: tabBelum, tabPencairan: tabPencairan, tabMutasi: tabMutasi, pil: pil, buka: buka, cetak: cetak, bacaCsv: bacaCsv, uang: uang, kolomCsv: kolomCsv };
+  return { rekap: rekap, ajukan: ajukan, tabRingkasan: tabRingkasan, tabBelum: tabBelum, tabPencairan: tabPencairan, tabMutasi: tabMutasi, pil: pil, buka: buka, cetak: cetak, bacaCsv: bacaCsv, uang: uang, kolomCsv: kolomCsv };
 })();
 
 Router.daftar('rekening', {
@@ -263,13 +311,16 @@ Router.daftar('rekening', {
       var d = h[0];
       if (!d.siap) { ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Online</h1></div></div>' + UI.kosong('Tabel Rekening Online belum dibuat', 'Admin: jalankan setupAppEnvironment sekali lagi di Apps Script, lalu buat versi deployment baru.', 'bank'); return; }
       var tab = [['ringkasan', 'Ringkasan'], ['belum', 'Belum cair' + (d.belum.jumlah ? ' (' + d.belum.jumlah + ')' : '')], ['pencairan', 'Pencairan' + (d.menunggu ? ' (' + d.menunggu + ')' : '')], ['mutasi', 'Mutasi rekening']];
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Online</h1><p>Pembayaran online masuk ke satu rekening yayasan. Di sini dananya dipisah per pos, dicocokkan dengan pencairan Midtrans, dan dipakai sesuai posnya.</p></div></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Online</h1><p>Pembayaran online masuk ke satu rekening yayasan. Di sini dananya dipisah per pos, dicocokkan dengan pencairan Midtrans, dan dipakai sesuai posnya.</p></div>' +
+        '<div class="aksi"><button class="btn dua" id="rkRekap">' + ikon('cetak', 'k') + ' Rekap PDF</button>' + (d.boleh.ajukan ? '<button class="btn" id="rkAjukan">' + ikon('pencairan', 'k') + ' Ajukan pencairan</button>' : '') + '</div></div>' +
         '<div class="grid g4 mb">' + kpiKartu('Saldo buku rekening', rp(d.saldo_buku), 'Dari pembayaran online yang sudah cair', 'bank') +
           kpiKartu('Belum cair', rp(d.belum.total), d.belum.jumlah + ' transaksi' + (d.belum.jumlah ? ' · tertua ' + d.belum.tertua + ' hari' : ''), 'jam', d.belum.tertua > 7 ? 'emas' : 'biru') +
           kpiKartu('Menunggu persetujuan', rp(d.proses.total), d.menunggu + ' pencairan · ' + d.proses.jumlah + ' trx', 'persetujuan', d.menunggu ? 'emas' : '') +
           kpiKartu('Dana titipan di rekening', rp(d.per.titipan || 0), 'Bukan pendapatan yayasan', 'tabungan') + '</div>' +
         '<div class="tab mb">' + tab.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (st.tab === t[0] ? 'aktif' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="rkIsi"></div>';
       var el = $('#rkIsi', ctx.el);
+      $('#rkRekap', ctx.el).addEventListener('click', Rekening.rekap);
+      if ($('#rkAjukan', ctx.el)) $('#rkAjukan', ctx.el).addEventListener('click', Rekening.ajukan);
       if (st.tab === 'belum') Rekening.tabBelum(el, d, h[1]);
       else if (st.tab === 'pencairan') Rekening.tabPencairan(el, h[1]);
       else if (st.tab === 'mutasi') Rekening.tabMutasi(el, d, st);

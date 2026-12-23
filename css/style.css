@@ -1528,3 +1528,7 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .rk-pilih .rk-cek:first-child { border-top: 0; } .rk-cek small { display: block; color: var(--teks-2); overflow-wrap: anywhere; } .rk-cek .n { font-variant-numeric: tabular-nums; }
 .rk-radio { display: grid; gap: 6px; } .rk-radio label { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 b.merah, .sub.merah { color: #DC2626; }
+.rk-pilihan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rk-pilihan button { text-align: left; display: grid; gap: 6px; cursor: pointer; border: 1px solid var(--garis); font: inherit; color: inherit; background: var(--kartu, #fff); }
+.rk-pilihan button:hover { border-color: var(--hijau); } .rk-pilihan .ik { color: var(--hijau); width: 22px; height: 22px; }
+@media (max-width: 560px) { .rk-pilihan { grid-template-columns: minmax(0, 1fr); } }

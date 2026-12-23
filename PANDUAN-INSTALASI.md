@@ -363,7 +363,7 @@ Semua pembayaran online masuk ke **satu rekening yayasan**. Mulai v2.0.2 SITARA 
    - pendapatan unit (per jenis tagihan & unit),
    - biaya layanan online,
    - dana titipan: uang saku, tabungan, dompet wali, saldo guru, kelebihan bayar.
-2. **Dana masuk rekening** (biasanya beberapa hari kemudian, sudah dipotong Midtrans) → Admin/Staf membuka tab **Belum cair** →
+2. **Dana masuk rekening** (biasanya beberapa hari kemudian, sudah dipotong Midtrans) → Admin/Staf menekan tombol **Ajukan pencairan** di kanan atas halaman (atau tab **Belum cair**). Tombol ini hanya tampil untuk Admin dan Staf Keuangan; Kabag hanya menyetujui. →
    - **Unggah CSV Midtrans**: Dashboard Midtrans → laporan settlement/payout → unduh CSV. SITARA membaca kolom Order ID, Gross Amount, Fee/MDR, lalu mencocokkan. Baris yang bukan pembayaran SITARA dilewati; nominal berbeda tidak ikut diajukan.
    - **Pilih manual**: untuk data lama atau bila CSV tidak ada. Centang transaksi, isi total potongan.
    - Isi tanggal dan nominal masuk menurut **mutasi bank**. Bila berbeda dari perhitungan, **penjelasan selisih wajib**.
@@ -373,6 +373,14 @@ Semua pembayaran online masuk ke **satu rekening yayasan**. Mulai v2.0.2 SITARA 
    - selisih dicatat di pos Selisih pencairan.
    Cetak **Berita acara** untuk arsip dan tanda tangan. Bila ditolak, transaksi kembali ke *Belum cair*.
 4. **Memakai dana** → tab Ringkasan → **Catat pemakaian** (Admin/Kabag). Wajib memilih pos sumber dan tidak bisa melebihi saldo pos. *Tarik tunai ke Buku Kas* sekaligus menambah Buku Kas.
+6. **Rekap PDF untuk Pengasuh** → tombol **Rekap PDF** di kanan atas → pilih periode (bawaan: awal bulan s.d. hari ini) → **Buat PDF** → **Cetak / Simpan PDF**. Isinya:
+   - saldo awal, masuk, keluar, dan saldo akhir,
+   - posisi dana milik yayasan vs dana titipan,
+   - saldo per pos,
+   - daftar pencairan Midtrans (dengan penjelasan selisih),
+   - pemakaian dana dan koreksi,
+   - catatan pengawasan (belum cair, menunggu persetujuan, cek saldo bank terakhir),
+   - tanda tangan *Mengetahui, Pengasuh* dan *Kepala Bagian Keuangan*. Nama penanda tangan diambil dari Pengaturan (TTD_KIRI_NAMA / TTD_KANAN_NAMA), sama seperti laporan lain.
 5. **Cek saldo bank** berkala (mis. tiap akhir bulan): isi saldo menurut rekening koran. Bila saldo bank lebih kecil dari buku, muncul peringatan merah.
 
 **Aturan pembukuan**
