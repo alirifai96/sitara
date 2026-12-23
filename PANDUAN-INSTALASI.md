@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.5
+# Panduan Instalasi SITARA v2.0.6
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,38 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Bayar di muka & cicilan di Loket (v2.0.6)
+
+**Memperbarui:** tempel `Loket.gs` dan `Kode.gs`, lalu buat **Versi baru**. Push frontend v2.0.6. Setup tidak perlu dijalankan ulang.
+
+**1. Bayar tagihan bulan berikutnya (di muka)**
+
+Contoh: wali ingin melunasi kos makan bulan depan yang tagihannya belum terbit.
+
+Cara di Loket:
+1. Pilih santri. Di bawah daftar tagihannya, klik **Bayar bulan berikutnya (di muka)**. Bila santri tidak punya tunggakan, pilih kartu **Bayar tagihan bulan berikutnya**.
+2. Centang bulan dan jenis tagihan rutin yang akan dibayar. Pilihan mencakup sampai 12 bulan ke depan, dengan nominal sesuai tarif, tarif khusus, potongan, dan kalender tagihan saat ini.
+3. Klik **Masukkan ke keranjang**. Tagihan tampil dengan tanda **Di muka**, lalu lanjutkan pembayaran seperti biasa.
+
+Yang terjadi di sistem:
+- Saat disimpan, tagihan bulan itu dibuat memakai **nomor yang sama dengan terbit otomatis**. Pada tanggal 1 bulan tersebut, tagihan tidak terbit dua kali.
+- Kuitansi menulis "(di muka)".
+- Bila penyimpanan gagal, tagihan di muka ikut batal; tidak ada tagihan yang tertinggal.
+
+Catatan: nominal dikunci pada tarif saat dibayar. Bila tarif naik setelahnya, ubah tagihan itu lewat **Ubah tagihan** bila perlu.
+
+**2. Uang wali kurang dari yang harus dibayar (cicilan)**
+
+Ada dua cara:
+- **Di langkah Tagihan:** ubah nominal tagihan menjadi lebih kecil. Tagihan boleh dicicil.
+- **Di langkah Terima uang:** ketik uang yang diterima. Bila kurang, muncul tombol **Bayar sebagian Rp…, sisanya dicicil**. Uang otomatis dibagi ke tagihan **terlama lebih dulu**; tagihan yang tidak kebagian dikeluarkan dari keranjang.
+
+Setelah disimpan:
+- tagihan berstatus **sebagian**,
+- layar selesai menampilkan **sisa** tiap tagihan,
+- struk menulis "sisa Rp…" dengan cap **DICICIL**, dan pesan WhatsApp ke wali juga menyebut sisanya,
+- sisa tetap terhitung sebagai tunggakan sampai dilunasi.
 
 ## Menu per peran dirapikan (v2.0.5)
 

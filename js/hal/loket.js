@@ -21,7 +21,7 @@ var Loket = {
     var d = Struk.dataDari(k), jam = String(k.waktu || '').replace('T', ' ').slice(0, 16);
     return 'Assalamu\'alaikum ' + (wali && wali.nama ? 'Bapak/Ibu ' + wali.nama : 'Bapak/Ibu wali') + '.\n' +
       'Pembayaran di ' + (d.LEMBAGA || 'Pondok Pesantren An-Nur') + ' sudah kami terima:\n' +
-      (k.rincian || []).map(function (r) { return '• ' + r.jenis + (r.periode && /^\d{4}-\d{2}/.test(r.periode) ? ' ' + periodeTeks(r.periode) : '') + ': ' + rp(r.nominal); }).join('\n') +
+      (k.rincian || []).map(function (r) { return '• ' + r.jenis + (r.periode && /^\d{4}-\d{2}/.test(r.periode) ? ' ' + periodeTeks(r.periode) : '') + ': ' + rp(r.nominal) + (r.sisa > 0 ? ' (sisa ' + rp(r.sisa) + ')' : ''); }).join('\n') +
       '\nTotal: ' + rp(k.total) + '\nNo. kuitansi: ' + k.no + '\nWaktu: ' + jam + '\nCek keaslian: ' + d.URL_VERIFIKASI + '\n\nTerima kasih. — ' + (k.petugas || 'Staf Keuangan');
   },
   linkWa: function (k, wali) { var n = this.noWa(wali && wali.no_wa); return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(this.teksWa(k, wali)) : ''; },
@@ -220,10 +220,12 @@ Router.daftar('loket', {
               (L.anak.length > 1 ? '<button type="button" class="btn hantu kecil" data-buang="' + esc(id) + '" aria-label="Keluarkan dari keranjang">' + ikon('tutup', 'k') + '</button>' : '') + '</div>' +
               (t.length ? '<div class="daftar-hp">' + t.map(function (x) {
                 var sisa = x.total - x.terbayar, on = L.pilih[x.id] > 0;
-                return '<label class="item-hp lk-tg"><input type="checkbox" class="cek-hp" data-tg="' + esc(x.id) + '"' + (on ? ' checked' : '') + '><div class="lk-tg-teks"><b>' + esc(x.jenis) + '</b><small>' + esc(x.periode ? periodeTeks(x.periode) : tgl(x.jatuh_tempo)) + ' · sisa ' + rp(sisa) + '</small></div>' +
+                return '<label class="item-hp lk-tg' + (x.dimuka ? ' lk-tg-dimuka' : '') + '"><input type="checkbox" class="cek-hp" data-tg="' + esc(x.id) + '"' + (on ? ' checked' : '') + '><div class="lk-tg-teks"><b>' + esc(x.jenis) + (x.dimuka ? ' <span class="pil info">Di muka</span>' : '') + '</b><small>' + esc(x.periode ? periodeTeks(x.periode) : tgl(x.jatuh_tempo)) + ' · sisa ' + rp(sisa) + '</small></div>' +
                   '<div class="rp-in lk-nom"><input class="in" inputmode="numeric" data-nom="' + esc(x.id) + '" data-sisa="' + sisa + '" value="' + (on ? L.pilih[x.id] : sisa).toLocaleString('id-ID') + '"></div></label>';
-              }).join('') + '</div>' : '<div class="alert ok" style="margin:0 14px 12px">' + ikon('centang') + '<div>Semua tagihan ' + esc(s.nama.split(' ')[0]) + ' sudah lunas.</div></div>') + '</section>';
+              }).join('') + '</div>' : '<div class="alert ok" style="margin:0 14px 12px">' + ikon('centang') + '<div>Semua tagihan ' + esc(s.nama.split(' ')[0]) + ' sudah lunas.</div></div>') +
+              '<div class="lk-dimuka-baris"><button type="button" class="btn hantu kecil" data-dimuka="' + esc(id) + '">' + ikon('tambah', 'k') + ' Bayar bulan berikutnya (di muka)</button></div></section>';
           }).join('') +
+          '<p class="lk-lewati">' + ikon('info', 'k') + ' Uang wali kurang? Ubah nominal tagihan: tagihan boleh <b>dicicil</b>, sisanya tetap tercatat.</p>' +
           '<p class="lk-lewati">Wali hanya ingin titip uang saku atau setor tabungan? <button type="button" class="btn hantu kecil" data-mode="pilih">Lewati pembayaran tagihan</button></p>' +
           '<div class="lk-kaki"><div class="total-hp" id="lkTotal"></div><div class="lk-kaki-tombol"><button type="button" class="btn dua" data-ke="1">' + ikon('kiri', 'k') + ' Ganti santri</button><button type="button" class="btn" id="lkLanjut">Terima uang ' + ikon('kanan', 'k') + '</button></div></div>';
         $$('[data-nom],[data-tuin]', isi).forEach(function (i) { UI.rpInput(i); });
@@ -239,6 +241,7 @@ Router.daftar('loket', {
         var nm = L.anak.map(function (id) { return S[id].nama.split(' ')[0]; }).join(', ');
         isi.innerHTML = (adaTagihan() ? '' : '<div class="alert ok mb">' + ikon('centang') + '<div><b>' + esc(nm) + '</b> tidak punya tagihan yang belum lunas.</div></div>') +
           htmlPilihDana('Apa yang dititipkan wali?', 'Pilih salah satu. Masing-masing dicatat dengan kuitansi sendiri.') +
+          '<section class="kartu p lk-pilih-dana mt"><button type="button" class="lk-dana dimuka" data-dimuka="' + esc(L.anak[0]) + '">' + ikon('tagihan') + '<span><b>Bayar tagihan bulan berikutnya</b><small>Di muka, sebelum tagihannya terbit</small></span>' + ikon('kanan', 'k') + '</button></section>' +
           '<div class="lk-kaki"><div class="lk-kaki-tombol"><button type="button" class="btn dua" data-ke="1">' + ikon('kiri', 'k') + ' Ganti santri</button>' + (adaTagihan() ? '<button type="button" class="btn dua" data-mode="tagihan">' + ikon('tagihan', 'k') + ' Kembali ke tagihan</button>' : '') + '</div></div>';
       }
       /** Langkah 2 mode dana: hanya satu jenis (titip saku ATAU tabungan) agar tidak tertukar dengan tagihan. */
@@ -300,12 +303,43 @@ Router.daftar('loket', {
         }
         if ((b = e.target.closest('[data-dana]')) && !L.hasil) { if (L.mode === 'dana') { L.dana = b.dataset.dana; L.mode = 'dana'; return langkah(2); } return mulaiDana(b.dataset.dana); }
         if ((b = e.target.closest('[data-mode]'))) { L.mode = b.dataset.mode; return langkah(2); }
+        if ((b = e.target.closest('[data-dimuka]'))) return pilihDimuka(L.anak.length > 1 && L.mode !== 'tagihan' ? L.anak : [b.dataset.dimuka]);
         if ((b = e.target.closest('[data-tambah]'))) { var ids = L.anak.concat([b.dataset.tambah]); isi.innerHTML = UI.sk(220); L.anak = ids; muatTagihan([b.dataset.tambah]).then(gambar2).catch(UI.galat); return; }
         if ((b = e.target.closest('[data-buang]'))) { var x = b.dataset.buang; L.anak = L.anak.filter(function (i) { return i !== x; }); (L.tg[x] || []).forEach(function (t) { delete L.pilih[t.id]; }); delete L.topup[x]; if (L.tabung) delete L.tabung[x]; gambar2(); return; }
         if ((b = e.target.closest('[data-ke]'))) { var ke = Number(b.dataset.ke); if (ke === 1) { L.mode = 'tagihan'; L.dana = ''; L.topup = {}; L.tabung = {}; } langkah(ke); return; }
         if (e.target.closest('#lkLanjut')) { if (totalKeranjang().n) langkah(3); return; }
       });
       $('#lkLangkah', ctx.el).addEventListener('click', function (e) { var li = e.target.closest('li.klik'); if (li && !L.hasil) langkah(Number(li.dataset.l)); });
+
+      /** Bayar di muka: pilih bulan tagihan rutin yang belum terbit, lalu masuk keranjang seperti tagihan biasa. */
+      function pilihDimuka(ids) {
+        Promise.all(ids.map(function (id) { return Q('loket.dimuka', { id_orang: id }, { paksa: true }); })).then(function (h) {
+          var ada = h.some(function (x) { return x.rows.length; });
+          if (!ada) { UI.toast('Tidak ada tagihan rutin bulan berikutnya yang bisa dibayar di muka (semua sudah terbit, atau tarif belum diatur).', 'tunggu'); return; }
+          UI.modal({ judul: 'Bayar bulan berikutnya (di muka)', sub: 'Tagihan rutin yang belum terbit, sampai ' + h[0].bulan + ' bulan ke depan', ok: 'Masukkan ke keranjang', lebar: true,
+            isi: ids.map(function (id, i) { var rows = h[i].rows, jen = {}; rows.forEach(function (r) { (jen[r.jenis] = jen[r.jenis] || []).push(r); });
+              return '<h4 class="lk-dm-nama">' + esc(S[id].nama) + '</h4>' + (rows.length ? Object.keys(jen).map(function (nm) { return '<div class="lk-dm-jenis"><b>' + esc(nm) + '</b><div class="lk-dm-bulan">' +
+                jen[nm].map(function (r) { var k = r.kode + '|' + id, sdh = L.pilih[k] > 0; return '<label class="' + (sdh ? 'on' : '') + '"><input type="checkbox" data-dm="' + esc(k) + '" data-org="' + esc(id) + '"' + (sdh ? ' checked' : '') + '><span>' + esc(periodeTeks(r.periode)) + '</span><small>' + rp(r.total) + (r.potongan ? ' · pot. ' + rp(r.potongan) : '') + (r.separuh ? ' · ½' : '') + '</small></label>'; }).join('') + '</div></div>'; }).join('') : '<p class="sub">Tidak ada.</p>');
+            }).join('') + '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Tagihannya dibuat saat disimpan dengan nominal tarif sekarang, jadi tidak akan terbit dua kali pada bulannya. Boleh dicicil seperti tagihan biasa.</span></div>',
+            siap: function (el) { el.addEventListener('change', function (e) { var c = e.target.closest('[data-dm]'); if (c) c.parentNode.classList.toggle('on', c.checked); }); },
+            saatOk: function (el) {
+              var map = {}; ids.forEach(function (id, i) { h[i].rows.forEach(function (r) { map[r.kode + '|' + id] = r; }); });
+              $$('[data-dm]', el).forEach(function (c) {
+                var k = c.dataset.dm, id = c.dataset.org, r = map[k]; L.tg[id] = L.tg[id] || [];
+                L.tg[id] = L.tg[id].filter(function (t) { return t.id !== k; });
+                if (c.checked) { L.tg[id].push({ id: k, jenis: r.jenis, periode: r.periode, total: r.total, terbayar: 0, dimuka: true, id_orang: id }); L.pilih[k] = r.total; } else delete L.pilih[k];
+              });
+              ids.forEach(function (id) { if (L.anak.indexOf(id) < 0) L.anak.push(id); });
+              L.mode = 'tagihan'; langkah(2);
+            } });
+        }).catch(UI.galat);
+      }
+      /** Uang diterima kurang: bagi ke tagihan terpilih mulai dari yang paling lama (sisanya jadi cicilan). */
+      function bagiUangKurang(uang) {
+        var sisa = uang;
+        L.anak.forEach(function (id) { (L.tg[id] || []).forEach(function (t) { if (!(L.pilih[t.id] > 0)) return; var n = Math.min(L.pilih[t.id], sisa); sisa -= n; if (n > 0) L.pilih[t.id] = n; else delete L.pilih[t.id]; }); });
+        L.diterima = uang;
+      }
 
       /* ---------- Langkah 3: terima uang ---------- */
       function rincian() {
@@ -336,16 +370,18 @@ Router.daftar('loket', {
         var inp = $('#lkTerima', isi); UI.rpInput(inp);
         var segar = function () {
           var dt = angka(inp.value) || tot, k = dt - tot; L.diterima = angka(inp.value);
-          $('#lkKembali', isi).innerHTML = k >= 0 ? '<small>Kembalian</small><b>' + rp(k) + '</b>' : '<small class="merah">Uang kurang</small><b class="merah">' + rp(-k) + '</b>';
+          $('#lkKembali', isi).innerHTML = k >= 0 ? '<small>Kembalian</small><b>' + rp(k) + '</b>' : '<small class="merah">Uang kurang</small><b class="merah">' + rp(-k) + '</b>' +
+            (L.mode === 'tagihan' && dt > 0 ? '<button type="button" class="btn kecil lk-cicil" data-cicil="' + dt + '">' + ikon('centang', 'k') + ' Bayar sebagian ' + rp(dt) + ', sisanya dicicil</button>' : '');
           $('#lkSimpan', isi).disabled = k < 0;
         };
         inp.addEventListener('input', segar); segar();
+        $('#lkKembali', isi).addEventListener('click', function (e) { var c = e.target.closest('[data-cicil]'); if (!c) return; bagiUangKurang(Number(c.dataset.cicil)); UI.toast('Dibagi ke tagihan terlama. Sisa tagihan tetap tercatat dan bisa dibayar lain waktu.'); gambar3(); gambarSamping(); });
         isi.querySelectorAll('[data-uang]').forEach(function (b) { b.addEventListener('click', function () { inp.value = Number(b.dataset.uang).toLocaleString('id-ID'); segar(); }); });
         $('#lkCetak', isi).addEventListener('change', function () { localStorage.setItem('sitara_loket_cetak', this.checked ? '1' : '0'); });
         $('#lkWa', isi).addEventListener('change', function () { localStorage.setItem('sitara_loket_wa', this.checked ? '1' : '0'); });
         $('#lkSimpan', isi).addEventListener('click', function () {
           var btn = this, items = [], topup = [];
-          Object.keys(L.pilih).forEach(function (k) { if (L.pilih[k] > 0) items.push({ id_tagihan: k, nominal: L.pilih[k] }); });
+          Object.keys(L.pilih).forEach(function (k) { if (L.pilih[k] > 0) items.push({ id_tagihan: k, nominal: L.pilih[k], id_orang: k.indexOf('DM|') === 0 ? k.split('|')[3] : undefined }); });
           if (L.mode === 'dana' && L.dana === 'topup') Object.keys(L.topup).forEach(function (k) { if (L.topup[k] > 0 && L.anak.indexOf(k) > -1) topup.push({ id_orang: k, nominal: L.topup[k] }); });
           var tabungan = []; if (L.mode === 'dana' && L.dana === 'tabung') Object.keys(L.tabung || {}).forEach(function (k) { if (L.tabung[k] > 0 && L.anak.indexOf(k) > -1) tabungan.push({ id_orang: k, nominal: L.tabung[k] }); });
           if (L.mode !== 'tagihan') items = [];
@@ -373,6 +409,7 @@ Router.daftar('loket', {
           '<div class="lk-total"><small>Total</small><b>' + rp(k.total) + '</b></div>' +
           '<div class="lk-terima-info"><span>Uang diterima</span><b>' + rp(k.diterima || k.total) + '</b></div>' +
           (k.kembali ? '<div class="lk-kembali besar"><small>Kembalian</small><b>' + rp(k.kembali) + '</b></div>' : '<div class="lk-kembali"><small>Kembalian</small><b>Rp 0</b><em class="lk-pas">uang pas</em></div>') +
+          ((k.rincian || []).some(function (x) { return x.sisa > 0; }) ? '<div class="alert tunggu lk-sisa">' + ikon('info') + '<div><b>Masih ada sisa (dicicil):</b>' + k.rincian.filter(function (x) { return x.sisa > 0; }).map(function (x) { return '<div>' + esc(x.jenis) + (x.periode && /^\d{4}-\d{2}/.test(x.periode) ? ' ' + esc(periodeTeks(x.periode)) : '') + ': sisa <b>' + rp(x.sisa) + '</b></div>'; }).join('') + '</div></div>' : '') +
           '<div class="lk-aksi"><button type="button" class="btn dua" id="lkCetakUlang">' + ikon('cetak', 'k') + ' Cetak struk</button>' +
           (link ? '<a class="btn dua" href="' + esc(link) + '" target="_blank" rel="noopener">' + ikon('pesan', 'k') + ' Kirim WA ke wali</a>' : '<span class="lk-ket">Nomor WA wali belum tercatat di Buku Induk.</span>') + '</div></div>' +
           (tawar.length ? htmlPilihDana('Ada titipan lain dari wali?', 'Lanjutkan untuk santri yang sama. Dicatat dengan kuitansi baru.').replace(/<button type="button" class="lk-dana (saku|tabung)" data-dana="(topup|tabung)">[\s\S]*?<\/button>/g, function (m, a, d) { return tawar.indexOf(d) > -1 ? m : ''; }) : '') +

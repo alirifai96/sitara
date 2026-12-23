@@ -1611,3 +1611,16 @@ b.merah, .sub.merah { color: #DC2626; }
   .kepala:not(.tetap) > div:first-child { display: contents; }
   .kepala:not(.tetap) > div:first-child > .pil { display: none; }
 }
+
+/* v2.0.6 bayar di muka & cicilan */
+.lk-dimuka-baris { padding: 8px 14px 12px; border-top: 1px dashed var(--garis-2); }
+.lk-tg-dimuka { background: #F5F9FF; }
+.lk-dm-nama { margin: 4px 0 8px; font-size: 15px; }
+.lk-dm-jenis { margin-bottom: 12px; } .lk-dm-jenis > b { display: block; font-size: 13px; color: var(--teks-2); margin-bottom: 6px; }
+.lk-dm-bulan { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.lk-dm-bulan label { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; padding: 9px 10px; border: 1.5px solid var(--garis); border-radius: 12px; cursor: pointer; }
+.lk-dm-bulan label.on { border-color: var(--hijau); background: var(--hijau-muda); }
+.lk-dm-bulan label span { font-weight: 600; } .lk-dm-bulan label small { grid-column: 2; color: var(--teks-2); font-size: 12px; }
+.lk-kembali { flex-wrap: wrap; gap: 8px; } .lk-cicil { flex-basis: 100%; justify-content: center; margin-top: 4px; }
+.lk-dana.dimuka { border-color: #93C5FD; background: #EFF6FF; } .lk-dana.dimuka .ik:first-child { color: #1D4ED8; }
+.lk-sisa { text-align: left; margin: 10px 0; } .lk-sisa div div { font-size: 13px; }
