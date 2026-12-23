@@ -31,6 +31,26 @@ var MENU_DEF = [
   { id: 'log', label: 'Log Aktivitas', ikon: 'log', grup: 'Sistem' }
 ];
 
+/* Menu samping per peran: menu yang dikelompokkan ulang agar sesuai pekerjaan peran itu. */
+var GRUP_URUT = ['Utama', 'Keuangan', 'Kesantrian', 'Guru', 'Usaha', 'Laporan', 'Sistem'];
+var GRUP_GANTI = {
+  PERIZINAN: { santri: 'Kesantrian' }, MUSYRIF: { santri: 'Kesantrian' },
+  PENGASUH: { santri: 'Kesantrian', laporan: 'Laporan' },
+  PENGELOLA_USAHA: { laporan: 'Usaha' },
+  ADMIN_UNIT: { kartu: 'Keuangan' }
+};
+function menuPeran() {
+  var ganti = GRUP_GANTI[Sesi.me && Sesi.me.peran] || {};
+  return MENU_DEF.filter(function (m) { return App.boleh(m.id); }).map(function (m, i) { return { id: m.id, label: m.label, ikon: m.ikon, badge: m.badge, grup: ganti[m.id] || m.grup, i: ganti[m.id] ? i + 1000 : i }; })
+    .sort(function (a, b) { return GRUP_URUT.indexOf(a.grup) - GRUP_URUT.indexOf(b.grup) || a.i - b.i; });
+}
+/* Bilah bawah HP: 3 pintasan utama tiap peran (+ Akun). */
+var NAV_HP = {
+  GURU: ['dompet'], STAF: ['dashboard', 'loket', 'santri'], PETUGAS_UNIT: ['dashboard', 'loket', 'santri'],
+  ADMIN: ['dashboard', 'loket', 'pembayaran'], KABAG: ['dashboard', 'tindakan', 'rekening'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
+  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin'],
+  PENGELOLA_USAHA: ['dashboard', 'usaha', 'pencairan']
+};
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
 function labelPeranAktif(b) {
   var k = Sesi.me.konteks || '', r = (b.me.peranList || []).filter(function (x) { return x.peran === b.me.peran && (x.konteks || '') === k; })[0];
@@ -197,16 +217,15 @@ var App = {
   gambarMenu: function () {
     var b = Sesi.boot, grup = '', html = '<div class="merek"><img class="logo" src="./img/logo-ikon.png" alt="Logo SITARA"><div><b>SITARA</b><small>' + esc(b.lembaga.nama) + '</small></div><button type="button" class="tutup-laci" id="tutupLaci" aria-label="Tutup menu">' + ikon('tutup') + '</button></div>';
     App.menu = b.menu;
-    MENU_DEF.forEach(function (m) {
-      if (!App.boleh(m.id)) return;
+    menuPeran().forEach(function (m) {
       if (m.grup !== grup) { grup = m.grup; html += '<div class="grup">' + esc(grup) + '</div>'; }
       var bd = m.badge && b.badge[m.badge];
       html += '<a href="#/' + m.id + '" data-menu="' + m.id + '">' + ikon(m.ikon) + '<span>' + esc(m.label) + '</span>' + (bd ? '<span class="badge">' + bd + '</span>' : '') + '</a>';
     });
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
-    var LBL = { izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
-    var IK = { dashboard: 'rumah' }, urut = Sesi.is('GURU') ? ['dompet'] : Sesi.is('STAF', 'PETUGAS_UNIT') ? ['dashboard', 'loket', 'santri', 'kas', 'tindakan'] : Sesi.is('MUSYRIF') ? ['dashboard', 'absensi', 'izin'] : Sesi.is('PERIZINAN', 'PENGASUH') ? ['dashboard', 'izin', 'tindakan', 'absensi'] : ['dashboard', 'loket', 'pembayaran', 'santri', 'kas', 'usaha', 'pencairan', 'tindakan', 'tagihan', 'bukukas'];
+    var LBL = { rekening: 'Rekening', laporan: 'Laporan', izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
+    var IK = { dashboard: 'rumah' }, urut = NAV_HP[Sesi.me.peran] || ['dashboard', 'loket', 'pembayaran', 'santri', 'tindakan'];
     var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);
     $('#navbawah').innerHTML = pilih.map(function (id) { var m = MENU_DEF.filter(function (x) { return x.id === id; })[0]; var bd = m.badge && b.badge[m.badge];
         return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL[id] || m.label) + '</span></a>'; }).join('') +

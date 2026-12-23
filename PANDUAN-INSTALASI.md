@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.4
+# Panduan Instalasi SITARA v2.0.5
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,40 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Menu per peran dirapikan (v2.0.5)
+
+**Memperbarui:** tempel `Data.gs` dan `Kode.gs` → **Versi baru**. Push frontend v2.0.5, lalu keluar dan masuk lagi.
+
+**Menu samping (laptop)** sekarang dikelompokkan sesuai pekerjaan tiap peran:
+- **Perizinan, Musyrif, Pengasuh:** *Data Santri* pindah ke grup **Kesantrian**, tidak lagi di bawah "Keuangan". Laporan untuk Pengasuh ada di grup **Laporan**.
+- **Pengelola Unit Usaha:** Laporan ada di grup **Usaha**.
+- **Admin Unit:** Kartu RFID berada di grup Keuangan bersama tagihan unitnya.
+
+**Bilah bawah HP:** tiga pintasan utama tiap peran (+ Akun).
+
+| Peran | Pintasan |
+|---|---|
+| Admin | Beranda · Loket · Bayar |
+| Kabag Keuangan | Beranda · **Tindakan** · **Rekening** |
+| Staf / Petugas Unit | Beranda · Loket · Santri |
+| Admin Unit | Beranda · **Tagihan** · Santri |
+| Perizinan | Beranda · Izin · Tindakan |
+| Pengasuh | Beranda · Izin · **Laporan** |
+| Musyrif | Beranda · Absensi · Izin |
+| Pengelola Usaha | Beranda · Usaha · Cair |
+| Guru | Dompet |
+
+**Ikon beranda HP** juga diperbaiki:
+- Admin dan Kabag mendapat **Data guru** dan **Gaji guru**. Kabag punya grup *Persetujuan & kas* di paling atas.
+- Staf dan Petugas Unit mendapat **Data guru** (isi saldo guru). Staf juga mendapat **Rekening**.
+- Admin mendapat **Sambangan**.
+- Pengasuh dan Pengelola Usaha mendapat **Laporan**.
+
+**Data keuangan santri hanya untuk peran keuangan:**
+- **Perizinan** dan **Musyrif** sekarang bisa membuka Data Santri, tetapi tanpa saldo, tunggakan, tagihan, maupun riwayat belanja.
+- Detail santri untuk peran tersebut berisi profil, kamar, status kartu, wali (dengan tombol WhatsApp), dan **riwayat izin**.
+- Pengasuh (pimpinan) tetap melihat ringkasan keuangan santri.
 
 ## Rekap PDF Rekening Online lebih lengkap (v2.0.4)
 

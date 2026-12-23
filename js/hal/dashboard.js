@@ -46,6 +46,8 @@ var IKON_HP = {
   izinbaru:   { label: 'Catat izin', ikon: 'tambah', w: 'g', peran: ['MUSYRIF', 'ADMIN'], aksi: function () { Izin.form(); } },
   absensi:    { label: 'Absensi malam', ikon: 'absensi', w: 'a' },
   sambangan:  { label: 'Sambangan', ikon: 'sambangan', w: 't' },
+  guru:       { label: 'Data guru', ikon: 'guru', w: 'b' },
+  gaji:       { label: 'Gaji guru', ikon: 'gaji', w: 'a' },
   kartu:      { label: 'Kartu RFID', ikon: 'kartu', w: 'p' },
   penarikan:  { label: 'Tarik tunai', ikon: 'penarikan', w: 'a' },
   opname:     { label: 'Opname kas', ikon: 'centang', w: 'b' },
@@ -56,17 +58,18 @@ var IKON_HP = {
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
 };
 var GRUP_HP = {
-  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'tagihan', 'laporan'] }],
-  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
+  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'rekening', 'tagihan', 'laporan'] }],
+  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'tagihan'] }],
   ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'rekening'] },
-          { judul: 'Santri & usaha', isi: ['santri', 'izin', 'absensi', 'kartu', 'usaha', 'pencairan'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
+          { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Kesantrian', isi: ['santri', 'izin', 'absensi', 'sambangan', 'kartu'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
+  KABAG: [{ judul: 'Persetujuan & kas', isi: ['tindakan', 'kas', 'bukukas', 'opname', 'penarikan', 'rekening'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'laporan', 'online'] },
+          { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Lainnya', isi: ['santri', 'notifikasi', 'log'] }],
+  ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan', 'laporan'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan'] }, { judul: 'Lainnya', isi: ['santri'] }],
-  PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'santri'] }],
-  PENGELOLA_USAHA: [{ isi: ['usaha', 'pencairan'] }],
-  ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan', 'laporan'] }],
-  KABAG: [{ judul: 'Keuangan', isi: ['tindakan', 'kas', 'bukukas', 'penarikan', 'opname', 'pembayaran', 'tagihan', 'uangsaku', 'laporan', 'online', 'rekening'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'pencairan', 'notifikasi', 'log'] }],
-  _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'usaha', 'pencairan', 'pengguna', 'pengaturan', 'log'] }]
+  PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'santri'] }, { judul: 'Laporan', isi: ['laporan'] }],
+  PENGELOLA_USAHA: [{ isi: ['usaha', 'pencairan', 'laporan'] }],
+  _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'usaha', 'pencairan'] }]
 };
 function berandaHp(d, z) {
   var b = Sesi.boot, me = b.me, k = d.kpi || {}, kiri = null, kanan = null, peran = me.peran;

@@ -8,7 +8,7 @@ Router.daftar('santri', {
 function daftarSantri(ctx) {
   return Q('santri.list', {}).then(function (data) {
     if (ctx.basi()) return;
-    var st = ctx.st, unit = {}, kelas = {}, kamar = {};
+    var st = ctx.st, unit = {}, kelas = {}, kamar = {}, keu = !data.length || data[0].keu !== false;
     data.forEach(function (s) { unit[s.unit] = 1; kelas[s.kelas] = 1; if (s.kamar) kamar[s.kamar] = 1; });
     ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1>Data Santri</h1><span class="pil info">' + ikon('info', 'k') + ' Data dari Buku Induk — ubah di Buku Induk</span></div>' +
       '<div class="aksi">' + (Sesi.is('ADMIN') ? '<button class="btn dua" id="sinkBtn">' + ikon('segar', 'k') + ' Sinkron sekarang</button>' : '') + '</div></div>' +
@@ -17,9 +17,9 @@ function daftarSantri(ctx) {
       '<select class="in" id="sKelas">' + UI.pilihan(Object.keys(kelas).sort(), st.kelas || '', 'Kelas: Semua') + '</select>' +
       '<select class="in" id="sKamar">' + UI.pilihan(Object.keys(kamar).sort(), st.kamar || '', 'Kamar: Semua') + '</select>' +
       '<select class="in" id="sKat">' + UI.pilihan(['MUKIM', 'NONMUKIM'], st.kategori || '', 'Kategori: Semua') + '</select>' +
-      '<select class="in" id="sTung">' + UI.pilihan([{ v: 'ya', l: 'Bertunggakan' }, { v: 'tidak', l: 'Lunas' }], st.tung || '', 'Tunggakan: Semua') + '</select></div><div id="tblSantri"></div></div>';
+      (keu ? '<select class="in" id="sTung">' + UI.pilihan([{ v: 'ya', l: 'Bertunggakan' }, { v: 'tidak', l: 'Lunas' }], st.tung || '', 'Tunggakan: Semua') + '</select>' : '') + '</div><div id="tblSantri"></div></div>';
     var t = new Tabel({ el: $('#tblSantri', ctx.el), cari: ['nama', 'nis', 'nisn'], urut: 'nama', klik: function (s) { location.hash = '#/santri/' + s.id; }, kosong: 'Santri tidak ditemukan',
-      kartu: function (s) { return UI.itemHp({ av: inisial(s.nama), judul: s.nama, pil: UI.pilKategori(s.kategori) + (s.ditahan ? ' <span class="pil gagal">Ditahan</span>' : ''), sub: [s.unit + (s.madin ? '+Madin' : ''), s.kelas, s.kamar].filter(Boolean).join(' · '), kanan: s.tunggakan ? rp(s.tunggakan) : rp(s.saldo), kananSub: s.tunggakan ? 'tunggakan' : 'saldo saku', warna: s.tunggakan ? '#B91C1C' : '', panah: true }); },
+      kartu: function (s) { if (!keu) return UI.itemHp({ av: inisial(s.nama), judul: s.nama, pil: UI.pilKategori(s.kategori), sub: [s.unit + (s.madin ? '+Madin' : ''), s.kelas, s.kamar].filter(Boolean).join(' · '), panah: true }); return UI.itemHp({ av: inisial(s.nama), judul: s.nama, pil: UI.pilKategori(s.kategori) + (s.ditahan ? ' <span class="pil gagal">Ditahan</span>' : ''), sub: [s.unit + (s.madin ? '+Madin' : ''), s.kelas, s.kamar].filter(Boolean).join(' · '), kanan: s.tunggakan ? rp(s.tunggakan) : rp(s.saldo), kananSub: s.tunggakan ? 'tunggakan' : 'saldo saku', warna: s.tunggakan ? '#B91C1C' : '', panah: true }); },
       kolom: [
         { judul: 'Nama Santri', urut: 'nama', isi: function (s) { return '<div class="nama-sel"><div class="avatar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b>' + (s.ditahan ? ' <span class="pil gagal">Kartu ditahan</span>' : '') + '</div></div>'; } },
         { judul: 'NIS', urut: 'nis', isi: function (s) { return '<span class="angka" style="color:var(--teks-2)">' + esc(s.nis) + '</span>'; } },
@@ -30,11 +30,11 @@ function daftarSantri(ctx) {
         { judul: 'Kategori', isi: function (s) { return UI.pilKategori(s.kategori); } },
         { judul: 'Saldo Uang Saku', n: 1, urut: 'saldo', isi: function (s) { return rp(s.saldo); } },
         { judul: 'Tunggakan', n: 1, urut: 'tunggakan', isi: function (s) { return s.tunggakan ? '<span style="color:#DC2626">' + rp(s.tunggakan) + '</span>' : rp(0); } }
-      ] });
+      ].filter(function (k) { return keu || ['Saldo Uang Saku', 'Tunggakan'].indexOf(k.judul) < 0; }) });
     t.cari = st.cari || '';
     [['#sUnit', 'unit'], ['#sKelas', 'kelas'], ['#sKat', 'kategori']].forEach(function (x) { var s = $(x[0], ctx.el); t.saring[x[1]] = s.value; s.addEventListener('change', function () { st[x[1]] = s.value; }); t.pasangSaring(s, x[1]); });
     var km = $('#sKamar', ctx.el); t.saring.kamar = km.value; km.addEventListener('change', function () { st.kamar = km.value; }); t.pasangSaring(km, 'kamar');
-    var tg = $('#sTung', ctx.el), fTung = function () { st.tung = tg.value; t.saring.tung = tg.value === 'ya' ? function (s) { return s.tunggakan > 0; } : tg.value === 'tidak' ? function (s) { return !s.tunggakan; } : ''; t.hal = 1; t.gambar(); };
+    var tg = $('#sTung', ctx.el) || document.createElement('select'), fTung = function () { st.tung = tg.value; t.saring.tung = tg.value === 'ya' ? function (s) { return s.tunggakan > 0; } : tg.value === 'tidak' ? function (s) { return !s.tunggakan; } : ''; t.hal = 1; t.gambar(); };
     tg.addEventListener('change', fTung);
     var ci = $('#sCari', ctx.el); t.pasangCari(ci); ci.addEventListener('input', function () { st.cari = ci.value; });
     t.isi(data); if (st.tung) fTung();
@@ -43,9 +43,23 @@ function daftarSantri(ctx) {
   });
 }
 
+function detailSantriKesantrian(ctx, d) {
+  var s = d.santri, w = d.wali;
+  var ST = { menunggu_musyrif: ['Menunggu musyrif', 'tunggu'], menunggu_acc: ['Menunggu ACC', 'tunggu'], disetujui: ['Disetujui', 'ok'], keluar: ['Di luar', 'info'], kembali: ['Sudah kembali', 'ok'], ditolak: ['Ditolak', 'gagal'], dibatalkan: ['Dibatalkan', 'abu'], hangus: ['Hangus', 'abu'] };
+  var pil = function (x) { var p = ST[x] || [x, 'abu']; return '<span class="pil ' + p[1] + '">' + esc(p[0]) + '</span>'; };
+  ctx.el.innerHTML = '<section class="kartu sd-profil"><div class="sd-atas"><div class="avatar besar">' + esc(inisial(s.nama)) + '</div><div class="sd-nama"><h2>' + esc(s.nama) + '</h2>' +
+      '<div class="sd-meta">NIS ' + esc(s.nis) + ' · NISN ' + esc(s.nisn || '-') + '</div>' +
+      '<div class="chips">' + UI.pilKategori(s.kategori) + '<span class="pil garis">' + esc(s.unit) + '</span><span class="pil garis">' + esc(s.kelas) + '</span>' + (s.kamar ? '<span class="pil garis">Kamar ' + esc(s.kamar) + '</span>' : '') + (s.madin ? '<span class="pil abu">Ikut MADIN</span>' : '') + (s.kartu ? '<span class="pil ok">Kartu RFID aktif</span>' : '<span class="pil tunggu">Belum punya kartu</span>') + '</div></div></div>' +
+      '<div class="sd-wali">' + ikon('pengguna1', 'k') + '<div><small>Wali santri</small><b>' + esc(w ? w.nama : 'Belum tercatat') + '</b></div>' + (w && w.no_wa ? '<a class="btn dua kecil" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(w.no_wa).replace(/\D/g, '').replace(/^0/, '62')) + '">' + ikon('pesan', 'k') + ' WhatsApp</a>' : '') + '</div></section>' +
+    '<div class="kartu mt"><div class="kartu-kepala"><h3>Riwayat izin</h3><div class="kanan"><a class="btn hantu kecil" href="#/izin">Perizinan ' + ikon('kanan', 'k') + '</a></div></div>' +
+      (d.izin.length ? '<div class="daftar-hp">' + d.izin.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'perizinan', ikonWarna: r.terlambat ? 'merah' : '', judul: (r.jenis || 'Izin') + (r.tujuan ? ' · ' + r.tujuan : ''), pil: pil(r.status) + (r.terlambat ? ' <span class="pil gagal">Terlambat</span>' : ''), sub: (r.keluar ? 'Keluar ' + tgl(r.keluar, true) : '') + (r.kembali ? ' · kembali ' + tgl(r.kembali, true) : r.rencana ? ' · rencana kembali ' + tgl(r.rencana, true) : '') + (r.alasan ? ' · ' + r.alasan : '') }) + '</div>'; }).join('') + '</div>'
+        : UI.kosong('Belum ada izin', '', 'perizinan')) + '</div>';
+}
+
 function detailSantri(ctx, id) {
   return Q('santri.detail', { id: id }).then(function (d) {
     if (ctx.basi()) return;
+    if (d.keu === false) return detailSantriKesantrian(ctx, d);
     var s = d.santri, st = ctx.st, hp = UI.hp();
     var TAB = hp ? { tagihan: 'Tagihan', uangsaku: 'Saku', belanja: 'Belanja', kartu: 'Kartu', lainnya: 'Lainnya' } : { tagihan: 'Tagihan', uangsaku: 'Uang saku', belanja: 'Belanja', kartu: 'Kartu & PIN' };
     var tab = TAB[st.tab] ? st.tab : 'tagihan'; st.ftg = st.ftg || 'belum';
