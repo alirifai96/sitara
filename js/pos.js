@@ -5,7 +5,7 @@
  * Catatan: layar pos membutuhkan internet (mode offline pos belum tersedia).
  */
 var Pos = {
-  DV: 'sitara_pos_dv', tab: 'pindai', hasil: null, boot: null,
+  DV: 'sitara_pos_dv' + (window.SITARA_AKHIRAN || ''), tab: 'pindai', hasil: null, boot: null,
   dv: function () { try { return JSON.parse(localStorage.getItem(this.DV) || '{}'); } catch (e) { return {}; } },
   mulai: function () {
     window.addEventListener('online', function () { Pos.status(); });

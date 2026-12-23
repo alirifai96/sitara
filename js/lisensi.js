@@ -6,7 +6,7 @@ var esc = window.esc || function (v) { return String(v == null ? '' : v).replace
 var hariIni = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
 var tgl = function (s) { var B = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']; s = String(s || ''); return s.length >= 10 ? Number(s.slice(8, 10)) + ' ' + B[Number(s.slice(5, 7)) - 1] + ' ' + s.slice(0, 4) : s; };
 var Lisensi = window.Lisensi = {
-  KUNCI: 'sitara_lisensi', BLOKIR: ['habis', 'ditangguhkan', 'berhenti', 'belum'],
+  KUNCI: 'sitara_lisensi' + (window.SITARA_AKHIRAN || ''), BLOKIR: ['habis', 'ditangguhkan', 'berhenti', 'belum'],
   baca: function () { try { return JSON.parse(localStorage.getItem(this.KUNCI) || 'null'); } catch (e) { return null; } },
   simpan: function (l) {
     if (!l) return; var a = this.baca() || {};

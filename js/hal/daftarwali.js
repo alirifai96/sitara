@@ -2,7 +2,7 @@
 var DaftarWali = (function () {
   var ST = { menunggu: ['Menunggu', 'tunggu'], disetujui: ['Disetujui', 'ok'], ditolak: ['Ditolak', 'gagal'] };
   function pil(s) { var l = ST[s] || [s, 'abu']; return '<span class="pil ' + l[1] + '">' + l[0] + '</span>'; }
-  function tautan() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'daftar-wali.html'; }
+  function tautan() { return CFG.DAFTAR_WALI_URL || (location.origin + location.pathname.replace(/[^\/]*$/, '') + 'daftar-wali.html'); }
   function waLink(hp) { var d = String(hp || '').replace(/\D/g, ''); if (d.charAt(0) === '0') d = '62' + d.slice(1); return 'https://wa.me/' + d; }
   function putuskan(ids, keputusan, setelah) {
     var n = ids.length;

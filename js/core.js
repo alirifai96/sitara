@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '2.0.0';
+var VERSI_APP = '2.0.1';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -26,6 +26,7 @@ var Muat = { n: 0, mulai: function () { if (this.n++ === 0) { var b = $('#progre
 /* ---------- Klien API ---------- */
 var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
+aksiBaca('waliDompet.saya waliDompet.cari waliDompet.mutasi waliDompet.qr kasir.wali');
 aksiBaca('guru.list guru.mutasi gaji.list gaji.detail dompet.saya dompet.penerima ubahTagihan.list tarifSantri.pratinjau daftarwali.list daftarwali.info daftarwali.cari pencairan.list pencairan.hitung pencairan.detail online.list wali.bayarInfo tarik.list tarik.penyelesaian opname.list opname.detail laporan.data wali.tarik notif.status integrasi.status izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
@@ -39,6 +40,7 @@ var API = {
       try { var ss = Data.sesudahOtomatis(action); if (ss && ss.length) o.sesudah = ss.slice(0, 6); } catch (e) { }
     }
     if (o.sesudah) req.payload._sesudah = o.sesudah;
+    if (window.KLIEN_MENUNGGU) return new Promise(function () { });   // v2.1: frontend bersama sedang mencari alamat server pondok
     if (!CFG.GAS_API_URL || /GANTI|XXXX/.test(CFG.GAS_API_URL)) return Promise.reject(new ApiError('CONFIG', 'URL backend belum diisi di js/config.js.'));
     if (!o.diam) Muat.mulai();
     return this._kirim(req, o, 0).then(function (res) {
@@ -152,7 +154,7 @@ function T(a, p, o) { return API.panggil(a, p, o); }
 
 /* ---------- Sesi ---------- */
 var Sesi = {
-  KUNCI: 'sitara_' + (CFG.APP || 'panel'), me: null, boot: null,
+  KUNCI: 'sitara_' + (CFG.APP || 'panel') + (window.SITARA_AKHIRAN || ''), me: null, boot: null,
   uid: function () { return Sesi.me ? Sesi.me.id + '_' + Sesi.me.peran : 'anon'; },
   muat: function () { try { var o = JSON.parse(localStorage.getItem(this.KUNCI) || 'null'); if (o && o.token) { API.token = o.token; this.me = o.me; return true; } } catch (e) { } return false; },
   simpan: function (token, me) { API.token = token; this.me = me; localStorage.setItem(this.KUNCI, JSON.stringify({ token: token, me: me })); },
@@ -321,7 +323,7 @@ var Grafik = {
   },
   batangH: function (data, o) {
     o = o || {}; var maks = Math.max.apply(null, data.map(function (d) { return d.v; }).concat([1]));
-    return '<div class="batang-h">' + data.map(function (d, i) { return '<div><div class="baris"><span>' + esc(d.l) + '</span><b>' + (o.persen ? d.v + '%' : rp(d.v)) + (d.ket ? ' <span style="color:var(--teks-2);font-weight:400">' + esc(d.ket) + '</span>' : '') + '</b></div><div class="bar"><i style="width:' + (o.persen ? d.v : d.v / maks * 100) + '%;background:' + (d.w || WARNA[i % WARNA.length]) + '"></i></div></div>'; }).join('') + '</div>';
+    return '<div class="batang-h">' + data.map(function (d, i) { return '<div><div class="baris"><span>' + esc(d.l) + '</span><b>' + (o.persen ? d.v + '%' : o.angka ? Number(d.v).toLocaleString('id-ID') + (o.satuan || '') : rp(d.v)) + (d.ket ? ' <span style="color:var(--teks-2);font-weight:400">' + esc(d.ket) + '</span>' : '') + '</b></div><div class="bar"><i style="width:' + (o.persen ? d.v : d.v / maks * 100) + '%;background:' + (d.w || WARNA[i % WARNA.length]) + '"></i></div></div>'; }).join('') + '</div>';
   },
   langkah: function (maks) { var mentah = maks / 4, p = Math.pow(10, Math.floor(Math.log10(mentah || 1))), n = mentah / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
 };

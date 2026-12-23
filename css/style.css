@@ -1481,3 +1481,37 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .lis-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 24px 0; padding: 10px 12px 10px 14px; border-radius: 12px; background: #FFFBEB; border: 1px solid #FCD34D; color: #78350F; font-size: var(--fs-sm); }
 .lis-banner > svg { flex: none; color: #D97706; } .lis-banner > span { flex: 1 1 280px; } .lis-banner .btn { background: #D97706; border-color: #D97706; color: #fff; }
 @media (max-width: 720px) { .lis-banner { margin: 10px 12px 0; } }
+
+/* ===== v2.1 Impor Excel ===== */
+.im-opsi { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--garis); border-radius: 12px; margin-top: 10px; cursor: pointer; }
+.im-opsi:has(input:checked) { border-color: var(--hijau); background: #F0FBF5; }
+.im-opsi input { margin-top: 3px; accent-color: var(--hijau); } .im-opsi small { color: var(--teks-2); }
+.im-opsi:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+.im-ket { margin: 12px 0 0; padding-left: 18px; color: var(--teks-2); font-size: 13px; display: grid; gap: 6px; }
+.aksi-baris { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.im-jatuh { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 28px 16px; border: 2px dashed var(--garis); border-radius: 14px; background: var(--latar, #F8FAF9); cursor: pointer; color: var(--teks-2); }
+.im-jatuh b { color: var(--teks); } .im-jatuh .ikon { color: var(--hijau); }
+.im-jatuh:hover, .im-jatuh.aktif { border-color: var(--hijau); background: #F0FBF5; }
+.im-terbaca { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #F8FAF9; border: 1px solid var(--garis); }
+.im-lembar { margin-top: 6px; font-size: 13.5px; } .im-lembar small { color: var(--teks-2); }
+.im-ring { display: grid; gap: 10px; } .im-ring > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .im-ring small { width: 52px; color: var(--teks-2); font-weight: 600; }
+.im-ch { display: inline-flex; gap: 5px; align-items: baseline; padding: 5px 10px; border-radius: 999px; background: #F1F5F4; font-size: 13px; color: var(--teks-2); } .im-ch b { color: var(--teks); font-size: 14px; }
+.im-tabel { max-height: 420px; overflow: auto; }
+.cek { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; } .cek input { margin-top: 3px; accent-color: var(--hijau); }
+.mt { margin-top: 12px; }
+@media (max-width: 760px) { .im-atas { grid-template-columns: 1fr !important; } .im-ring small { width: 100%; } }
+
+/* ===== v2.0.1 Dompet Wali ===== */
+.wd-kartu { background: linear-gradient(135deg, #7C2D12 0%, #B45309 55%, #D97706 100%); }
+.wd-qr .dq-kepala { background: #B45309; }
+.wd-anak { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.wd-a { background: var(--putih, #fff); border: 1px solid var(--garis); border-radius: 14px; padding: 12px 14px; }
+.wd-a > small { display: block; color: var(--teks-2); font-size: 12.5px; margin: 2px 0 8px; }
+.wd-a > div { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--teks-2); } .wd-a > div b { color: var(--teks); }
+.dw-hasil { display: grid; gap: 6px; max-height: 260px; overflow: auto; margin-bottom: 8px; }
+.dw-w { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border: 1px solid var(--garis); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; }
+.dw-w small { display: block; color: var(--teks-2); font-size: 12.5px; } .dw-w .n { font-weight: 700; white-space: nowrap; }
+.dw-w.aktif { border-color: var(--hijau); background: #F0FBF5; box-shadow: 0 0 0 2px rgba(11,122,79,.15); }
+.wl-nav a span { font-size: 11px; }
+.wd .dg-aksi { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.wd .dga span:last-child { font-size: 12px; line-height: 1.25; text-align: center; }

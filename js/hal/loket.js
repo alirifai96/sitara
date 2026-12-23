@@ -67,10 +67,11 @@ Router.daftar('loket', {
       /* ---------- Langkah 1: kenali santri ---------- */
       function gambar1() {
         isi.innerHTML = '<div class="kartu p lk-cari"><div class="input-ik besar">' + ikon('cari') + '<input class="in" id="lkQ" placeholder="Nama santri, NIS, NISN, atau nama wali" autocomplete="off" enterkeyhint="search" value="' + esc(L.q) + '"></div>' +
-          '<div class="lk-alat"><button type="button" class="btn dua" id="lkScan">' + ikon('qr', 'k') + ' Pindai QR NISN</button><span class="lk-ket">' + ikon('rfid', 'k') + ' Kartu RFID: tempelkan ke pembaca, langsung terbaca</span></div>' +
+          '<div class="lk-alat"><button type="button" class="btn dua" id="lkScan">' + ikon('qr', 'k') + ' Pindai QR NISN</button><span class="lk-ket">' + ikon('rfid', 'k') + ' Kartu RFID: tempelkan ke pembaca, langsung terbaca</span><button type="button" class="btn hantu kecil" id="lkDompetWali">' + ikon('kartu', 'k') + ' Isi dompet wali</button></div>' +
           '<div id="lkKam" hidden class="lk-kamera"><video id="lkVid" muted playsinline></video><div class="lk-bingkai"></div><button type="button" class="btn dua kecil" id="lkKamTutup">' + ikon('tutup', 'k') + ' Tutup kamera</button></div></div>' +
           '<div id="lkHasil"></div>';
         var inp = $('#lkQ', isi);
+        $('#lkDompetWali', isi).addEventListener('click', isiDompetWali);
         var cari = function () { L.q = inp.value; hasil(); };
         inp.addEventListener('input', debounce(cari, 60));
         var enter = function () {
@@ -362,3 +363,39 @@ Router.daftar('loket', {
     });
   }
 });
+
+/* ---------- v2.0.1: isi Dompet Wali tunai di loket ---------- */
+function isiDompetWali() {
+  var pilih = null, cariKe = 0;
+  var m = UI.modal({ judul: 'Isi dompet wali (tunai)', sub: 'Saldo milik wali untuk belanja di koperasi & kirim ke anak', ok: 'Terima uang & isi saldo', lebar: 560,
+    isi: '<div class="f"><label>Cari wali</label><div class="input-ik">' + ikon('cari') + '<input class="in" id="dwQ" placeholder="Nama wali, nama anak, atau 4 angka terakhir HP" autocomplete="off"></div></div><div id="dwHasil" class="dw-hasil"></div>' +
+      '<div id="dwForm" hidden><div class="f"><label>Uang yang diterima <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' + Guru.chipNominal() +
+      '<p class="bantu">' + ikon('info', 'k') + '<span>Uang ini masuk Kas Harian Anda sebagai titipan dan ikut disetor saat tutup kas. Dompet wali tidak bisa ditarik tunai.</span></p></div>',
+    siap: function (el) {
+      Guru.pasangCepat(el);
+      var q = $('#dwQ', el), hasil = $('#dwHasil', el);
+      var cari = debounce(function () {
+        var v = q.value.trim(), no = ++cariKe;
+        if (v.length < 3) { hasil.innerHTML = '<p class="sub">Ketik minimal 3 huruf.</p>'; return; }
+        API.panggil('waliDompet.cari', { q: v }, { diam: true }).then(function (r) {
+          if (no !== cariKe) return;
+          if (!r.aktif) { hasil.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Dompet wali belum dibuka. Admin dapat mengaktifkannya di Pengaturan.</div></div>'; return; }
+          hasil.innerHTML = r.rows.length ? r.rows.map(function (w) { return '<button type="button" class="dw-w' + (pilih && pilih.id === w.id ? ' aktif' : '') + '" data-dw="' + esc(w.id) + '"><span><b>' + esc(w.nama || 'Wali') + '</b><small>' + esc((w.anak ? 'Wali dari ' + w.anak : '') + (w.wa ? ' · HP ' + w.wa : '')) + '</small></span><span class="n">' + rp(w.saldo) + '</span></button>'; }).join('') : UI.kosong('Wali tidak ditemukan', 'Coba nama anak atau nomor HP.', 'cari');
+          hasil._rows = r.rows;
+        }).catch(UI.galat);
+      }, 250);
+      q.addEventListener('input', cari); setTimeout(function () { q.focus(); }, 60);
+      hasil.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dw]'); if (!b) return;
+        pilih = (hasil._rows || []).filter(function (w) { return w.id === b.dataset.dw; })[0];
+        $$('[data-dw]', hasil).forEach(function (x) { x.classList.toggle('aktif', x === b); });
+        $('#dwForm', el).hidden = false; $('[name=nominal]', el).focus();
+      });
+    },
+    saatOk: function (el) {
+      if (!pilih) { UI.toast('Pilih wali dulu.', 'tunggu'); return false; }
+      var n = angka($('[name=nominal]', el).value); if (n < 1000) { UI.toast('Isi nominal minimal Rp1.000.', 'tunggu'); return false; }
+      return T('waliDompet.setor', { id_wali: pilih.id, nominal: n }).then(function (r) { UI.toast(r.pesan); Guru.struk(r, 'STRUK ISI DOMPET WALI'); });
+    } });
+  return m;
+}

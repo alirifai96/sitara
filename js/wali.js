@@ -5,7 +5,7 @@
 function salamWaktu() { var j = new Date().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; }
 var Wali = {
   tab: 'beranda', anak: '', d: null, subSaku: 'mutasi', subTagihan: 'belum',
-  KUNCI_ANAK: 'sitara_wali_anak',
+  KUNCI_ANAK: 'sitara_wali_anak' + (window.SITARA_AKHIRAN || ''),
 
   mulai: function () {
     var q = location.search.match(/[?&](?:bayar|order_id)=([^&]+)/);
@@ -15,7 +15,7 @@ var Wali = {
   },
 
   /* ---------- Masuk: nomor HP + PIN ---------- */
-  KUNCI_HP: 'sitara_wali_hp',
+  KUNCI_HP: 'sitara_wali_hp' + (window.SITARA_AKHIRAN || ''),
   layarLogin: function (pesan) {
     API.hangatkan('wali');
     var hpLalu = ''; try { hpLalu = localStorage.getItem(this.KUNCI_HP) || ''; } catch (e) { }
@@ -68,7 +68,7 @@ var Wali = {
   layarUtama: function () {
     document.body.innerHTML = '<div id="progres"></div><div class="wl-app"><header class="wl-atas"><img src="./img/logo-ikon.png" alt=""><div><small class="wl-salam">' + salamWaktu() + ',</small><b id="wlNama">' + esc(Sesi.me.nama || 'Wali santri') + '</b></div><span class="wl-label">Portal Wali</span></header>' +
       '<div class="wl-anak" id="wlAnak"></div><main id="wlIsi" class="wl-isi">' + UI.sk(140) + UI.sk(90) + '</main>' +
-      '<nav class="navbawah wl-nav">' + [['beranda', 'rumah', 'Beranda'], ['tagihan', 'tagihan', 'Tagihan'], ['saku', 'uangsaku', 'Uang saku'], ['izin', 'perizinan', 'Izin'], ['akun', 'pengguna1', 'Akun']].map(function (t) {
+      '<nav class="navbawah wl-nav">' + [['beranda', 'rumah', 'Beranda'], ['tagihan', 'tagihan', 'Tagihan'], ['saku', 'uangsaku', 'Saku anak'], ['dompet', 'kartu', 'Dompet'], ['izin', 'perizinan', 'Izin'], ['akun', 'pengguna1', 'Akun']].map(function (t) {
         return '<a href="#" data-tab="' + t[0] + '">' + ikon(t[1]) + '<span>' + t[2] + '</span></a>'; }).join('') + '</nav></div>';
     $('.wl-nav').addEventListener('click', function (e) { var a = e.target.closest('[data-tab]'); if (!a) return; e.preventDefault(); Wali.ke(a.dataset.tab); });
     $('#wlAnak').addEventListener('click', function (e) { var b = e.target.closest('[data-anak]'); if (!b) return; Wali.anak = b.dataset.anak; try { localStorage.setItem(Wali.KUNCI_ANAK, Wali.anak); } catch (x) { } Wali.muat(); });
@@ -109,6 +109,7 @@ var Wali = {
   gambar: function () {
     var el = $('#wlIsi'); if (!el || !this.d) return;
     if (this.tab === 'izin') return this.gambarIzin(el);
+    if (this.tab === 'dompet') { if (this.gambarDompet) return this.gambarDompet(el); var self = this; el.innerHTML = UI.sk(190) + UI.sk(80); return setTimeout(function () { self.gambar(); }, 60); }   // wali-dompet.js dimuat setelah wali.js
     el.innerHTML = this['h_' + this.tab](this.d);
     if (this.tab === 'saku' && this.subSaku === 'tarik') this.isiTarik();
     if ((this.tab === 'tagihan' || this.tab === 'saku') && this.b.online) this.isiOnline();
@@ -182,7 +183,7 @@ var Wali = {
       (d.kuitansi.length ? '<section class="kartu"><div class="wl-blok-kepala p"><b>Pembayaran terakhir</b><button type="button" class="btn hantu kecil" data-ke="tagihan">Semua</button></div><div class="daftar-hp">' + d.kuitansi.slice(0, 3).map(this.barisKw).join('') + '</div></section>' : '');
   },
   barisKw: function (k) {
-    return '<button type="button" class="item-hp klik wl-baris" data-kw="' + esc(k.no) + '">' + UI.itemHp({ ikon: 'tagihan', ikonWarna: 'hijau', judul: k.no, sub: tgl(k.waktu, true) + ' · ' + ({ tunai: 'Tunai', va: 'Virtual Account', qris: 'QRIS', ewallet: 'E-wallet' }[k.metode] || k.metode), kanan: rp(k.total), kananSub: k.status === 'sah' ? 'Lunas' : 'Dibatalkan', panah: true }) + '</button>';
+    return '<button type="button" class="item-hp klik wl-baris" data-kw="' + esc(k.no) + '">' + UI.itemHp({ ikon: 'tagihan', ikonWarna: 'hijau', judul: k.no, sub: tgl(k.waktu, true) + ' · ' + ({ tunai: 'Tunai', va: 'Virtual Account', qris: 'QRIS', ewallet: 'E-wallet', dompet_wali: 'Dompet Wali' }[k.metode] || k.metode), kanan: rp(k.total), kananSub: k.status === 'sah' ? 'Lunas' : 'Dibatalkan', panah: true }) + '</button>';
   },
   h_tagihan: function (d) {
     var st = this.subTagihan, list = d.tagihan.filter(function (t) { return st === 'semua' || t.status !== 'lunas'; }), grup = {};
@@ -190,6 +191,7 @@ var Wali = {
     return this.kepalaAnak(d) +
       '<div class="wl-ringkas ' + (d.tunggakan ? 'merah' : 'hijau') + '"><small>Total belum lunas</small><b>' + rp(d.tunggakan) + '</b></div>' +
       (this.b.online ? '<div id="wlOnline"></div>' + (d.tunggakan ? '<button type="button" class="btn penuh wl-bayar" data-aksi="bayarOnline">' + ikon('bank', 'k') + ' Bayar online · VA, QRIS, e-wallet</button>' : '') : '') +
+      (d.tunggakan && this.b.dompet && this.b.dompet.aktif ? '<button type="button" class="btn dua penuh wl-bayar wl-bayar-dompet" data-aksi="bayarDompet">' + ikon('kartu', 'k') + ' Bayar dari Dompet Wali · saldo ' + rp(this.b.dompet.saldo) + '</button>' : '') +
       '<div class="seg penuh mb"><button type="button" data-subt="belum" class="' + (st === 'belum' ? 'aktif' : '') + '">Belum lunas</button><button type="button" data-subt="semua" class="' + (st === 'semua' ? 'aktif' : '') + '">Semua</button><button type="button" data-subt="kuitansi" class="' + (st === 'kuitansi' ? 'aktif' : '') + '">Kuitansi</button></div>' +
       (st === 'kuitansi' ? (d.kuitansi.length ? '<section class="kartu daftar-hp">' + d.kuitansi.map(this.barisKw).join('') + '</section>' : UI.kosong('Belum ada pembayaran', '', 'tagihan'))
         : !list.length ? UI.kosong(st === 'belum' ? 'Semua tagihan lunas' : 'Belum ada tagihan', st === 'belum' ? 'Alhamdulillah, tidak ada tagihan yang menunggu.' : '', 'centang')
@@ -201,7 +203,7 @@ var Wali = {
                 kanan: rp(s || t.total), kananSub: UI.pilStatus(t.status) }) + '</div>';
             }).join('') + '</div></section>';
           }).join('')) +
-      '<p class="wl-catatan">' + ikon('info', 'k') + (this.b.online ? ' Bayar online di atas atau tunai di loket pondok.' : ' Bayar tunai di loket pondok.') + ' Setelah dibayar, kuitansi muncul di sini dan bisa dicek keasliannya lewat QR.</p>';
+      '<p class="wl-catatan">' + ikon('info', 'k') + (this.b.online ? ' Bayar online di atas' + (this.b.dompet && this.b.dompet.aktif ? ', dari Dompet Wali,' : '') + ' atau tunai di loket pondok.' : (this.b.dompet && this.b.dompet.aktif ? ' Bayar dari Dompet Wali atau tunai di loket pondok.' : ' Bayar tunai di loket pondok.')) + ' Setelah dibayar, kuitansi muncul di sini dan bisa dicek keasliannya lewat QR.</p>';
   },
   h_saku: function (d) {
     var sub = this.subSaku, j = d.jajan;
@@ -392,6 +394,7 @@ var Wali = {
   /* ---------- Aksi ---------- */
   klik: function (e) {
     var b;
+    if (this.tab === 'dompet' && this.wdKlik && this.wdKlik(e)) return;
     if ((b = e.target.closest('[data-ke]'))) { if (b.dataset.sub) this.subSaku = b.dataset.sub; return this.ke(b.dataset.ke); }
     if ((b = e.target.closest('[data-subt]'))) { this.subTagihan = b.dataset.subt; return this.gambar(); }
     if ((b = e.target.closest('[data-subs]'))) { this.subSaku = b.dataset.subs; return this.gambar(); }

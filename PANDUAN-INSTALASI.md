@@ -320,7 +320,38 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 
 **Keamanan:** kunci lisensi hanya disimpan di Script Properties (tidak pernah dikirim ke browser). Permintaan ke vendor dan jawabannya ditandatangani HMAC, jadi jawaban palsu atau yang diubah ditolak. Admin SITARA bisa melihat status langganannya, tetapi tidak bisa melihat kuncinya.
 
+## Dompet Wali dan laporan pembeli teratas (v2.0.1)
+
+**Memperbarui dari v2.0.0:**
+1. Tempel ulang **semua** berkas `.gs`. Berkas barunya `DompetWali.gs`.
+2. Jalankan **`setupAppEnvironment`** sekali lagi agar sheet `Wali` mendapat kolom PIN dompet. Data lama tidak berubah.
+3. Buka **Deploy → Kelola deployment → Versi baru**.
+4. Perbarui frontend dari ZIP v2.0.1. Berkas barunya `js/wali-dompet.js`. Pertahankan `js/config.js` milik Anda.
+
+**Dompet Wali** adalah saldo milik wali, terpisah dari uang saku anak.
+- **Isi saldo:** wali mengisi online lewat Portal Wali → **Dompet** → **Isi saldo** (Midtrans). Bisa juga tunai di **Loket** → **Isi dompet wali**; uang tunai ini masuk Kas Harian staf.
+- **Belanja di koperasi atau kantin:** wali membuka **Bayar QR**, kasir memindai QR itu, lalu wali mengetik **PIN dompet**.
+  - QR berganti otomatis dan berlaku 10 menit.
+  - Pembayaran ini hanya bisa saat kasir online.
+- **Bayar tagihan anak:** wali bisa membayar dari tab **Tagihan** (tombol **Bayar dari Dompet Wali**) atau dari tab **Dompet** (**Bayar tagihan**).
+  - Pilih tagihan, lalu ketik PIN dompet. Tagihan langsung lunas tanpa biaya layanan.
+  - Kuitansi muncul di tab Tagihan dengan metode **Dompet Wali**.
+  - Pembayaran ini bukan uang tunai, jadi tidak masuk Kas Harian staf.
+  - Bila kuitansinya dibatalkan lewat Pembatalan Kuitansi, uangnya kembali ke dompet wali.
+- **Kirim ke anak:** saldo dikirim ke uang saku atau tabungan anak dengan PIN dompet. Batas sekali kirim diatur di Pengaturan → `MAKS_KIRIM_WALI`.
+- **PIN dompet:** 6 angka, dibuat wali sendiri, dan berbeda dengan PIN masuk Portal Wali. Bila salah 3 kali, dompet terkunci 15 menit.
+- **Tidak ada tarik tunai** dari dompet wali.
+- **Mematikan fitur:** isi Pengaturan → `DOMPET_WALI_AKTIF` dengan `tidak`.
+
+**Laporan baru** ada di grup **Unit usaha**: **Pembeli belanja terbanyak** dan **Pembeli paling sering**.
+- Laporan ini memberi peringkat santri, guru, dan wali santri dalam periode yang dipilih.
+- Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
+- Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
+- Pengelola unit usaha hanya melihat usahanya sendiri.
+
 ## Masalah umum
+- **Dompet wali: "Sheet Wali belum punya kolom PIN dompet"** → jalankan `setupAppEnvironment` sekali lagi di Apps Script, lalu buat versi deployment baru.
+- **Kasir: "Dompet wali hanya bisa dipakai saat kasir online"** → pembayaran dompet wali butuh internet. Tunggu sampai status kasir Online, atau pakai cara bayar lain.
 - **Muncul layar "Gagal!" padahal sudah bayar**: minta vendor memastikan pembayaran sudah dicatat di konsol vendor, lalu tekan **Periksa lagi**. Jika tetap muncul, jalankan `cekLisensiSekarang` di editor Apps Script dan baca pesan di Log (kode/kunci salah, URL salah, atau jam server tidak sesuai).
 - **Kasir/pos: "Email … belum terdaftar"** → email Google yang dipakai belum diisi di Pengguna & Peran untuk akun kasir/pos tersebut.
 - **Guru: "Guru belum membuat PIN"** di kasir → guru membuka menu Dompet lalu **Buat PIN**, atau Admin **Atur ulang PIN**.

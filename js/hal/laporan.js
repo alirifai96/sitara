@@ -13,6 +13,8 @@ var LP_INFO = {
   penarikan: ['penarikan', 'Pengajuan dan pencairan tarik tunai'],
   bukukas: ['bukukas', 'Mutasi kas masuk dan keluar'],
   penjualan: ['usaha', 'Transaksi kantin, koperasi & laundry'],
+  pembeli_total: ['uangsaku', 'Peringkat santri, guru & wali menurut nilai belanja'],
+  pembeli_sering: ['jam', 'Peringkat santri, guru & wali menurut jumlah transaksi'],
   pencairan: ['pencairan', 'Bagi hasil dan pencairan dana unit usaha']
 };
 var jml = function (rows, k) { return rows.reduce(function (a, r) { return a + (Number(typeof k === 'function' ? k(r) : r[k]) || 0); }, 0); };
@@ -34,6 +36,7 @@ var STAT_LP = { Sah: 'ok', Lunas: 'ok', 'Ada saldo': 'ok', Dicairkan: 'ok', 'Sud
 
 /* ---------- Definisi per jenis: kolom [judul, kunci|fn, angka?], filter, KPI, grafik ---------- */
 var LAPORAN_KOLOM = {
+  pembeli_total: [['Peringkat', function (r) { return r._rk || r.peringkat; }], ['Nama', 'nama'], ['Kategori', 'tipe'], ['NIS/NIP', 'nis'], ['Unit', 'unit'], ['Kelas / keterangan', 'kelas'], ['Transaksi', 'trx', 'jumlah'], ['Total belanja', 'total', 'jumlah'], ['Rata-rata', 'rata', 'jumlah'], ['Usaha favorit', 'usaha'], ['Kategori favorit', 'kategori'], ['Terakhir', function (r) { return tgl(r.terakhir, true); }]],
   ringkasan: [['Bulan', function (r) { return periodeTeks(r.bulan); }], ['Unit', 'unit'], ['Ditagih', 'ditagih', 'jumlah'], ['Diterima', 'diterima', 'jumlah'], ['Tunggakan', 'sisa', 'jumlah'], ['Pelunasan', 'persen', 'persen'], ['Kuitansi', 'kuitansi', 'jumlah']],
   tunggakan: [['NIS', 'nis'], ['Nama', 'nama'], ['Unit', 'unit'], ['Kelas', 'kelas'], ['Kamar', 'kamar'], ['Jenis', 'jenis'], ['Periode', function (r) { return r.periode ? periodeTeks(r.periode) : ''; }], ['Jatuh tempo', function (r) { return r.jatuh_tempo ? tgl(r.jatuh_tempo) : ''; }], ['Total', 'total', 'jumlah'], ['Terbayar', 'terbayar', 'jumlah'], ['Sisa', 'sisa', 'jumlah'], ['Status', 'status']],
   pembayaran: [['Waktu', function (r) { return tgl(r.waktu, true); }], ['No.', 'no'], ['Nama', 'nama'], ['Unit', 'unit'], ['Kelas', 'kelas'], ['Jenis', 'jenis'], ['Metode', 'metode'], ['Nominal', 'nominal', 'jumlah'], ['Petugas', 'petugas'], ['Status', 'status']],
@@ -43,7 +46,9 @@ var LAPORAN_KOLOM = {
   penjualan: [['Waktu', function (r) { return tgl(r.waktu, true); }], ['No.', 'no'], ['Unit usaha', 'usaha'], ['Kasir', 'kasir'], ['Kategori', 'kategori'], ['Pembeli', 'nama'], ['Tipe', 'tipe'], ['Unit', 'unit'], ['Cara', 'cara'], ['Nominal', 'nominal', 'jumlah'], ['Pencairan', 'cair'], ['Status', 'status']],
   pencairan: [['Diajukan', function (r) { return tgl(r.waktu, true); }], ['No.', 'no'], ['Unit usaha', 'usaha'], ['Rentang', 'rentang'], ['Transaksi', 'trx', 'jumlah'], ['Penjualan', 'penjualan', 'jumlah'], ['Bagi hasil %', 'persen', 'persen'], ['Bagi hasil', 'bagi', 'jumlah'], ['Dibayar', 'dibayar', 'jumlah'], ['Penerima', 'penerima'], ['Status', 'status']]
 };
+LAPORAN_KOLOM.pembeli_sering = LAPORAN_KOLOM.pembeli_total;
 var LP_FILTER = {
+  pembeli_total: [['tipe', 'Kategori pembeli'], ['unit', 'Unit'], ['usaha', 'Usaha favorit']],
   ringkasan: [['unit', 'Unit']],
   tunggakan: [['unit', 'Unit'], ['kelas', 'Kelas'], ['kamar', 'Kamar'], ['kategori', 'Kategori'], ['jenis', 'Jenis tagihan'], ['status', 'Status']],
   pembayaran: [['unit', 'Unit'], ['kelas', 'Kelas'], ['jenis', 'Jenis'], ['metode', 'Metode'], ['petugas', 'Petugas'], ['status', 'Status']],
@@ -56,6 +61,13 @@ var LP_FILTER = {
 };
 var sah = function (r) { return r.status !== 'Dibatalkan'; };
 var LP_KPI = {
+  pembeli_total: function (R) {
+    var t = function (k) { return R.filter(function (r) { return r.tipe === k; }); }, s = t('Santri'), g = t('Guru'), w = t('Wali santri'), top = R[0];
+    return [['Pembeli aktif', R.length.toLocaleString('id-ID'), jml(R, 'trx').toLocaleString('id-ID') + ' transaksi · ' + rp(jml(R, 'total')), 'ok'],
+      ['Santri', rp(jml(s, 'total')), s.length.toLocaleString('id-ID') + ' orang · ' + jml(s, 'trx').toLocaleString('id-ID') + ' trx', ''],
+      ['Guru', rp(jml(g, 'total')), g.length.toLocaleString('id-ID') + ' orang · ' + jml(g, 'trx').toLocaleString('id-ID') + ' trx', ''],
+      ['Wali santri', rp(jml(w, 'total')), w.length.toLocaleString('id-ID') + ' orang · ' + jml(w, 'trx').toLocaleString('id-ID') + ' trx', '']];
+  },
   ringkasan: function (R) { var d = jml(R, 'ditagih'), t = jml(R, 'diterima'), s = jml(R, 'sisa'); return [['Ditagih', rp(d), unik(R, 'unit') + ' unit', ''], ['Diterima', rp(t), jml(R, 'kuitansi').toLocaleString('id-ID') + ' kuitansi', 'ok'], ['Tunggakan', rp(s), 'dari tagihan di rentang ini', s ? 'gagal' : 'ok'], ['Pelunasan', (d ? Math.round((d - s) / d * 100) : 0) + '%', 'bagian tagihan yang lunas', '']]; },
   tunggakan: function (R) { var lt = R.filter(function (r) { return r.status === 'Lewat tempo'; }); return [['Total tunggakan', rp(jml(R, 'sisa')), R.length.toLocaleString('id-ID') + ' tagihan', 'gagal'], ['Santri', unik(R, 'nis').toLocaleString('id-ID'), 'memiliki tunggakan', ''], ['Lewat jatuh tempo', rp(jml(lt, 'sisa')), lt.length + ' tagihan', 'gagal'], ['Rata-rata per santri', rp(unik(R, 'nis') ? Math.round(jml(R, 'sisa') / unik(R, 'nis')) : 0), '', '']]; },
   pembayaran: function (R) { var s = R.filter(sah), tn = s.filter(function (r) { return r.metode === 'Tunai'; }); return [['Total diterima', rp(jml(s, 'nominal')), s.length.toLocaleString('id-ID') + ' transaksi sah', 'ok'], ['Tunai', rp(jml(tn, 'nominal')), tn.length + ' transaksi', ''], ['Non-tunai / online', rp(jml(s, 'nominal') - jml(tn, 'nominal')), (s.length - tn.length) + ' transaksi', ''], ['Dibatalkan', (R.length - s.length).toLocaleString('id-ID'), rp(jml(R.filter(function (r) { return !sah(r); }), 'nominal')), R.length - s.length ? 'gagal' : '']]; },
@@ -65,7 +77,14 @@ var LP_KPI = {
   penjualan: function (R) { var s = R.filter(sah), g = s.filter(function (r) { return r.tipe === 'Guru'; }), bc = s.filter(function (r) { return r.cair === 'Belum dicairkan'; }); return [['Penjualan', rp(jml(s, 'nominal')), s.length.toLocaleString('id-ID') + ' transaksi', 'ok'], ['Rata-rata', rp(s.length ? Math.round(jml(s, 'nominal') / s.length) : 0), 'per transaksi', ''], ['Belanja guru', rp(jml(g, 'nominal')), g.length + ' transaksi', ''], ['Belum dicairkan', rp(jml(bc, 'nominal')), (R.length - s.length) + ' transaksi dibatalkan', bc.length ? 'tunggu' : '']]; },
   pencairan: function (R) { var c = R.filter(function (r) { return r.status === 'Dicairkan'; }), m = R.filter(function (r) { return r.status === 'Menunggu'; }); return [['Penjualan dicairkan', rp(jml(c, 'penjualan')), c.length + ' pencairan', ''], ['Bagi hasil pondok', rp(jml(c, 'bagi')), '', 'ok'], ['Dibayar ke unit', rp(jml(c, 'dibayar')), '', ''], ['Menunggu', m.length.toLocaleString('id-ID'), rp(jml(m, 'dibayar')), m.length ? 'tunggu' : '']]; }
 };
+LP_FILTER.pembeli_sering = LP_FILTER.pembeli_total; LP_KPI.pembeli_sering = LP_KPI.pembeli_total;
 var LP_GRAFIK = {
+  pembeli_total: function (R, d) {
+    var sering = d.jenis === 'pembeli_sering', k = sering ? 'trx' : 'total', warna = { Santri: '#1B4332', Guru: '#2563EB', 'Wali santri': '#B45309' };
+    var top = R.slice().sort(function (a, b) { return b[k] - a[k]; }).slice(0, 10).map(function (r) { return { l: r.nama.split(' ').slice(0, 2).join(' ') + ' (' + r.tipe.charAt(0) + ')', v: r[k], w: warna[r.tipe] }; });
+    var per = ['Santri', 'Guru', 'Wali santri'].map(function (t) { return { l: t, v: jml(R.filter(function (r) { return r.tipe === t; }), k), w: warna[t] }; });
+    return [['10 teratas · ' + (sering ? 'jumlah transaksi' : 'nilai belanja'), Grafik.batangH(top, sering ? { angka: true, satuan: ' trx' } : undefined)], [(sering ? 'Transaksi' : 'Belanja') + ' per kategori pembeli', Grafik.batangH(per, sering ? { angka: true, satuan: ' trx' } : undefined)]];
+  },
   ringkasan: function (R) {
     var per = {}; R.forEach(function (r) { per[r.bulan] = per[r.bulan] || { l: BULAN[Number(r.bulan.slice(5, 7)) - 1] + ' ' + r.bulan.slice(2, 4), a: 0, b: 0 }; per[r.bulan].a += r.ditagih; per[r.bulan].b += r.diterima; });
     var data = Object.keys(per).sort().map(function (k) { return per[k]; });
@@ -79,6 +98,8 @@ var LP_GRAFIK = {
   penjualan: function (R, d) { var s = R.filter(sah); return [['Penjualan per ' + lpSatuan(d), Grafik.garis(lpDeret(s, 'waktu', 'nominal', d.dari, d.sampai))], ['Per unit usaha', Grafik.batangH(kelompok(s, 'usaha', 'nominal').slice(0, 6))], ['Per kategori', Grafik.batangH(kelompok(s, 'kategori', 'nominal').slice(0, 6))], ['Per kasir', Grafik.batangH(kelompok(s, 'kasir', 'nominal').slice(0, 6))]]; },
   pencairan: function (R) { var c = R.filter(function (r) { return r.status === 'Dicairkan'; }); return [['Bagi hasil per unit usaha', Grafik.batangH(kelompok(c, 'usaha', 'bagi').slice(0, 6))], ['Dibayar ke unit usaha', Grafik.batangH(kelompok(c, 'usaha', 'dibayar').slice(0, 6))]]; }
 };
+
+LP_GRAFIK.pembeli_sering = LP_GRAFIK.pembeli_total;
 
 /* ---------- Preset periode ---------- */
 function lpPreset(k) {
@@ -159,6 +180,7 @@ function lpTabelBiasa(el, d, st, ekspor, judul) {
     kartu: function (r) { var j = kol.filter(function (k) { return k[2] === 'jumlah' && k[1] !== 'kuitansi' && k[1] !== 'trx'; }); var jn = kol.filter(function (k) { return !k[2]; }); var ut = jn.filter(function (k) { return k[0] === 'Nama' || k[0] === 'Pembeli'; })[0] || jn.filter(function (k) { return k[0] === 'Unit usaha'; })[0] || jn[0];
       return UI.itemHp({ judul: String(nilai(r, ut) || ''), sub: jn.filter(function (k) { return k !== ut && k[0] !== 'Status'; }).slice(0, 3).map(function (k) { return nilai(r, k); }).filter(Boolean).join(' · '), kanan: j.length ? rp(nilai(r, j[j.length > 2 ? 2 : 0]) || 0) : '', pil: r.status ? '<span class="pil ' + (STAT_LP[r.status] || 'abu') + '">' + esc((window.Tarik && Tarik.LBL[r.status] || [r.status])[0]) + '</span>' : '' }); },
     kolom: kol.map(function (k) { return { judul: k[0], n: !!k[2], urut: typeof k[1] === 'string' ? k[1] : null, isi: function (r) { var v = nilai(r, k); if (k[0] === 'Status' || k[0] === 'Pencairan') return '<span class="pil ' + (STAT_LP[r[k[1]] || v] || 'abu') + '">' + esc(v == null ? '' : v) + '</span>'; return k[2] === 'persen' ? (v || 0) + '%' : k[2] && k[1] !== 'kuitansi' && k[1] !== 'trx' ? rp(v || 0) : esc(v == null ? '' : v); } }; }) });
+  if (/^pembeli_/.test(d.jenis)) { var s0 = t.saringan; t.saringan = function () { var r = s0.apply(t, arguments); r.forEach(function (x, i) { x._rk = i + 1; }); return r; }; }   // peringkat mengikuti saringan & urutan
   Object.keys(st.f).forEach(function (k) { if (st.f[k]) t.saring[k] = st.f[k]; });
   var segar = function () {
     var rs = t.saringan();
