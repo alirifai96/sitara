@@ -1672,3 +1672,11 @@ b.merah, .sub.merah { color: #DC2626; }
 @media (max-width: 760px) { .dana-ubin-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dana-isi { padding: 2px 12px 12px; } .dana-catatan { margin: 0 12px 12px; } .dana-ubin { padding: 10px; } .dana-ik { display: none; } .dana-ubin b { font-size: 15px; } }
 .dana-catatan.kurang { background: #FFFBEB; color: #92400E; }
 .dana-isi { grid-template-columns: 1fr; gap: 14px; } .dana-ubin-wrap.dua { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 761px) { .dana-ubin-wrap.dua { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dana-ubin-wrap.dua .dana-ubin { grid-column: span 2; } }
+
+/* ===== v2.0.12: tarik tunai rekening per pos, kas unit usaha ===== */
+@media (max-width: 760px) { .kartu-kepala .kanan { flex-wrap: wrap; } .kartu-kepala .kanan .btn { flex: 1 1 auto; justify-content: center; } }
+.rk-tarik .rk-n { width: 140px; text-align: right; margin-left: auto; }
+.rk-tarik .rk-n.salah { border-color: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .12); }
+.rk-tarik td .btn.kecil { padding: 2px 8px; min-height: 0; font-size: 12px; margin-left: 6px; }
+@media (max-width: 560px) { .rk-tarik .rk-n { width: 110px; } .rk-tarik td .btn.kecil { display: block; margin: 4px 0 0 auto; } }
+.modal-isi > .tabel-bungkus { flex-shrink: 0; }   /* tabel di modal tidak menggulir sendiri; modal yang menggulir */

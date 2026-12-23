@@ -23,6 +23,7 @@ var MENU_DEF = [
   { id: 'gaji', label: 'Gaji Guru', ikon: 'gaji', grup: 'Guru' },
   { id: 'usaha', label: 'Unit Usaha', ikon: 'usaha', grup: 'Usaha' },
   { id: 'pencairan', label: 'Pencairan Usaha', ikon: 'pencairan', grup: 'Usaha' },
+  { id: 'kasusaha', label: 'Kas Unit Usaha', ikon: 'bukukas', grup: 'Usaha' },
   { id: 'pengguna', label: 'Pengguna & Peran', ikon: 'pengguna', grup: 'Sistem' },
   { id: 'akunwali', label: 'Akun Wali', ikon: 'akunwali', grup: 'Sistem' },
   { id: 'daftarwali', label: 'Pengajuan Nomor Wali', ikon: 'pengguna1', grup: 'Sistem' },
@@ -49,7 +50,7 @@ var NAV_HP = {
   GURU: ['dompet'], STAF: ['dashboard', 'loket', 'santri'], PETUGAS_UNIT: ['dashboard', 'loket', 'santri'],
   ADMIN: ['dashboard', 'loket', 'pembayaran'], KABAG: ['dashboard', 'tindakan', 'rekening'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
   PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin'],
-  PENGELOLA_USAHA: ['dashboard', 'usaha', 'pencairan']
+  PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
 function labelPeranAktif(b) {

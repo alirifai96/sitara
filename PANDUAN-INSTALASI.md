@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.11
+# Panduan Instalasi SITARA v2.0.12
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,43 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Alur uang: Midtrans → rekening → tunai → unit usaha (v2.0.12)
+
+**Memperbarui:** tempel `Rekening.gs`, `Pencairan.gs`, `Keuangan.gs`, `Akses.gs`, `Setup.gs`, `Kode.gs`, dan berkas baru **`KasUsaha.gs`**. Jalankan **`setupAppEnvironment`** sekali (membuat tabel `Tarik_Rekening`, `Kas_Usaha`, kolom baru, dan memasukkan pembayaran online lama ke rekening), lalu buat **Versi baru**. Push frontend v2.0.12.
+
+**1. Pembayaran online langsung masuk rekening**
+- Saat wali selesai membayar (lunas), dananya langsung tercatat di **Buku Bank** per pos: pendapatan unit, biaya layanan, dan dana titipan (uang saku, tabungan, dompet wali, saldo guru).
+- Potongan Midtrans dicatat otomatis sebagai beban sebesar biaya layanan. Selisih dengan potongan sebenarnya terlihat saat **Cek saldo bank**.
+- Tidak ada lagi pengajuan pencairan Midtrans. Staf Keuangan hanya melihat Rekening Online.
+- Pembayaran online lama yang masih "belum cair" otomatis dimasukkan ke rekening saat `setupAppEnvironment` dijalankan. Admin juga punya tombol **Masukkan pembayaran lama**. Pencairan lama yang sedang menunggu tetap bisa disetujui/ditolak Kabag di tab *Pencairan lama*.
+
+**2. Tarik tunai: Kabag meminta, Admin/Bendahara mencairkan**
+- Kabag: **Rekening Online → Minta tarik tunai**. Isi nominal per pos (tombol *Semua* mengisi seluruh saldo tersedia), tulis keperluan, lalu **Kirim permintaan**. Saldo pos ditahan selama menunggu.
+- Admin/Bendahara: tab **Tarik tunai** → klik permintaan → tarik uangnya di bank → **Sudah ditarik, cairkan**. Bisa juga **Tolak** dengan alasan.
+- Setelah dicairkan: saldo rekening tiap pos berkurang dan uangnya masuk **Buku Kas** (saldo tunai) dengan pos yang sama.
+- Tombol **Cetak** menghasilkan surat permintaan berkop untuk ditandatangani Kabag dan Bendahara.
+- Pengeluaran lain dari rekening (mis. transfer pengembalian ke wali) dicatat lewat **Transfer keluar**.
+
+**3. Unit usaha menarik tunai ke Kabag**
+- Pengelola mengajukan pencairan penjualan seperti biasa (menu **Pencairan Usaha**).
+- Kabag/Admin klik **Cairkan** dan memilih:
+  - **Diambil di loket teller**: status menjadi *Siap diambil di loket*.
+  - **Saya serahkan sekarang dari Buku Kas**: isi nama penerima; uang keluar dari Buku Kas.
+- Teller (Staf Keuangan / Petugas Unit): menu **Pencairan Usaha** menampilkan *Siap diserahkan*. Klik barisnya, isi nama penerima, **Serahkan**. Uang keluar dari laci kas teller dan tercatat di **Kas Harian**. Saat tutup kas diterima Kabag, Buku Kas mencatat setoran titipan dan pencairan usaha secara terpisah.
+
+**4. Kas Unit Usaha (menu baru)**
+- Uang yang sudah diserahkan menjadi **saldo Kas Unit Usaha**, dikelola Pengelola Unit Usaha.
+- **Catat pengeluaran**: kategori (Belanja stok, Operasional, Gaji / honor, Perawatan, Lainnya), nominal, keterangan, foto nota (opsional).
+- **Setor ke Kabag**: pilih *Setoran hasil usaha (pendapatan pondok)* atau *Pengembalian sisa / modal*. Saldo langsung berkurang; Kabag **Terima uang** (masuk Buku Kas) atau **Tolak** (uang kembali ke kas usaha).
+- Laporan mutasi per periode, pengeluaran per kategori, dan **Laporan PDF**. Kabag dan Admin bisa melihat semua unit.
+- Setoran hasil usaha dikirim ke ADAYA sebagai pendapatan; pengembalian sisa/modal tidak.
+
+**5. Peran Staf Keuangan sebagai teller**
+- Tetap seperti sebelumnya: loket (terima bayar, titip/tarik uang saku, tabungan), Kas Harian, tutup kas, setor ke Kabag.
+- Tambahan: menyerahkan uang pencairan unit usaha yang sudah disetujui.
+
+**Belum berubah:** catatan **Setor bank** di Buku Kas hanya mengurangi Buku Kas dan belum menambah Buku Bank. Bila kas disetor ke rekening, catat juga selisihnya saat Cek saldo bank.
 
 ## Posisi dana di beranda Admin & Kabag (v2.0.11)
 
