@@ -205,27 +205,33 @@ var Rekening = (function () {
   }
   function cetakRekap(d) {
     var R = function (n) { n = Number(n) || 0; return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('id-ID'); };
-    var T = Ekspor.tabelHtml, per = d.per, lay = d.layanan;
-    var kpi = '<div class="kpi"><div><small>Saldo awal</small><b>Rp' + R(d.total.awal) + '</b></div><div><small>Masuk</small><b>Rp' + R(d.total.masuk) + '</b></div><div><small>Keluar</small><b>Rp' + R(d.total.keluar) + '</b></div><div><small>Saldo akhir</small><b>Rp' + R(d.total.akhir) + '</b><em>per ' + tgl(d.sampai) + '</em></div></div>';
-    var ringkas = '<h3>A. Ringkasan posisi dana per ' + tgl(d.sampai) + '</h3><table><tbody>' +
-      [['Pendapatan unit (syahriah, SPP, dll.)', per.pendapatan], ['Biaya layanan online', per.layanan], ['Potongan Midtrans (beban)', per.beban], ['Selisih pencairan', per.selisih]].map(function (x) { return '<tr><td>' + x[0] + '</td><td class="n">' + R(x[1]) + '</td></tr>'; }).join('') +
-      '<tr class="grup"><td>Dana milik yayasan</td><td class="n">' + R(per.pendapatan + per.layanan + per.beban + per.selisih) + '</td></tr>' +
-      '<tr><td>Dana titipan (uang saku, tabungan, dompet wali, saldo guru, pengembalian) — <i>bukan pendapatan</i></td><td class="n">' + R(per.titipan) + '</td></tr>' +
-      '</tbody><tfoot><tr><td>Saldo rekening menurut buku</td><td class="n">' + R(d.total.akhir) + '</td></tr></tfoot></table>' +
-      '<p class="cat">Biaya layanan diterima periode ini Rp' + R(lay.diterima) + ' · potongan Midtrans Rp' + R(lay.potongan) + ' · ' + (lay.diterima - lay.potongan >= 0 ? 'lebih Rp' + R(lay.diterima - lay.potongan) : '<b>kurang Rp' + R(lay.potongan - lay.diterima) + '</b> (ditanggung pendapatan)') + '.</p>';
-    var tPos = '<div class="bag"><h3>B. Saldo per pos</h3>' + T([['Pos', 'pos'], ['Unit', function (x) { return x.unit || '-'; }], ['Saldo awal', 'awal', 'jumlah'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Saldo akhir', 'akhir', 'jumlah']], d.pos, { grup: function (x) { return x.label_kategori; } }) + '</div>';
-    var tCair = '<h3>C. Pencairan dana Midtrans (disetujui dalam periode)</h3>' + T([['Nomor', 'id'], ['Dana masuk', function (r) { return tgl(r.tanggal_cair); }], ['Trx', 'jumlah', 1], ['Kotor', 'kotor', 'jumlah'], ['Potongan', 'potongan', 'jumlah'], ['Masuk bank', 'bank', 'jumlah'], ['Selisih', 'selisih', 'jumlah'], ['Disiapkan / disetujui', function (r) { return r.pengaju + ' / ' + r.penyetuju; }]], d.pencairan) +
+    var T = Ekspor.tabelHtml, per = d.per, mid = d.midtrans.per, lay = d.layanan, tr = d.diterima;
+    var kpi = '<div class="kpi"><div><small>Diterima dari wali</small><b>Rp' + R(tr.total) + '</b><em>' + tr.trx + ' transaksi online periode ini</em></div>' +
+      '<div><small>Sudah cair ke rekening</small><b>Rp' + R(tr.cair) + '</b><em>dari penerimaan periode ini</em></div>' +
+      '<div><small>Masih di Midtrans</small><b>Rp' + R(d.midtrans.total) + '</b><em>belum cair per ' + tgl(d.sampai) + '</em></div>' +
+      '<div><small>Saldo rekening (buku)</small><b>Rp' + R(d.total.akhir) + '</b><em>per ' + tgl(d.sampai) + '</em></div></div>';
+    var baris = function (lbl, k, kuat) { var a = per[k] || 0, b = mid[k] || 0; return '<tr' + (kuat ? ' class="grup"' : '') + '><td>' + lbl + '</td><td class="n">' + R(a) + '</td><td class="n">' + R(b) + '</td><td class="n">' + R(a + b) + '</td></tr>'; };
+    var milik = function (o) { return (o.pendapatan || 0) + (o.layanan || 0) + (o.beban || 0) + (o.selisih || 0); };
+    var ringkas = '<h3>A. Posisi dana pembayaran online per ' + tgl(d.sampai) + '</h3><table><thead><tr><th>Uraian</th><th class="n">Di rekening yayasan</th><th class="n">Masih di Midtrans</th><th class="n">Jumlah</th></tr></thead><tbody>' +
+      baris('Pendapatan unit (syahriah, SPP, dll.)', 'pendapatan') + baris('Biaya layanan online', 'layanan') + baris('Potongan Midtrans (beban)', 'beban') + baris('Selisih pencairan', 'selisih') +
+      '<tr class="grup"><td>Dana milik yayasan</td><td class="n">' + R(milik(per)) + '</td><td class="n">' + R(milik(mid)) + '</td><td class="n">' + R(milik(per) + milik(mid)) + '</td></tr>' +
+      baris('Dana titipan (uang saku, tabungan, dompet wali, saldo guru, pengembalian) — <i>bukan pendapatan</i>', 'titipan') +
+      '</tbody><tfoot><tr><td>Jumlah dana pembayaran online</td><td class="n">' + R(d.total.akhir) + '</td><td class="n">' + R(d.total.midtrans) + '</td><td class="n">' + R(d.total.semua) + '</td></tr></tfoot></table>' +
+      '<p class="cat">"Masih di Midtrans" = sudah dibayar wali, tetapi dananya belum diajukan/disetujui sebagai pencairan ke rekening yayasan. Biaya layanan diterima periode ini Rp' + R(lay.diterima) + ' · potongan Midtrans pada pencairan periode ini Rp' + R(lay.potongan) + '.</p>';
+    var tTerima = '<div><h3>B. Pembayaran online diterima dalam periode (per pos)</h3>' + T([['Pos', 'pos'], ['Unit', function (x) { return x.unit || '-'; }], ['Diterima', 'diterima', 'jumlah'], ['Sudah cair', 'cair', 'jumlah'], ['Masih di Midtrans', 'belum', 'jumlah']], tr.rows, { grup: function (x) { return x.label_kategori; } }) + '</div>';
+    var tPos = '<div><h3>C. Saldo per pos per ' + tgl(d.sampai) + '</h3>' + T([['Pos', 'pos'], ['Unit', function (x) { return x.unit || '-'; }], ['Saldo awal rek.', 'awal', 'jumlah'], ['Masuk rek.', 'masuk', 'jumlah'], ['Keluar rek.', 'keluar', 'jumlah'], ['Saldo rekening', 'akhir', 'jumlah'], ['Di Midtrans', 'midtrans', 'jumlah'], ['Jumlah', 'total', 'jumlah']], d.pos, { grup: function (x) { return x.label_kategori; } }) + '</div>';
+    var tCair = '<h3>D. Pencairan dana Midtrans ke rekening (disetujui dalam periode)</h3>' + T([['Nomor', 'id'], ['Dana masuk', function (r) { return tgl(r.tanggal_cair); }], ['Trx', 'jumlah', 1], ['Kotor', 'kotor', 'jumlah'], ['Potongan', 'potongan', 'jumlah'], ['Masuk bank', 'bank', 'jumlah'], ['Selisih', 'selisih', 'jumlah'], ['Disiapkan / disetujui', function (r) { return r.pengaju + ' / ' + r.penyetuju; }]], d.pencairan) +
       (d.pencairan.some(function (r) { return r.selisih; }) ? '<p class="cat">Penjelasan selisih: ' + d.pencairan.filter(function (r) { return r.selisih; }).map(function (r) { return esc(r.id) + ' — ' + esc(r.ket_selisih); }).join('; ') + '</p>' : '');
     var JN = { pemakaian: 'Pemakaian', tarik_tunai: 'Tarik tunai ke kas', pembalik: 'Pembatalan kuitansi' };
-    var tMut = '<h3>D. Pemakaian dana & koreksi</h3>' + T([['Tanggal', function (r) { return tgl(r.waktu); }], ['Jenis', function (r) { return JN[r.jenis] || r.jenis; }], ['Pos', function (r) { return r.pos + (r.unit ? ' · ' + r.unit : ''); }], ['Keterangan', 'keterangan'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Oleh', 'oleh']], d.mutasi);
-    var tLain = '<div class="bag"><h3>E. Catatan pengawasan</h3><table><tbody>' +
-      '<tr><td>Pembayaran online belum cair (posisi saat dicetak)</td><td class="n">' + d.belum.jumlah + ' trx · Rp' + R(d.belum.total) + (d.belum.jumlah ? ' · tertua ' + d.belum.tertua + ' hari' : '') + '</td></tr>' +
+    var tMut = '<h3>E. Pemakaian dana rekening & koreksi</h3>' + T([['Tanggal', function (r) { return tgl(r.waktu); }], ['Jenis', function (r) { return JN[r.jenis] || r.jenis; }], ['Pos', function (r) { return r.pos + (r.unit ? ' · ' + r.unit : ''); }], ['Keterangan', 'keterangan'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Oleh', 'oleh']], d.mutasi);
+    var tLain = '<div class="bag"><h3>F. Catatan pengawasan</h3><table><tbody>' +
+      '<tr><td>Pembayaran online belum diajukan pencairannya (posisi saat dicetak)</td><td class="n">' + d.belum.jumlah + ' trx · Rp' + R(d.belum.total) + (d.belum.jumlah ? ' · tertua ' + d.belum.tertua + ' hari' : '') + '</td></tr>' +
       '<tr><td>Pencairan menunggu persetujuan Kabag</td><td class="n">' + d.proses.jumlah + ' trx · Rp' + R(d.proses.total) + '</td></tr>' +
       '<tr><td>Cek saldo bank terakhir</td><td class="n">' + (d.cek ? tgl(d.cek.tanggal) + ': bank Rp' + R(d.cek.bank) + ' · buku Rp' + R(d.cek.buku) + (d.cek.selisih ? ' · selisih Rp' + R(d.cek.selisih) + ' (' + esc(d.cek.keterangan) + ')' : ' · cocok') : '<b>Belum pernah dicek</b>') + '</td></tr>' +
-      '</tbody></table><p class="cat">Semua angka berasal dari pembukuan SITARA (Buku Bank). Dana titipan hanya boleh dipakai untuk pemiliknya. Setiap pencairan disiapkan Admin/Staf dan disetujui Kabag Keuangan yang berbeda orang.</p></div>';
-    Ekspor.dokumen({ judul: 'Rekap Rekening Online (Pembayaran Online)', sub: 'Periode ' + tgl(d.dari) + ' s.d. ' + tgl(d.sampai), kop: d.kop,
-      meta: [['Rekening', 'Rekening yayasan (dana Midtrans)'], ['Pencairan', d.pencairan.length + ' kali'], ['Disusun oleh', d.dicetak_oleh]],
-      isi: kpi + ringkas + tPos + tCair + tMut + tLain });
+      '</tbody></table><p class="cat">Angka berasal dari pembukuan SITARA. "Di rekening" = Buku Bank (pencairan yang sudah disetujui Kabag); "Masih di Midtrans" = pembayaran wali yang belum dicairkan. Dana titipan hanya boleh dipakai untuk pemiliknya.</p></div>';
+    Ekspor.dokumen({ judul: 'Rekap Pembayaran Online & Rekening Yayasan', sub: 'Periode ' + tgl(d.dari) + ' s.d. ' + tgl(d.sampai), kop: d.kop,
+      meta: [['Transaksi online', tr.trx + ' (Rp' + R(tr.total) + ')'], ['Pencairan', d.pencairan.length + ' kali'], ['Disusun oleh', d.dicetak_oleh]],
+      isi: '<style>tfoot{display:table-row-group}</style>' + kpi + ringkas + tTerima + tPos + tCair + tMut + tLain });
   }
 
   /* ---------- Ajukan pencairan dari kepala halaman */

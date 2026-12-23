@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.3
+# Panduan Instalasi SITARA v2.0.4
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,21 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Rekap PDF Rekening Online lebih lengkap (v2.0.4)
+
+Rekap PDF sekarang juga menghitung pembayaran online yang **sudah dibayar wali tetapi belum cair**. Sebelumnya rekap hanya membaca Buku Bank, sehingga angkanya 0 selama belum ada pencairan yang disetujui.
+
+Isi rekap sekarang:
+- **Kartu angka**: diterima dari wali (periode) · sudah cair ke rekening · masih di Midtrans · saldo rekening (buku).
+- **A. Posisi dana per tanggal akhir**: tiap jenis (pendapatan, biaya layanan, beban, selisih, titipan) dibagi menjadi *di rekening yayasan*, *masih di Midtrans*, dan *jumlah*.
+- **B. Pembayaran online diterima dalam periode per pos**: diterima, sudah cair, masih di Midtrans.
+- **C. Saldo per pos**: saldo rekening + bagian yang masih di Midtrans.
+- **D–F**: pencairan, pemakaian dana & koreksi, dan catatan pengawasan.
+
+Memperbarui: tempel `Rekening.gs` dan `Kode.gs` → **Versi baru**. Push frontend v2.0.4.
+
+Saat mencetak, hilangkan teks `about:blank` dan tanggal di pojok kertas dengan membuka **More settings / Setelan lainnya** di jendela cetak, lalu matikan **Headers and footers / Header dan footer**.
 
 ## Tampilan HP minimalis & Loket baru (v2.0.3)
 
