@@ -102,6 +102,22 @@ function pasangBerandaHp(el) {
   });
 }
 function kpiKartu(lbl, nil, ket, ik, warna, kelas) { return '<div class="kartu kpi' + (kelas ? ' ' + kelas : '') + '"><div class="lbl">' + esc(lbl) + '<span class="ikb ' + (warna || '') + '">' + ikon(ik) + '</span></div><div class="nil">' + nil + '</div><div class="ket">' + (ket || '') + '</div></div>'; }
+/* Posisi dana (v2.0.11): uang pondok vs uang titipan milik santri, guru & wali. */
+function kartuDana(t) {
+  var ubin = function (lbl, n, sub, ik, kelas, href) { return '<a class="dana-ubin ' + (kelas || '') + '" href="' + href + '"><span class="dana-ik">' + ikon(ik) + '</span><div><small>' + esc(lbl) + '</small><b>' + rp(n) + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div></a>'; };
+  var cukup = t.pondok >= t.titipan;
+  return '<div class="kartu mb dana"><div class="kartu-kepala"><div><h3>Posisi Dana</h3><small>Keadaan saat ini · uang pondok dan uang titipan</small></div>' +
+    '<div class="kanan"><a class="btn kecil" href="#/laporan?jenis=saldo_semua">Rincian saldo</a></div></div>' +
+    '<div class="dana-isi"><div class="dana-grup"><div class="dana-judul"><span>Uang pondok</span><b>' + rp(t.pondok) + '</b></div><div class="dana-ubin-wrap dua">' +
+      ubin('Saldo tunai', t.tunai, 'Buku Kas & brankas', 'pembayaran', '', '#/bukukas') +
+      ubin('Saldo rekening', t.rekening, t.midtrans ? '+ ' + rp(t.midtrans) + ' masih di Midtrans' : 'Rekening yayasan', 'bank', '', '#/rekening') + '</div></div>' +
+    '<div class="dana-grup"><div class="dana-judul"><span>Uang titipan</span><b>' + rp(t.titipan) + '</b></div><div class="dana-ubin-wrap">' +
+      ubin('Uang saku santri', t.saku, t.nSaku + ' santri', 'uangsaku', '', '#/uangsaku') +
+      ubin('Tabungan santri', t.tabungan, t.nTabungan + ' santri', 'tabungan', 'emas', '#/laporan?jenis=saldo_semua') +
+      ubin('Dompet guru', t.guru, t.nGuru + ' guru', 'guru', 'biru', '#/guru') +
+      ubin('Dompet wali', t.wali, t.nWali + ' wali', 'pengguna1', 'coklat', '#/laporan?jenis=saldo_semua') + '</div></div></div>' +
+    '<div class="dana-catatan ' + (cukup ? 'ok' : 'kurang') + '">' + ikon(cukup ? 'centang' : 'peringatan', 'k') + '<span>' + (cukup ? 'Tunai + rekening + Midtrans mencukupi seluruh uang titipan.' : 'Tunai + rekening + Midtrans <b>' + rp(t.titipan - t.pondok) + ' lebih kecil</b> dari uang titipan. Bisa karena uang masih dipegang petugas (belum disetor) atau belum dicatat di Buku Kas/rekening.') + '</span>' + '</div></div>';
+}
 function dashKeuangan(d) {
   var k = d.kpi, tren = k.tren == null ? '' : '<span class="pil ' + (k.tren >= 0 ? 'ok' : 'gagal') + '">' + (k.tren >= 0 ? '+' : '') + String(k.tren).replace('.', ',') + '%</span> vs bulan lalu';
   var met = d.metode || {}, totalMet = Object.keys(met).reduce(function (a, x) { return a + met[x]; }, 0), nm = { tunai: 'Tunai', va: 'VA (Virtual Account)', qris: 'QRIS', ewallet: 'E-Wallet', saldo: 'Saldo' };
@@ -113,6 +129,7 @@ function dashKeuangan(d) {
     kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah', 'desk') +
     kpiKartu('Saldo Buku Kas', rp(k.saldoKas), 'Kas tunai & brankas utama', 'bank') +
     kpiKartu('Setoran Menunggu', k.setoranMenunggu + ' setoran', rp(k.setoranNominal) + (k.setoranMenunggu ? ' <span class="pil tunggu">Perlu diterima</span>' : ''), 'jam', 'emas') + '</div>' +
+    (d.dana ? kartuDana(d.dana) : '') +
     '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan 12 Bulan Terakhir</h3><small>Seluruh unit, semua metode bayar</small></div></div><div style="padding:8px 16px 12px">' +
     Grafik.garis(d.seri.map(function (s) { return { l: BULAN[Number(s.bulan.slice(5, 7)) - 1], v: s.total }; }), { label: 'Penerimaan per bulan' }) + '</div></div>' +
     '<div class="kartu desk"><div class="kartu-kepala"><div><h3>Komposisi Metode Bayar</h3><small>Bulan berjalan</small></div></div><div style="padding:18px 20px">' + stack + '</div></div></div>' +

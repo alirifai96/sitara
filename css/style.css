@@ -1651,3 +1651,24 @@ b.merah, .sub.merah { color: #DC2626; }
 @media (max-width: 760px) { .kw-aksi .btn { flex: 1; justify-content: center; } }
 .sd-wali > .sd-wali-aksi { flex: 0 0 auto; }
 @media (max-width: 760px) { .sd-wali { flex-wrap: wrap; } .sd-wali > .sd-wali-aksi { width: 100%; margin-left: 0; } .sd-wali-aksi .btn { flex: 1; justify-content: center; } }
+
+/* v2.0.11 posisi dana di beranda */
+.dana-isi { display: grid; grid-template-columns: 2fr 4fr; gap: 18px; padding: 4px 18px 14px; }
+.dana-judul { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--teks-2); font-weight: 600; }
+.dana-judul b { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--teks); }
+.dana-ubin-wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .dana-ubin-wrap.dua { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dana-ubin { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--garis); border-radius: 12px; text-decoration: none; color: inherit; min-width: 0; transition: border-color .15s, background .15s; }
+.dana-ubin:hover { border-color: var(--hijau); background: var(--hijau-muda); }
+.dana-ubin > div { min-width: 0; } .dana-ubin small { display: block; color: var(--teks-2); font-size: 12.5px; }
+.dana-ubin b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dana-ubin em { display: block; font-style: normal; font-size: 11.5px; color: var(--teks-2); }
+.dana-ik { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--hijau-muda); color: var(--hijau); flex: none; }
+.dana-ik svg { width: 17px; height: 17px; }
+.dana-ubin.emas .dana-ik { background: #FEF3C7; color: #B45309; } .dana-ubin.biru .dana-ik { background: #DBEAFE; color: #1D4ED8; } .dana-ubin.coklat .dana-ik { background: #FFEDD5; color: #C2410C; }
+.dana-catatan { display: flex; gap: 8px; align-items: center; margin: 0 18px 16px; padding: 9px 12px; border-radius: 10px; font-size: 13px; }
+.dana-catatan.ok { background: var(--hijau-muda); color: #166534; } .dana-catatan.kurang { background: #FEF2F2; color: #991B1B; }
+.dana-catatan svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 1100px) { .dana-isi { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .dana-ubin-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dana-isi { padding: 2px 12px 12px; } .dana-catatan { margin: 0 12px 12px; } .dana-ubin { padding: 10px; } .dana-ik { display: none; } .dana-ubin b { font-size: 15px; } }
+.dana-catatan.kurang { background: #FFFBEB; color: #92400E; }
+.dana-isi { grid-template-columns: 1fr; gap: 14px; } .dana-ubin-wrap.dua { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 761px) { .dana-ubin-wrap.dua { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dana-ubin-wrap.dua .dana-ubin { grid-column: span 2; } }

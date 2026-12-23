@@ -124,6 +124,7 @@ Router.daftar('laporan', {
   muat: function (q) { return [['laporan.data', {}]]; },
   render: function (ctx) {
     var st = ctx.st, hari = hariIni();
+    if (ctx.q && ctx.q.jenis && ctx.q.jenis !== st.jenis) { st.jenis = ctx.q.jenis; st.f = {}; }      // tautan langsung, mis. #/laporan?jenis=saldo_semua
     st.preset = st.preset || 'bulan'; st.f = st.f || {};
     if (!st.dari) { var p0 = lpPreset(st.preset) || lpPreset('bulan'); st.dari = p0[0]; st.sampai = p0[1]; }
     var minta = { jenis: st.jenis, dari: st.dari, sampai: st.sampai };

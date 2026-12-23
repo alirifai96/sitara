@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.10
+# Panduan Instalasi SITARA v2.0.11
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,27 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Posisi dana di beranda Admin & Kabag (v2.0.11)
+
+**Memperbarui:** tempel `Keuangan.gs` dan `Kode.gs`, lalu buat **Versi baru**. Push frontend v2.0.11.
+
+Beranda (Dashboard) Admin dan Kabag Keuangan kini memiliki kartu **Posisi Dana**, berisi dua kelompok.
+
+**Uang pondok**
+- **Saldo tunai**: saldo Buku Kas (kas & brankas utama).
+- **Saldo rekening**: saldo rekening yayasan menurut Buku Bank (Rekening Online). Bila ada dana pembayaran online yang belum cair, tertulis "+ Rp… masih di Midtrans".
+
+**Uang titipan** (milik orang lain yang dipegang pondok)
+- **Uang saku santri** dan **Tabungan santri**, masing-masing dengan jumlah santri yang punya saldo.
+- **Dompet guru**: jumlah saldo dompet guru.
+- **Dompet wali**: jumlah saldo dompet wali.
+
+**Catatan di bawah kartu** membandingkan *tunai + rekening + Midtrans* dengan *uang titipan*. Bila uang pondok lebih kecil, muncul catatan kuning. Penyebab umumnya: uang masih dipegang petugas (belum disetor) atau belum dicatat di Buku Kas/rekening.
+
+**Pintasan:** setiap kotak bisa diklik untuk membuka halamannya (Buku Kas, Rekening Online, Uang Saku, Data Guru, laporan). Tombol **Rincian saldo** membuka laporan *Total saldo: santri, guru & wali*.
+
+Staf, petugas unit, dan peran lain tidak melihat kartu ini.
 
 ## Laporan total saldo santri, guru & wali (v2.0.10)
 
