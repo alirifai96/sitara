@@ -1624,3 +1624,18 @@ b.merah, .sub.merah { color: #DC2626; }
 .lk-kembali { flex-wrap: wrap; gap: 8px; } .lk-cicil { flex-basis: 100%; justify-content: center; margin-top: 4px; }
 .lk-dana.dimuka { border-color: #93C5FD; background: #EFF6FF; } .lk-dana.dimuka .ik:first-child { color: #1D4ED8; }
 .lk-sisa { text-align: left; margin: 10px 0; } .lk-sisa div div { font-size: 13px; }
+
+/* v2.0.7 pengingat tagihan */
+.nt-tagih { display: flex; gap: 18px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.nt-tagih-isi { display: flex; gap: 12px; flex: 1 1 420px; min-width: 0; } .nt-tagih-isi .sub { margin: 4px 0 0; }
+.nt-tagih-aksi { display: flex; gap: 10px; align-items: flex-end; } .nt-tagih-aksi .f { margin: 0; width: 130px; }
+@media (max-width: 760px) { .nt-tagih-aksi { width: 100%; } .nt-tagih-aksi .btn { flex: 1; } }
+.nt-tagih-aksi label { white-space: nowrap; } @media (max-width: 760px) { .nt-tagih-aksi .f { width: 96px; } }
+
+/* v2.0.8 kirim WA manual */
+.nm-kartu { border: 1.5px solid #86EFAC; }
+.nm-kepala h3 { margin: 8px 0 2px; } .nm-kepala small { color: var(--teks-2); }
+.nm-isi { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #ECFDF5; white-space: pre-wrap; font-size: 14px; line-height: 1.5; }
+.nm-aksi .btn:first-child { background: #16A34A; border-color: #16A34A; color: #fff; }
+.nm-cat { margin: 10px 0 0; }
+@media (max-width: 760px) { .nm-aksi .btn { flex: 1; justify-content: center; } }

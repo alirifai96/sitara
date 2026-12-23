@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.6
+# Panduan Instalasi SITARA v2.0.8
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,59 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Kirim WhatsApp manual tanpa WA gateway (v2.0.8)
+
+**Memperbarui:** tempel `Integrasi.gs`, `Keuangan.gs`, dan `Kode.gs`, lalu buat **Versi baru**. Push frontend v2.0.8.
+
+Bila belum berlangganan WA gateway (Fonnte), pesan tetap bisa dikirim lewat WhatsApp di HP atau laptop Anda sendiri.
+
+**Menyalakan**
+1. Buka **Notifikasi & Integrasi** → tab **WhatsApp**. Biarkan token Fonnte kosong.
+2. Nyalakan **Kirim notifikasi WhatsApp**, centang jenis pesan yang ingin dikirim, lalu klik **Simpan pengaturan**.
+3. Status berubah menjadi **Manual**.
+
+**Mengirim**
+1. Pesan baru masuk ke kartu hijau **Kirim manual** di atas halaman, urut dari yang paling lama. Contohnya pesan saat tagihan terbit atau pengingat tanggal 20.
+2. Klik **Buka WhatsApp & tandai terkirim**. WhatsApp terbuka ke nomor wali dengan pesan yang sudah terisi; tekan **Kirim**. Di HP terbuka aplikasi WhatsApp; di laptop terbuka WhatsApp Web atau Desktop.
+3. Kembali ke SITARA. Kartu langsung menampilkan pesan berikutnya (mis. "1 dari 15").
+4. **Lewati** membatalkan pesan itu.
+
+**Pengingat dan batas waktu**
+- Menu **Perlu Tindakan** admin menampilkan jumlah pesan yang menunggu dikirim.
+- Pesan yang tidak dikirim lebih dari 7 hari otomatis kedaluwarsa, supaya daftar tidak menumpuk.
+
+**Tips memilih jenis pesan**
+- Pilih hanya jenis yang penting, misalnya **Tagihan baru terbit** dan **Tagihan belum dibayar**, karena setiap pesan harus dikirim satu per satu.
+- Jenis **Pembayaran diterima** bisa dimatikan, karena kasir sudah bisa mengirim bukti bayar lewat tombol **Kirim WA ke wali** di Loket.
+- Jenis pos keluar/kembali sebaiknya dimatikan, karena jumlahnya banyak.
+
+**Bila nanti berlangganan Fonnte:** isi token. Mode berubah menjadi **Otomatis**. Pesan yang sudah Anda kirim manual tidak dikirim ulang.
+
+## Pengingat tagihan lewat WhatsApp (v2.0.7)
+
+**Memperbarui:** tempel `Integrasi.gs`, `Admin.gs`, dan `Kode.gs`, lalu buat **Versi baru**. Push frontend v2.0.7. Setup tidak perlu dijalankan ulang, karena pemicu pagi pukul 07.00 sudah ada.
+
+Pengaturannya ada di menu **Notifikasi & Integrasi** → tab **WhatsApp**. Syaratnya: token Fonnte sudah diisi dan **Kirim notifikasi WhatsApp** menyala.
+
+**1. Saat tagihan terbit**
+- Jenis pesannya **Tagihan baru terbit**.
+- Wali menerima satu pesan per santri berisi rincian tagihan (mis. "Syahriah MADIN Januari 2027"), totalnya, dan tanggal jatuh tempo.
+- Berlaku untuk tagihan rutin, baik yang terbit otomatis tanggal 1 maupun lewat tombol, untuk tagihan insidental, dan untuk tagihan yang baru disetujui Kabag.
+- Pesan yang terbit malam hari menunggu jam tenang selesai dan dikirim mulai pukul 06.00.
+
+**2. Pada tanggal penagihan (bawaan tanggal 20)**
+- Jenis pesannya **Tagihan belum dibayar**.
+- Setiap tanggal 20 pukul 07.00, wali yang masih punya tagihan **sudah jatuh tempo** dan belum lunas menerima satu pesan. Isinya rincian setiap tagihan beserta sisanya dan totalnya.
+- Siapa yang dikirimi:
+  - santri yang sudah lunas tidak dikirimi;
+  - santri yang sedang mendapat **dispensasi** dilewati;
+  - setiap santri paling banyak sekali per bulan.
+- Mengubah tanggal: isi kolom **Tanggal penagihan** di kartu **Pengingat tagihan ke wali**; tersimpan otomatis. Bila diisi 31, untuk bulan yang lebih pendek pesan dikirim pada tanggal terakhir bulan itu.
+- Tombol **Kirim pengingat sekarang** mengirim pengingat saat itu juga, tanpa menunggu tanggalnya. Wali yang sudah diingatkan bulan ini tidak dikirimi lagi.
+- Teks pesan bisa diubah di **Jenis pesan & template**. Mematikan centang jenisnya berarti pesan itu tidak dikirim.
+
+Pengingat H-3 dan hari H jatuh tempo (jenis **Pengingat jatuh tempo**) tetap berjalan seperti sebelumnya. Bila tidak ingin wali menerima terlalu banyak pesan, matikan salah satu jenis.
 
 ## Bayar di muka & cicilan di Loket (v2.0.6)
 
