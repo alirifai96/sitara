@@ -39,7 +39,7 @@ Router.daftar('tagihan', {
                 (rutin ? (tf.length ? '<div class="jt-tarif">' + tf.map(function (t) {
                     return '<button type="button" class="jt-baris' + (t.aktif ? '' : ' mati') + '" data-tarif="' + esc(t.id) + '"' + (d.boleh.ubah ? '' : ' disabled') + '><span><b>' + esc(labelLingkup(t, j)) + '</b>' + (t.aktif ? '' : ' <small>nonaktif</small>') + '</span><b class="nl">' + rp(t.nominal) + '<small>/bln</small></b>' + (d.boleh.ubah ? ikon('kanan', 'k') : '') + '</button>';
                   }).join('') + '</div>' : '<div class="alert tunggu jt-kosong">' + ikon('peringatan') + '<div>Belum ada tarif. Tagihan rutin <b>tidak akan terbit</b> untuk jenis ini.</div></div>') +
-                  (d.boleh.ubah ? '<button type="button" class="btn dua kecil jt-tambah" data-tarif="" data-untuk="' + esc(j.id) + '">' + ikon('tambah', 'k') + (tf.length ? ' Tarif khusus jenjang/kelas' : ' Isi tarif') + '</button>' : '')
+                  (d.boleh.ubah ? '<button type="button" class="btn dua kecil jt-tambah desk" data-tarif="" data-untuk="' + esc(j.id) + '">' + ikon('tambah', 'k') + (tf.length ? ' Tarif khusus jenjang/kelas' : ' Isi tarif') + '</button>' : '')
                   : '<div class="jt-ket abu">Nominal diisi saat membuat tagihan insidental.</div>') +
                 '</section>';
             }).join('') + '</div>' : '<div class="kartu">' + UI.kosong('Belum ada jenis tagihan', 'Tambahkan SPP, syahriah, uang makan, dll.', 'tagihan') + '</div>');

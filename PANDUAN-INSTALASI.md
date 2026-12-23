@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.2
+# Panduan Instalasi SITARA v2.0.3
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,42 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Tampilan HP minimalis & Loket baru (v2.0.3)
+
+Rilis ini hampir seluruhnya di **frontend**. Di backend hanya nomor versi di `Kode.gs` yang berubah.
+
+**Memperbarui dari v2.0.2**
+1. Tempel `Kode.gs` (atau semua `.gs`), lalu Deploy → Kelola deployment → **Versi baru**. Tidak perlu menjalankan setup.
+2. Ganti isi folder frontend dengan zip v2.0.3, pertahankan `js/config.js`, lalu push.
+3. Tekan **Ctrl+Shift+R** (laptop), atau tutup lalu buka lagi aplikasi di HP.
+
+**Yang berubah di HP (lebar layar ≤ 760 px)**
+- Judul dan deskripsi panjang di atas halaman disembunyikan (judul sudah ada di bilah atas); hanya tombol aksi yang tampil.
+- Kartu angka tampil satu baris yang bisa digeser (dua kartu terlihat), bukan tumpukan 2×2.
+- Keterangan kecil di kepala kartu disembunyikan.
+- **Beranda Admin/Kabag**:
+  - kartu angka yang sama dengan kartu hijau atas disembunyikan,
+  - grafik *Komposisi Metode Bayar*, *Penerimaan per Unit*, dan *Perangkat Offline* hanya tampil di laptop,
+  - *Transaksi Terbaru* menjadi daftar ringkas 5 baris,
+  - grup ikon *Sistem* tidak tampil (tetap bisa dibuka lewat menu ☰),
+  - ikon **Rekening** ditambahkan.
+- **Hanya tampil di laptop**:
+  - pengaturan Midtrans dan biaya layanan (di HP muncul catatan),
+  - tombol *Tarif khusus jenjang/kelas*,
+  - detail profil unit usaha,
+  - tombol *Unduh Excel* Buku Kas,
+  - beberapa catatan penjelasan panjang.
+- Semua fitur tetap bisa dibuka di HP lewat menu ☰. Yang disembunyikan hanya tampilan pendukung.
+
+**Loket baru**
+- Kartu pencarian hijau dengan tanggal dan pertanyaan "Siapa yang dilayani?". Kotak cari melayang di atasnya; tombol *Pindai QR NISN* dan *Isi dompet wali* berbentuk pil. Petunjuk kartu RFID hanya di laptop, karena pembaca RFID dipasang di laptop/PC loket.
+- Penunjuk langkah berbentuk pil. Tagihan yang dicentang disorot hijau.
+- Di HP, kotak nominal hanya muncul untuk tagihan yang dicentang, sehingga daftar lebih ringkas.
+- Total dibayar tampil dalam kartu hijau; tombol uang cepat tersusun rapi 3 kolom di HP.
+- **Laptop lebar (≥ 1100 px)** mendapat panel kanan:
+  - di langkah 1: *Kas saya* (tunai yang belum disetor, diperbarui setelah tiap pembayaran) dan *Pintasan* (Enter, RFID, QR),
+  - di langkah 2–3: *Ringkasan* seperti struk (santri, rincian, total, status WA wali).
 
 ## Rekening Online: pembayaran online per pos & rekonsiliasi Midtrans (v2.0.2)
 

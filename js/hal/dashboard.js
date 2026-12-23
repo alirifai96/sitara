@@ -52,19 +52,20 @@ var IKON_HP = {
   pencairan:  { label: 'Pencairan usaha', ikon: 'pencairan', w: 'a' },
   laporan:    { label: 'Laporan', ikon: 'laporan', w: 't' },
   online:     { label: 'Bayar online', ikon: 'bank', w: 'g' },
+  rekening:   { label: 'Rekening', ikon: 'kas', w: 'b' },
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
 };
 var GRUP_HP = {
   STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'tagihan', 'laporan'] }],
   PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'tagihan'] }],
-  ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online'] },
+  ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'rekening'] },
           { judul: 'Santri & usaha', isi: ['santri', 'izin', 'absensi', 'kartu', 'usaha', 'pencairan'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan'] }, { judul: 'Lainnya', isi: ['santri'] }],
   PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'santri'] }],
   PENGELOLA_USAHA: [{ isi: ['usaha', 'pencairan'] }],
   ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan', 'laporan'] }],
-  KABAG: [{ judul: 'Keuangan', isi: ['tindakan', 'kas', 'bukukas', 'penarikan', 'opname', 'pembayaran', 'tagihan', 'uangsaku', 'laporan', 'online'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'pencairan', 'notifikasi', 'log'] }],
+  KABAG: [{ judul: 'Keuangan', isi: ['tindakan', 'kas', 'bukukas', 'penarikan', 'opname', 'pembayaran', 'tagihan', 'uangsaku', 'laporan', 'online', 'rekening'] }, { judul: 'Lainnya', isi: ['santri', 'usaha', 'pencairan', 'notifikasi', 'log'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'usaha', 'pencairan', 'pengguna', 'pengaturan', 'log'] }]
 };
 function berandaHp(d, z) {
@@ -78,7 +79,7 @@ function berandaHp(d, z) {
   var jam = new Date().getHours(), salam = 'Assalamu\'alaikum,';
   var grup = (GRUP_HP[peran] || GRUP_HP._).map(function (g) {
     var isi = g.isi.filter(function (id) { var x = IKON_HP[id]; return x && (x.aksi ? (!x.peran || x.peran.indexOf(peran) > -1) : App.boleh(id)); });
-    if (!isi.length) return '';
+    if (!isi.length || g.judul === 'Sistem') return '';
     return (g.judul ? '<div class="grup-hp">' + esc(g.judul) + '</div>' : '') + '<div class="grid-ikon">' + isi.map(function (id) {
       var x = IKON_HP[id], bd = x.badge && b.badge && b.badge[x.badge];
       var dalam = '<span class="ik-hp ' + x.w + '">' + ikon(x.ikon) + (bd ? '<span class="bd-hp">' + (bd > 99 ? '99+' : bd) + '</span>' : '') + '</span><span class="lb-hp">' + esc(x.label) + '</span>';
@@ -97,7 +98,7 @@ function pasangBerandaHp(el) {
     if (e.target.closest('[data-ganti-peran]')) App.menuPeran();
   });
 }
-function kpiKartu(lbl, nil, ket, ik, warna) { return '<div class="kartu kpi"><div class="lbl">' + esc(lbl) + '<span class="ikb ' + (warna || '') + '">' + ikon(ik) + '</span></div><div class="nil">' + nil + '</div><div class="ket">' + (ket || '') + '</div></div>'; }
+function kpiKartu(lbl, nil, ket, ik, warna, kelas) { return '<div class="kartu kpi' + (kelas ? ' ' + kelas : '') + '"><div class="lbl">' + esc(lbl) + '<span class="ikb ' + (warna || '') + '">' + ikon(ik) + '</span></div><div class="nil">' + nil + '</div><div class="ket">' + (ket || '') + '</div></div>'; }
 function dashKeuangan(d) {
   var k = d.kpi, tren = k.tren == null ? '' : '<span class="pil ' + (k.tren >= 0 ? 'ok' : 'gagal') + '">' + (k.tren >= 0 ? '+' : '') + String(k.tren).replace('.', ',') + '%</span> vs bulan lalu';
   var met = d.metode || {}, totalMet = Object.keys(met).reduce(function (a, x) { return a + met[x]; }, 0), nm = { tunai: 'Tunai', va: 'VA (Virtual Account)', qris: 'QRIS', ewallet: 'E-Wallet', saldo: 'Saldo' };
@@ -105,18 +106,19 @@ function dashKeuangan(d) {
     '<div class="batang-h mt">' + Object.keys(met).map(function (x, i) { return '<div class="baris"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + WARNA[i % WARNA.length] + ';margin-right:10px"></i>' + esc(nm[x] || x) + '</span><b>' + rp(met[x]) + ' <span style="color:var(--teks-2);font-weight:500;margin-left:10px">' + Math.round(met[x] / totalMet * 100) + '%</span></b></div>'; }).join('') + '</div>'
     : UI.kosong('Belum ada penerimaan bulan ini', '', 'pembayaran');
   return '<div class="grid g4 mb">' +
-    kpiKartu('Penerimaan Bulan Ini', rp(k.penerimaanBulan), tren || 'Hari ini ' + rp(k.penerimaanHari), 'naik') +
-    kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah') +
+    kpiKartu('Penerimaan Bulan Ini', rp(k.penerimaanBulan), tren || 'Hari ini ' + rp(k.penerimaanHari), 'naik', '', 'desk') +
+    kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah', 'desk') +
     kpiKartu('Saldo Buku Kas', rp(k.saldoKas), 'Kas tunai & brankas utama', 'bank') +
     kpiKartu('Setoran Menunggu', k.setoranMenunggu + ' setoran', rp(k.setoranNominal) + (k.setoranMenunggu ? ' <span class="pil tunggu">Perlu diterima</span>' : ''), 'jam', 'emas') + '</div>' +
     '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan 12 Bulan Terakhir</h3><small>Seluruh unit, semua metode bayar</small></div></div><div style="padding:8px 16px 12px">' +
     Grafik.garis(d.seri.map(function (s) { return { l: BULAN[Number(s.bulan.slice(5, 7)) - 1], v: s.total }; }), { label: 'Penerimaan per bulan' }) + '</div></div>' +
-    '<div class="kartu"><div class="kartu-kepala"><div><h3>Komposisi Metode Bayar</h3><small>Bulan berjalan</small></div></div><div style="padding:18px 20px">' + stack + '</div></div></div>' +
-    '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan per Unit</h3><small>Bulan ini</small></div></div><div style="padding:8px 16px 12px">' + Grafik.batang(d.perUnit.map(function (u) { return { l: u.unit, v: u.total }; }), { label: 'Penerimaan per unit' }) + '</div></div>' +
+    '<div class="kartu desk"><div class="kartu-kepala"><div><h3>Komposisi Metode Bayar</h3><small>Bulan berjalan</small></div></div><div style="padding:18px 20px">' + stack + '</div></div></div>' +
+    '<div class="grid g-7-5 mb desk"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan per Unit</h3><small>Bulan ini</small></div></div><div style="padding:8px 16px 12px">' + Grafik.batang(d.perUnit.map(function (u) { return { l: u.unit, v: u.total }; }), { label: 'Penerimaan per unit' }) + '</div></div>' +
     '<div class="kartu"><div class="kartu-kepala"><div><h3>Perangkat dengan Antrean Offline</h3><small>Kasir yang belum mengirim transaksi</small></div></div>' +
     (d.perangkatOffline.length ? '<table class="t"><thead><tr><th>Perangkat</th><th class="n">Antrean</th><th class="n">Terakhir online</th></tr></thead><tbody>' + d.perangkatOffline.map(function (p) { return '<tr><td>' + esc(p.nama) + '</td><td class="n">' + p.antrean + ' transaksi</td><td class="n">' + tgl(p.terakhir, true) + '</td></tr>'; }).join('') + '</tbody></table>' : UI.kosong('Semua perangkat tersinkron', '', 'centang')) + '</div></div>' +
     '<div class="kartu"><div class="kartu-kepala"><div><h3>Transaksi Terbaru</h3><small>Pembayaran santri yang baru tercatat</small></div><div class="kanan"><a class="btn kecil" href="#/pembayaran">Lihat semua</a></div></div>' +
-    (d.terbaru.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Santri</th><th>Unit</th><th>Metode</th><th class="n">Nominal</th><th>Petugas</th></tr></thead><tbody>' +
+    (d.terbaru.length ? '<div class="daftar-hp hp-saja">' + d.terbaru.slice(0, 5).map(function (t) { return '<a class="item-hp" href="#/santri/' + esc(t.id_orang) + '">' + UI.itemHp({ av: inisial(t.santri), judul: t.santri, sub: [t.unit, t.metode, tgl(t.waktu, true)].filter(Boolean).join(' · '), kanan: rp(t.nominal) }) + '</a>'; }).join('') + '</div>' +
+      '<div class="tabel-bungkus desk"><table class="t"><thead><tr><th>Waktu</th><th>Santri</th><th>Unit</th><th>Metode</th><th class="n">Nominal</th><th>Petugas</th></tr></thead><tbody>' +
       d.terbaru.map(function (t) { return '<tr class="klik" onclick="location.hash=\'#/santri/' + esc(t.id_orang) + '\'"><td style="color:var(--teks-2)">' + tgl(t.waktu, true) + '</td><td><b>' + esc(t.santri) + '</b></td><td><span class="tbl">' + esc(t.unit) + '</span></td><td style="text-transform:capitalize">' + esc(t.metode) + '</td><td class="n"><b>' + rp(t.nominal) + '</b></td><td>' + esc(t.petugas) + '</td></tr>'; }).join('') + '</tbody></table></div>'
       : UI.kosong('Belum ada transaksi', 'Pembayaran yang dicatat akan tampil di sini.', 'pembayaran')) + '</div>';
 }

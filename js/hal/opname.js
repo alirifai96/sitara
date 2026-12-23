@@ -72,7 +72,7 @@ Router.daftar('opname', {
             '<div class="op-angka mt"><div><small>Uang fisik</small><b id="opFisik"></b></div><div><small>Saldo Buku Kas</small><b>' + rp(d.saldo) + '</b></div><div id="opSelK"><small>Selisih</small><b id="opSel"></b></div></div>' +
             '<div class="f mt"><label for="opKet">Keterangan selisih</label><input class="in" id="opKet" maxlength="300" placeholder="Wajib diisi bila ada selisih"></div>' +
             '<button class="btn penuh mt" id="opSimpan"' + (d.berjalan ? ' disabled' : '') + '>' + ikon('simpan', 'k') + ' Simpan berita acara</button>' +
-            '<p class="sub mt">Berita acara disahkan oleh ' + (Sesi.is('KABAG') ? 'Admin' : 'Kabag Keuangan') + ' (bukan pembuat). Selisih dibukukan sebagai koreksi Buku Kas.</p></div>' +
+            '<p class="sub mt desk">Berita acara disahkan oleh ' + (Sesi.is('KABAG') ? 'Admin' : 'Kabag Keuangan') + ' (bukan pembuat). Selisih dibukukan sebagai koreksi Buku Kas.</p></div>' +
           '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat opname</h3></div><div id="opRiw"></div></div></div>';
       var segar = function () {
         var f = total(), sel = f - d.saldo;
