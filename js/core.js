@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '2.0.1';
+var VERSI_APP = '2.0.2';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -27,7 +27,7 @@ var Muat = { n: 0, mulai: function () { if (this.n++ === 0) { var b = $('#progre
 var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
 aksiBaca('waliDompet.saya waliDompet.cari waliDompet.mutasi waliDompet.qr kasir.wali');
-aksiBaca('guru.list guru.mutasi gaji.list gaji.detail dompet.saya dompet.penerima ubahTagihan.list tarifSantri.pratinjau daftarwali.list daftarwali.info daftarwali.cari pencairan.list pencairan.hitung pencairan.detail online.list wali.bayarInfo tarik.list tarik.penyelesaian opname.list opname.detail laporan.data wali.tarik notif.status integrasi.status izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
+aksiBaca('rekening.ringkasan rekening.belumCair rekening.cocokkan rekening.pencairan rekening.pencairanDetail rekening.mutasi guru.list guru.mutasi gaji.list gaji.detail dompet.saya dompet.penerima ubahTagihan.list tarifSantri.pratinjau daftarwali.list daftarwali.info daftarwali.cari pencairan.list pencairan.hitung pencairan.detail online.list wali.bayarInfo tarik.list tarik.penyelesaian opname.list opname.detail laporan.data wali.tarik notif.status integrasi.status izin.list izin.detail izin.ringkas absensi.kamar sambangan.list kartu.list pos.boot pos.diluar pos.sambangan.list pos.cari pos.santri wali.izin kuitansi.detail koreksi.list waliakun.list wali.beranda wali.anak wali.suratLihat wali.kuitansi loket.data tagihan.hitung auth.config auth.boot santri.list santri.detail tarif.data tagihan.batch tagihan.list pembayaran.list uangsaku.list kas.saya kas.setoran bukukas.list dash.data tindakan.list kasir.boot kasir.riwayat usaha.list usaha.dash pengguna.list pengaturan.get log.list sinkron.log');
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
 

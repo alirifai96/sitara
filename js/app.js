@@ -14,6 +14,7 @@ var MENU_DEF = [
   { id: 'opname', label: 'Opname Kas', ikon: 'centang', grup: 'Keuangan' },
   { id: 'laporan', label: 'Laporan', ikon: 'laporan', grup: 'Keuangan' },
   { id: 'online', label: 'Pembayaran Online', ikon: 'bank', grup: 'Keuangan' },
+  { id: 'rekening', label: 'Rekening Online', ikon: 'kas', grup: 'Keuangan' },
   { id: 'izin', label: 'Perizinan', ikon: 'perizinan', grup: 'Kesantrian' },
   { id: 'absensi', label: 'Absensi Malam', ikon: 'absensi', grup: 'Kesantrian' },
   { id: 'sambangan', label: 'Sambangan', ikon: 'sambangan', grup: 'Kesantrian' },

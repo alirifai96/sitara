@@ -1501,7 +1501,7 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .mt { margin-top: 12px; }
 @media (max-width: 760px) { .im-atas { grid-template-columns: 1fr !important; } .im-ring small { width: 100%; } }
 
-/* ===== v2.0.1 Dompet Wali ===== */
+/* ===== v2.0.2 Dompet Wali ===== */
 .wd-kartu { background: linear-gradient(135deg, #7C2D12 0%, #B45309 55%, #D97706 100%); }
 .wd-qr .dq-kepala { background: #B45309; }
 .wd-anak { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -1515,3 +1515,16 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .wl-nav a span { font-size: 11px; }
 .wd .dg-aksi { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .wd .dga span:last-child { font-size: 12px; line-height: 1.25; text-align: center; }
+
+/* v2.0.2 Rekening Online */
+.rk-awas { display: grid; gap: 8px; }
+.bantu.info.rk-gagal { background: var(--gagal-bg); color: #B91C1C; } .bantu.info.rk-tunggu { background: var(--emas-muda); color: #92400E; }
+.rk-pos .rk-grup td { background: var(--latar-2, #F7F7F4); }
+.rk-pos tfoot td { font-weight: 600; border-top: 2px solid var(--garis); }
+.rk-chip { display: flex; flex-wrap: wrap; gap: 4px; max-width: 360px; } .rk-chip .pil { white-space: nowrap; }
+.rk-pilih-atas { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.rk-pilih { max-height: 260px; overflow-y: auto; border: 1px solid var(--garis); border-radius: 10px; }
+.rk-pilih .rk-cek { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--garis); cursor: pointer; }
+.rk-pilih .rk-cek:first-child { border-top: 0; } .rk-cek small { display: block; color: var(--teks-2); overflow-wrap: anywhere; } .rk-cek .n { font-variant-numeric: tabular-nums; }
+.rk-radio { display: grid; gap: 6px; } .rk-radio label { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+b.merah, .sub.merah { color: #DC2626; }

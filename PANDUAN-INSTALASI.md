@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v1.8.0
+# Panduan Instalasi SITARA v2.0.2
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,45 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Rekening Online: pembayaran online per pos & rekonsiliasi Midtrans (v2.0.2)
+
+Semua pembayaran online masuk ke **satu rekening yayasan**. Mulai v2.0.2 SITARA memisahkan dana itu per pos di pembukuan, mencocokkannya dengan pencairan Midtrans, dan mencatat pemakaiannya per pos. Menu baru: **Keuangan → Rekening Online** (Admin, Kabag Keuangan, Staf Keuangan).
+
+**Memperbarui dari v2.0.1**
+1. Tempel ulang semua berkas `.gs`. Berkas baru: `Rekening.gs`.
+2. Jalankan `setupAppEnvironment` sekali lagi. Tabel baru dibuat (`Kas_Online`, `Pencairan_Online`, `Buku_Bank`, `Cek_Saldo_Bank`) dan pembayaran online lama otomatis dimasukkan sebagai **Belum cair**. Data lama tidak berubah.
+3. Deploy → Kelola deployment → **Versi baru**. Push frontend v2.0.2 (pertahankan `js/config.js` Anda).
+
+**Alur kerja**
+1. **Wali membayar** → setiap pembayaran langsung dipecah per pos dengan status *Belum cair*:
+   - pendapatan unit (per jenis tagihan & unit),
+   - biaya layanan online,
+   - dana titipan: uang saku, tabungan, dompet wali, saldo guru, kelebihan bayar.
+2. **Dana masuk rekening** (biasanya beberapa hari kemudian, sudah dipotong Midtrans) → Admin/Staf membuka tab **Belum cair** →
+   - **Unggah CSV Midtrans**: Dashboard Midtrans → laporan settlement/payout → unduh CSV. SITARA membaca kolom Order ID, Gross Amount, Fee/MDR, lalu mencocokkan. Baris yang bukan pembayaran SITARA dilewati; nominal berbeda tidak ikut diajukan.
+   - **Pilih manual**: untuk data lama atau bila CSV tidak ada. Centang transaksi, isi total potongan.
+   - Isi tanggal dan nominal masuk menurut **mutasi bank**. Bila berbeda dari perhitungan, **penjelasan selisih wajib**.
+3. **Kabag Keuangan menyetujui** (tidak bisa menyetujui pengajuan sendiri; Admin/Staf tidak bisa menyetujui). Setelah disetujui:
+   - dana tercatat di **Buku Bank** per pos,
+   - potongan Midtrans dicatat sebagai beban,
+   - selisih dicatat di pos Selisih pencairan.
+   Cetak **Berita acara** untuk arsip dan tanda tangan. Bila ditolak, transaksi kembali ke *Belum cair*.
+4. **Memakai dana** → tab Ringkasan → **Catat pemakaian** (Admin/Kabag). Wajib memilih pos sumber dan tidak bisa melebihi saldo pos. *Tarik tunai ke Buku Kas* sekaligus menambah Buku Kas.
+5. **Cek saldo bank** berkala (mis. tiap akhir bulan): isi saldo menurut rekening koran. Bila saldo bank lebih kecil dari buku, muncul peringatan merah.
+
+**Aturan pembukuan**
+- **Dana titipan bukan pendapatan.** Gunakan hanya untuk pemiliknya (tarik ke kas uang saku, pengembalian ke wali).
+- **Tidak ada penghapusan.** Pembatalan kuitansi online membalik pendapatannya; dananya pindah ke pos *Pengembalian dana online* sampai dikembalikan ke wali (catat sebagai pemakaian saat ditransfer).
+- **Biaya layanan bersih** = biaya layanan dari wali − potongan Midtrans. Bila minus, biaya layanan belum menutup potongan.
+- **ADAYA** sekarang menerima `bank` (baris Buku Bank) dengan penanda `akun`: `pendapatan_unit`, `pendapatan_layanan`, `kewajiban_titipan`, `beban_bank`, `selisih_bank`. ADAYA perlu membaca array `bank` ini. Rekap harian per unit tetap dikirim sebagai informasi; jangan dijumlahkan dua kali dengan baris bank. Baris *tarik_bank* di Buku Kas tidak dikirim, karena sisi bank sudah dikirim.
+- **Rekening yayasan menerima dana lain?** Saldo buku hanya menghitung dana pembayaran online. Saat cek saldo, jelaskan selisih yang berasal dari dana lain.
+
+**Masalah umum v2.0.2**
+- *"Tabel Rekening Online belum dibuat"*: jalankan `setupAppEnvironment` lagi, lalu buat versi deployment baru.
+- *CSV: "Kolom Order ID / Gross Amount tidak ditemukan"*: pastikan baris pertama CSV berisi judul kolom (unduh ulang dari Midtrans tanpa diubah di Excel).
+- *Transaksi "nominal berbeda"*: biasanya pembayaran yang sama tercatat dua kali atau diubah di Midtrans. Cek di menu Pembayaran Online, lalu ajukan manual setelah jelas.
+- *Kabag tidak melihat tombol Setujui*: pengajuan itu dibuat oleh akunnya sendiri, atau sudah diputuskan.
 
 ## Masalah umum
 - **Dompet wali: "Sheet Wali belum punya kolom PIN dompet"** → jalankan `setupAppEnvironment` sekali lagi di Apps Script, lalu buat versi deployment baru.
