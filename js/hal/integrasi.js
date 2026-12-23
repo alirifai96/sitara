@@ -32,8 +32,10 @@ function kartuManual(m) {
     '<p class="sub nm-cat">WhatsApp terbuka dengan pesan siap kirim, tinggal tekan <b>Kirim</b>. Kembali ke halaman ini untuk pesan berikutnya.</p></div>';
 }
 function halWa(el, d, st) {
-  var h = d.hitung, manual = d.aktif && !d.token.ada, siap = d.aktif, m = d.manual || [];
-  el.innerHTML = (manual ? kartuManual(m) : '') + '<div class="grid g4 mb">' + kpiKartu('Status', !d.aktif ? 'Nonaktif' : manual ? 'Manual' : 'Otomatis', !d.aktif ? 'Saklar utama mati' : manual ? 'Tanpa WA gateway: dikirim dari WhatsApp Anda' : (d.jam_tenang ? 'Jam tenang: dikirim mulai 06.00' : 'Dikirim bertahap tiap menit'), 'pesan', d.aktif ? '' : 'emas') +
+  var baru = !!d.tunggakan;                                                    // backend ≥ v2.0.8 (pengingat tagihan & kirim manual)
+  d.tunggakan = d.tunggakan || { santri: 0, total: 0, tanpa_wa: 0 }; d.tgl_tagih = d.tgl_tagih || 20;
+  var h = d.hitung, manual = baru && d.aktif && !d.token.ada, siap = baru && d.aktif, m = d.manual || [];
+  el.innerHTML = (baru ? '' : '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Backend belum diperbarui.</b> Pengingat tagihan dan kirim manual butuh <code>Integrasi.gs</code>, <code>Keuangan.gs</code>, <code>Admin.gs</code>, dan <code>Kode.gs</code> terbaru. Tempel di Apps Script, lalu Deploy → Kelola deployment → <b>Versi baru</b>.</div></div>') + (manual ? kartuManual(m) : '') + '<div class="grid g4 mb">' + kpiKartu('Status', !d.aktif ? 'Nonaktif' : manual ? 'Manual' : 'Otomatis', !d.aktif ? 'Saklar utama mati' : manual ? 'Tanpa WA gateway: dikirim dari WhatsApp Anda' : (d.jam_tenang ? 'Jam tenang: dikirim mulai 06.00' : 'Dikirim bertahap tiap menit'), 'pesan', d.aktif ? '' : 'emas') +
       kpiKartu(manual ? 'Menunggu dikirim' : 'Dalam antrean', manual ? m.length : h.antre, manual ? 'Kirim satu per satu di atas' : 'Maks 15 pesan per menit', 'jam', 'biru') + kpiKartu('Terkirim hari ini', h.terkirim_hari, '', 'centang') + kpiKartu('Gagal', h.gagal, h.gagal ? '<span class="pil gagal">Perlu dicek</span>' : 'Tidak ada', 'peringatan', 'merah') + '</div>' +
     '<div class="grid g-5-7 mb nt-atas">' +
       '<div class="kartu p"><h3>WA gateway (Fonnte)</h3><p class="sub">Token dari dashboard fonnte.com → Device → Token. Disimpan di Script Properties dan hanya tampil tersamar.</p>' +

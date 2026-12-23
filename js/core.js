@@ -1,5 +1,14 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
 var VERSI_APP = '2.0.8';
+/* Peringatan bila backend (Apps Script) lebih lama dari frontend: fitur baru butuh .gs terbaru + "Versi baru". Tidak tampil di Portal Wali. */
+function cekVersiServer(v) {
+  var lebihLama = function (a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
+  if ((window.CONFIG || {}).APP === 'wali' || !lebihLama(v, VERSI_APP) || document.getElementById('versiBeda')) return;
+  var d = document.createElement('div'); d.id = 'versiBeda'; d.className = 'versi-beda';
+  d.innerHTML = '<b>Backend masih v' + esc(v) + ', tampilan sudah v' + esc(VERSI_APP) + '.</b> Tempel berkas .gs terbaru di Apps Script, lalu Deploy → Kelola deployment → Versi baru. Sebelum itu, sebagian fitur baru belum bisa dipakai. <button type="button" aria-label="Tutup">×</button>';
+  d.querySelector('button').onclick = function () { d.remove(); };
+  document.body.appendChild(d);
+}
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -47,6 +56,7 @@ var API = {
       if (!o.diam) Muat.selesai();
       if (res.tokenBaru) { self.token = res.tokenBaru; Sesi.simpanToken(res.tokenBaru); }
       if (res.ms != null) self.lastMs = res.ms;
+      if (res.v) cekVersiServer(res.v);
       if (res.lis) Lisensi.simpan(res.lis);
       if (!res.ok) {
         var er = res.error || {};
