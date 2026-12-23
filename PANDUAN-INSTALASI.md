@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.8
+# Panduan Instalasi SITARA v2.0.9
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,25 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Kirim tagihan ke wali dari halaman santri (v2.0.9)
+
+**Memperbarui:** tempel `Integrasi.gs` dan `Kode.gs`, lalu buat **Versi baru**. Push frontend v2.0.9.
+
+**Cara mengirim**
+1. Buka **Data Santri**, lalu klik nama santri. Di kotak wali ada tombol **Kirim tagihan**; tombol yang sama ada di tab **Tagihan** (**Kirim tagihan ke wali**).
+2. Pilih jenis pesan:
+   - **Pengingat tunggakan**: tagihan yang sudah lewat jatuh tempo dan belum lunas.
+   - **Rincian semua tagihan**: semua tagihan yang belum lunas, termasuk yang belum jatuh tempo (ditulis tanggal jatuh temponya).
+3. Isi pesan sudah terisi otomatis dan boleh diubah sebelum dikirim.
+4. Klik **Buka WhatsApp**. WhatsApp terbuka ke nomor wali dengan pesan siap kirim; tekan **Kirim**. Pesan tercatat sebagai *dikirim manual* di Notifikasi & Integrasi.
+5. Bila WA gateway (Fonnte) aktif, ada pilihan **Kirim otomatis (gateway)**.
+
+**Catatan**
+- Bisa dipakai oleh Admin, Kabag, Staf, Admin Unit, dan Petugas Unit, sesuai wewenang unit masing-masing.
+- Tombol muncul hanya bila wali punya nomor WA dan santri masih punya tagihan belum lunas.
+- Saklar WhatsApp di menu Notifikasi tidak perlu menyala untuk kirim manual dari halaman santri.
+- Template pesannya bisa diubah di Notifikasi & Integrasi → WhatsApp: jenis **Tagihan belum dibayar** dan **Rincian tagihan (dikirim dari halaman santri)**.
 
 ## Kirim WhatsApp manual tanpa WA gateway (v2.0.8)
 

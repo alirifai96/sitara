@@ -56,6 +56,40 @@ function detailSantriKesantrian(ctx, d) {
         : UI.kosong('Belum ada izin', '', 'perizinan')) + '</div>';
 }
 
+/* Kirim pengingat / rincian tagihan ke wali langsung dari halaman santri (v2.0.9).
+ * Tanpa WA gateway: buka WhatsApp sendiri (wa.me) dan tercatat "dikirim manual". Dengan gateway: masuk antrean. */
+function kirimTagihanWa(s) {
+  var st = { jenis: 'tunggakan', d: null };
+  var m = UI.modal({ judul: 'Kirim tagihan ke wali', sub: s.nama, kaki: false,
+    isi: '<div class="seg mb" id="kwJenis"><button type="button" data-j="tunggakan" class="aktif">Pengingat tunggakan</button><button type="button" data-j="tagihan_santri">Rincian semua tagihan</button></div>' +
+      '<p class="sub" id="kwKet"></p><div class="f"><label for="kwIsi">Isi pesan <small>(boleh diubah)</small></label><textarea class="in" id="kwIsi" rows="8" maxlength="1000">Memuat…</textarea></div>' +
+      '<div class="kw-aksi" id="kwAksi"></div>' });
+  var el = m.el, isi = $('#kwIsi', el);
+  var waUrl = function () { return 'https://wa.me/' + String(st.d.no_wa).replace(/\D/g, '').replace(/^0/, '62') + '?text=' + encodeURIComponent(isi.value); };
+  var gambar = function () {
+    var d = st.d;
+    $('#kwKet', el).innerHTML = d.jumlah ? 'Ke <b>' + esc(d.wali || 'wali') + '</b> · ' + esc(d.no_wa) + ' · ' + d.jumlah + ' tagihan · ' + rp(d.total) : (st.jenis === 'tunggakan' ? 'Belum ada tagihan yang lewat jatuh tempo. Pilih <b>Rincian semua tagihan</b>.' : 'Tidak ada tagihan yang belum lunas.');
+    isi.value = d.jumlah ? d.isi : ''; isi.disabled = !d.jumlah;
+    $('#kwAksi', el).innerHTML = !d.jumlah ? '<button class="btn dua" data-tutup>Tutup</button>' :
+      '<a class="btn kw-wa" target="_blank" rel="noopener" id="kwBuka" href="' + esc(waUrl()) + '">' + ikon('pesan', 'k') + ' Buka WhatsApp</a>' +
+      (d.gateway ? '<button class="btn dua" id="kwGateway">' + ikon('kirim', 'k') + ' Kirim otomatis (gateway)</button>' : '');
+  };
+  var muat = function () {
+    isi.value = 'Memuat…'; isi.disabled = true; $('#kwAksi', el).innerHTML = '';
+    T('santri.pesanWa', { id: s.id, jenis: st.jenis }, { diam: true }).then(function (d) { st.d = d; gambar(); }).catch(function (er) { UI.galat(er); m.tutup(); });
+  };
+  isi.addEventListener('input', function () { var a = $('#kwBuka', el); if (a) a.href = waUrl(); });
+  el.addEventListener('click', function (e) {
+    var j = e.target.closest('#kwJenis [data-j]');
+    if (j) { $$('#kwJenis button', el).forEach(function (b) { b.classList.toggle('aktif', b === j); }); st.jenis = j.dataset.j; return muat(); }
+    if (e.target.closest('#kwBuka')) {               // tautan tetap terbuka di tab baru / aplikasi WhatsApp; lalu dicatat
+      T('santri.kirimWa', { id: s.id, jenis: st.jenis, isi: isi.value, via: 'manual' }).then(function (r) { UI.toast(r.pesan); m.tutup(); }).catch(UI.galat); return;
+    }
+    var g = e.target.closest('#kwGateway');
+    if (g) UI.tombolSibuk(g, T('santri.kirimWa', { id: s.id, jenis: st.jenis, isi: isi.value, via: 'gateway' }).then(function (r) { UI.toast(r.pesan); m.tutup(); })).catch(UI.galat);
+  });
+  muat();
+}
 function detailSantri(ctx, id) {
   return Q('santri.detail', { id: id }).then(function (d) {
     if (ctx.basi()) return;
@@ -78,7 +112,7 @@ function detailSantri(ctx, id) {
             ux.tarif_khusus.map(function (r) { return '<div class="ts-baris"><div><b>' + esc(r.jenis) + '</b><small>' + esc(UbahTg.labelTarif(r)) + ' · ' + esc(r.alasan) + '</small></div>' + UI.pilStatus(r.status) +
               ((r.status === 'diajukan' && r.id_pengaju === Sesi.boot.me.id) || (r.status !== 'diajukan' && Sesi.is('ADMIN', 'KABAG')) ? '<button type="button" class="btn hantu kecil" data-tshenti="' + esc(r.id) + '">' + (r.status === 'diajukan' ? 'Batalkan' : 'Hentikan') + '</button>' : '') + '</div>'; }).join('') + '</section>' : '';
         list.forEach(function (t) { (grup[t.unit] = grup[t.unit] || []).push(t); });
-        return khusus + '<div class="sd-alat"><div class="seg"><button type="button" data-ftg="belum" class="' + (st.ftg === 'belum' ? 'aktif' : '') + '">Belum lunas <b>' + belumTg.length + '</b></button><button type="button" data-ftg="semua" class="' + (st.ftg === 'semua' ? 'aktif' : '') + '">Semua <b>' + d.tagihan.length + '</b></button></div></div>' +
+        return khusus + '<div class="sd-alat"><div class="seg"><button type="button" data-ftg="belum" class="' + (st.ftg === 'belum' ? 'aktif' : '') + '">Belum lunas <b>' + belumTg.length + '</b></button><button type="button" data-ftg="semua" class="' + (st.ftg === 'semua' ? 'aktif' : '') + '">Semua <b>' + d.tagihan.length + '</b></button></div>' + (bisaWaTagih ? '<button type="button" class="btn dua kecil" data-watagih>' + ikon('pesan', 'k') + ' Kirim tagihan ke wali</button>' : '') + '</div>' +
           (!list.length ? UI.kosong(st.ftg === 'belum' ? 'Semua tagihan lunas' : 'Belum ada tagihan', '', 'centang') : Object.keys(grup).map(function (u) {
             var g = grup[u], sisa = g.reduce(function (a, t) { return a + Math.max(0, t.total - t.terbayar); }, 0);
             return '<section class="sd-unit"><div class="sd-unit-kep"><div><b>' + esc(u) + '</b><small>' + g.length + ' tagihan</small></div><div class="sd-unit-sisa">' + (sisa ? '<small>Sisa</small><b>' + rp(sisa) + '</b>' : '<span class="pil ok">Lunas</span>') + '</div>' +
@@ -118,11 +152,11 @@ function detailSantri(ctx, id) {
           '<div class="f"><label>Batas jajan harian (admin)</label><div class="rp-in"><input class="in" id="lBatas" inputmode="numeric" value="' + (s.batas_jajan_harian ? Number(s.batas_jajan_harian).toLocaleString('id-ID') : '') + '"' + (d.boleh.ubahLokal ? '' : ' disabled') + ' placeholder="Bawaan"></div><span class="bantu">Batas dari wali (bila ada) lebih diutamakan.</span></div>' +
           (d.boleh.ubahLokal ? '<button class="btn penuh" id="lSimpan">' + ikon('simpan', 'k') + ' Simpan pengaturan</button>' : '') + '</section></div>';
     }
-    var w = d.wali;
+    var w = d.wali, bisaWaTagih = !!(w && w.no_wa && belumTg.length && Sesi.is('ADMIN', 'KABAG', 'STAF', 'ADMIN_UNIT', 'PETUGAS_UNIT'));
     ctx.el.innerHTML = '<section class="kartu sd-profil"><div class="sd-atas"><div class="avatar besar">' + esc(inisial(s.nama)) + '</div><div class="sd-nama"><h2>' + esc(s.nama) + '</h2>' +
         '<div class="sd-meta">NIS ' + esc(s.nis) + ' · NISN ' + esc(s.nisn || '-') + '</div>' +
         '<div class="chips">' + UI.pilKategori(s.kategori) + '<span class="pil garis">' + esc(s.unit) + '</span><span class="pil garis">' + esc(s.kelas) + '</span>' + (s.kamar ? '<span class="pil garis">Kamar ' + esc(s.kamar) + '</span>' : '') + (s.madin ? '<span class="pil abu">Ikut MADIN</span>' : '') + (s.status !== 'aktif' ? UI.pilStatus('nonaktif') : '') + '</div></div></div>' +
-        '<div class="sd-wali">' + ikon('pengguna1', 'k') + '<div><small>Wali santri</small><b>' + esc(w ? w.nama : 'Belum tercatat') + '</b></div>' + (w && w.no_wa ? '<a class="btn dua kecil" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(w.no_wa).replace(/\D/g, '').replace(/^0/, '62')) + '">' + ikon('pesan', 'k') + ' WhatsApp</a>' : '') + '</div></section>' +
+        '<div class="sd-wali">' + ikon('pengguna1', 'k') + '<div><small>Wali santri</small><b>' + esc(w ? w.nama : 'Belum tercatat') + '</b></div>' + (w && w.no_wa ? '<div class="sd-wali-aksi">' + (bisaWaTagih ? '<button type="button" class="btn kecil" data-watagih>' + ikon('pesan', 'k') + ' Kirim tagihan</button>' : '') + '<a class="btn dua kecil" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(w.no_wa).replace(/\D/g, '').replace(/^0/, '62')) + '">' + ikon('pesan', 'k') + ' WhatsApp</a></div>' : '') + '</div></section>' +
       '<div class="sd-angka">' +
         '<button type="button" data-tab="tagihan" class="' + (d.tunggakan ? 'merah' : 'hijau') + '"><small>Tunggakan</small><b>' + rp(d.tunggakan) + '</b><span>' + (d.tunggakan ? belumTg.length + ' tagihan belum lunas' : 'Semua lunas') + '</span></button>' +
         '<button type="button" data-tab="uangsaku"><small>Uang saku</small><b>' + rp(d.saldo) + '</b><span>Saldo jajan</span></button>' +
@@ -140,6 +174,7 @@ function detailSantri(ctx, id) {
       if (e.target.closest('#tsBaru')) return UbahTg.formTarif(s, d.ubah);
       var th = e.target.closest('[data-tshenti]'); if (th) { var tk = d.ubah.tarif_khusus.filter(function (x) { return x.id === th.dataset.tshenti; })[0]; if (tk) return UbahTg.hentikan(tk); }
       if (e.target.closest('[data-bayar]')) return Loket.buka(s.id);
+      if (e.target.closest('[data-watagih]')) return kirimTagihanWa(s);
       if (e.target.closest('[data-topup]')) return Loket.buka(s.id, true);
       if (e.target.closest('#dsCabut')) return UI.konfirmasi('Cabut dispensasi', 'Wali tidak bisa menerbitkan surat bebas sampai tagihan lunas.', 'Cabut', true).then(function (y) { if (y) T('dispensasi.cabut', { id_orang: s.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
       if (e.target.closest('#dsBeri')) return UI.modal({ judul: 'Dispensasi surat bebas', sub: s.nama, ok: 'Beri dispensasi',

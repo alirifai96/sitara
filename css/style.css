@@ -1642,3 +1642,12 @@ b.merah, .sub.merah { color: #DC2626; }
 
 .versi-beda { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom,0px) + 76px); z-index: 80; width: min(640px, calc(100% - 24px)); background: #FEF3C7; color: #78350F; border: 1px solid #FCD34D; border-radius: 12px; padding: 10px 40px 10px 14px; font-size: 13.5px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
 .versi-beda button { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 20px; cursor: pointer; color: inherit; }
+
+/* v2.0.9 kirim tagihan dari halaman santri */
+.sd-wali-aksi { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.kw-aksi { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 12px; }
+.kw-aksi .kw-wa { background: #16A34A; border-color: #16A34A; color: #fff; }
+#kwKet { margin: 0 0 10px; }
+@media (max-width: 760px) { .kw-aksi .btn { flex: 1; justify-content: center; } }
+.sd-wali > .sd-wali-aksi { flex: 0 0 auto; }
+@media (max-width: 760px) { .sd-wali { flex-wrap: wrap; } .sd-wali > .sd-wali-aksi { width: 100%; margin-left: 0; } .sd-wali-aksi .btn { flex: 1; justify-content: center; } }
