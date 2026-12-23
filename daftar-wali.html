@@ -56,8 +56,8 @@
     <div class="i" id="isi"><div class="sk"></div></div>
     <div class="kaki">Data hanya dipakai pondok untuk Portal Wali dan pemberitahuan resmi.</div>
   </main>
-  <script src="./js/config.js?v=2.0.13"></script>
-  <script defer src="./js/lisensi.js?v=2.0.13"></script>
+  <script src="./js/config.js?v=2.0.14"></script>
+  <script defer src="./js/lisensi.js?v=2.0.14"></script>
   <script>
   (function () {
     'use strict';
@@ -136,7 +136,16 @@
       });
     }
 
+    function keLogin(r) {
+      var akhir = window.SITARA_AKHIRAN || '';
+      try { localStorage.setItem('sitara_wali_hp' + akhir, r.hp); } catch (e) { }
+      try { sessionStorage.setItem('sitara_wali_pesan' + akhir, r.pesan + ' Untuk kakak/adik, buka lagi halaman pengisian nomor wali.'); } catch (e) { }
+      isi.innerHTML = langkah(3) + '<div class="tengah"><div class="ok">' + IK_OK + '</div><h1>Nomor sudah aktif</h1><p>Membuka Portal Wali…</p></div>';
+      location.href = './wali.html';
+    }
+
     function layarSelesai(r, s) {
+      if (r.otomatis && r.hp) return keLogin(r);
       isi.innerHTML = langkah(3) + '<div class="tengah"><div class="ok">' + IK_OK + '</div><h1>Terima kasih</h1><p>' + esc(r.pesan) + '</p></div>' +
         '<div class="info kuning">Setelah disetujui pondok, masuk Portal Wali dengan <b>nomor WhatsApp ini</b> dan <b>PIN awal 4 angka terakhir nomor HP</b>, lalu buat PIN baru.</div>' +
         '<button class="btn dua" type="button" id="dwLagi">Daftarkan anak lain</button>';

@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.12
+# Panduan Instalasi SITARA v2.0.14
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,38 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Nomor wali langsung aktif tanpa persetujuan Admin (v2.0.14)
+
+**Berkas yang berubah:** `DaftarWali.gs`, `Admin.gs`, `Kode.gs` (backend), serta `daftar-wali.html`, `js/wali.js`, `js/hal/daftarwali.js` (frontend).
+
+1. Wali membuka halaman pengisian nomor (`daftar-wali.html`), mencari nama anak, lalu mengisi nama dan nomor WhatsApp.
+2. Setelah **Simpan**, nomor langsung aktif untuk Portal Wali dan halaman otomatis pindah ke **halaman masuk Portal Wali** dengan nomor HP sudah terisi. Wali cukup mengetik PIN awal (4 angka terakhir nomor HP), lalu membuat PIN baru.
+3. Bila nomor itu sudah dipakai kakak/adiknya, anak langsung digabung ke akun yang sama, dan wali masuk dengan PIN yang biasa.
+4. Nomor tetap dikirim ke Buku Induk dan pemberitahuan WhatsApp akun wali tetap diantrekan.
+5. Admin melihat semua pengisian di **Pengajuan Nomor Wali** dengan keterangan "Disetujui otomatis". Nomor yang salah diperbaiki di menu **Akun Wali**.
+6. Sakelar **Persetujuan otomatis** di halaman yang sama bisa dimatikan. Bila dimatikan, pengajuan kembali menunggu persetujuan Admin seperti sebelumnya.
+7. Bila penerapan otomatis gagal (misalnya nomor tercatat di dua wali), pengajuan tetap masuk sebagai "Menunggu" dengan catatan penyebabnya.
+
+Tidak perlu menjalankan `setupAppEnvironment` untuk versi ini. Cukup tempel berkas backend lalu buat versi deployment baru.
+
+## Kasir tunai unit usaha: modal kembalian & setoran harian (v2.0.13)
+
+Unit usaha boleh melayani pembayaran tunai. Uangnya disetor ke Pengelola Unit Usaha dan menjadi pendapatan usaha.
+
+**Pasang:** tempel ulang `KasUsaha.gs`, `Setup.gs`, dan `Kode.gs`, lalu jalankan `setupAppEnvironment` sekali (membuat tabel `Kas_Kasir`), buat **Versi baru**, dan push frontend v2.0.13.
+
+**Alur harian (menu Kas Unit Usaha → kartu Kasir):**
+1. **Pagi — Beri modal kasir.** Pengelola memilih/mengetik nama kasir dan nominal modal kembalian. Saldo kas pengelola turun, tampil di "Modal di laci kasir". Modal bukan pengeluaran.
+2. **Siang — Kasir melayani tunai.** Tidak dicatat per transaksi di Kas Usaha; kasir cukup mencatat total harian.
+3. **Sore — Terima setoran kasir.** Pengelola mengisi *total penjualan tunai* (catatan kasir) dan *uang yang diterima* (dihitung). Aplikasi menghitung "Harus disetor" = modal + penjualan.
+   - Penjualan tunai → masuk Kas Usaha sebagai **pendapatan usaha**.
+   - Modal → kembali ke kas pengelola.
+   - Bila uang lebih/kurang → dicatat sebagai **Selisih kasir** dan keterangan wajib diisi.
+4. Kasir tanpa modal tetap bisa setor: **Terima setoran kasir** → pilih *Kasir tanpa modal…*.
+5. Modal yang belum disetor sampai hari berikutnya muncul di **Perlu Tindakan** pengelola.
+
+Setoran ke Kabag Keuangan tetap lewat **Setor ke Kabag**. Laporan PDF Kas Usaha kini memuat tabel setoran harian kasir, total penjualan tunai, dan selisih.
 
 ## Alur uang: Midtrans → rekening → tunai → unit usaha (v2.0.12)
 

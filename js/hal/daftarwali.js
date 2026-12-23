@@ -28,11 +28,13 @@ Router.daftar('daftarwali', {
       var list = d.rows.filter(function (r) { return (st.f === 'semua' || r.status === st.f) && (!q || (r.santri + ' ' + r.nama_wali + ' ' + r.no_wa + ' ' + r.kelas).toLowerCase().indexOf(q) > -1); });
       var dipilih = list.filter(function (r) { return r.status === 'menunggu' && st.pilih[r.id]; });
       var pesanWa = 'Assalamu\'alaikum Bapak/Ibu wali santri. Mohon isi nomor WhatsApp orang tua untuk Portal Wali di tautan berikut: ' + link;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pengajuan Nomor Wali</h1><p>Nomor WhatsApp yang diisi orang tua lewat halaman umum. Setelah disetujui, nomor aktif untuk Portal Wali dan dikirim ke Buku Induk.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pengajuan Nomor Wali</h1><p>Nomor WhatsApp yang diisi orang tua lewat halaman umum. Nomor yang disetujui (otomatis atau oleh Admin) aktif untuk Portal Wali dan dikirim ke Buku Induk.</p></div>' +
           '<div class="aksi"><a class="btn dua" href="#/akunwali">' + ikon('akunwali', 'k') + ' Akun Wali</a></div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Menunggu ditinjau', String(hit.menunggu), 'pengajuan', 'jam', 'emas') + kpiKartu('Belum mengisi', String(d.belum), 'dari ' + d.total + ' santri aktif', 'santri', 'biru') + kpiKartu('Disetujui', String(hit.disetujui || 0), 'pengajuan', 'centang') + '</div>' +
         '<div class="kartu p mb dw-tautan"><div class="dw-baris"><div><b>Tautan untuk wali</b><div class="sub">' + (d.aktif ? 'Halaman sedang <b>dibuka</b> untuk umum.' : 'Halaman sedang <b>ditutup</b>. Wali melihat pesan "pendataan ditutup".') + '</div></div>' +
           '<label class="saklar"><input type="checkbox" id="dwAktif"' + (d.aktif ? ' checked' : '') + '><span></span> ' + (d.aktif ? 'Dibuka' : 'Ditutup') + '</label></div>' +
+          '<div class="dw-baris mt"><div><b>Persetujuan otomatis</b><div class="sub">' + (d.otomatis ? 'Nomor yang diisi wali <b>langsung aktif</b> dan wali diarahkan ke halaman masuk Portal Wali. Nomor yang salah diperbaiki di menu Akun Wali.' : 'Nomor yang diisi wali <b>menunggu persetujuan</b> Admin di halaman ini.') + '</div></div>' +
+          '<label class="saklar"><input type="checkbox" id="dwOto"' + (d.otomatis ? ' checked' : '') + '><span></span> ' + (d.otomatis ? 'Otomatis' : 'Manual') + '</label></div>' +
           '<div class="dw-link"><input class="in" readonly value="' + esc(link) + '" id="dwLink"><button class="btn dua" id="dwSalin">' + ikon('salin', 'k') + ' Salin</button>' +
           '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(pesanWa) + '">' + ikon('pesan', 'k') + ' Bagikan</a></div></div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="dwCari" placeholder="Cari santri, nama wali, atau nomor…" value="' + esc(st.q || '') + '"></div>' +
@@ -62,6 +64,7 @@ Router.daftar('daftarwali', {
       var ids = dipilih.map(function (r) { return r.id; });
       if ($('#dwSetujuPilih', ctx.el)) { $('#dwSetujuPilih', ctx.el).addEventListener('click', function () { DaftarWali.putuskan(ids, 'setuju', ulang); }); $('#dwTolakPilih', ctx.el).addEventListener('click', function () { DaftarWali.putuskan(ids, 'tolak', ulang); }); $('#dwBatal', ctx.el).addEventListener('click', function () { st.pilih = {}; Router.tampilkan({ diam: true }); }); }
       $('#dwSalin', ctx.el).addEventListener('click', function () { var t = link; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { UI.toast('Tautan disalin'); }, function () { $('#dwLink', ctx.el).select(); UI.toast('Tekan Ctrl+C untuk menyalin', 'info'); }); });
+      $('#dwOto', ctx.el).addEventListener('change', function () { var on = this.checked; T('pengaturan.simpan', { nilai: { PENDAFTARAN_WALI_OTOMATIS: on ? 'ya' : 'tidak' } }).then(function () { UI.toast(on ? 'Nomor wali langsung aktif tanpa persetujuan' : 'Nomor wali menunggu persetujuan Admin'); Router.muatUlang(); }).catch(UI.galat); });
       $('#dwAktif', ctx.el).addEventListener('change', function () { var on = this.checked; T('pengaturan.simpan', { nilai: { PENDAFTARAN_WALI_AKTIF: on ? 'ya' : 'tidak' } }).then(function () { UI.toast(on ? 'Halaman dibuka untuk wali' : 'Halaman ditutup'); Router.muatUlang(); }).catch(UI.galat); });
     });
   }

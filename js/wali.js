@@ -19,6 +19,9 @@ var Wali = {
   layarLogin: function (pesan) {
     API.hangatkan('wali');
     var hpLalu = ''; try { hpLalu = localStorage.getItem(this.KUNCI_HP) || ''; } catch (e) { }
+    var baru = '', kPesan = 'sitara_wali_pesan' + (window.SITARA_AKHIRAN || '');          // dari daftar-wali.html (v2.0.14)
+    try { baru = sessionStorage.getItem(kPesan) || ''; sessionStorage.removeItem(kPesan); } catch (e) { }
+    if (baru && !pesan) pesan = baru;
     document.body.innerHTML = '<div id="progres"></div><div class="wl-login"><div class="wl-hero"><img src="./img/logo-putih.png" alt=""><b>Portal Wali</b><small>SITARA · Pondok Pesantren An-Nur</small></div>' +
       '<div class="kartu wl-form"><h2>Masuk</h2><p class="sub">Gunakan nomor HP (WhatsApp) yang terdaftar di pondok.</p>' +
       (pesan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(pesan) + '</div></div>' : '') +
