@@ -1680,3 +1680,11 @@ b.merah, .sub.merah { color: #DC2626; }
 .rk-tarik td .btn.kecil { padding: 2px 8px; min-height: 0; font-size: 12px; margin-left: 6px; }
 @media (max-width: 560px) { .rk-tarik .rk-n { width: 110px; } .rk-tarik td .btn.kecil { display: block; margin: 4px 0 0 auto; } }
 .modal-isi > .tabel-bungkus { flex-shrink: 0; }   /* tabel di modal tidak menggulir sendiri; modal yang menggulir */
+/* v2.0.13 kas kasir */
+.ks-kepala { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.ks-kepala .aksi { display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-rinci { gap: 8px; margin-bottom: 12px; }
+.ks-rinci > div { background: var(--bg); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.ks-rinci span { display: block; font-size: 12px; opacity: .7; }
+.ks-rinci b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ks-daftar .item-hp { padding-left: 0; padding-right: 0; }
