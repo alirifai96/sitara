@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '1.9.0';
+var VERSI_APP = '2.0.0';
 var CFG = window.CONFIG || {};
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -45,8 +45,10 @@ var API = {
       if (!o.diam) Muat.selesai();
       if (res.tokenBaru) { self.token = res.tokenBaru; Sesi.simpanToken(res.tokenBaru); }
       if (res.ms != null) self.lastMs = res.ms;
+      if (res.lis) Lisensi.simpan(res.lis);
       if (!res.ok) {
         var er = res.error || {};
+        if (er.code === 'LISENSI_HABIS') { Lisensi.blokir(res.lisensi); throw new ApiError(er.code, er.message); }
         if (er.code === 'AUTH_REQUIRED' && action.indexOf('auth.') !== 0) Sesi.berakhir(er.message);
         throw new ApiError(er.code, er.message, er.fields);
       }

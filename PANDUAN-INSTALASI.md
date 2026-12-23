@@ -297,7 +297,31 @@ Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bu
 | Pengasuh | Laporan bulanan pimpinan saja |
 | Pengelola Unit Usaha | Penjualan & pencairan unit usahanya sendiri |
 
+## Langganan SaaS & lisensi (v2.0.0)
+SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salinan SITARA sendiri (Apps Script + Sheets) yang **dimiliki akun Google vendor**, dan menanyakan status langganannya ke **SITARA Vendor** (konsol Super Admin, lihat `PANDUAN-VENDOR.md`).
+
+**Wajib setelah memperbarui backend:** tambahkan berkas baru `Lisensi.gs`, ganti `Kode.gs` dan `Auth.gs`, lalu Deploy → Kelola deployment → Versi baru. Perbarui frontend dari zip v2.0.0 (berkas baru `js/lisensi.js`). Tidak perlu menjalankan setup lagi.
+
+**Untuk pemakaian sendiri (tanpa langganan):** biarkan `LISENSI_URL` kosong. Pengecekan lisensi tidak berjalan dan SITARA bekerja seperti biasa.
+
+**Menghubungkan SITARA pondok pelanggan ke konsol vendor**
+1. Di konsol vendor: **Pondok pelanggan → Tambah pondok**, lalu **Buat kunci lisensi**. Salin tiga nilai yang muncul (hanya tampil sekali).
+2. Di proyek Apps Script SITARA pondok itu: ⚙ **Setelan proyek → Script Properties** → tambahkan `LISENSI_URL` (URL /exec SITARA Vendor), `LISENSI_KODE`, `LISENSI_KUNCI`.
+3. Jalankan fungsi **`cekLisensiSekarang`** dari editor. Log harus menulis **✅ Lisensi terhubung**.
+4. Pastikan pemicu `pemicuMenit` aktif (dibuat oleh setup). SITARA mengecek ulang lisensi tiap jam.
+
+**Yang dilihat pengguna**
+- **7 hari sebelum habis:** Admin dan Kabag melihat pita kuning "Langganan SITARA berakhir dalam N hari" dengan tombol **Hubungi vendor** (WhatsApp). Pita bisa ditutup untuk hari itu.
+- **Setelah lewat tanggal, atau bila vendor menangguhkan layanan:** semua halaman (panel pengurus, portal wali, kasir, pos, daftar nomor wali, verifikasi kuitansi) menampilkan layar **Gagal!** "Maaf, Aplikasi tidak dapat digunakan atau memasuki masa expired. Silahkan hubungi vendor." beserta tombol WhatsApp dan email vendor, serta **Periksa lagi**. Server juga menolak semua permintaan, jadi pemblokiran tidak bisa dilewati dari browser.
+- **Setelah vendor mencatat pembayaran:** aplikasi terbuka lagi dalam ±2 menit, atau segera saat pengguna menekan **Periksa lagi**.
+- Pembayaran online Midtrans dari wali tetap dicatat meskipun langganan habis, karena uangnya sudah terlanjur dibayar.
+
+**Tanpa internet:** SITARA menyimpan tanggal akhir masa aktif yang terakhir diterima. Jika server vendor tidak bisa dihubungi, SITARA tetap berjalan sampai tanggal itu, lalu terkunci. Kasir yang sedang offline juga ikut terkunci begitu tanggalnya lewat.
+
+**Keamanan:** kunci lisensi hanya disimpan di Script Properties (tidak pernah dikirim ke browser). Permintaan ke vendor dan jawabannya ditandatangani HMAC, jadi jawaban palsu atau yang diubah ditolak. Admin SITARA bisa melihat status langganannya, tetapi tidak bisa melihat kuncinya.
+
 ## Masalah umum
+- **Muncul layar "Gagal!" padahal sudah bayar**: minta vendor memastikan pembayaran sudah dicatat di konsol vendor, lalu tekan **Periksa lagi**. Jika tetap muncul, jalankan `cekLisensiSekarang` di editor Apps Script dan baca pesan di Log (kode/kunci salah, URL salah, atau jam server tidak sesuai).
 - **Kasir/pos: "Email … belum terdaftar"** → email Google yang dipakai belum diisi di Pengguna & Peran untuk akun kasir/pos tersebut.
 - **Guru: "Guru belum membuat PIN"** di kasir → guru membuka menu Dompet lalu **Buat PIN**, atau Admin **Atur ulang PIN**.
 | Gejala | Solusi |

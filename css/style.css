@@ -1476,3 +1476,8 @@ label.cek { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; curs
 .lp-pilih { grid-template-columns: minmax(0, 1fr); } .lp-grup, #lpIsi, .lp-panel { min-width: 0; }
 .lb-isi, .lb-dua > div { overflow-x: auto; } .lb-isi table { min-width: 100%; } @media (max-width: 720px) { .lb-isi th, .lb-isi td { padding: 7px 8px; white-space: nowrap; } }
 .lb-kv td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+
+/* ===== v2.0.0 — pengingat langganan ===== */
+.lis-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 24px 0; padding: 10px 12px 10px 14px; border-radius: 12px; background: #FFFBEB; border: 1px solid #FCD34D; color: #78350F; font-size: var(--fs-sm); }
+.lis-banner > svg { flex: none; color: #D97706; } .lis-banner > span { flex: 1 1 280px; } .lis-banner .btn { background: #D97706; border-color: #D97706; color: #fff; }
+@media (max-width: 720px) { .lis-banner { margin: 10px 12px 0; } }

@@ -162,13 +162,23 @@ var App = {
   },
 
   /* ---------- Kerangka ---------- */
+  /** Pengingat langganan untuk Admin & Kabag (H-7 s.d. hari terakhir), bisa ditutup per hari. */
+  bannerLisensi: function () {
+    var el = $('#lisBanner'), l = Sesi.boot && Sesi.boot.lisensi; if (!el) return;
+    if (!l || l.s !== 'peringatan' || !Sesi.is('ADMIN', 'KABAG')) { el.innerHTML = ''; return; }
+    var kunci = 'sitara_lis_tutup_' + hariIni(); try { if (localStorage.getItem(kunci)) return; } catch (e) { }
+    var wa = String((l.v || {}).wa || '').replace(/\D/g, ''), teks = 'Assalamu\'alaikum, kami dari ' + (l.p || 'pondok') + (l.k ? ' (kode ' + l.k + ')' : '') + '. Kami ingin memperpanjang langganan SITARA yang berakhir ' + tgl(l.d) + '.';
+    el.innerHTML = '<div class="lis-banner" role="status">' + ikon('peringatan', 'k') + '<span><b>' + (l.n === 0 ? 'Langganan SITARA berakhir hari ini.' : 'Langganan SITARA berakhir dalam ' + l.n + ' hari (' + tgl(l.d) + ').') + '</b> Setelah itu semua pengguna tidak dapat memakai aplikasi. Segera hubungi vendor untuk perpanjangan.</span>' +
+      (wa ? '<a class="btn kecil" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(teks) + '" target="_blank" rel="noopener">Hubungi vendor</a>' : '') + '<button class="btn ikon kecil dua" id="lisTutup" aria-label="Tutup pengingat hari ini">' + ikon('tutup', 'k') + '</button></div>';
+    $('#lisTutup').addEventListener('click', function () { try { localStorage.setItem(kunci, '1'); } catch (e) { } el.innerHTML = ''; });
+  },
   shell: function () {
     var b = Sesi.boot; App.menu = b.menu;
     document.body.innerHTML = '<div id="progres"></div><div class="shell"><aside class="sisi" id="sisi"></aside><div class="utama"><header class="atas"><button class="btn ikon burger" id="burger" aria-label="Menu">' + ikon('menu') + '</button>' +
       '<div class="judul" id="judul">SITARA</div><div class="kanan"><button class="peran-btn" id="peranBtn">' + ikon('pengguna1', 'k') + '<span>Peran aktif: ' + esc(labelPeranAktif(b)) + '</span> ' + ikon('bawah', 'k') + '</button>' +
       '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Sinkron Buku Induk">' + (b.sinkron.gagal ? 'Sinkron gagal' : 'Sinkron ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' +
-      '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>';
-    App.gambarMenu();
+      '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><div id="lisBanner"></div><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>';
+    App.gambarMenu(); App.bannerLisensi();
     $('#burger').addEventListener('click', function () { App.laci(true); });
     App.pasangLaci();
     $('#peranBtn').addEventListener('click', App.menuPeran);
