@@ -12,8 +12,8 @@ var Kuitansi = (function () {
       return '<div class="kw-kr tunggu"><div class="kw-kr-j">' + ikon('jam', 'k') + ' Pembatalan sedang diajukan</div>' +
         '<p><b>' + esc(k.alasan_label) + '</b> · ' + esc(k.keterangan) + '</p>' +
         '<p class="sub">Diajukan ' + esc(k.pengaju) + ' · ' + tglPendek(k.waktu) + '</p>' +
-        '<div class="kw-langkah">' + [0, 1].slice(0, k.butuh).map(function (i) { var s = k.setuju[i]; return '<span class="' + (s ? 'ok' : '') + '">' + (s ? ikon('centang', 'k') + ' ' + esc(s.nama) : (k.butuh === 2 ? (i === 0 ? 'Kabag / Admin' : (k.kurang || 'Penyetuju ke-2')) : 'Kabag atau Admin')) + '</span>'; }).join('') + '</div>' +
-        '<p class="sub">' + (k.butuh === 2 ? 'Nominal di atas ambang: butuh Kabag Keuangan dan Admin. ' : '') + 'Kedaluwarsa dalam ' + k.sisa_hari + ' hari.</p></div>';
+        '<div class="kw-langkah">' + [0, 1].slice(0, k.butuh).map(function (i) { var s = k.setuju[i]; return '<span class="' + (s ? 'ok' : '') + '">' + (s ? ikon('centang', 'k') + ' ' + esc(s.nama) : (k.butuh === 2 ? (i === 0 ? 'Kabag / Bendahara' : (k.kurang || 'Penyetuju ke-2')) : 'Kabag atau Bendahara')) + '</span>'; }).join('') + '</div>' +
+        '<p class="sub">' + (k.butuh === 2 ? 'Nominal di atas ambang: butuh Kabag Keuangan dan Bendahara. ' : '') + 'Kedaluwarsa dalam ' + k.sisa_hari + ' hari.</p></div>';
     }
     if (k.status === 'ditolak') return '<div class="kw-kr gagal"><div class="kw-kr-j">' + ikon('tutup', 'k') + ' Pengajuan pembatalan ditolak</div><p>' + esc(k.ditolak_oleh) + ': “' + esc(k.catatan) + '”</p><p class="sub">' + tglPendek(k.waktu_putus) + ' · kuitansi tetap sah</p></div>';
     if (k.status === 'disetujui') return '<div class="kw-kr abu"><div class="kw-kr-j">' + ikon('mundur', 'k') + ' Kuitansi dibatalkan</div><p><b>' + esc(k.alasan_label) + '</b> · ' + esc(k.keterangan) + '</p><p class="sub">Diajukan ' + esc(k.pengaju) + ' · disetujui ' + penyetuju + ' · ' + tglPendek(k.waktu_putus) + '</p></div>';
@@ -50,7 +50,7 @@ var Kuitansi = (function () {
     UI.modal({ judul: 'Ajukan pembatalan', sub: d.no + ' · ' + rp(d.total), ok: 'Kirim pengajuan',
       isi: '<div class="f"><label>Alasan</label><div class="kr-alasan">' + pilih + '</div></div>' +
         '<div class="f"><label for="krKet">Jelaskan singkat</label><textarea class="in" id="krKet" name="keterangan" rows="3" maxlength="300" placeholder="Contoh: tercatat untuk Ahmad, seharusnya adiknya Fatimah"></textarea></div>' +
-        '<div class="bantu info">' + ikon('info', 'k') + '<span>' + (d.butuh_dua ? 'Nominal ' + rp(d.total) + ' mencapai ambang ' + rp(d.ambang) + ': perlu disetujui <b>Kabag Keuangan dan Admin</b>.' : 'Perlu disetujui <b>Kabag Keuangan atau Admin</b>. Anda tidak bisa menyetujui pengajuan sendiri.') + ' Kuitansi tetap sah sampai disetujui.</span></div>' +
+        '<div class="bantu info">' + ikon('info', 'k') + '<span>' + (d.butuh_dua ? 'Nominal ' + rp(d.total) + ' mencapai ambang ' + rp(d.ambang) + ': perlu disetujui <b>Kabag Keuangan dan Bendahara</b>.' : 'Perlu disetujui <b>Kabag Keuangan atau Bendahara</b>. Anda tidak bisa menyetujui pengajuan sendiri.') + ' Kuitansi tetap sah sampai disetujui.</span></div>' +
         (d.dampak.length ? '<div class="kw-sub-j">Bila disetujui:</div>' + daftarDampak(d.dampak) : ''),
       saatOk: function (el) {
         var f = UI.form(el);
@@ -70,7 +70,7 @@ var Kuitansi = (function () {
   function setujui(d) {
     var dua = d.koreksi.butuh === 2 && !d.koreksi.setuju.length;
     UI.konfirmasi('Setujui pembatalan', dua
-      ? 'Anda penyetuju pertama untuk <b>' + esc(d.no) + '</b> (' + rp(d.total) + '). Kuitansi baru dibatalkan setelah ' + (Sesi.is('KABAG') ? 'Admin' : 'Kabag Keuangan') + ' juga menyetujui.'
+      ? 'Anda penyetuju pertama untuk <b>' + esc(d.no) + '</b> (' + rp(d.total) + '). Kuitansi baru dibatalkan setelah ' + (Sesi.is('KABAG') ? 'Bendahara' : 'Kabag Keuangan') + ' juga menyetujui.'
       : 'Kuitansi <b>' + esc(d.no) + '</b> sebesar <b>' + rp(d.total) + '</b> akan dibatalkan sekarang. Langkah ini tidak bisa diurungkan.', dua ? 'Setujui' : 'Ya, batalkan kuitansi', true).then(function (y) {
       if (y) T('koreksi.putuskan', { id: d.koreksi.id, setuju: true }).then(selesai).catch(UI.galat);
     });

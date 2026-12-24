@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.14
+# Panduan Instalasi SITARA v2.0.16
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,38 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Admin Pusat dan Bendahara dipisah (v2.0.16)
+
+**Berkas backend yang berubah (20):** `Admin.gs`, `Akses.gs`, `Auth.gs`, `Data.gs`, `DompetWali.gs`, `Gaji.gs`, `Guru.gs`, `Integrasi.gs`, `KasUsaha.gs`, `Keuangan.gs`, `Kode.gs`, `Koreksi.gs`, `Laporan.gs`, `Online.gs`, `Opname.gs`, `Pencairan.gs`, `Rekening.gs`, `Tarik.gs`, `UbahTagihan.gs`, `Wali.gs`.
+
+| Peran | Memegang | Lihat saja |
+|---|---|---|
+| **Admin Pusat** (dulu Admin / Bendahara) | Pengguna & peran, akun wali, pengajuan nomor wali, pengaturan, notifikasi & integrasi, sinkron Buku Induk, kartu santri, data guru, kesantrian, log | Tagihan, pembayaran, Buku Kas, rekening, laporan, gaji, opname |
+| **Bendahara** (baru) | Tarif & jenis tagihan, kalender & potongan, terbitkan tagihan bulanan, tagihan insidental langsung, ubah tagihan & tarif khusus, dispensasi, mencairkan tarik tunai rekening, cek saldo bank, gaji guru (mengajukan), penyetuju kedua (tarik tunai besar, koreksi kuitansi, opname, pencairan usaha), menerima setoran kas unit usaha | – |
+
+**Langkah setelah memasang (wajib):**
+
+1. Masuk sebagai Admin Pusat. Di **Perlu Tindakan** muncul peringatan *"Belum ada Bendahara"*.
+2. Buka **Pengguna & Peran**, tambahkan peran **Bendahara** kepada orang yang ditunjuk (boleh akun baru atau akun yang sudah ada).
+3. Sampai Bendahara ditetapkan, tagihan bulanan tidak bisa diterbitkan dan tarik tunai rekening tidak bisa dicairkan.
+4. Admin Pusat sebaiknya tidak memegang peran Bendahara sekaligus, agar pemisahan tugas terjaga.
+
+Tidak perlu menjalankan `setupAppEnvironment`. Tempel berkas backend, lalu buat versi deployment baru.
+
+## Staf Keuangan Unit menerima tagihan unit pendidikan (v2.0.15)
+
+**Berkas backend yang berubah:** `Akses.gs`, `Auth.gs`, `Kode.gs`, `Keuangan.gs`, `Loket.gs`, `Data.gs`, `Tarik.gs`, `Pencairan.gs`, `Guru.gs`, `DompetWali.gs`. Frontend: `js/hal/loket.js`, `santri.js`, `keuangan.js`, `tarik.js`, `dashboard.js`.
+
+1. Peran **Petugas Keuangan Unit** berganti nama menjadi **Staf Keuangan Unit**. Akun yang sudah memegang peran ini tidak perlu diubah.
+2. Staf Keuangan Unit kini melayani **siswa unitnya, mukim maupun nonmukim**, dan hanya menerima **tagihan unitnya sendiri**. Contoh: staf SMP menerima SPP SMP; tagihan MADIN siswa yang sama dibayar di loket MADIN atau loket pusat.
+3. **Staf Keuangan pusat** tetap bisa menerima semua tagihan, termasuk tagihan unit.
+4. **Admin tidak lagi memegang uang tunai loket**: menu Loket hilang, dan Admin tidak bisa lagi menerima pembayaran, titip uang saku, setor tabungan, menyerahkan tarik tunai, melayani dompet guru/wali, atau menyerahkan pencairan usaha. Admin tetap menyetujui, mencairkan tarik tunai rekening, dan melihat semua laporan. **Kabag Keuangan** dan **Admin Unit** tetap tidak menerima pembayaran.
+5. Uang saku, tabungan, dan tarik tunai **santri mukim** tetap dilayani **loket pusat**. Staf Keuangan Unit tetap bisa melayani uang saku siswa nonmukim.
+
+**Sebelum memasang:** bila Admin/Bendahara masih punya transaksi loket yang belum ditutup, buka Kas Harian dan lakukan **Tutup kas** lebih dulu. Menu Kas Harian tetap tersedia bagi Admin untuk menutup sisa kas lama.
+
+Tidak perlu menjalankan `setupAppEnvironment`. Tempel berkas backend, lalu buat versi deployment baru.
 
 ## Nomor wali langsung aktif tanpa persetujuan Admin (v2.0.14)
 

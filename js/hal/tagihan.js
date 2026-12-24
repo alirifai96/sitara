@@ -86,7 +86,7 @@ Router.daftar('tagihan', {
       ctx.el.innerHTML = '<div class="kepala"><div><h1>Tarif & Tagihan</h1><p>Atur jenis tagihan, nominal tarif, dan bulan yang ditagih.' + (d.unit ? ' Unit: <b>' + esc(d.unit) + '</b>' : '') + '</p></div>' +
           '<div class="aksi">' + (d.boleh.ubah && st.tab === 'jenis' ? '<button class="btn" data-jenis="">' + ikon('tambah', 'k') + ' Jenis tagihan</button>' : '') + '</div></div>' +
         '<div class="tg-ringkas"><div><small>Tagihan rutin ' + esc(periodeTeks(bulanKini)) + '</small><b>' + (proyKini ? rp(proyKini) : '—') + '</b><span>' + rutinAktif + ' jenis rutin aktif · terbit otomatis tiap tanggal 1</span></div>' +
-          (Sesi.is('ADMIN') ? '<button class="btn dua kecil" id="terbitRutin">' + ikon('kirim', 'k') + ' Terbitkan sekarang</button>' : '') + '</div>' +
+          (Sesi.is('BENDAHARA') ? '<button class="btn dua kecil" id="terbitRutin">' + ikon('kirim', 'k') + ' Terbitkan sekarang</button>' : '') + '</div>' +
         '<div class="seg tg-tab mb" role="tablist">' + Object.keys(tabs).map(function (k) { return '<button type="button" role="tab" data-tab="' + k + '" class="' + (st.tab === k ? 'aktif' : '') + '" aria-selected="' + (st.tab === k) + '">' + tabs[k] + '</button>'; }).join('') + '</div>' + isi[st.tab]();
       ctx.el.addEventListener('click', function (e) {
         var t = e.target.closest('[data-tab]'); if (t) { st.tab = t.dataset.tab; if (ctx.q.batch || ctx.q.tab) location.hash = '#/tagihan'; else Router.tampilkan({ diam: true }); return; }

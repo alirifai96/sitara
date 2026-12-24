@@ -262,6 +262,7 @@ Router.daftar('loket', {
       /** Blok titip uang saku (biru) & setor tabungan (ungu): dipisah jelas dari tagihan. */
       function blokDana(k, id, s) {
         L.tabung = L.tabung || {};
+        if (Sesi.is('PETUGAS_UNIT') && s.kategori === 'MUKIM') return '<p class="lk-topup-ket">Uang saku dan tabungan santri <b>mukim</b> dilayani di loket pusat.</p>';   // v2.0.15
         var saku = k === 'topup', pil = saku ? [20000, 50000, 100000, 200000] : [50000, 100000, 200000, 500000], v = L[k][id] || 0, nd = s.nama.split(' ')[0];
         return '<div class="lk-topup ' + (saku ? '' : 'tabung') + '" data-k="' + k + '" data-saldo="' + (saku ? s.saldo : s.tabungan || 0) + '"><div class="lk-topup-judul">' + ikon(saku ? 'uangsaku' : 'tabungan', 'k') + (saku ? ' Nominal titip uang saku' : ' Nominal setor tabungan') + '</div>' +
           '<p class="lk-topup-ket">' + (saku ? 'Uang jajan yang <b>dititipkan wali</b> untuk ' + esc(nd) + '. Masuk ke <b>saldo uang saku</b> (dipakai belanja di kantin/koperasi), <b>bukan</b> untuk membayar tagihan.'

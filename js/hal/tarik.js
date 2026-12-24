@@ -66,9 +66,9 @@ var Tarik = (function () {
       var r = list.filter(function (x) { return x.id === id; })[0];
       if (!r) return UI.toast('Pengajuan tidak ditemukan.', 'gagal');
       var kaki = '<button class="btn dua" data-tutup>Tutup</button>';
-      if ((r.status === 'menunggu' || r.status === 'disetujui') && (r.mine || Sesi.is('KABAG', 'ADMIN'))) kaki += '<button class="btn dua" data-tr="batal">Batalkan</button>';
+      if ((r.status === 'menunggu' || r.status === 'disetujui') && (r.mine || Sesi.is('KABAG', 'BENDAHARA'))) kaki += '<button class="btn dua" data-tr="batal">Batalkan</button>';
       if (r.boleh_putus) kaki += '<button class="btn dua" data-tr="tolak">Tolak</button><button class="btn" data-tr="setuju">' + ikon('centang', 'k') + ' Setujui</button>';
-      if (r.status === 'disetujui' && Sesi.is('ADMIN', 'STAF', 'PETUGAS_UNIT')) kaki += '<button class="btn" data-tr="cairkan">' + ikon('uangsaku', 'k') + ' Cairkan</button>';
+      if (r.status === 'disetujui' && Sesi.is('STAF', 'PETUGAS_UNIT')) kaki += '<button class="btn" data-tr="cairkan">' + ikon('uangsaku', 'k') + ' Cairkan</button>';
       var m = UI.modal({ judul: 'Tarik tunai ' + r.id, isi: isiDetail(r), kaki: kaki });
       $('.modal-kaki', m.el).classList.add('kw-kaki');
       $('.modal-kaki', m.el).addEventListener('click', function (e) {
@@ -111,7 +111,7 @@ var Tarik = (function () {
           (d.tunggakan.length ? '<h4 class="tr-h4">Tagihan belum lunas</h4><div class="daftar-hp kartu">' + d.tunggakan.map(function (t) { return '<div class="item-hp">' + UI.itemHp({ judul: t.jenis, sub: t.unit + ' · ' + (/^\d{4}-\d{2}$/.test(t.periode) ? periodeTeks(t.periode) : t.periode), kanan: rp(t.sisa) }) + '</div>'; }).join('') + '</div>' : '') +
           (d.penarikan.length ? '<h4 class="tr-h4">Riwayat penarikan</h4><div class="daftar-hp kartu">' + d.penarikan.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: 'penarikan', judul: r.sumber_label + ' · ' + rp(r.nominal), sub: tgl(r.waktu, true) + ' · ' + r.alasan, kananSub: pil(r.status), kanan: '' }) + '</div>'; }).join('') + '</div>' : '') +
           '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Langkah: 1) lunasi tunggakan di Loket, 2) ajukan pengembalian sisa uang saku dan tabungan, 3) setelah Kabag menyetujui, wali mengambil uang dengan kode pencairan.</span></div>',
-        kaki: '<button class="btn dua" data-tutup>Tutup</button>' + (d.total_tunggakan && Sesi.is('ADMIN', 'STAF', 'PETUGAS_UNIT') ? '<button class="btn dua" data-py="loket">' + ikon('loket', 'k') + ' Bayar tunggakan</button>' : '') +
+        kaki: '<button class="btn dua" data-tutup>Tutup</button>' + (d.total_tunggakan && Sesi.is('STAF', 'PETUGAS_UNIT') ? '<button class="btn dua" data-py="loket">' + ikon('loket', 'k') + ' Bayar tunggakan</button>' : '') +
           (sisa > 0 ? '<button class="btn" data-py="kembali">' + ikon('penarikan', 'k') + ' Ajukan pengembalian saldo</button>' : '') });
       $('.modal-kaki', m.el).classList.add('kw-kaki');
       $('.modal-kaki', m.el).addEventListener('click', function (e) {

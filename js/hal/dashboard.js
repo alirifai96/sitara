@@ -9,7 +9,7 @@ Router.daftar('dashboard', {
       if (ctx.basi()) return;
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
-      if (d.peran === 'ADMIN' || d.peran === 'KABAG') h += dashKeuangan(d);
+      if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
       else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
       else if (d.peran === 'PENGELOLA_USAHA') h += berandaUsaha(d, me);
@@ -26,7 +26,7 @@ Router.daftar('dashboard', {
 /* ---------- Beranda HP: kepala hijau + kartu angka + grid ikon per peran (gaya aplikasi) ---------- */
 var IKON_HP = {
   loket:      { label: 'Loket', ikon: 'loket', w: 'g' },
-  tutupkas:   { label: 'Tutup kas', ikon: 'kas', w: 'p', aksi: function () { location.hash = '#/kas'; }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
+  tutupkas:   { label: 'Tutup kas', ikon: 'kas', w: 'p', aksi: function () { location.hash = '#/kas'; }, peran: ['STAF', 'PETUGAS_UNIT'] },
   riwayat:    { label: 'Riwayat kuitansi', ikon: 'tagihan', w: 'b', aksi: function () { HST.pembayaran = Object.assign(HST.pembayaran || {}, { tab: 'riwayat' }); location.hash = '#/pembayaran'; }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
   pembayaran: { label: 'Pembayaran', ikon: 'pembayaran', w: 'g' },
   tagihan:    { label: 'Tarif & tagihan', ikon: 'tagihan', w: 'a' },
@@ -73,7 +73,7 @@ var GRUP_HP = {
 };
 function berandaHp(d, z) {
   var b = Sesi.boot, me = b.me, k = d.kpi || {}, kiri = null, kanan = null, peran = me.peran;
-  if (peran === 'ADMIN' || peran === 'KABAG') { kiri = ['Tunggakan aktif', rp(k.tunggakan)]; kanan = ['Diterima bulan ini', 'Rp ' + rpSingkat(k.penerimaanBulan)]; }
+  if (peran === 'ADMIN' || peran === 'BENDAHARA' || peran === 'KABAG') { kiri = ['Tunggakan aktif', rp(k.tunggakan)]; kanan = ['Diterima bulan ini', 'Rp ' + rpSingkat(k.penerimaanBulan)]; }
   else if ((peran === 'STAF' || peran === 'PETUGAS_UNIT') && d.kas) { kiri = ['Kas saya (belum disetor)', rp(d.kas.total)]; kanan = ['Transaksi', String(d.kas.jumlah)]; }
   else if (peran === 'ADMIN_UNIT') { var pr = k.tagihanBulan ? Math.round(k.terbayarBulan / k.tagihanBulan * 100) : 0; kiri = ['Tunggakan unit ' + (d.unit || ''), rp(k.tunggakan)]; kanan = ['Terbayar', pr + '%']; }
   else if (peran === 'PENGELOLA_USAHA' && d.usaha) { var jum = function (f) { return d.usaha.reduce(function (a, u) { return a + f(u); }, 0); }; kiri = ['Penjualan hari ini', rp(jum(function (u) { return u.hari; }))]; kanan = ['Belum dicairkan', 'Rp ' + rpSingkat(jum(function (u) { return u.belum.dibayar; }))]; }

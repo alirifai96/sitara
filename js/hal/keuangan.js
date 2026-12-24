@@ -16,7 +16,7 @@ Router.daftar('pembayaran', {
   muat: function () { return [['tagihan.list', {}]]; },
   render: function (ctx) {
     var st = ctx.st; st.tab = st.tab || 'tagihan';
-    var boleh = Sesi.is('ADMIN', 'STAF', 'PETUGAS_UNIT');
+    var boleh = Sesi.is('STAF', 'PETUGAS_UNIT');
     return Q(st.tab === 'tagihan' ? 'tagihan.list' : 'pembayaran.list', {}).then(function (data) {
       if (ctx.basi()) return;
       if (st.tab === 'tagihan' && UI.hp()) return pembayaranHp(ctx, data, boleh);
@@ -63,7 +63,7 @@ Router.daftar('uangsaku', {
   render: function (ctx) {
     return Q('uangsaku.list', {}).then(function (d) {
       if (ctx.basi()) return;
-      var boleh = Sesi.is('ADMIN', 'STAF', 'PETUGAS_UNIT');
+      var boleh = Sesi.is('STAF', 'PETUGAS_UNIT');
       ctx.el.innerHTML = '<div class="kepala"><div><h1>Uang Saku</h1><p>Saldo jajan santri untuk belanja di unit usaha dengan kartu RFID atau QR NISN.</p></div><div class="aksi">' + (boleh ? '<button class="btn" id="tu">' + ikon('loket', 'k') + ' Titip saku di loket</button>' : '') + '</div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Total saldo santri', rp(d.ringkas.totalSaldo), 'Dana titipan di kas pusat', 'uangsaku') + kpiKartu('Top up hari ini', rp(d.ringkas.topupHari), '', 'naik', 'biru') + kpiKartu('Belanja hari ini', rp(d.ringkas.belanjaHari), 'Semua unit usaha', 'usaha', 'emas') + '</div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="uCari" placeholder="Cari santri atau ref…"></div><select class="in" id="uJenis">' + UI.pilihan([{ v: 'topup_tunai', l: 'Top up tunai' }, { v: 'belanja', l: 'Belanja' }, { v: 'batal_belanja', l: 'Pembatalan' }], '', 'Semua mutasi') + '</select></div><div id="tblUs"></div></div>';

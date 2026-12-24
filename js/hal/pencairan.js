@@ -45,7 +45,7 @@ var Pencairan = (function () {
               '<div class="op-angka"><div><small>Penjualan</small><b>' + rp(h.total) + '</b></div><div><small>Bagi hasil ' + h.persen + '%</small><b>−' + rp(h.bagi) + '</b></div><div class="hijau"><small>Dibayarkan</small><b>' + rp(h.dibayar) + '</b></div></div>' +
               '<p class="sub mt">' + h.jumlah + ' transaksi · ' + tgl(h.dari) + ' – ' + tgl(h.sampai) + '</p>' +
               (h.kategori.length ? '<div class="op-rinci">' + h.kategori.map(function (k) { return '<span>' + esc(k.nama) + ' ' + rp(k.total) + '</span>'; }).join('') + '</div>' : '') +
-              '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Setelah diajukan, transaksi ini tidak bisa dibatalkan kasir. Uang dicairkan oleh ' + (Sesi.is('PENGELOLA_USAHA') ? 'Kabag Keuangan / Admin' : 'Kabag Keuangan / Admin lain (bukan Anda)') + '.</span></div>';
+              '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Setelah diajukan, transaksi ini tidak bisa dibatalkan kasir. Uang dicairkan oleh ' + (Sesi.is('PENGELOLA_USAHA') ? 'Kabag Keuangan / Bendahara' : 'Kabag Keuangan / Bendahara lain (bukan Anda)') + '.</span></div>';
           }).catch(function (e) { box.innerHTML = ''; UI.galat(e); });
         };
         $('#puSampai', el).addEventListener('change', muat); muat();
@@ -70,7 +70,7 @@ var Pencairan = (function () {
         baris('Status', pil(r.status) + (r.status === 'menunggu' ? '' : r.pencair ? ' · ' + esc(r.pencair) + ' · ' + tgl(r.waktu_cair, true) : '')) +
         (r.penerima ? baris('Diterima oleh', esc(r.penerima) + (r.penyerah ? ' · diserahkan ' + esc(r.penyerah) + (r.cara_serah === 'loket' ? ' di loket' : ' dari Buku Kas') : '')) : '') + (r.catatan ? baris('Catatan', esc(r.catatan)) : '') + '</div>' +
         (r.status === 'disetujui' ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Sudah disetujui. Pengelola mengambil uangnya di loket teller; teller mencatat nama penerima saat menyerahkan. Uang lalu masuk Kas Unit Usaha.</span></div>' : '') +
-        (r.status === 'menunggu' && !r.boleh_cair && Sesi.is('KABAG', 'ADMIN') ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Anda pengaju, jadi pencairan dilakukan ' + (Sesi.is('KABAG') ? 'Admin' : 'Kabag Keuangan') + '.</span></div>' : '') });
+        (r.status === 'menunggu' && !r.boleh_cair && Sesi.is('KABAG', 'BENDAHARA') ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Anda pengaju, jadi pencairan dilakukan ' + (Sesi.is('KABAG') ? 'Bendahara' : 'Kabag Keuangan') + '.</span></div>' : '') });
     $('.modal-kaki', m.el).classList.add('kw-kaki');
     $('.modal-kaki', m.el).addEventListener('click', function (e) {
       var b = e.target.closest('[data-pu]'); if (!b) return; var a = b.dataset.pu;

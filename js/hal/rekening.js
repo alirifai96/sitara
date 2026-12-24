@@ -1,6 +1,6 @@
 /* SITARA — rekening.js (v2.0.2, v2.0.12): Rekening Online.
  * v2.0.12: pembayaran online langsung tercatat masuk rekening yayasan per pos saat lunas.
- * Kabag meminta tarik tunai per pos → Admin/Bendahara mencairkan → saldo tunai (Buku Kas).
+ * Kabag meminta tarik tunai per pos → Bendahara mencairkan → saldo tunai (Buku Kas).
  * Tab: Ringkasan · Tarik tunai · Mutasi rekening · (Pembayaran lama & Pencairan lama bila masih ada data sebelum v2.0.12). */
 var Rekening = (function () {
   var ST = { menunggu: ['Menunggu', 'tunggu'], disetujui: ['Disetujui', 'ok'], dicairkan: ['Dicairkan', 'ok'], ditolak: ['Ditolak', 'gagal'], batal: ['Dibatalkan', 'abu'] };
@@ -133,7 +133,7 @@ var Rekening = (function () {
       '<h2>Daftar transaksi</h2><table><thead><tr><th>Waktu</th><th>Order ID</th><th>Kuitansi</th><th>Santri / pemilik</th><th class="n">Kotor</th><th class="n">Potongan</th></tr></thead><tbody>' +
       d.order.map(function (o) { return '<tr><td>' + tgl(o.waktu, true) + '</td><td>' + esc(o.order_id) + '</td><td>' + esc(o.no) + '</td><td>' + esc(o.santri) + '</td><td class="n">' + r(o.kotor) + '</td><td class="n">' + (o.potongan ? r(o.potongan) : '-') + '</td></tr>'; }).join('') + '</tbody></table>' +
       '<p>Status: <span class="cap">' + (ST[d.status] || [d.status])[0].toUpperCase() + '</span>' + (d.catatan ? ' — ' + esc(d.catatan) : '') + '</p>' +
-      '<div class="ttd"><div>Disiapkan oleh,<br>Staf / Admin Keuangan<br><br><br><b>' + esc(d.pengaju) + '</b><br><small>' + tgl(d.waktu, true) + '</small></div>' +
+      '<div class="ttd"><div>Disiapkan oleh,<br>Staf / Bendahara<br><br><br><b>' + esc(d.pengaju) + '</b><br><small>' + tgl(d.waktu, true) + '</small></div>' +
       '<div>Disetujui oleh,<br>Kabag Keuangan<br><br><br><b>' + esc(ok ? d.penyetuju : '..............................') + '</b>' + (ok ? '<br><small>' + tgl(d.waktu_putus, true) + '</small>' : '') + '</div></div>' +
       '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
     w.document.close();
@@ -180,7 +180,7 @@ var Rekening = (function () {
       saatOk: function (el) { return T('rekening.pakai', { pos: $('#rkPos', el).value, nominal: angka($('#rkN', el).value), cara: 'keluar', keterangan: $('#rkK', el).value.trim() }).then(selesai); } });
   }
 
-  /* ---------- Tarik tunai: Kabag meminta per pos → Admin/Bendahara mencairkan */
+  /* ---------- Tarik tunai: Kabag meminta per pos → Bendahara mencairkan */
   function mintaTarik() {
     Q('rekening.tarikList', {}, { paksa: true }).then(function (x) {
       var pos = x.pos.filter(function (p) { return p.tersedia > 0; });
@@ -192,7 +192,7 @@ var Rekening = (function () {
             return '<tr><td>' + esc(namaPos(p)) + '</td><td class="n">' + rp(p.tersedia) + ' <button type="button" class="btn dua kecil" data-penuh="' + esc(p.kunci) + '">Semua</button></td><td class="n"><input class="in rk-n" inputmode="numeric" data-pos="' + esc(p.kunci) + '" data-maks="' + p.tersedia + '" aria-label="Nominal ' + esc(p.pos) + '"></td></tr>'; }).join(''); }).join('') +
           '</tbody><tfoot><tr><td colspan="2">Jumlah ditarik</td><td class="n"><b id="rkTot">Rp0</b></td></tr></tfoot></table></div>' +
           '<div class="f mt"><label for="rkKp">Keperluan</label><input class="in" id="rkKp" maxlength="200" placeholder="mis. Pencairan kantin & kas uang saku pekan ini"></div>' +
-          '<div class="bantu info">' + ikon('info', 'k') + '<span>Permintaan dikirim ke Admin/Bendahara. Setelah uang ditarik dari bank dan ditandai <b>Dicairkan</b>, saldo rekening tiap pos berkurang dan uangnya masuk Buku Kas (saldo tunai) dengan pos yang sama. Saldo pos ditahan selama permintaan menunggu.</span></div>',
+          '<div class="bantu info">' + ikon('info', 'k') + '<span>Permintaan dikirim ke Bendahara. Setelah uang ditarik dari bank dan ditandai <b>Dicairkan</b>, saldo rekening tiap pos berkurang dan uangnya masuk Buku Kas (saldo tunai) dengan pos yang sama. Saldo pos ditahan selama permintaan menunggu.</span></div>',
         siap: function (el) {
           var hitung = function () { var t = 0, salah = false; $$('.rk-n', el).forEach(function (i) { var n = angka(i.value); t += n; var lewat = n > Number(i.dataset.maks); i.classList.toggle('salah', lewat); if (lewat) salah = true; }); $('#rkTot', el).textContent = rp(t); el._t = t; el._salah = salah; };
           $$('.rk-n', el).forEach(function (i) { UI.rpInput(i); i.addEventListener('input', hitung); });
@@ -216,7 +216,7 @@ var Rekening = (function () {
       isi: '<div class="iz-detail">' + baris('Keperluan', esc(t.keperluan)) + baris('Diminta', esc(t.pengaju) + ' · ' + tgl(t.waktu, true)) + baris('Status', pil(t.status) + (t.pemutus ? ' · ' + esc(t.pemutus) + ' · ' + tgl(t.waktu_putus, true) : '')) + (t.catatan ? baris('Catatan', esc(t.catatan)) : '') + '</div>' +
         '<div class="tabel-bungkus mt"><table class="t"><thead><tr><th>Pos</th><th>Kelompok</th><th class="n">Nominal</th></tr></thead><tbody>' + t.rincian.map(function (r) { return '<tr><td>' + esc(namaPos(r)) + '</td><td>' + pilKat(r.kategori, { pendapatan: 'Pendapatan unit', layanan: 'Biaya layanan', titipan: 'Dana titipan' }[r.kategori]) + '</td><td class="n">' + rp(r.nominal) + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><td colspan="2">Jumlah</td><td class="n"><b>' + rp(t.total) + '</b></td></tr></tfoot></table></div>' +
-        (t.status === 'menunggu' && !t.boleh_cair && Sesi.is('ADMIN') ? '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Anda pengaju permintaan ini, jadi pencairan dilakukan Admin/Bendahara lain.</span></div>' : '') });
+        (t.status === 'menunggu' && !t.boleh_cair && Sesi.is('BENDAHARA') ? '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Anda pengaju permintaan ini, jadi pencairan dilakukan Bendahara lain.</span></div>' : '') });
     $('.modal-kaki', m.el).classList.add('kw-kaki');
     $('.modal-kaki', m.el).addEventListener('click', function (e) {
       var b = e.target.closest('[data-tr]'); if (!b) return; var a = b.dataset.tr;
@@ -242,7 +242,7 @@ var Rekening = (function () {
   function tabTarik(el, d, x) {
     KOP = x.kop;
     var tunggu = x.rows.filter(function (t) { return t.status === 'menunggu'; });
-    el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><div><h3>Permintaan tarik tunai</h3><small>Kabag meminta per pos → Admin/Bendahara menarik di bank dan menandai dicairkan → masuk saldo tunai.</small></div>' +
+    el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><div><h3>Permintaan tarik tunai</h3><small>Kabag meminta per pos → Bendahara menarik di bank dan menandai dicairkan → masuk saldo tunai.</small></div>' +
       (d.boleh.tarik ? '<div class="kanan"><button class="btn kecil" id="rkMinta">' + ikon('penarikan', 'k') + ' Minta tarik tunai</button></div>' : '') + '</div><div id="rkTbl"></div></div>' +
       (tunggu.length && d.boleh.cairkan_tarik ? '<div class="bantu info mt">' + ikon('info', 'k') + '<span>' + tunggu.length + ' permintaan menunggu. Klik barisnya, lalu <b>Sudah ditarik, cairkan</b> setelah uang diambil dari bank.</span></div>' : '');
     new Tabel({ el: $('#rkTbl', el), kosong: 'Belum ada permintaan tarik tunai', klik: bukaTarik, cari: ['id', 'keperluan', 'pengaju'],
@@ -341,7 +341,7 @@ var Rekening = (function () {
   function tabBelum(el, d, x) {
     el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><div><h3>Pembayaran online lama</h3><small>Dibayar sebelum v2.0.12 dan belum tercatat di rekening yayasan. ' + (x.proses ? x.proses + ' transaksi sedang menunggu persetujuan pencairan lama.' : '') + '</small></div>' +
       (d.boleh.masukkan && x.rows.length ? '<div class="kanan"><button class="btn kecil" id="rkMasuk">' + ikon('bank', 'k') + ' Masukkan ke rekening</button></div>' : '') + '</div><div id="rkTbl"></div></div>' +
-      (!d.boleh.masukkan && x.rows.length ? '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Admin dapat memasukkan semuanya ke rekening sekali klik.</span></div>' : '');
+      (!d.boleh.masukkan && x.rows.length ? '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Bendahara dapat memasukkan semuanya ke rekening sekali klik.</span></div>' : '');
     var t = new Tabel({ el: $('#rkTbl', el), kosong: 'Semua pembayaran online sudah cair', cari: ['order_id', 'santri', 'no'],
       kartu: function (o) { return UI.itemHp({ ikon: 'bank', ikonWarna: o.hari > 7 ? 'emas' : '', judul: esc(o.santri || '-'), sub: tgl(o.waktu, true) + ' · ' + esc(o.order_id), kanan: rp(o.kotor), kananSub: o.hari + ' hari' }); },
       kolom: [{ judul: 'Waktu bayar', isi: function (o) { return tgl(o.waktu, true) + '<div class="sub">' + esc(o.no) + '</div>'; } }, { judul: 'Order ID', isi: function (o) { return '<span class="tbl">' + esc(o.order_id) + '</span>'; } },
@@ -352,7 +352,7 @@ var Rekening = (function () {
     var a = $('#rkMasuk', el); if (a) a.addEventListener('click', masukkan);
   }
   function tabPencairan(el, rows) {
-    el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><div><h3>Riwayat pencairan</h3><small>Diajukan Admin/Staf, disetujui Kabag Keuangan yang bukan pengaju.</small></div></div><div id="rkTbl"></div></div>';
+    el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><div><h3>Riwayat pencairan</h3><small>Diajukan Bendahara/Staf, disetujui Kabag Keuangan yang bukan pengaju.</small></div></div><div id="rkTbl"></div></div>';
     var t = new Tabel({ el: $('#rkTbl', el), kosong: 'Belum ada pencairan', klik: buka, cari: ['id', 'pengaju'],
       kartu: function (r) { return UI.itemHp({ ikon: 'bank', ikonWarna: r.status === 'menunggu' ? 'emas' : '', judul: esc(r.id), pil: pil(r.status), sub: 'Masuk ' + tgl(r.tanggal_cair) + ' · ' + r.jumlah + ' trx', kanan: rp(r.bank), panah: true }); },
       kolom: [{ judul: 'Nomor', isi: function (r) { return '<b>' + esc(r.id) + '</b><div class="sub">' + esc(r.pengaju) + '</div>'; } }, { judul: 'Dana masuk', isi: function (r) { return tgl(r.tanggal_cair) + '<div class="sub">' + r.jumlah + ' transaksi</div>'; } },
@@ -396,7 +396,7 @@ Router.daftar('rekening', {
       var tab = [['ringkasan', 'Ringkasan'], ['tarik', 'Tarik tunai' + (d.tarik && d.tarik.jumlah ? ' (' + d.tarik.jumlah + ')' : '')], ['mutasi', 'Mutasi rekening']];
       if (d.lama) tab.push(['belum', 'Pembayaran lama' + (d.belum.jumlah ? ' (' + d.belum.jumlah + ')' : '')], ['pencairan', 'Pencairan lama' + (d.menunggu ? ' (' + d.menunggu + ')' : '')]);
       var milik = (d.per.pendapatan || 0) + (d.per.layanan || 0) + (d.per.beban || 0) + (d.per.selisih || 0);
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Online</h1><p>Pembayaran online langsung tercatat masuk rekening yayasan, dipisah per pos. Kabag meminta tarik tunai per pos; Admin/Bendahara mencairkannya ke saldo tunai.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Online</h1><p>Pembayaran online langsung tercatat masuk rekening yayasan, dipisah per pos. Kabag meminta tarik tunai per pos; Bendahara mencairkannya ke saldo tunai.</p></div>' +
         '<div class="aksi"><button class="btn dua" id="rkRekap">' + ikon('cetak', 'k') + ' Rekap PDF</button>' + (d.boleh.masukkan ? '<button class="btn dua" id="rkMasukH">' + ikon('bank', 'k') + ' Masukkan pembayaran lama</button>' : '') + (d.boleh.tarik ? '<button class="btn" id="rkMintaH">' + ikon('penarikan', 'k') + ' Minta tarik tunai</button>' : '') + '</div></div>' +
         '<div class="grid g4 mb">' + kpiKartu('Saldo rekening (buku)', rp(d.saldo_buku), 'Semua pos', 'bank') +
           kpiKartu('Milik yayasan', rp(milik), 'Pendapatan & biaya layanan bersih', 'pembayaran', 'biru') +

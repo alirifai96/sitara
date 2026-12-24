@@ -48,7 +48,7 @@ function menuPeran() {
 /* Bilah bawah HP: 3 pintasan utama tiap peran (+ Akun). */
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['dashboard', 'loket', 'santri'], PETUGAS_UNIT: ['dashboard', 'loket', 'santri'],
-  ADMIN: ['dashboard', 'loket', 'pembayaran'], KABAG: ['dashboard', 'tindakan', 'rekening'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
+  ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'rekening', 'tagihan'], KABAG: ['dashboard', 'tindakan', 'rekening'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
   PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin'],
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan']
 };
