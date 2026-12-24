@@ -128,7 +128,7 @@ function kasKabag(ctx) {
     var setor = h[0], bk = h[1], tunggu = setor.filter(function (s) { return s.status === 'menunggu'; });
     ctx.el.innerHTML = '<div class="grid g3 mb">' + kpiKartu('Saldo Buku Kas Saat Ini', rp(bk.saldo), 'Saldo kas tunai & brankas utama', 'bank') +
       kpiKartu('Setoran Staf Menunggu', rp(tunggu.reduce(function (a, s) { return a + s.fisik; }, 0)), '<span class="pil tunggu">' + tunggu.length + ' menunggu</span> Perlu verifikasi fisik', 'jam', 'emas') +
-      kpiKartu('Status Kirim ADAYA', bk.kirimAdaya ? 'Terkirim ' + jamSaja(bk.kirimAdaya) : 'Belum aktif', 'Integrasi ADAYA menyusul (Tahap 3)', 'kirim', 'biru') + '</div>' +
+      kpiKartu('Kirim ke ADAYA', bk.kirimAdaya ? 'Terakhir ' + jamSaja(bk.kirimAdaya) : 'Belum pernah', 'Setoran tagihan per unit, tiap malam 23.00', 'kirim', 'biru') + '</div>' +
       '<div class="chips mb"><a class="btn" href="#/bukukas">' + ikon('bukukas', 'k') + ' Catat Pengeluaran / Setor Bank</a></div>' +
       '<div class="kartu"><div class="kartu-kepala"><div><h3>Setoran Tutup Kas Staf</h3><small>Hitung ulang uang fisik, lalu terima dengan jumlah yang benar-benar diterima.</small></div><div class="kanan"><select class="in" id="ksUnit" style="width:160px">' + UI.pilihan(['PUSAT'].concat(Sesi.boot.unit), ctx.st.unit || '', 'Semua unit') + '</select></div></div><div id="tblSetor"></div></div>';
     var t = new Tabel({ el: $('#tblSetor', ctx.el), cari: ['staf'],

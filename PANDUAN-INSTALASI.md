@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.16
+# Panduan Instalasi SITARA v2.0.17
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,23 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Kirim ke ADAYA dengan kontrak ADAYA v1.1 (v2.0.17)
+
+**Berkas backend yang berubah (7):** `Integrasi.gs`, `Keuangan.gs`, `Laporan.gs`, `Rekening.gs`, `Admin.gs`, `Akses.gs`, `Kode.gs`. Frontend: zip baru.
+
+- Kiriman ke ADAYA kini memakai aksi bawaan ADAYA: `setoran.terima` (tutup kas yang sudah diterima Kabag, per unit), `settlement.terima` (pembayaran online yang cair, per unit, beserta biaya), dan `setoran.koreksi` (kuitansi dibatalkan setelah disetor). Format lama `terima.sitara` tidak dipakai lagi.
+- ADAYA menjawab per baris. Baris yang ditolak tampil di **Notifikasi & Integrasi** dengan alasannya dan dicoba lagi tiap malam. Dashboard menampilkan peringatan bila ada yang ditolak.
+- Tombol baru **Cek kecocokan setoran**: membandingkan total setoran tunai per unit per tanggal (31 hari) dengan catatan ADAYA.
+- Pengaturan baru (Admin Pusat): **Kirim data mulai tanggal** dan **Nama tahun anggaran di ADAYA** (tahun ajaran `2026/2027` atau tahun kalender `2026`).
+- Bendahara kini bisa membuka **Notifikasi & Integrasi** (status, kirim, cek kecocokan) tanpa melihat URL dan kunci.
+
+**Langkah setelah memasang:**
+1. Pasang **ADAYA v1.2.1** (atau minimal v1.2.0) dan isi **Kunci API SITARA** di ADAYA → Pengaturan → Keamanan.
+2. Di ADAYA, buat tahun anggaran `2026/2027` (status Aktif), atau di SITARA pilih *Tahun kalender* bila ADAYA tetap memakai `2026`.
+3. Di SITARA, isi URL `/exec` dan kunci ADAYA yang sama, atur **Kirim data mulai tanggal** bila data lama tidak perlu dikirim, lalu **Kirim sekarang**.
+
+Tidak perlu menjalankan `setupAppEnvironment`.
 
 ## Admin Pusat dan Bendahara dipisah (v2.0.16)
 

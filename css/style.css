@@ -970,13 +970,13 @@ a.aw-tombol { display: flex; text-decoration: none; }
 .nt-aksi { flex-wrap: nowrap; }
 .ig-kartu { display: grid; gap: 14px; align-content: start; }
 .ig-kepala { display: flex; gap: 12px; align-items: flex-start; } .ig-kepala > div { flex: 1; min-width: 0; } .ig-kepala small { color: var(--teks-2); }
-.ig-angka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ig-angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .ig-angka > div { background: #F9FAFB; border-radius: 10px; padding: 10px 12px; } .ig-angka small { display: block; color: var(--teks-2); font-size: var(--fs-xs); } .ig-angka b { font-size: var(--fs-lg); } .ig-angka b.merah { color: #DC2626; }
 .ig-set summary { cursor: pointer; font-weight: 600; color: var(--hijau); margin-bottom: 8px; } .ig-set .f { margin-bottom: 8px; }
 .ig-kunci { flex: 1; min-width: 0; padding: 10px 12px; background: #F9FAFB; border-radius: 10px; overflow-wrap: anywhere; }
 .ig-baru { margin: 12px 0; padding: 14px; background: #F9FAFB; border: 1px dashed var(--garis); border-radius: 12px; font-size: var(--fs-md); overflow-wrap: anywhere; user-select: all; }
 @media (max-width: 900px) { .g-5-7, .ig-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .ig-angka { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ig-angka > div:first-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .ig-angka { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ig-angka > div:first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
 .baris-aksi > .sandi-bungkus { flex: 1; min-width: 0; } .baris-aksi > .sandi-bungkus .in { width: 100%; }
 .nt-atas .f { margin-bottom: 12px; }
 
