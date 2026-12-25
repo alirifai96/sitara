@@ -1688,3 +1688,22 @@ b.merah, .sub.merah { color: #DC2626; }
 .ks-rinci span { display: block; font-size: 12px; opacity: .7; }
 .ks-rinci b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ks-daftar .item-hp { padding-left: 0; padding-right: 0; }
+
+/* v2.0.20 — pengendalian dana titipan Kopontren */
+.titik-tanda { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; margin-left: 4px; vertical-align: middle; }
+.kd-meter { position: relative; height: 16px; border-radius: 99px; background: #EEF2EF; overflow: visible; }
+.kd-isi { height: 100%; border-radius: 99px; background: var(--hijau); transition: width .3s; }
+.kd-isi.kurang { background: #DC2626; } .kd-isi.lebih { background: #D97706; }
+.kd-tanda { position: absolute; top: -5px; width: 3px; height: 26px; border-radius: 2px; transform: translateX(-1px); }
+.kd-tanda.kd-bw { background: #DC2626; } .kd-tanda.kd-at { background: #1D4ED8; }
+.kd-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--teks-2); }
+.kd-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.kd-legenda i.kd-li { background: var(--hijau); } .kd-legenda i.kd-bw { background: #DC2626; } .kd-legenda i.kd-at { background: #1D4ED8; }
+.kd-cek { display: grid; gap: 2px; }
+.kd-cek-baris { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--garis, #E5E7EB); }
+.kd-cek-baris:first-child { border-top: 0; }
+.kd-ik svg { width: 20px; height: 20px; }
+.kd-kepala { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 0 0 12px; }
+.kd-kepala .kanan { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kd-dua { align-items: start; }
+@media (max-width: 760px) { .kd-dua { grid-template-columns: minmax(0, 1fr); } .kd-dua .btn { white-space: normal; } .kd-cek-baris { grid-template-columns: 22px minmax(0, 1fr); } .kd-cek-baris .pil { grid-column: 2; justify-self: start; } }

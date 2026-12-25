@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.19
+# Panduan Instalasi SITARA v2.0.20
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,40 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Pengendalian dana titipan Kopontren: opname, batas tunai, rekonsiliasi (v2.0.20)
+
+**Berkas backend yang berubah (7):** `Admin.gs`, `Akses.gs`, `Keuangan.gs`, `Kode.gs`, `Kopontren.gs`, `Opname.gs`, `Setup.gs`. Frontend: zip baru.
+
+**Langkah setelah memperbarui:** ganti 7 berkas di atas → **jalankan `setupAppEnvironment` sekali** (membuat tab `Setor_Kopontren`, `Rekon_Titipan`, dan menambah kolom `kas` di `Opname_Kas`; data lama tidak berubah) → **Deploy → Versi baru** → unggah frontend baru.
+
+**1. Opname kas Kopontren** (menu **Opname Kas**)
+- Manajer Kopontren menghitung uang fisik per pecahan, lalu **Bendahara** mengesahkan. Selisih dibukukan sebagai *Koreksi selisih opname* di kas Kopontren, bukan di Buku Kas pondok.
+- Bendahara boleh melakukan **opname mendadak** kas Kopontren (pilih tab **Kas Kopontren** di halaman Opname Kas), lalu Manajer yang mengesahkan.
+- Opname kas pondok tetap seperti biasa (Kabag ↔ Bendahara).
+- Mulai tanggal 25, Manajer mendapat pengingat bila opname bulan ini belum dibuat.
+
+**2. Batas tunai & perkiraan kebutuhan** (menu **Kopontren → Kas & batas**)
+- **Uang tunai tersedia** = kas Kopontren + dana titipan yang masih di kas pondok.
+- **Batas bawah** = rata-rata uang keluar per hari (tarik tunai + pencairan usaha, 4 pekan terakhir) × hari cadangan + yang sudah pasti keluar (tarik tunai menunggu/disetujui, pencairan usaha menunggu/disetujui).
+- **Batas atas** = jumlah maksimal uang tunai di kas Kopontren (bawaan Rp10.000.000).
+- **Perkiraan 7 hari** dihitung dari rata-rata hari yang sama selama 4 pekan terakhir. Menjelang libur atau kepulangan santri, siapkan lebih dari perkiraan.
+- Di bawah batas bawah → saran minta tarik tunai pos titipan dari rekening. Di atas batas atas → saran setor ke rekening. Saran muncul di beranda dan Perlu Tindakan Manajer.
+- Admin mengatur batas di **Pengaturan → Batas & Ambang**: *Batas atas uang tunai kas Kopontren* dan *Cadangan uang tunai Kopontren (hari)*.
+
+**3. Setor ke rekening** (menu **Kopontren → Kas & batas → Ajukan setor**)
+Manajer mengajukan nominal dan pos titipan tujuan, menyetor uangnya di bank, lalu **Bendahara** mengonfirmasi dengan nomor slip setelah dana terlihat di mutasi rekening. Baru saat itu kas Kopontren berkurang dan pos titipan di Buku Bank bertambah.
+
+**4. Rekonsiliasi bulanan** (menu **Kopontren → Rekonsiliasi**)
+- Menampilkan kewajiban (uang saku, tabungan, saldo guru, Dompet Wali, belum dibayar ke unit usaha) di samping tempat uangnya berada (rekening, kas Kopontren, kas pondok).
+- Pemeriksaan otomatis: kas pondok cukup menutup dana titipan yang belum diserahkan, opname kas Kopontren, pos titipan di rekening tidak minus, saldo minus, santri tidak aktif yang masih punya saldo, dan saldo yang tidak bergerak 60 hari.
+- Manajer klik **Buat rekonsiliasi** (sebaiknya setelah opname bulan itu disahkan). Bila ada temuan *Masalah*, penjelasan dan rencana tindak lanjut wajib diisi. **Bendahara** mengesahkan. Berita acara ber-QR bisa dicetak atau disimpan sebagai PDF.
+- Angka di berita acara disimpan saat dibuat dan tidak berubah walau data bergerak.
+
+**Rekonsiliasi pertama mungkin langsung menunjukkan *Kas pondok tidak cukup menutup dana titipan*.** Ini biasanya terjadi bila saldo awal santri dimasukkan saat migrasi tanpa uang fisik yang tercatat di kas. Hitung uang titipan yang benar-benar ada:
+- kalau uangnya dipegang Kopontren, catat lewat opname kas Kopontren (selisih lebih tercatat otomatis);
+- kalau masih di kas pondok, catat lewat opname kas pondok.
+Sisanya adalah selisih yang perlu dibahas dengan pimpinan.
 
 ## Unit KOPONTREN ANNUR mengelola dana titipan (v2.0.19)
 
