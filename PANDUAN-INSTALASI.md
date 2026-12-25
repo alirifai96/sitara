@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.17
+# Panduan Instalasi SITARA v2.0.18
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,16 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Riwayat integrasi lebih jelas (v2.0.18)
+
+**Berkas backend yang berubah (3):** `Integrasi.gs`, `Keuangan.gs`, `Kode.gs`. Frontend: zip baru.
+
+- Riwayat pengiriman kini menyebut tujuan yang benar: **ADAYA**, **Kedisiplinan**, atau **Buku Induk**. Kiriman nomor wali (jenis `wali`) sebelumnya keliru tertulis "Kedisiplinan".
+- Tombol **Kirim ulang yang gagal** kini berlaku untuk Kedisiplinan dan Buku Induk. Baris ADAYA yang ditolak tidak perlu tombol ini: otomatis dicoba lagi setiap kirim.
+- Dashboard memberi peringatan bila nomor wali gagal terkirim ke Buku Induk.
+
+Galat `Aksi tidak dikenal: terima.wali.sitara` berarti Buku Induk belum dipasangi `PenerimaWaliSitara.gs`. Lihat PANDUAN-PENERIMA-SITARA.md bagian C, lalu klik **Kirim ulang yang gagal**.
 
 ## Kirim ke ADAYA dengan kontrak ADAYA v1.1 (v2.0.17)
 

@@ -84,6 +84,8 @@ function halWa(el, d, st) {
   });
 }
 
+var NAMA_TUJUAN = { ADAYA: 'ADAYA', KEDISIPLINAN: 'Kedisiplinan', BUKU_INDUK: 'Buku Induk' };
+function namaTujuan(t) { return NAMA_TUJUAN[t] || t; }
 function halIntegrasi(el, d, admin) {
   var kartu = function (id, judul, sub, x, isiKiri, tambahan) {
     return '<div class="kartu p ig-kartu"><div class="ig-kepala"><span class="ikon-hp ' + (x.tersambung ? '' : 'emas') + '">' + ikon(id === 'adaya' ? 'bank' : 'masjid') + '</span><div><h3>' + judul + '</h3><small>' + sub + '</small></div>' + (x.tersambung ? '<span class="pil ok">Tersambung</span>' : '<span class="pil tunggu">Belum disambungkan</span>') + '</div>' +
@@ -103,10 +105,10 @@ function halIntegrasi(el, d, admin) {
     kartu('kedisiplinan', 'Sistem Kedisiplinan', 'Terlambat kembali & alpa absensi. Otomatis begitu ada data (coba ulang maks 3 kali).', d.kedisiplinan, '<div><small>Menunggu dikirim</small><b>' + d.kedisiplinan.antre + '</b></div>') + '</div>' +
     (admin ? '<div class="kartu p mb"><div class="ig-kepala"><span class="ikon-hp biru">' + ikon('gembok') + '</span><div><h3>Kunci API SITARA</h3><small>Dipakai Buku Induk dan aplikasi raport untuk mengecek status lunas santri (aksi <code>api.ceklunas</code>).</small></div>' + (d.api.ada ? '<span class="pil ok">Ada</span>' : '<span class="pil tunggu">Belum ada</span>') + '</div>' +
       '<div class="baris-aksi"><span class="angka ig-kunci">' + esc(d.api.kunci || '—') + '</span><button class="btn dua" id="igKunci">Buat kunci baru</button></div></div>' : '') +
-    '<div class="kartu"><div class="kartu-kepala"><div><h3>Riwayat pengiriman</h3><small>200 catatan terakhir</small></div>' + (admin && d.kedisiplinan.gagal ? '<div class="kanan"><button class="btn dua kecil" id="igUlang">Ulang Kedisiplinan yang gagal</button></div>' : '') + '</div><div id="igTbl"></div></div>';
+    '<div class="kartu"><div class="kartu-kepala"><div><h3>Riwayat pengiriman</h3><small>200 catatan terakhir</small></div>' + (admin && (d.kedisiplinan.gagal || (d.bukuInduk && d.bukuInduk.gagal)) ? '<div class="kanan"><button class="btn dua kecil" id="igUlang">Kirim ulang yang gagal (' + (d.kedisiplinan.gagal + ((d.bukuInduk && d.bukuInduk.gagal) || 0)) + ')</button></div>' : '') + '</div><div id="igTbl"></div></div>';
   var t = new Tabel({ el: $('#igTbl', el), cari: ['santri', 'ref', 'jenis'], kosong: 'Belum ada pengiriman',
-    kartu: function (r) { return UI.itemHp({ ikon: r.tujuan === 'ADAYA' ? 'bank' : 'masjid', ikonWarna: r.status === 'gagal' ? 'merah' : '', judul: (r.tujuan === 'ADAYA' ? 'ADAYA · ' : 'Kedisiplinan · ') + (r.santri || r.ref), pil: pilAntre(r.status), sub: r.jenis + ' · ' + tgl(r.waktu, true), subHtml: r.galat ? '<div class="sb" style="color:#B91C1C">' + esc(r.galat) + '</div>' : '' }); },
-    kolom: [{ judul: 'Waktu', isi: function (r) { return tgl(r.waktu, true); } }, { judul: 'Tujuan', isi: function (r) { return r.tujuan === 'ADAYA' ? 'ADAYA' : 'Kedisiplinan'; } }, { judul: 'Jenis', isi: function (r) { return esc(r.jenis); } },
+    kartu: function (r) { return UI.itemHp({ ikon: r.tujuan === 'ADAYA' ? 'bank' : r.tujuan === 'BUKU_INDUK' ? 'akunwali' : 'masjid', ikonWarna: r.status === 'gagal' ? 'merah' : '', judul: namaTujuan(r.tujuan) + ' · ' + (r.santri || r.ref), pil: pilAntre(r.status), sub: r.jenis + ' · ' + tgl(r.waktu, true), subHtml: r.galat ? '<div class="sb" style="color:#B91C1C">' + esc(r.galat) + '</div>' : '' }); },
+    kolom: [{ judul: 'Waktu', isi: function (r) { return tgl(r.waktu, true); } }, { judul: 'Tujuan', isi: function (r) { return namaTujuan(r.tujuan); } }, { judul: 'Jenis', isi: function (r) { return esc(r.jenis); } },
       { judul: 'Data', isi: function (r) { return esc(r.santri || r.ref); } }, { judul: 'Status', isi: function (r) { return pilAntre(r.status) + (r.galat ? '<div class="sub" style="color:#B91C1C">' + esc(r.galat) + '</div>' : ''); } }] });
   t.isi(d.log);
   el.addEventListener('click', function (e) {
