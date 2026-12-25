@@ -121,7 +121,7 @@ var LP_PRESET = [['hari', 'Hari ini'], ['minggu', 'Minggu ini'], ['bulan', 'Bula
 
 Router.daftar('laporan', {
   judul: 'Laporan',
-  muat: function (q) { return [['laporan.data', {}]]; },
+  muat: function (q) { var p0 = lpPreset('bulan'), j = q && q.jenis; if (j === 'bulanan' || j === 'tunggakan_kelas') return []; return [['laporan.data', { jenis: j || undefined, dari: p0[0], sampai: p0[1] }]]; },   // v2.0.22: kunci sama dengan render
   render: function (ctx) {
     var st = ctx.st, hari = hariIni();
     if (ctx.q && ctx.q.jenis && ctx.q.jenis !== st.jenis) { st.jenis = ctx.q.jenis; st.f = {}; }      // tautan langsung, mis. #/laporan?jenis=saldo_semua

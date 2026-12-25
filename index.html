@@ -10,41 +10,83 @@
   <link rel="icon" type="image/png" href="./img/favicon.png">
   <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
-  <link rel="stylesheet" href="./css/style.css?v=2.0.21">
+  <link rel="preload" as="image" href="./img/logo-putih.png" fetchpriority="high">
+  <style>
+  /* CSS kritis layar pembuka — tampil seketika; style.css dimuat tanpa menahan tampilan (lihat App.gantiBody). */
+  html, body { margin: 0; background: #03301F; }
+  /* Layar pembuka v2.0.22 (menyambung splash PWA): aurora, cincin emas berputar, denyut, judul bertahap, status berganti. */
+  .layar-awal { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; overflow: hidden; color: #fff; font-family: Inter, system-ui, sans-serif;
+    background: radial-gradient(120% 85% at 50% 30%, #0B7A4E 0%, #075C3B 50%, #03301F 100%); transition: opacity .45s ease, transform .45s ease, filter .45s ease; }
+  .layar-awal.keluar { opacity: 0; transform: scale(1.04); filter: blur(6px); pointer-events: none; }
+  .la-aurora span { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); opacity: .35; mix-blend-mode: screen; animation: laMelayang 14s ease-in-out infinite alternate; }
+  .la-aurora span:nth-child(1) { background: #F2B21B; top: -30vmax; left: -20vmax; opacity: .18; }
+  .la-aurora span:nth-child(2) { background: #10B981; bottom: -32vmax; right: -24vmax; animation-duration: 18s; animation-delay: -6s; }
+  .la-aurora span:nth-child(3) { background: #34D399; top: 30%; left: 55%; width: 34vmax; height: 34vmax; opacity: .16; animation-duration: 11s; animation-delay: -3s; }
+  .la-tengah { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px; text-align: center; }
+  .la-logo { position: relative; width: 148px; height: 148px; display: grid; place-items: center; margin-bottom: 16px; animation: laMuncul .6s cubic-bezier(.2,.9,.3,1.2) both; }
+  .la-logo img { position: relative; width: 92px; height: auto; filter: drop-shadow(0 10px 24px rgba(0,0,0,.35)); animation: laNafas 2.6s ease-in-out infinite; }
+  .la-logo::before { content: ''; position: absolute; inset: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.22), rgba(255,255,255,.04) 60%); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(4px); }
+  .la-cincin { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .la-jalur { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 3; }
+  .la-busur { fill: none; stroke: #F2B21B; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 90 256; transform-origin: 60px 60px; animation: laBusur 1.6s cubic-bezier(.5,.1,.5,.9) infinite; filter: drop-shadow(0 0 6px rgba(242,178,27,.8)); }
+  .la-denyut { position: absolute; inset: 18px; border-radius: 50%; border: 2px solid rgba(242,178,27,.55); animation: laDenyut 2.4s ease-out infinite; }
+  .la-denyut.d2 { animation-delay: 1.2s; border-color: rgba(52,211,153,.5); }
+  .la-judul { display: flex; gap: .04em; font-size: 32px; font-weight: 800; letter-spacing: .12em; }
+  .la-judul span { display: inline-block; animation: laHuruf .55s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(.25s + var(--i) * .07s); }
+  .la-sub { font-size: 13px; opacity: 0; animation: laNaik .5s ease-out .75s forwards; }
+  .la-bar { position: relative; width: 168px; height: 4px; margin-top: 22px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .la-bar i { position: absolute; inset: 0 auto 0 0; width: 42%; border-radius: 4px; background: linear-gradient(90deg, transparent, #F2B21B 40%, #FFE08A 60%, transparent); box-shadow: 0 0 12px rgba(242,178,27,.8); animation: laBar 1.25s ease-in-out infinite; }
+  .la-status { margin: 12px 0 0; min-height: 18px; font-size: 12.5px; letter-spacing: .02em; opacity: .78; }
+  .la-status.ganti { animation: laNaik .35s ease-out; }
+  @keyframes laMuncul { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+  @keyframes laNafas { 50% { transform: scale(1.05); } }
+  @keyframes laBusur { 0% { transform: rotate(0); stroke-dasharray: 30 316; } 50% { stroke-dasharray: 150 196; } 100% { transform: rotate(360deg); stroke-dasharray: 30 316; } }
+  @keyframes laDenyut { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.75); opacity: 0; } }
+  @keyframes laHuruf { from { opacity: 0; transform: translateY(14px) scale(.8); } to { opacity: 1; transform: none; } }
+  @keyframes laNaik { from { opacity: 0; transform: translateY(6px); } to { opacity: .8; transform: none; } }
+  @keyframes laBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+  @keyframes laMelayang { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(6vmax, 4vmax) scale(1.15); } }
+  @media (prefers-reduced-motion: reduce) { .layar-awal *, .layar-awal { animation: none !important; transition: opacity .2s !important; } .la-sub { opacity: .8; } .la-busur { stroke-dasharray: 120 226; } }
+  </style>
+  <link rel="preload" as="style" href="./css/style.css?v=2.0.22" id="gayaUtama" onload="this.onload=null;this.rel='stylesheet';window.__gayaSiap=1">
+  <noscript><link rel="stylesheet" href="./css/style.css?v=2.0.22"></noscript>
   <link rel="preload" href="./font/inter.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <div id="progres"></div>
-  <div class="layar-awal" id="layarAwal"><img src="./img/logo-putih.png" alt=""><b>SITARA</b><small>Pondok Pesantren An-Nur</small><i></i></div>
+  <div class="layar-awal" id="layarAwal" role="status" aria-live="polite" aria-label="Memuat SITARA">
+    <div class="la-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="la-tengah">
+      <div class="la-logo" aria-hidden="true">
+        <span class="la-denyut"></span><span class="la-denyut d2"></span>
+        <svg class="la-cincin" viewBox="0 0 120 120"><circle class="la-jalur" cx="60" cy="60" r="55"/><circle class="la-busur" cx="60" cy="60" r="55"/></svg>
+        <img src="./img/logo-putih.png" alt="" fetchpriority="high" decoding="async">
+      </div>
+      <b class="la-judul" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">I</span><span style="--i:2">T</span><span style="--i:3">A</span><span style="--i:4">R</span><span style="--i:5">A</span></b>
+      <small class="la-sub">Pondok Pesantren An-Nur · Tebing Suluh</small>
+      <div class="la-bar" aria-hidden="true"><i></i></div>
+      <p class="la-status" id="laStatus">Menyiapkan aplikasi…</p>
+    </div>
+  </div>
   <noscript>SITARA membutuhkan JavaScript.</noscript>
-  <script src="./js/config.js?v=2.0.21"></script>
-  <script defer src="./js/ikon.js?v=2.0.21"></script>
-  <script defer src="./js/lisensi.js?v=2.0.21"></script>
-  <script defer src="./js/core.js?v=2.0.21"></script>
-  <script defer src="./js/struk.js?v=2.0.21"></script>
-  <script defer src="./js/hal/dashboard.js?v=2.0.21"></script>
-  <script defer src="./js/pindai.js?v=2.0.21"></script>
-  <script defer src="./js/hal/bersama.js?v=2.0.21"></script>
-  <script defer src="./js/hal/loket.js?v=2.0.21"></script>
-  <script defer src="./js/hal/santri.js?v=2.0.21"></script>
-  <script defer src="./js/hal/tagihan.js?v=2.0.21"></script>
-  <script defer src="./js/hal/keuangan.js?v=2.0.21"></script>
-  <script defer src="./js/hal/kuitansi.js?v=2.0.21"></script>
-  <script defer src="./js/hal/tarik.js?v=2.0.21"></script>
-  <script defer src="./js/hal/opname.js?v=2.0.21"></script>
-  <script defer src="./js/hal/pencairan.js?v=2.0.21"></script>
-  <script defer src="./js/hal/rekening.js?v=2.0.21"></script>
-  <script defer src="./js/hal/kasusaha.js?v=2.0.21"></script>
-  <script defer src="./js/hal/kopontren.js?v=2.0.21"></script>
-  <script defer src="./js/hal/daftarwali.js?v=2.0.21"></script>
-  <script defer src="./js/hal/guru.js?v=2.0.21"></script>
-  <script defer src="./js/lap-ekspor.js?v=2.0.21"></script>
-  <script defer src="./js/hal/laporan.js?v=2.0.21"></script>
-  <script defer src="./js/hal/online.js?v=2.0.21"></script>
-  <script defer src="./js/hal/kesantrian.js?v=2.0.21"></script>
-  <script defer src="./js/hal/integrasi.js?v=2.0.21"></script>
-  <script defer src="./js/hal/akunwali.js?v=2.0.21"></script>
-  <script defer src="./js/hal/admin.js?v=2.0.21"></script>
-  <script defer src="./js/app.js?v=2.0.21"></script>
+  <script src="./js/config.js?v=2.0.22"></script>
+  <script>
+  /* turbo2: boot dini — auth.boot (+ data beranda) dikirim selagi JS aplikasi diunduh, jadi waktu tunggu server tidak ditambahkan ke waktu unduh. */
+  (function () {
+    try {
+      var st = document.getElementById('laStatus'), pesan = ['Menyiapkan aplikasi…', 'Menghubungkan ke server…', 'Memuat data terbaru…', 'Sebentar lagi siap…'], i = 0;
+      window.__laTimer = setInterval(function () { if (!st || !st.isConnected) return clearInterval(window.__laTimer); i = Math.min(i + 1, pesan.length - 1); st.classList.remove('ganti'); void st.offsetWidth; st.textContent = pesan[i]; st.classList.add('ganti'); }, 1600);
+      if (location.hash === '#darurat') return;
+      var s = JSON.parse(localStorage.getItem('sitara_panel') || 'null');
+      if (!s || !s.token || !s.me || !/^https:\/\/script\.google\.com\/|^http:\/\/localhost/.test(String((window.CONFIG || {}).GAS_API_URL || ''))) return;
+      if (sessionStorage.getItem('boot_' + s.me.id + '_' + s.me.peran)) return;
+      var h = location.hash.replace(/^#\/?/, '').split(/[?\/]/)[0], beranda = !h || h === 'dashboard', calls = [{ action: 'auth.boot', payload: {} }];
+      if (beranda) calls.push({ action: 'dash.data', payload: {} });
+      window.__bootDini = { beranda: beranda, janji: fetch(window.CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+        body: JSON.stringify({ action: 'batch', token: s.token, payload: { calls: calls } }) }).then(function (r) { return r.json(); }) };
+    } catch (e) { }
+  })();
+  </script>
+  <script defer src="./js/index.min.js?v=2.0.22"></script>
 </body>
 </html>

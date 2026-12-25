@@ -8,6 +8,7 @@ function waMe(no, isi) { var n = String(no || '').replace(/\D/g, '').replace(/^0
 
 Router.daftar('notifikasi', {
   judul: 'Notifikasi & Integrasi',
+  muat: function () { return [[Sesi.is('ADMIN') ? 'notif.status' : 'integrasi.status', {}]]; },   // v2.0.22
   render: function (ctx) {
     var admin = Sesi.is('ADMIN'), st = ctx.st; st.tab = admin ? (st.tab || 'wa') : 'integrasi';
     var muat = st.tab === 'wa' ? Q('notif.status', {}) : Q('integrasi.status', {});

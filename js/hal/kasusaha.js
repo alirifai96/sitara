@@ -95,7 +95,7 @@ var KasUsaha = (function () {
 
 Router.daftar('kasusaha', {
   judul: 'Kas Unit Usaha',
-  muat: function (q) { return [['kasusaha.data', { id_usaha: (q && q.u) || '' }]]; },
+  muat: function (q) { return [['kasusaha.data', { id_usaha: (q && q.u) || '', dari: '', sampai: '' }]]; },   // v2.0.22: kunci sama dengan render
   render: function (ctx) {
     var st = ctx.st; if (ctx.q && ctx.q.u) st.u = ctx.q.u;
     return Q('kasusaha.data', { id_usaha: st.u || '', dari: st.dari || '', sampai: st.sampai || '' }).then(function (d) {

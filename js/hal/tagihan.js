@@ -1,7 +1,7 @@
 /* Halaman: Tarif, Jenis Tagihan, Kalender (F31) & Tagihan Unit (F15). */
 Router.daftar('tagihan', {
   judul: 'Tarif & Tagihan',
-  muat: function () { return [['tarif.data', {}]]; },
+  muat: function (q) { return [['tarif.data', {}]].concat((q && q.batch) || (Sesi.is('KABAG') && !(q && q.tab)) ? [['tagihan.batch', {}]] : []); },   // v2.0.22: sama dengan tab bawaan render
   render: function (ctx) {
     var st = ctx.st, bolehUbahTab = Sesi.is('ADMIN', 'KABAG', 'ADMIN_UNIT'); st.tab = ctx.q.batch ? 'unit' : ctx.q.tab === 'ubah' && bolehUbahTab ? 'ubah' : (st.tab === 'tarif' ? 'jenis' : st.tab || (Sesi.is('KABAG') ? 'unit' : 'jenis'));
     if (st.tab === 'ubah' && !bolehUbahTab) st.tab = 'jenis';
@@ -9,7 +9,7 @@ Router.daftar('tagihan', {
     var ta = st.ta || '';
     return Promise.all([Q('tarif.data', ta ? { ta: ta } : {}), st.tab === 'unit' ? Q('tagihan.batch', {}) : Promise.resolve(null), st.tab === 'ubah' ? Q('ubahTagihan.list', {}) : Promise.resolve(null)]).then(function (h) {
       if (ctx.basi()) return;
-      var d = h[0], batch = h[1], ubahData = h[2]; st.ta = d.ta;
+      var d = h[0], batch = h[1], ubahData = h[2];   // v2.0.22: st.ta hanya diisi saat tahun dipilih, agar kunci cache sama dengan muat()
       var hp = UI.hp(), ubahKal = st.ubahKal;
       var namaJ = {}; d.jenis.forEach(function (j) { namaJ[j.id] = j; });
       var tabs = { jenis: 'Jenis & tarif', kalender: 'Kalender', unit: 'Insidental' }; if (bolehUbahTab) tabs.ubah = 'Perubahan';

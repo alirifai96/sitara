@@ -104,6 +104,7 @@ Router.daftar('izin', {
 var LBL_ABSEN = { hadir: 'H', izin: 'I', sakit: 'S', alpa: 'A' }, NM_ABSEN = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa' };
 Router.daftar('absensi', {
   judul: 'Absensi Malam',
+  muat: function () { return [['absensi.kamar', { tanggal: hariIni(), id_kamar: '' }]]; },   // v2.0.22
   render: function (ctx) {
     var st = ctx.st; st.tanggal = st.tanggal || hariIni();
     return Q('absensi.kamar', { tanggal: st.tanggal, id_kamar: st.kamar || '' }, { paksa: !!st.kamar }).then(function (d) {

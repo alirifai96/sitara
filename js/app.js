@@ -98,6 +98,27 @@ var App = {
     /* digantikan helper bersama Instal (core.js) */
   },
 
+  /** v2.0.22: ganti isi halaman; layar pembuka (bila masih ada) ditaruh di atas lalu memudar keluar, bukan hilang mendadak. */
+  gantiBody: function (html) {
+    var gaya = document.getElementById('gayaUtama');   // style.css dimuat non-blok (preload): tunggu sampai siap agar tidak ada tampilan tanpa gaya
+    if (gaya && !window.__gayaSiap) {
+      App._htmlTunda = html;
+      if (!App._tungguGaya) {
+        App._tungguGaya = true;
+        var lanjut = function () { if (window.__gayaSiap === 2) return; gaya.rel = 'stylesheet'; window.__gayaSiap = 2; setTimeout(function () { App.gantiBody(App._htmlTunda); }, 30); };
+        gaya.addEventListener('load', lanjut); setTimeout(lanjut, 4000);
+      }
+      return;
+    }
+    var la = document.getElementById('layarAwal');
+    document.body.innerHTML = html;
+    if (!la) return;
+    if (window.__laTimer) clearInterval(window.__laTimer);
+    document.body.appendChild(la);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { la.classList.add('keluar'); }); });
+    setTimeout(function () { if (la.parentNode) la.parentNode.removeChild(la); }, 520);
+  },
+
   /* ---------- Mulai ---------- */
   mulai: function () {
     if (location.hash === '#darurat') return App.layarLogin(true);
@@ -107,11 +128,21 @@ var App = {
     if (ada && bootLama) {                     // F5 tanpa menunggu (turbo2 §4.3)
       Sesi.terapkanBoot(bootLama); Data.pulihkanSesi(); App.shell(); Router.tampilkan();
       Data._antre('auth.boot', {}, true).then(function (b) { if (hashData(b) !== hashData(bootLama)) { Sesi.terapkanBoot(b); App.gambarMenu(); } }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') Sesi.berakhir(er.message); });
-    } else if (ada) {
-      document.body.innerHTML = '<div id="progres"></div><div style="display:grid;place-items:center;height:100vh;color:var(--teks-2)">' + ikon('segar', 'b putar') + '</div>';
-      var r0 = Router.parse(), d0 = Halaman[r0.id || 'dashboard'];
-      var pb = Data._antre('auth.boot', {}, false);
-      if (d0 && d0.muat) Data.prefetch(d0.muat(r0.q, r0.arg), true);           // ikut tik yang sama → 1 batch
+    } else if (ada) {                           // layar pembuka tetap tampil (tidak diganti ikon putar) sampai kerangka siap
+      var r0 = Router.parse(), d0 = Halaman[r0.id || 'dashboard'], dini = window.__bootDini; window.__bootDini = null;
+      var biasa = function () {
+        var p = Data._antre('auth.boot', {}, false);
+        if (d0 && d0.muat) Data.prefetch(d0.muat(r0.q, r0.arg), true);         // ikut tik yang sama → 1 batch
+        return p;
+      };
+      var pb = dini ? dini.janji.then(function (res) {                         // v2.0.22 boot dini (index.html)
+        var b = res && res.ok && res.data && res.data[0];
+        if (!b || !b.ok) { var e = new Error((b && b.error && b.error.message) || 'boot dini gagal'); e.code = b && b.error && b.error.code; throw e; }
+        res.data.forEach(function (x) { if (x && x.tokenBaru) { API.token = x.tokenBaru; Sesi.simpanToken(x.tokenBaru); } });
+        if (dini.beranda && res.data[1] && res.data[1].ok) Data.c[Data.kunci('dash.data', {})] = { d: res.data[1].data, t: Date.now(), h: hashData(res.data[1].data) };
+        return b.data;
+      }).catch(function (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; return biasa(); }) : biasa();
+      if (dini && !dini.beranda && d0 && d0.muat) Data.prefetch(d0.muat(r0.q, r0.arg), true);   // data halaman tujuan ikut berjalan bersamaan
       pb.then(function (b) { Sesi.terapkanBoot(b); App.shell(); Router.tampilkan(); }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') { Sesi.hapus(); App.layarLogin(); } else { App.layarLogin(); UI.galat(er); } });
     } else App.layarLogin();
   },
@@ -119,7 +150,7 @@ var App = {
   /* ---------- Layar login ---------- */
   layarLogin: function (darurat) {
     API.hangatkan('panel');
-    document.body.innerHTML = '<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><div><b id="lgNama">Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px" id="lgSub">Tebing Suluh · Terintegrasi</div></div></div>' +
+    App.gantiBody('<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><div><b id="lgNama">Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px" id="lgSub">Tebing Suluh · Terintegrasi</div></div></div>' +
       '<div><span class="chip-emas">Pengurus, Staf & Guru</span><img class="logo-besar" src="./img/logo-putih.png" alt=""><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
       '<div class="hero-login-hp"><div class="logo-hp"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><b>SITARA</b><small id="lgSubHp">Pondok Pesantren An-Nur · Tebing Suluh</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login">' + (darurat ?
@@ -133,7 +164,7 @@ var App = {
           '<a class="portal-ubin abu" href="verifikasi.html"><span class="pu-ik">' + ikon('qr') + '</span><b>Cek kuitansi</b><small>Pindai QR asli</small></a>' +
           '</div>' +
           Instal.tombol('SITARA', 'hantu penuh pasang-app')) +
-      '</div><div class="versi-login">SITARA v' + esc(VERSI_APP) + '</div></div></div>';
+      '</div><div class="versi-login">SITARA v' + esc(VERSI_APP) + '</div></div></div>');
     App.pasangTombolInstal();
     if (darurat) {
       $('#fDar').addEventListener('submit', function (e) {
@@ -197,10 +228,10 @@ var App = {
   },
   shell: function () {
     var b = Sesi.boot; App.menu = b.menu;
-    document.body.innerHTML = '<div id="progres"></div><div class="shell"><aside class="sisi" id="sisi"></aside><div class="utama"><header class="atas"><button class="btn ikon burger" id="burger" aria-label="Menu">' + ikon('menu') + '</button>' +
+    App.gantiBody('<div id="progres"></div><div class="shell"><aside class="sisi" id="sisi"></aside><div class="utama"><header class="atas"><button class="btn ikon burger" id="burger" aria-label="Menu">' + ikon('menu') + '</button>' +
       '<div class="judul" id="judul">SITARA</div><div class="kanan"><button class="peran-btn" id="peranBtn">' + ikon('pengguna1', 'k') + '<span>Peran aktif: ' + esc(labelPeranAktif(b)) + '</span> ' + ikon('bawah', 'k') + '</button>' +
       '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Sinkron Buku Induk">' + (b.sinkron.gagal ? 'Sinkron gagal' : 'Sinkron ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' +
-      '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><div id="lisBanner"></div><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>';
+      '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><div id="lisBanner"></div><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>');
     App.gambarMenu(); App.bannerLisensi();
     $('#burger').addEventListener('click', function () { App.laci(true); });
     App.pasangLaci();

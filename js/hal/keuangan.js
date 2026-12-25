@@ -81,8 +81,8 @@ Router.daftar('uangsaku', {
 /* ---------- Kas Harian (F14) ---------- */
 Router.daftar('kas', {
   judul: 'Kas Harian',
-  muat: function () { return Sesi.is('KABAG') ? [['kas.setoran', {}], ['bukukas.list', {}]] : [['kas.saya', {}]]; },
-  render: function (ctx) { return Sesi.is('KABAG') ? kasKabag(ctx) : kasStaf(ctx); }
+  muat: function () { return Sesi.is('KABAG', 'BENDAHARA') ? [['kas.setoran', {}], ['bukukas.list', {}]] : [['kas.saya', {}]]; },
+  render: function (ctx) { return Sesi.is('KABAG', 'BENDAHARA') ? kasKabag(ctx) : kasStaf(ctx); }   // v2.0.22: Bendahara tidak memegang laci kas → tampilan setoran (lihat saja)
 });
 var PECAHAN = [{ v: 100000 }, { v: 50000 }, { v: 20000 }, { v: 10000 }, { v: 5000 }, { v: 2000 }, { v: 1000 }, { v: 1, koin: true }];
 function kasStaf(ctx) {

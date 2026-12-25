@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.21
+# Panduan Instalasi SITARA v2.0.22
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,30 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Aplikasi lebih cepat & layar pembuka baru (v2.0.22)
+
+**Berkas backend yang berubah (2):** `Kasir.gs`, `Kode.gs`. Frontend: zip baru (wajib diunggah ulang).
+
+**Langkah setelah memperbarui:** ganti 2 berkas backend → **Deploy → Versi baru** → unggah frontend baru. Tidak perlu menjalankan `setupAppEnvironment`.
+
+**Yang berubah:**
+- **Frontend dikemas ringkas.** Di halaman panel, 28 berkas JavaScript kini digabung menjadi satu berkas yang dikecilkan (`js/index.min.js`), dan CSS juga dikecilkan. Hal yang sama berlaku untuk halaman wali, kasir, dan pos. Kode sumber tidak berubah; yang berubah hanya isi zip.
+- **Boot dini.** Saat aplikasi dibuka, permintaan data beranda langsung dikirim ke server sambil JavaScript diunduh, tidak lagi menunggu unduhan selesai.
+- **Layar pembuka tampil seketika.** CSS-nya ditanam langsung di halaman: cincin emas berputar mengelilingi logo, denyut cahaya, judul yang muncul huruf demi huruf, latar yang bergerak pelan, dan teks status. Layar ini tetap tampil sampai halaman siap, lalu memudar halus. Pengguna yang mengaktifkan *kurangi gerakan* di HP-nya melihat versi tanpa animasi.
+- **Bilah progres dan kerangka muat** di atas halaman diberi warna emas–hijau yang berkilau.
+- **Data dimuat lebih dulu dengan benar.** Ada aksi baca yang tadinya terbaca sebagai aksi tulis, sehingga hasil ambil-lebih-dulu dibuang. Kini semua menu yang didekati kursor atau jari langsung tampil saat diklik. Tagihan, Laporan, Kas Unit Usaha, Notifikasi, dan Absensi tidak lagi menunggu server saat dibuka ulang.
+- **Perbaikan untuk Bendahara:** menu **Kas Harian** kini menampilkan setoran staf dan Buku Kas (hanya lihat, sebelumnya muncul galat), dan menu **Unit Usaha** bisa dibuka (hanya lihat).
+
+**Hasil pengukuran** (latensi server 1 detik, jaringan HP 4G lambat):
+
+| Momen | Sebelum | Sesudah |
+|---|---|---|
+| Layar pertama tampil | 1,13 dtk | **0,33 dtk** |
+| Buka aplikasi pertama kali | 3,2 dtk | **2,0 dtk** |
+| Muat ulang (F5) | 0,16 dtk | 0,10 dtk |
+| Membuka menu yang sudah didekati kursor | 1,0 dtk | **< 0,02 dtk** |
+| Kembali ke menu yang pernah dibuka | hingga 1,0 dtk | **< 0,02 dtk** |
 
 ## Bagi hasil unit usaha masuk ke KOPONTREN ANNUR (v2.0.21)
 
