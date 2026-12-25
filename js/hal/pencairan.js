@@ -19,7 +19,7 @@ var Pencairan = (function () {
         '<div class="kop"><b style="font-size:15px">' + esc(d.lembaga.nama) + '</b><br>' + esc(d.lembaga.sub) + '</div><h1>BUKTI PENCAIRAN HASIL PENJUALAN</h1><div class="c">Nomor ' + esc(d.id) + ' · ' + esc(d.usaha) + '</div>' +
         '<p>Hasil penjualan <b>' + esc(d.usaha) + '</b> kepada santri (dibayar dari uang saku) periode ' + esc(rentang(d)) + ', ' + d.jumlah + ' transaksi:</p>' +
         '<table><thead><tr><th>Kategori</th><th class="n">Penjualan</th></tr></thead><tbody>' + d.kategori.map(function (k) { return '<tr><td>' + esc(k.nama) + '</td><td class="n">' + rpT(k.total) + '</td></tr>'; }).join('') + '</tbody>' +
-        '<tfoot><tr><td>Total penjualan</td><td class="n">' + rpT(d.total) + '</td></tr><tr><td>Bagi hasil pondok (' + d.persen + '%)</td><td class="n">−' + rpT(d.bagi) + '</td></tr>' +
+        '<tfoot><tr><td>Total penjualan</td><td class="n">' + rpT(d.total) + '</td></tr><tr><td>Bagi hasil Kopontren (' + d.persen + '%)</td><td class="n">−' + rpT(d.bagi) + '</td></tr>' +
         '<tr class="ring"><td>Dibayarkan ke unit usaha</td><td class="n">' + rpT(d.dibayar) + '</td></tr></tfoot></table>' +
         '<p>Status: <span class="cap">' + (ST[d.status] || [d.status])[0].toUpperCase() + '</span>' + (d.catatan ? ' — ' + esc(d.catatan) : '') + '</p>' +
         '<div class="ttd"><div>Yang menyerahkan,<br>' + esc(d.peran_pencair || 'Kabag Keuangan') + '<br><br><br><b>' + esc(d.pencair || '..............................') + '</b>' + (d.waktu_cair && d.status === 'dicairkan' ? '<br><small>' + tgl(d.waktu_cair, true) + '</small>' : '') + '</div>' +
@@ -80,7 +80,7 @@ var Pencairan = (function () {
       if (a === 'cair') UI.modal({ judul: 'Cairkan ' + rp(r.dibayar), sub: r.usaha + ' · ' + r.id, ok: 'Setujui',
         isi: '<div class="f"><label>Cara menyerahkan uang</label><div class="rk-radio"><label><input type="radio" name="puCara" value="loket" checked> Diambil di loket teller</label><label><input type="radio" name="puCara" value="bukukas"> Saya serahkan sekarang dari ' + (Sesi.is('MANAJER_KOPONTREN') ? 'kas Kopontren' : 'Buku Kas') + '</label></div></div>' +
           '<div class="f" id="puPenF" hidden><label for="puPen">Nama penerima uang</label><input class="in" id="puPen" maxlength="60" placeholder="mis. Ust. Ahmad (penanggung jawab)"></div>' +
-          '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Rp' + Number(r.dibayar).toLocaleString('id-ID') + ' menjadi saldo Kas Unit Usaha ' + esc(r.usaha) + ' setelah diserahkan. Uang ini titipan santri sehingga tidak dikirim ke ADAYA; bagi hasil pondok ' + rp(r.bagi) + ' dicatat sebagai pendapatan.</span></div>',
+          '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Rp' + Number(r.dibayar).toLocaleString('id-ID') + ' menjadi saldo Kas Unit Usaha ' + esc(r.usaha) + ' setelah diserahkan. Uang ini titipan santri sehingga tidak dikirim ke ADAYA; bagi hasil Kopontren ' + rp(r.bagi) + ' dicatat sebagai pendapatan.</span></div>',
         siap: function (el) { $$('[name=puCara]', el).forEach(function (x) { x.addEventListener('change', function () { var kas = $('[name=puCara]:checked', el).value === 'bukukas'; $('#puPenF', el).hidden = !kas; if (kas) $('#puPen', el).focus(); }); }); },
         saatOk: function (el) { var cara = $('[name=puCara]:checked', el).value, n = $('#puPen', el).value.trim();
           if (cara === 'bukukas' && n.length < 3) { UI.toast('Tulis nama penerima.', 'gagal'); return false; }

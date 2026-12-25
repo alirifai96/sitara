@@ -1707,3 +1707,6 @@ b.merah, .sub.merah { color: #DC2626; }
 .kd-kepala .kanan { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .kd-dua { align-items: start; }
 @media (max-width: 760px) { .kd-dua { grid-template-columns: minmax(0, 1fr); } .kd-dua .btn { white-space: normal; } .kd-cek-baris { grid-template-columns: 22px minmax(0, 1fr); } .kd-cek-baris .pil { grid-column: 2; justify-self: start; } }
+.kd-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.kd-tabs::-webkit-scrollbar { display: none; }
+.kd-tabs button { flex-shrink: 0; white-space: nowrap; }

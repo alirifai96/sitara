@@ -115,7 +115,7 @@ var KendaliKp = (function () {
     var w = d.kewajiban, a = d.aset;
     var tbl = function (judul, rows, total) { return '<div class="kartu p"><h3>' + judul + '</h3><table class="t mt"><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="n">' + rp(r[1]) + '</td></tr>'; }).join('') + '<tr><td><b>Jumlah</b></td><td class="n"><b>' + rp(total) + '</b></td></tr></tbody></table></div>'; };
     return '<div class="grid g2 mb kd-dua">' +
-        tbl('Kewajiban (milik siapa)', [['Uang saku santri', w.saku], ['Tabungan santri', w.tabungan], ['Saldo guru', w.guru], ['Dompet Wali', w.wali], ['Belum dibayar ke unit usaha', w.usaha]], w.total) +
+        tbl('Dana yang dikelola (milik siapa)', [['Uang saku santri', w.saku], ['Tabungan santri', w.tabungan], ['Saldo guru', w.guru], ['Dompet Wali', w.wali], ['Belum dibayar ke unit usaha', w.usaha]].concat(w.kopontren ? [['Dana milik ' + esc(d.nama) + ' (bagi hasil)', w.kopontren]] : []), w.total) +
         tbl('Uangnya ada di mana', [['Rekening yayasan (pos titipan)', a.bank]].concat(a.bank_pos.filter(function (x) { return x.saldo; }).map(function (x) { return ['<span class="sub">· ' + esc(x.pos) + '</span>', x.saldo]; })).concat([['Kas ' + esc(d.nama), a.kas_kp], ['Kas pondok (dihitung)<div class="sub">saldo kas pondok ' + rp(a.kas_pondok) + '</div>', a.di_pondok]]), a.total) + '</div>' +
       '<div class="kartu p mb"><h3>Hasil pemeriksaan</h3><div class="kd-cek mt">' + d.cek.map(function (c) { var l = LEVEL[c.level] || LEVEL.info; return '<div class="kd-cek-baris"><span class="kd-ik" style="color:' + l[1] + '">' + ikon(l[0]) + '</span><div><b>' + esc(c.judul) + '</b>' + (c.rinci ? '<div class="sub">' + esc(c.rinci) + '</div>' : '') + '</div><span class="pil ' + (c.level === 'ok' ? 'ok' : c.level === 'masalah' ? 'gagal' : c.level === 'info' ? 'info' : 'tunggu') + '">' + l[2] + '</span></div>'; }).join('') + '</div></div>' +
       (d.nonaktif && d.nonaktif.length ? '<div class="kartu mb"><div class="kartu-kepala"><h3>Santri tidak aktif yang masih punya saldo</h3><div class="kanan sub">' + rp(d.nonaktif_total) + '</div></div><div class="tabel-bungkus"><table class="t"><thead><tr><th>Santri</th><th>Status</th><th>Gerak terakhir</th><th class="n">Saldo + tabungan</th></tr></thead><tbody>' +
@@ -131,7 +131,7 @@ var KendaliKp = (function () {
         'h1{font-size:16px;text-align:center;margin:6px 0 2px}.c{text-align:center}.kop{text-align:center;border-bottom:2px solid #1B4332;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:6px}td,th{border:1px solid #ccc;padding:5px 8px;vertical-align:top}th{background:#F1F5F3;text-align:left}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ring td{font-weight:700}' +
         '.dua{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ttd{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px;text-align:center}.ttd div{min-height:90px}.qr{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:10px;color:#555}h3{font-size:13px;margin:14px 0 2px}</style></head><body>' +
         '<div class="kop"><b style="font-size:15px">' + esc(r.lembaga.nama) + '</b><br>' + esc(r.lembaga.sub) + '</div><h1>BERITA ACARA REKONSILIASI DANA TITIPAN</h1><div class="c">' + esc(d.nama) + ' · Nomor ' + esc(r.id) + ' · Periode ' + esc(periodeTeks(r.periode)) + '</div>' +
-        '<p>Posisi dana titipan santri, guru, dan wali per ' + tgl(d.waktu, true) + ':</p><div class="dua"><div><h3>Kewajiban</h3><table><tbody>' + bar('Uang saku santri', w2.saku) + bar('Tabungan santri', w2.tabungan) + bar('Saldo guru', w2.guru) + bar('Dompet Wali', w2.wali) + bar('Belum dibayar ke unit usaha', w2.usaha) + bar('Jumlah kewajiban', w2.total, 1) + '</tbody></table></div>' +
+        '<p>Posisi dana titipan santri, guru, dan wali per ' + tgl(d.waktu, true) + ':</p><div class="dua"><div><h3>Kewajiban</h3><table><tbody>' + bar('Uang saku santri', w2.saku) + bar('Tabungan santri', w2.tabungan) + bar('Saldo guru', w2.guru) + bar('Dompet Wali', w2.wali) + bar('Belum dibayar ke unit usaha', w2.usaha) + (w2.kopontren ? bar('Dana milik ' + esc(d.nama) + ' (bagi hasil)', w2.kopontren) : '') + bar('Jumlah', w2.total, 1) + '</tbody></table></div>' +
         '<div><h3>Uangnya berada di</h3><table><tbody>' + bar('Rekening yayasan (pos titipan)', a.bank) + bar('Kas ' + esc(d.nama), a.kas_kp) + bar('Kas pondok (saldo kas pondok ' + rpT(a.kas_pondok) + ')', a.di_pondok) + bar('Jumlah', a.total, 1) + '</tbody></table></div></div>' +
         '<h3>Hasil pemeriksaan</h3><table><thead><tr><th style="width:90px">Status</th><th>Temuan</th></tr></thead><tbody>' + d.cek.map(function (c) { return '<tr><td>' + (LEVEL[c.level] || LEVEL.info)[2] + '</td><td><b>' + esc(c.judul) + '</b>' + (c.rinci ? '<br>' + esc(c.rinci) : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
         (d.opname ? '<p>Opname kas ' + esc(d.nama) + ' terakhir: ' + esc(d.opname.id) + ' (' + esc(d.opname.periode) + '), uang fisik ' + rpT(d.opname.fisik) + (d.opname.selisih ? ', selisih ' + rpT(d.opname.selisih) : ', tanpa selisih') + '.</p>' : '') +
@@ -183,21 +183,68 @@ var KendaliKp = (function () {
         { judul: 'Status', isi: function (r) { return pilDari(STR, r.status) + (r.pengesah ? '<div class="sub">' + esc(r.pengesah) + '</div>' : ''); } }] }).isi(k.rekon);
     var b = $('#rkBuat', el); if (b) b.addEventListener('click', function () { buatRekon(k); });
   }
-  return { tabKas: tabKas, tabRekon: tabRekon, bukaSetor: bukaSetor, bukaRekon: bukaRekon };
+  /* ---------- tab Pendapatan (v2.0.21): bagi hasil unit usaha = dana milik Kopontren ---------- */
+  function catatBelanja(pd) {
+    UI.modal({ judul: 'Catat belanja ' + pd.nama, sub: 'Dana milik Kopontren ' + rp(pd.saldo), ok: 'Simpan',
+      isi: '<div class="f"><label for="blKat">Kategori</label><select class="in" id="blKat">' + UI.pilihan(pd.kategori.map(function (k) { return { v: k, l: k }; }), 'Operasional') + '</select></div>' +
+        '<div class="f"><label for="blN">Nominal <span class="wajib">*</span></label><input class="in" id="blN" inputmode="numeric"></div>' +
+        '<div class="f"><label for="blK">Keperluan <span class="wajib">*</span></label><input class="in" id="blK" maxlength="200" placeholder="mis. Beli rak penyimpanan koperasi"></div>' +
+        '<div class="f"><label for="blF">Foto nota (opsional, maks 4 MB)</label><input class="in" type="file" id="blF" accept="image/*,application/pdf" style="padding-top:8px"></div>' +
+        '<div class="bantu info">' + ikon('info', 'k') + '<span>Uang diambil dari kas ' + esc(pd.nama) + '. Hanya dana milik Kopontren (bagi hasil) yang boleh dibelanjakan, bukan dana titipan santri.</span></div>',
+      siap: function (el) { UI.rpInput($('#blN', el)); },
+      saatOk: function (el) {
+        var f = $('#blF', el).files[0], kirim = function (bukti) { return T('kopontren.belanja', { kategori: $('#blKat', el).value, nominal: angka($('#blN', el).value), keterangan: $('#blK', el).value.trim(), bukti: bukti || '', bukti_nama: f ? f.name : '' }).then(selesai); };
+        if (!f) return kirim();
+        if (f.size > 4 * 1024 * 1024) { UI.toast('Ukuran bukti maksimal 4 MB.', 'gagal'); return false; }
+        return new Promise(function (ok, gagal) { var rd = new FileReader(); rd.onload = function () { kirim(rd.result).then(ok, gagal); }; rd.onerror = gagal; rd.readAsDataURL(f); });
+      } });
+  }
+  function bukaMutasi(r) {
+    var kaki = '<button class="btn dua" data-tutup>Tutup</button>' + (r.bukti_url ? '<a class="btn dua" target="_blank" rel="noopener" href="' + esc(r.bukti_url) + '">Lihat bukti</a>' : '') + (r.boleh_batal ? '<button class="btn dua" data-pk="batal">Batalkan belanja</button>' : '');
+    var m = UI.modal({ judul: r.label, sub: r.id + ' · ' + tgl(r.waktu, true), kaki: kaki,
+      isi: '<div class="iz-detail">' + baris('Nominal', r.masuk ? rp(r.masuk) + ' masuk' : rp(r.keluar) + ' keluar') + (r.kategori ? baris('Kategori / unit', esc(r.kategori)) : '') + baris('Keterangan', esc(r.keterangan)) +
+        baris('Dicatat', esc(r.oleh)) + baris('Saldo setelahnya', rp(r.saldo)) + (r.status === 'batal' ? baris('Status', '<span class="pil abu">Dibatalkan</span>') : '') + '</div>' });
+    var b = $('[data-pk=batal]', m.el);
+    if (b) b.addEventListener('click', function () { m.tutup(); UI.modal({ judul: 'Batalkan belanja ' + rp(r.keluar), ok: 'Batalkan', isi: '<div class="f"><label for="pkAl">Alasan</label><input class="in" id="pkAl" maxlength="200" placeholder="mis. Salah nominal"></div>',
+      saatOk: function (el) { return T('kopontren.belanjaBatal', { id: r.id, alasan: $('#pkAl', el).value.trim() }).then(selesai); } }); });
+  }
+  function tabPendapatan(el, pd) {
+    var l = pd.lama || {}, g = pd.ringkas;
+    el.innerHTML = (pd.boleh.pindah_lama ? '<div class="alert info mb">' + ikon('info') + '<div><b>Ada bagi hasil lama ' + rp(l.total) + '</b> dari ' + l.n + ' pencairan (' + tgl(l.dari) + ' s.d. ' + tgl(l.sampai) + ') yang masih tercatat sebagai pendapatan pondok di Buku Kas. <a href="#" id="pkLama">Pindahkan ke ' + esc(pd.nama) + '</a></div></div>' :
+        !l.sudah && l.total > 0 ? '<div class="alert tunggu mb">' + ikon('jam') + '<div>Bagi hasil lama ' + rp(l.total) + ' menunggu dipindahkan Bendahara ke ' + esc(pd.nama) + '.</div></div>' : '') +
+      '<div class="grid g4 mb">' + kpiKartu('Dana milik ' + esc(pd.nama), rp(pd.saldo), 'Bagi hasil yang belum dibelanjakan', 'uangsaku', 'hijau') +
+        kpiKartu('Bagi hasil bulan ini', rp(g.bagi_bulan), 'Total sejak awal ' + rp(g.bagi_total), 'naik', 'biru') +
+        kpiKartu('Belanja bulan ini', rp(g.belanja_bulan), 'Total sejak awal ' + rp(g.belanja_total), 'keluar') +
+        kpiKartu('Uang di kas ' + esc(pd.nama), rp(pd.kas_kp), 'Termasuk dana titipan santri', 'kas') + '</div>' +
+      '<div class="bantu info mb">' + ikon('info', 'k') + '<span>Bagi hasil penjualan unit usaha otomatis masuk ke sini saat pencairan disetujui. Dana ini milik ' + esc(pd.nama) + ', tidak dikirim ke ADAYA, dan hanya dana ini yang boleh dibelanjakan. Bila uangnya masih di kas pondok, Kabag menyerahkannya lewat serah terima.</span></div>' +
+      '<div class="kartu"><div class="kartu-kepala"><h3>Mutasi dana milik ' + esc(pd.nama) + '</h3>' + (pd.boleh.belanja ? '<div class="kanan"><button class="btn" id="pkBelanja">' + ikon('keluar', 'k') + ' Catat belanja</button></div>' : '') + '</div><div id="pkTbl"></div></div>';
+    new Tabel({ el: $('#pkTbl', el), kosong: 'Belum ada bagi hasil atau belanja', klik: bukaMutasi, cari: ['label', 'kategori', 'keterangan'],
+      kartu: function (r) { return UI.itemHp({ ikon: r.masuk ? 'naik' : 'keluar', ikonWarna: r.masuk ? 'hijau' : '', judul: r.label + (r.kategori ? ' · ' + esc(r.kategori) : ''), pil: r.status === 'batal' ? '<span class="pil abu">Dibatalkan</span>' : '', sub: tgl(r.waktu, true) + ' · ' + esc(r.keterangan), kanan: (r.masuk ? '+' : '−') + rp(r.masuk || r.keluar), warna: r.masuk ? 'hijau' : '' }); },
+      kolom: [{ judul: 'Waktu', isi: function (r) { return tgl(r.waktu, true) + '<div class="sub">' + esc(r.id) + '</div>'; } },
+        { judul: 'Jenis', isi: function (r) { return esc(r.label) + (r.kategori ? '<div class="sub">' + esc(r.kategori) + '</div>' : '') + (r.status === 'batal' ? ' <span class="pil abu">Dibatalkan</span>' : ''); } },
+        { judul: 'Keterangan', isi: function (r) { return esc(r.keterangan) + '<div class="sub">' + esc(r.oleh) + (r.bukti_url ? ' · ada bukti' : '') + '</div>'; } },
+        { judul: 'Masuk', n: 1, isi: function (r) { return r.masuk ? '<span style="color:#166534">' + rp(r.masuk) + '</span>' : ''; } },
+        { judul: 'Keluar', n: 1, isi: function (r) { return r.keluar ? rp(r.keluar) : ''; } }, { judul: 'Saldo', n: 1, isi: function (r) { return rp(r.saldo); } }] }).isi(pd.rows);
+    var bb = $('#pkBelanja', el); if (bb) bb.addEventListener('click', function () { catatBelanja(pd); });
+    var bl = $('#pkLama', el); if (bl) bl.addEventListener('click', function (e) { e.preventDefault();
+      UI.konfirmasi('Pindahkan bagi hasil lama?', rp(l.total) + ' bagi hasil lama akan menjadi dana milik ' + esc(pd.nama) + '. Buku Kas pondok tidak diubah; uangnya diserahkan Kabag lewat serah terima. Langkah ini hanya sekali dan tidak bisa diulang.', 'Pindahkan')
+        .then(function (y) { if (y) return T('kopontren.pindahBagiLama', {}).then(selesai); }).catch(UI.galat); });
+  }
+  return { tabKas: tabKas, tabRekon: tabRekon, tabPendapatan: tabPendapatan, bukaSetor: bukaSetor, bukaRekon: bukaRekon };
 })();
 
 Router.daftar('kopontren', {
   judul: 'Kopontren',
-  muat: function () { return [['kopontren.data', {}], ['kopontren.kendali', {}]]; },
+  muat: function () { return [['kopontren.data', {}], ['kopontren.kendali', {}], ['kopontren.pendapatan', {}]]; },
   render: function (ctx) {
-    var st = ctx.st; if (ctx.q && ctx.q.tab) st.tab = ctx.q.tab; st.tab = ['ringkas', 'kas', 'rekon'].indexOf(st.tab) > -1 ? st.tab : 'ringkas';
-    return Promise.all([Q('kopontren.data', {}), Q('kopontren.kendali', {})]).then(function (h) {
+    var st = ctx.st; if (ctx.q && ctx.q.tab) st.tab = ctx.q.tab; st.tab = ['ringkas', 'kas', 'pendapatan', 'rekon'].indexOf(st.tab) > -1 ? st.tab : 'ringkas';
+    return Promise.all([Q('kopontren.data', {}), Q('kopontren.kendali', {}), Q('kopontren.pendapatan', {})]).then(function (h) {
       if (ctx.basi()) return;
-      var d = h[0], k = h[1];
+      var d = h[0], k = h[1], pd = h[2];
       if (!d.siap) { ctx.el.innerHTML = '<div class="kepala"><div><h1>Kopontren</h1></div></div>' + UI.kosong('Tabel Kopontren belum dibuat', 'Admin: jalankan setupAppEnvironment sekali lagi di Apps Script, lalu buat versi deployment baru.', 'usaha'); return; }
       var p = d.posisi, w = p.kewajiban, menunggu = d.serah.filter(function (s) { return s.status === 'menunggu'; });
       var tunaiTanda = k.siap && k.tunai.status !== 'aman' ? ' <span class="titik-tanda"></span>' : '';
-      var tabs = '<div class="seg mb" role="tablist">' + [['ringkas', 'Ringkasan'], ['kas', 'Kas & batas' + tunaiTanda], ['rekon', 'Rekonsiliasi']].map(function (x) { return '<button type="button" role="tab" data-tab="' + x[0] + '" class="' + (st.tab === x[0] ? 'aktif' : '') + '" aria-selected="' + (st.tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      var tabs = '<div class="seg mb kd-tabs" role="tablist">' + [['ringkas', 'Ringkasan'], ['kas', 'Kas & batas' + tunaiTanda], ['pendapatan', 'Pendapatan' + (pd.boleh && pd.boleh.pindah_lama ? ' <span class="titik-tanda"></span>' : '')], ['rekon', 'Rekonsiliasi']].map(function (x) { return '<button type="button" role="tab" data-tab="' + x[0] + '" class="' + (st.tab === x[0] ? 'aktif' : '') + '" aria-selected="' + (st.tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
       var kepala = '<div class="kepala"><div><h1>' + esc(d.nama) + '</h1><p>Pengelola dana titipan: uang saku & tabungan santri, saldo guru, dan Dompet Wali. Loket pusat tetap melayani setor & tarik; dananya diserahkan ke ' + esc(d.nama) + '.</p></div>' +
         '<div class="aksi">' + (d.boleh.serah_ke_kp ? '<button class="btn" id="kpSerah">' + ikon('kirim', 'k') + ' Serahkan ke ' + esc(d.nama) + '</button>' : '') +
         (d.boleh.serah_ke_pondok ? '<button class="btn dua" id="kpKembali">' + ikon('tukar', 'k') + ' Kembalikan ke kas pondok</button>' : '') + '</div></div>';
@@ -208,18 +255,19 @@ Router.daftar('kopontren', {
       };
       if (st.tab !== 'ringkas') {
         ctx.el.innerHTML = kepala + tabs + '<div id="kdIsi"></div>';
-        if (!k.siap) $('#kdIsi', ctx.el).innerHTML = UI.kosong('Tabel pengendalian belum dibuat', 'Admin: jalankan setupAppEnvironment sekali lagi di Apps Script, lalu buat versi deployment baru.', 'usaha');
+        if (st.tab === 'pendapatan') { if (pd.siap) KendaliKp.tabPendapatan($('#kdIsi', ctx.el), pd); else $('#kdIsi', ctx.el).innerHTML = UI.kosong('Tabel pendapatan belum dibuat', 'Admin: jalankan setupAppEnvironment sekali lagi di Apps Script, lalu buat versi deployment baru.', 'usaha'); }
+        else if (!k.siap) $('#kdIsi', ctx.el).innerHTML = UI.kosong('Tabel pengendalian belum dibuat', 'Admin: jalankan setupAppEnvironment sekali lagi di Apps Script, lalu buat versi deployment baru.', 'usaha');
         else if (st.tab === 'kas') KendaliKp.tabKas($('#kdIsi', ctx.el), k); else KendaliKp.tabRekon($('#kdIsi', ctx.el), k);
         pasangAksi(); return;
       }
       ctx.el.innerHTML = kepala + tabs +
         (k.siap && k.tunai.status !== 'aman' ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + esc(k.tunai.saran) + ' <a href="#/kopontren?tab=kas">Lihat Kas & batas</a></div></div>' : '') +
         (menunggu.length ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + menunggu.map(function (s) { return esc(s.label) + ' ' + rp(s.nominal) + (s.boleh_putus ? ' — <a href="#" data-buka="' + esc(s.id) + '">hitung lalu terima</a>' : ' — menunggu konfirmasi'); }).join('<br>') + '</div></div>' : '') +
-        '<div class="grid g4 mb">' + kpiKartu('Total dana titipan', rp(w.total), 'Kewajiban kepada santri, guru, wali & unit usaha', 'uangsaku') +
+        '<div class="grid g4 mb">' + kpiKartu('Total dana dikelola', rp(w.total), 'Kewajiban kepada santri, guru, wali & unit usaha', 'uangsaku') +
           kpiKartu('Di kas ' + d.nama, rp(p.di_kopontren), 'Uang tunai yang dipegang Manajer', 'bukukas', 'hijau') +
           kpiKartu('Di rekening yayasan', rp(p.di_bank), 'Pos titipan (dari isi saldo online)', 'bank', 'biru') +
           kpiKartu('Masih di kas pondok', rp(p.di_pondok), p.di_pondok > 0 ? 'Perlu diserahkan ke ' + esc(d.nama) : p.di_pondok < 0 ? 'Kas pondok menalangi; kembalikan dari ' + esc(d.nama) : 'Sudah seimbang', 'kas', p.di_pondok ? 'emas' : '') + '</div>' +
-        '<div class="kartu p mb"><h3>Rincian dana titipan</h3><div class="op-rinci mt"><span>Uang saku santri ' + rp(w.saku) + '</span><span>Tabungan santri ' + rp(w.tabungan) + '</span><span>Saldo guru ' + rp(w.guru) + '</span><span>Dompet Wali ' + rp(w.wali) + '</span><span>Belum dibayar ke unit usaha ' + rp(w.usaha) + '</span></div>' +
+        '<div class="kartu p mb"><h3>Rincian dana yang dikelola</h3><div class="op-rinci mt"><span>Uang saku santri ' + rp(w.saku) + '</span><span>Tabungan santri ' + rp(w.tabungan) + '</span><span>Saldo guru ' + rp(w.guru) + '</span><span>Dompet Wali ' + rp(w.wali) + '</span><span>Belum dibayar ke unit usaha ' + rp(w.usaha) + '</span><span>Dana milik Kopontren (bagi hasil) ' + rp(w.kopontren || 0) + '</span></div>' +
           '<p class="sub mt">Masih di kas pondok = total dana titipan − di rekening − di kas ' + esc(d.nama) + '. Angka ini bertambah saat loket menerima titipan atau dana gaji guru, dan berkurang saat loket melayani tarik tunai atau membayar pencairan usaha.</p></div>' +
         '<div class="kartu mb"><div class="kartu-kepala"><h3>Serah terima</h3></div><div id="kpSerahTbl"></div></div>' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Mutasi kas ' + esc(d.nama) + '</h3></div><div id="kpKasTbl"></div></div>';

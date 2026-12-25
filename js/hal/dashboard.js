@@ -172,7 +172,7 @@ function berandaUsaha(d, me) {
   h += '<div class="grid g4 mb">' +
     kpiKartu('Penjualan hari ini', rp(hari), trx + ' transaksi · ' + trenTeks, 'naik') +
     kpiKartu('Penjualan bulan ini', rp(jum(function (u) { return u.bulan; })), jum(function (u) { return u.trxBulan; }) + ' transaksi · ' + periodeTeks(hariIni().slice(0, 7)), 'laporan', 'biru') +
-    kpiKartu('Belum dicairkan', rp(belum), belumTotal ? 'Penjualan ' + rp(belumTotal) + (bagi ? ' − bagi hasil pondok ' + rp(bagi) : '') : 'Semua penjualan sudah dicairkan', 'pencairan', 'emas') +
+    kpiKartu('Belum dicairkan', rp(belum), belumTotal ? 'Penjualan ' + rp(belumTotal) + (bagi ? ' − bagi hasil Kopontren ' + rp(bagi) : '') : 'Semua penjualan sudah dicairkan', 'pencairan', 'emas') +
     (adaKas && !antre ? kpiKartu('Saldo kas usaha', rp(kas), 'Uang tunai dari pencairan · ' + dvHari + '/' + dvAktif + ' perangkat aktif', 'bukukas') :
     kpiKartu('Perangkat kasir', dvHari + ' / ' + dvAktif, antre ? '<span class="pil tunggu">' + antre + ' belum terkirim</span> dari perangkat offline' : dvAktif ? 'Aktif hari ini dari yang terdaftar' : 'Belum ada perangkat terdaftar', 'kartu', antre ? 'merah' : '')) + '</div>';
   // status pencairan per usaha
@@ -242,7 +242,7 @@ function dashKopontren(d, me) {
   var k = d.kopontren || { posisi: { kewajiban: {} } }, p = k.posisi, w = p.kewajiban;
   return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>' + esc(k.nama || 'Kopontren') + ' · pengelola dana titipan santri, guru & wali</p></div><div class="aksi"><a class="btn" href="#/kopontren">' + ikon('uangsaku', 'k') + ' Buka Kopontren</a></div></div>' +
     (k.tunai ? '<div class="alert ' + (k.tunai.status === 'aman' ? 'ok' : 'tunggu') + ' mb">' + ikon(k.tunai.status === 'aman' ? 'centang' : 'peringatan') + '<div>' + (k.tunai.status === 'aman' ? 'Uang tunai titipan aman: tersedia ' + rp(k.tunai.tersedia) + ', batas bawah ' + rp(k.tunai.batas_bawah) + ', perkiraan kebutuhan 7 hari ' + rp(k.tunai.butuh_7) + '.' : esc(k.tunai.saran)) + ' <a href="#/kopontren?tab=kas">Kas & batas</a></div></div>' : '') +
-    '<div class="grid g4 mb">' + kpiKartu('Total dana titipan', rp(w.total || 0), 'Saku ' + rp(w.saku || 0, true) + ' · tabungan ' + rp(w.tabungan || 0, true) + ' · guru ' + rp(w.guru || 0, true) + ' · wali ' + rp(w.wali || 0, true), 'uangsaku') +
+    '<div class="grid g4 mb">' + kpiKartu('Total dana dikelola', rp(w.total || 0), 'Saku ' + rp(w.saku || 0, true) + ' · tabungan ' + rp(w.tabungan || 0, true) + ' · guru ' + rp(w.guru || 0, true) + ' · wali ' + rp(w.wali || 0, true), 'uangsaku') +
     kpiKartu('Kas ' + esc(k.nama || 'Kopontren'), rp(p.di_kopontren || 0), 'Uang tunai yang Anda pegang', 'bukukas', 'hijau') +
     kpiKartu('Di rekening yayasan', rp(p.di_bank || 0), 'Bisa diminta tarik tunai lewat Rekening Online', 'bank', 'biru') +
     kpiKartu('Masih di kas pondok', rp(p.di_pondok || 0), k.menunggu ? k.menunggu + ' serah terima menunggu' : 'Diserahkan Kabag Keuangan', 'kas', p.di_pondok ? 'emas' : '') + '</div>' +

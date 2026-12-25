@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.20
+# Panduan Instalasi SITARA v2.0.21
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,24 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Bagi hasil unit usaha masuk ke KOPONTREN ANNUR (v2.0.21)
+
+**Berkas backend yang berubah (4):** `Kode.gs`, `Kopontren.gs`, `Pencairan.gs`, `Setup.gs`. Frontend: zip baru.
+
+**Langkah setelah memperbarui:** ganti 4 berkas di atas → **jalankan `setupAppEnvironment` sekali** (membuat tab `Pendapatan_Kopontren`) → **Deploy → Versi baru** → unggah frontend baru.
+
+**Yang berubah:**
+- Saat pencairan unit usaha disetujui, **bagi hasil** (persen yang diatur per unit usaha) menjadi **pendapatan KOPONTREN ANNUR**. Bagi hasil tidak lagi dicatat di Buku Kas pondok, dan tetap **tidak dikirim ke ADAYA**.
+- Uang fisik bagi hasil tetap di kas yang membayar pencairan. Bila Manajer yang mencairkan, uangnya sudah di kas Kopontren. Bila dibayar dari Buku Kas atau loket, uangnya masih di kas pondok dan ikut terhitung di **Masih di kas pondok**, lalu Kabag menyerahkannya lewat **Serahkan ke Kopontren** seperti dana titipan.
+- Menu **Kopontren → Pendapatan** menampilkan dana milik Kopontren, bagi hasil dan belanja bulan ini, serta mutasinya.
+- **Catat belanja:** Manajer Kopontren langsung mencatat belanja (kategori, nominal, keperluan, foto nota opsional). Uang diambil dari kas Kopontren. Yang boleh dibelanjakan hanya dana milik Kopontren, bukan dana titipan santri. Belanja yang salah catat bisa dibatalkan pencatatnya dalam 24 jam, dengan alasan.
+- Ringkasan dan rekonsiliasi sekarang memuat baris **Dana milik Kopontren (bagi hasil)**, dan total disebut "dana yang dikelola".
+
+**Bagi hasil lama (sebelum v2.0.21):** Bendahara membuka **Kopontren → Pendapatan** lalu klik **Pindahkan ke KOPONTREN ANNUR**. Total bagi hasil yang tercatat di Buku Kas pondok menjadi saldo awal dana milik Kopontren. Langkah ini hanya sekali.
+- Buku Kas pondok tidak diubah.
+- Angka *Masih di kas pondok* akan naik sebesar jumlah itu, dan Kabag menyerahkan uangnya ke Kopontren.
+- Kalau sebagian bagi hasil lama sudah terpakai untuk keperluan pondok, rekonsiliasi akan menandai *Kas pondok tidak cukup*. Bahas penyelesaiannya dengan pimpinan.
 
 ## Pengendalian dana titipan Kopontren: opname, batas tunai, rekonsiliasi (v2.0.20)
 
