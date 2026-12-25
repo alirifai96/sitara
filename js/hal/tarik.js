@@ -1,6 +1,6 @@
 /* SITARA — tarik.js: tarik tunai & pengembalian saldo (F29).
  * Tarik.form(idOrang)  : ajukan penarikan (staf/Kabag/Admin).
- * Tarik.buka(id)       : detail + Setujui/Tolak (Kabag/Admin) atau Batalkan.
+ * Tarik.buka(id)       : detail + Setujui/Tolak (Manajer Kopontren/Bendahara) atau Batalkan.
  * Tarik.cairkan(row)   : staf loket memasukkan kode 6 angka dari wali → uang diserahkan + bukti dicetak.
  * Tarik.penyelesaian(id): daftar tunggakan & sisa saldo santri keluar/lulus.
  */
@@ -35,7 +35,7 @@ var Tarik = (function () {
           '<div class="f"><label for="trNom">Nominal</label><div class="rp-in"><input class="in besar" id="trNom" name="nominal" inputmode="numeric" placeholder="0"></div><button type="button" class="btn hantu kecil mt" id="trSemua">Tarik semua</button></div>' +
           '<div class="f"><label for="trAls">Alasan</label><input class="in" id="trAls" name="alasan" maxlength="200" placeholder="' + (keluar ? 'mis. Lulus / pindah sekolah' : 'mis. Ongkos pulang liburan') + '" value="' + (keluar ? 'Santri keluar / lulus' : '') + '"></div>' +
           (d.total_tunggakan ? '<div class="bantu gagal">' + ikon('peringatan', 'k') + '<span>Masih ada tunggakan <b>' + rp(d.total_tunggakan) + '</b>. Sebaiknya diselesaikan dulu di loket sebelum saldo dikembalikan.</span></div>' : '') +
-          '<div class="bantu info">' + ikon('info', 'k') + '<span>Saldo langsung <b>ditahan</b> (tidak bisa dibelanjakan) sampai Kabag Keuangan memutuskan. Setelah disetujui, wali mendapat kode 6 angka di Portal Wali untuk mengambil uang di loket.</span></div>',
+          '<div class="bantu info">' + ikon('info', 'k') + '<span>Saldo langsung <b>ditahan</b> (tidak bisa dibelanjakan) sampai Manajer Kopontren memutuskan. Setelah disetujui, wali mendapat kode 6 angka di Portal Wali untuk mengambil uang di loket.</span></div>',
         siap: function (el) {
           var nom = $('#trNom', el); UI.rpInput(nom);
           $('#trSemua', el).addEventListener('click', function () { var tab = $('[name=sumber]:checked', el).value === 'tabungan'; nom.value = (tab ? bebasTab : bebasSaku).toLocaleString('id-ID'); });
@@ -50,7 +50,7 @@ var Tarik = (function () {
   }
 
   function isiDetail(r) {
-    var langkah = r.butuh === 2 ? ['Kabag / Admin', 'Penyetuju ke-2'] : ['Kabag Keuangan'];
+    var langkah = r.butuh === 2 ? ['Manajer Kopontren', 'Bendahara'] : ['Manajer Kopontren'];
     return '<div class="kw-atas"><div><div class="kw-total">' + rp(r.nominal) + '</div><div class="sub">' + esc(r.santri) + ' · ' + esc(r.sumber_label) + (r.jenis === 'keluar' ? ' · santri keluar/lulus' : '') + '</div></div>' + pil(r.status) + '</div>' +
       '<div class="iz-detail"><div class="iz-baris"><span>Alasan</span><b>' + esc(r.alasan) + '</b></div><div class="iz-baris"><span>Diajukan</span><b>' + esc(r.pengaju) + ' · ' + tgl(r.waktu, true) + '</b></div>' +
       (r.setuju.length ? '<div class="iz-baris"><span>Disetujui</span><b>' + esc(r.setuju.join(', ')) + '</b></div>' : '') +
@@ -58,7 +58,7 @@ var Tarik = (function () {
       (r.status === 'dicairkan' ? '<div class="iz-baris"><span>Dicairkan</span><b>' + tgl(r.dicairkan, true) + ' · ' + esc(r.kasir) + ' · ' + esc(r.no) + '</b></div>' : '') +
       (r.catatan ? '<div class="iz-baris"><span>Catatan</span><b>' + esc(r.catatan) + '</b></div>' : '') + '</div>' +
       (r.status === 'menunggu' ? '<div class="kw-langkah">' + langkah.map(function (l, i) { var s = r.setuju[i]; return '<span class="' + (s ? 'ok' : '') + '">' + (s ? ikon('centang', 'k') + ' ' + esc(s) : esc(i === 1 && r.kurang ? r.kurang : l)) + '</span>'; }).join('') + '</div>' +
-        '<p class="sub">' + (r.butuh === 2 ? 'Nominal mencapai ambang: perlu Kabag Keuangan dan Admin. ' : '') + 'Saldo ditahan selama menunggu. Kedaluwarsa otomatis setelah 7 hari.</p>' : '');
+        '<p class="sub">' + (r.butuh === 2 ? 'Nominal mencapai ambang: perlu Manajer Kopontren dan Bendahara. ' : '') + 'Saldo ditahan selama menunggu. Kedaluwarsa otomatis setelah 7 hari.</p>' : '');
   }
   function buka(id, rows) {
     var cari = rows ? Promise.resolve(rows) : Q('tarik.list', {}, { paksa: true }).then(function (d) { return d.rows; });
@@ -66,14 +66,14 @@ var Tarik = (function () {
       var r = list.filter(function (x) { return x.id === id; })[0];
       if (!r) return UI.toast('Pengajuan tidak ditemukan.', 'gagal');
       var kaki = '<button class="btn dua" data-tutup>Tutup</button>';
-      if ((r.status === 'menunggu' || r.status === 'disetujui') && (r.mine || Sesi.is('KABAG', 'BENDAHARA'))) kaki += '<button class="btn dua" data-tr="batal">Batalkan</button>';
+      if ((r.status === 'menunggu' || r.status === 'disetujui') && (r.mine || Sesi.is('MANAJER_KOPONTREN', 'BENDAHARA'))) kaki += '<button class="btn dua" data-tr="batal">Batalkan</button>';
       if (r.boleh_putus) kaki += '<button class="btn dua" data-tr="tolak">Tolak</button><button class="btn" data-tr="setuju">' + ikon('centang', 'k') + ' Setujui</button>';
       if (r.status === 'disetujui' && Sesi.is('STAF', 'PETUGAS_UNIT')) kaki += '<button class="btn" data-tr="cairkan">' + ikon('uangsaku', 'k') + ' Cairkan</button>';
       var m = UI.modal({ judul: 'Tarik tunai ' + r.id, isi: isiDetail(r), kaki: kaki });
       $('.modal-kaki', m.el).classList.add('kw-kaki');
       $('.modal-kaki', m.el).addEventListener('click', function (e) {
         var b = e.target.closest('[data-tr]'); if (!b) return; var a = b.dataset.tr; m.tutup();
-        if (a === 'setuju') UI.konfirmasi('Setujui tarik tunai', (r.butuh === 2 && !r.setuju.length ? 'Anda penyetuju pertama. Kode pencairan baru terbit setelah ' + (Sesi.is('KABAG') ? 'Admin' : 'Kabag Keuangan') + ' juga menyetujui.' : 'Kode pencairan 6 angka akan dikirim ke wali, berlaku 3 hari.') + '<br><br><b>' + esc(r.santri) + '</b> · ' + esc(r.sumber_label) + ' · <b>' + rp(r.nominal) + '</b>', 'Setujui').then(function (y) { if (y) T('tarik.putuskan', { id: r.id, keputusan: 'setuju' }).then(selesai).catch(UI.galat); });
+        if (a === 'setuju') UI.konfirmasi('Setujui tarik tunai', (r.butuh === 2 && !r.setuju.length ? 'Anda penyetuju pertama. Kode pencairan baru terbit setelah ' + (Sesi.is('MANAJER_KOPONTREN') ? 'Bendahara' : 'Manajer Kopontren') + ' juga menyetujui.' : 'Kode pencairan 6 angka akan dikirim ke wali, berlaku 3 hari.') + '<br><br><b>' + esc(r.santri) + '</b> · ' + esc(r.sumber_label) + ' · <b>' + rp(r.nominal) + '</b>', 'Setujui').then(function (y) { if (y) T('tarik.putuskan', { id: r.id, keputusan: 'setuju' }).then(selesai).catch(UI.galat); });
         else if (a === 'tolak') UI.modal({ judul: 'Tolak tarik tunai', sub: r.santri + ' · ' + rp(r.nominal), ok: 'Tolak', isi: '<div class="f"><label for="trCat">Alasan penolakan</label><textarea class="in" id="trCat" rows="3" maxlength="200"></textarea></div><div class="bantu">' + ikon('info', 'k') + '<span>Saldo yang ditahan dilepas kembali.</span></div>',
           saatOk: function (el) { var c = $('#trCat', el).value.trim(); if (c.length < 3) { UI.toast('Tulis alasan penolakan.', 'gagal'); return false; } return T('tarik.putuskan', { id: r.id, keputusan: 'tolak', catatan: c }).then(selesai); } });
         else if (a === 'batal') UI.konfirmasi('Batalkan pengajuan', 'Batalkan pengajuan tarik tunai ' + rp(r.nominal) + ' untuk ' + esc(r.santri) + '? Saldo dilepas kembali.', 'Batalkan', true).then(function (y) { if (y) T('tarik.batal', { id: r.id }).then(selesai).catch(UI.galat); });

@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.18
+# Panduan Instalasi SITARA v2.0.19
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -8,8 +8,8 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 ## A. Backend — Google Apps Script
 1. Buka https://script.google.com/home/projects/create dengan **akun Google pemilik aplikasi**. Beri nama proyek `SITARA Backend`.
 2. ⚙ Setelan proyek → centang **Tampilkan file manifes "appsscript.json"**.
-3. Tempel 23 berkas backend (diberikan terpisah dari zip ini), urutannya:
-   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `UbahTagihan.gs` · `Guru.gs` · `Gaji.gs` · `Loket.gs` · `Wali.gs` · `Koreksi.gs` · `Izin.gs` · `Tarik.gs` · `Opname.gs` · `Laporan.gs` · `Online.gs` · `Pencairan.gs` · `DaftarWali.gs` · `Integrasi.gs` · `Kasir.gs` · `Admin.gs` · `Setup.gs`.
+3. Tempel 28 berkas backend (diberikan terpisah dari zip ini), urutannya:
+   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `UbahTagihan.gs` · `Guru.gs` · `Gaji.gs` · `Loket.gs` · `Wali.gs` · `DompetWali.gs` · `Koreksi.gs` · `Izin.gs` · `Tarik.gs` · `Opname.gs` · `Laporan.gs` · `Online.gs` · `Rekening.gs` · `Pencairan.gs` · `KasUsaha.gs` · `Kopontren.gs` · `DaftarWali.gs` · `Integrasi.gs` · `Kasir.gs` · `Lisensi.gs` · `Admin.gs` · `Setup.gs`.
    Berkas baru: **+** → **Skrip** → ketik nama tanpa `.gs` → tempel isi → **Ctrl+S**.
 4. Pilih fungsi `setupAppEnvironment` → **▷ Jalankan** → izinkan akses (Lanjutan → Buka … (tidak aman) → Izinkan). Tunggu log `✅ Setup selesai.`
 5. **Catat kata sandi darurat** yang tampil di log (hanya sekali). Hilang? Jalankan `resetAksesDarurat`.
@@ -348,6 +348,39 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Unit KOPONTREN ANNUR mengelola dana titipan (v2.0.19)
+
+**Berkas backend baru (1):** `Kopontren.gs`.
+**Berkas backend yang berubah (13):** `Admin.gs`, `Akses.gs`, `Auth.gs`, `Data.gs`, `DompetWali.gs`, `Guru.gs`, `Keuangan.gs`, `Kode.gs`, `Laporan.gs`, `Pencairan.gs`, `Rekening.gs`, `Setup.gs`, `Tarik.gs`. Frontend: zip baru.
+
+KOPONTREN ANNUR menjadi unit yang memegang dana titipan, yaitu uang saku & tabungan santri, saldo guru, dan Dompet Wali. Peran barunya **Manajer Kopontren**.
+
+| Urusan | Sebelumnya | Mulai v2.0.19 |
+|---|---|---|
+| Setor & tarik titipan di loket | Loket pusat | Tetap loket pusat |
+| Uang titipan tunai dari loket | Tinggal di kas pondok | Kabag menyerahkan ke kas Kopontren, Manajer menghitung lalu **Terima** |
+| Kas loket menipis | – | Manajer mengembalikan dana ke kas pondok, Kabag menghitung lalu **Terima** |
+| Persetujuan tarik tunai santri/guru/wali | Kabag (+ Bendahara bila ≥ ambang) | **Manajer Kopontren** (+ Bendahara bila ≥ ambang) |
+| Pencairan penjualan unit usaha | Kabag / Bendahara | **Manajer Kopontren** / Bendahara. Bila Manajer yang mencairkan, uang dibayar dari kas Kopontren |
+| Tarik tunai rekening, pos titipan | Kabag meminta → masuk Buku Kas pondok | **Manajer meminta** → Bendahara mencairkan → masuk **kas Kopontren** |
+| Tarik tunai rekening, pos pendapatan | Kabag | Tetap Kabag |
+| Uang dari isi saldo online | Rekening yayasan | Tetap rekening yayasan |
+| Kas unit usaha | Terpisah | Tetap terpisah |
+
+Serah terima dan mutasi kas Kopontren tidak dikirim ke ADAYA, karena itu uang titipan, bukan pendapatan.
+
+**Langkah setelah memperbarui:**
+1. Ganti/tambah berkas backend di atas, lalu **jalankan `setupAppEnvironment` sekali**. Tab baru `Kas_Kopontren` dan `Serah_Kopontren` akan dibuat. Data lama tidak berubah.
+2. **Deploy → Kelola deployment → pensil → Versi baru → Deploy.**
+3. Unggah frontend baru (`git add .` → `git commit` → `git push`).
+4. Admin: **Pengguna & Peran** → tambah akun Manajer Kopontren (peran **Manajer Kopontren**).
+5. Kabag buka menu **Kopontren**. Kartu **Masih di kas pondok** menunjukkan dana titipan yang selama ini tersimpan di kas pondok. Klik **Serahkan ke Kopontren**, isi nominal sesuai uang fisik yang diserahkan, lalu Manajer menghitung dan menekan **Terima**. Boleh dicicil dalam beberapa kali serah terima.
+6. Bila ingin, ganti nama unit di **Pengaturan → Umum → Nama unit pengelola dana titipan** (bawaan `KOPONTREN ANNUR`).
+
+**Rumus di menu Kopontren:** *Masih di kas pondok* = total dana titipan − dana di rekening (pos titipan) − kas Kopontren. Angka ini naik saat loket menerima titipan atau dana gaji guru, dan turun saat loket melayani tarik tunai. Di beranda Kabag muncul pengingat bila angkanya ≥ Rp1.000.000.
+
+Yang **tidak** berubah: tutup kas & penerimaan setoran loket tetap oleh Kabag, karena uang loket masuk ke Kabag. Persetujuan pembatalan kuitansi juga tetap Kabag/Bendahara.
 
 ## Riwayat integrasi lebih jelas (v2.0.18)
 

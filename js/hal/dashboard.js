@@ -13,6 +13,7 @@ Router.daftar('dashboard', {
       else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
       else if (d.peran === 'PENGELOLA_USAHA') h += berandaUsaha(d, me);
+      else if (d.peran === 'MANAJER_KOPONTREN') h += dashKopontren(d, me);
       else if (z) h += dashKesantrian(d, z, me);
       else h += '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="grid g3"><div class="kartu kpi"><div class="lbl">Santri dalam wewenang<span class="ikb">' + ikon('santri') + '</span></div><div class="nil">' + d.kpi.santri + '</div><div class="ket">Menu kesantrian dibuka pada tahap berikutnya</div></div></div>';
       if (d.tindakan && d.tindakan.length) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Perlu Tindakan</h3><div class="kanan"><a href="#/tindakan" class="btn hantu kecil">Lihat semua ' + ikon('kanan', 'k') + '</a></div></div>' + daftarTindakan(d.tindakan) + '</div>';
@@ -235,3 +236,16 @@ Router.daftar('tindakan', {
     });
   }
 });
+
+/* v2.0.19: beranda Manajer Kopontren — posisi dana titipan & pekerjaan yang menunggu. */
+function dashKopontren(d, me) {
+  var k = d.kopontren || { posisi: { kewajiban: {} } }, p = k.posisi, w = p.kewajiban;
+  return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>' + esc(k.nama || 'Kopontren') + ' · pengelola dana titipan santri, guru & wali</p></div><div class="aksi"><a class="btn" href="#/kopontren">' + ikon('uangsaku', 'k') + ' Buka Kopontren</a></div></div>' +
+    '<div class="grid g4 mb">' + kpiKartu('Total dana titipan', rp(w.total || 0), 'Saku ' + rp(w.saku || 0, true) + ' · tabungan ' + rp(w.tabungan || 0, true) + ' · guru ' + rp(w.guru || 0, true) + ' · wali ' + rp(w.wali || 0, true), 'uangsaku') +
+    kpiKartu('Kas ' + esc(k.nama || 'Kopontren'), rp(p.di_kopontren || 0), 'Uang tunai yang Anda pegang', 'bukukas', 'hijau') +
+    kpiKartu('Di rekening yayasan', rp(p.di_bank || 0), 'Bisa diminta tarik tunai lewat Rekening Online', 'bank', 'biru') +
+    kpiKartu('Masih di kas pondok', rp(p.di_pondok || 0), k.menunggu ? k.menunggu + ' serah terima menunggu' : 'Diserahkan Kabag Keuangan', 'kas', p.di_pondok ? 'emas' : '') + '</div>' +
+    '<div class="grid g3 mb">' + kpiKartu('Tarik tunai menunggu', String(k.tarik || 0), 'Persetujuan uang saku / tabungan', 'penarikan', k.tarik ? 'emas' : '') +
+    kpiKartu('Pencairan usaha menunggu', String(k.cair || 0), 'Belanja saldo di unit usaha', 'pencairan', k.cair ? 'emas' : '') +
+    kpiKartu('Belum dibayar ke unit usaha', rp(w.usaha || 0), 'Penjualan dengan saldo yang belum dicairkan', 'usaha') + '</div>';
+}

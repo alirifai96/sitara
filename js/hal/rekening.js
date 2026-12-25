@@ -183,7 +183,7 @@ var Rekening = (function () {
   /* ---------- Tarik tunai: Kabag meminta per pos → Bendahara mencairkan */
   function mintaTarik() {
     Q('rekening.tarikList', {}, { paksa: true }).then(function (x) {
-      var pos = x.pos.filter(function (p) { return p.tersedia > 0; });
+      var pos = x.pos.filter(function (p) { return p.tersedia > 0 && p.boleh_minta !== false; });   // v2.0.19: pos titipan → Manajer Kopontren
       if (!pos.length) { UI.toast('Belum ada saldo pos yang bisa ditarik.', 'tunggu'); return; }
       var grup = {}, urut = []; pos.forEach(function (p) { if (!grup[p.kategori]) { grup[p.kategori] = []; urut.push(p.kategori); } grup[p.kategori].push(p); });
       UI.modal({ judul: 'Minta tarik tunai', sub: 'Dari rekening yayasan ke saldo tunai, dirinci per pos', lebar: true, ok: 'Kirim permintaan',
@@ -223,7 +223,7 @@ var Rekening = (function () {
       if (a === 'cetak') return cetakTarik(t);
       m.tutup();
       if (a === 'cair') UI.modal({ judul: 'Cairkan ' + rp(t.total), sub: t.id, ok: 'Cairkan',
-        isi: '<p>Tandai bahwa uang <b>' + rp(t.total) + '</b> sudah ditarik dari rekening yayasan dan diserahkan ke Kabag Keuangan.</p><div class="f"><label for="trCat">Catatan (opsional)</label><input class="in" id="trCat" maxlength="200" placeholder="mis. Tarik di teller BSI, slip no. …"></div>',
+        isi: '<p>Tandai bahwa uang <b>' + rp(t.total) + '</b> sudah ditarik dari rekening yayasan dan diserahkan ke ' + esc(t.penerima || 'Kabag Keuangan') + '.</p><div class="f"><label for="trCat">Catatan (opsional)</label><input class="in" id="trCat" maxlength="200" placeholder="mis. Tarik di teller BSI, slip no. …"></div>',
         saatOk: function (el) { return T('rekening.tarikPutuskan', { id: t.id, cair: true, catatan: $('#trCat', el).value.trim() }).then(selesai); } });
       else if (a === 'tolak') UI.modal({ judul: 'Tolak permintaan', ok: 'Tolak', isi: '<div class="f"><label for="trAl">Alasan</label><input class="in" id="trAl" maxlength="200"></div>',
         saatOk: function (el) { return T('rekening.tarikPutuskan', { id: t.id, cair: false, catatan: $('#trAl', el).value.trim() }).then(selesai); } });

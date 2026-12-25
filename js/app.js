@@ -21,6 +21,7 @@ var MENU_DEF = [
   { id: 'kartu', label: 'Kartu RFID', ikon: 'kartu', grup: 'Kesantrian' },
   { id: 'guru', label: 'Data Guru', ikon: 'guru', grup: 'Guru' },
   { id: 'gaji', label: 'Gaji Guru', ikon: 'gaji', grup: 'Guru' },
+  { id: 'kopontren', label: 'Kopontren', ikon: 'uangsaku', grup: 'Keuangan' },
   { id: 'usaha', label: 'Unit Usaha', ikon: 'usaha', grup: 'Usaha' },
   { id: 'pencairan', label: 'Pencairan Usaha', ikon: 'pencairan', grup: 'Usaha' },
   { id: 'kasusaha', label: 'Kas Unit Usaha', ikon: 'bukukas', grup: 'Usaha' },
@@ -50,7 +51,7 @@ var NAV_HP = {
   GURU: ['dompet'], STAF: ['dashboard', 'loket', 'santri'], PETUGAS_UNIT: ['dashboard', 'loket', 'santri'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'rekening', 'tagihan'], KABAG: ['dashboard', 'tindakan', 'rekening'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
   PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin'],
-  PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan']
+  PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['dashboard', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
 function labelPeranAktif(b) {
