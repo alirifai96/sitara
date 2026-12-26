@@ -68,12 +68,14 @@ var Kasir = {
   layarUtama: function () {
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
-      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kQrToko" hidden>' + ikon('qr', 'k') + '<span class="teks-hp"> QR toko</span></button><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
       '<ol class="langkah-kasir" id="kLangkah" aria-label="Langkah transaksi"><li data-l="1">Santri</li><li data-l="2">Belanja</li><li data-l="3">PIN</li></ol>' +
       '<div class="kasir-isi"><div class="grid"><div class="kartu p" id="kKartuId"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
       '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
     $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });
     $('#kRiwayat').addEventListener('click', function () { Kasir.riwayat(); });
+    $('#kQrToko').addEventListener('click', function () { if (window.QrToko) QrToko.buka(); });
+    document.body.insertAdjacentHTML('beforeend', '<div class="k-masuk" id="kMasuk" aria-live="assertive"></div>');
     $$('[data-cara]').forEach(function (b) { b.addEventListener('click', function () { Kasir.gantiCara(b.dataset.cara); }); });
     try { if (localStorage.getItem('sitara_kasir_cara') === 'qr') this.st.cara = 'qr'; } catch (e) { }
     $$('[data-cara]').forEach(function (b) { b.classList.toggle('aktif', b.dataset.cara === Kasir.st.cara); });
@@ -101,6 +103,8 @@ var Kasir = {
     // terapkan belanja antrean yang belum tersinkron ke saldo salinan
     this.antre.forEach(function (it) { var x = self.cari(it); if (x) { x.sd -= it.nominal; if (String(it.waktu).slice(0, 10) === s.waktu.slice(0, 10)) x.bl += it.nominal; } });
     $('#kUsaha').textContent = s.usaha.nama;
+    var bq = $('#kQrToko'); if (bq) bq.hidden = !s.usaha.qrToko;
+    if (s.usaha.qrToko) this.mulaiMasuk(s.waktu);
     if (this.st.santri) this.st.santri = this.byId[this.st.santri.id] || null;
     this.status(); this.gambarSantri(); this.gambarBayar();
   },
@@ -404,6 +408,44 @@ var Kasir = {
     if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
   },
 
+  /* ---------- v2.0.27: pembayaran masuk lewat QR toko (dipindai wali/guru, tanpa kasir menyiapkan apa pun) ---------- */
+  mulaiMasuk: function (sejak) {
+    var self = this;
+    if (this.masukJalan) return;
+    this.masukJalan = true; this.masukSejak = sejak; this.masukLihat = {};
+    try { var lama = JSON.parse(sessionStorage.getItem('sitara_kasir_masuk') || '{}'); if (lama.hari === String(sejak).slice(0, 10)) this.masukLihat = lama.id || {}; } catch (e) { }
+    var putar = function () {
+      if (!self.online || document.hidden || !(self.sal && self.sal.usaha.qrToko)) return setTimeout(putar, 6000);
+      API.panggil('kasir.masuk', { sejak: self.masukSejak }, { diam: true, batasMs: 10000 }).then(function (r) {
+        r.rows.forEach(function (x) { if (!self.masukLihat[x.id] && x.status === 'sah') { self.masukLihat[x.id] = 1; self.tampilMasuk(x); } });
+        try { sessionStorage.setItem('sitara_kasir_masuk', JSON.stringify({ hari: String(self.masukSejak).slice(0, 10), id: self.masukLihat })); } catch (e) { }
+        setTimeout(putar, 4000);
+      }, function () { setTimeout(putar, 8000); });
+    };
+    setTimeout(putar, 1500);
+  },
+  bunyi: function () {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      var c = this._audio || (this._audio = new A()), t = c.currentTime;
+      [880, 1320].forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, t + i * 0.18); g.gain.exponentialRampToValueAtTime(0.35, t + i * 0.18 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.18 + 0.16); o.connect(g); g.connect(c.destination); o.start(t + i * 0.18); o.stop(t + i * 0.18 + 0.18); });
+    } catch (e) { }
+    if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+  },
+  tampilMasuk: function (x) {
+    var box = $('#kMasuk'), self = this; if (!box) return;
+    var el = document.createElement('div'); el.className = 'k-masuk-k';
+    el.innerHTML = '<div class="k-masuk-atas">' + ikon('qr', 'k') + ' Pembayaran masuk · QR toko<span>' + esc(String(x.waktu).slice(11, 16)) + '</span></div><b class="angka">' + rp(x.nominal) + '</b><div class="k-masuk-nama">' + esc(x.nama || 'Pembeli') + (x.jenis ? ' <small>' + esc(x.jenis) + '</small>' : '') + '</div><div class="k-masuk-kat">' + esc(x.kategori) + ' · ' + esc(x.id) + '</div>' +
+      '<div class="k-masuk-aksi"><button class="btn hantu kecil" data-mb>Batalkan</button><button class="btn kecil" data-mo>' + ikon('centang', 'k') + ' Oke, sesuai</button></div>';
+    box.prepend(el); this.bunyi();
+    el.querySelector('[data-mo]').addEventListener('click', function () { el.remove(); });
+    el.querySelector('[data-mb]').addEventListener('click', function () {
+      UI.konfirmasi('Batalkan pembayaran ' + rp(x.nominal) + '?', 'Saldo dikembalikan ke ' + (x.nama || 'pembeli') + '. Minta pembeli membayar ulang dengan nominal yang benar.', 'Batalkan', true).then(function (y) {
+        if (y) return API.panggil('kasir.batal', { id: x.id, alasan: 'Dibatalkan kasir (QR toko)' }).then(function (r) { UI.toast(r.pesan); el.remove(); });
+      }).catch(UI.galat);
+    });
+  },
+
   /* ---------- Sinkron antrean offline ---------- */
   sinkron: function () {
     var self = this;
@@ -435,7 +477,7 @@ var Kasir = {
       $('#rIsi', m.el).innerHTML = gagal + '<div class="grid g2 mb"><div class="kartu kpi"><div class="lbl">Total sah hari ini</div><div class="nil">' + rp(d.total) + '</div></div><div class="kartu kpi"><div class="lbl">Transaksi</div><div class="nil">' + d.jumlah + '</div></div></div>' +
         '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Jam</th><th>Santri</th><th>Kategori</th><th class="n">Nominal</th><th>Status</th><th></th></tr></thead><tbody>' + antre + d.rows.map(function (r) {
           var boleh = r.milikSaya && r.status === 'sah' && Date.now() - new Date(r.waktu.replace(' ', 'T')).getTime() < 15 * 60000;
-          return '<tr><td>' + jamSaja(r.waktu) + '</td><td>' + esc(r.santri) + '</td><td>' + esc(r.kategori) + '</td><td class="n">' + rp(r.nominal) + '</td><td>' + UI.pilStatus(r.status) + (r.mode === 'offline' ? ' <span class="pil abu">offline</span>' : '') + '</td><td>' + (boleh ? '<button class="btn bahaya kecil" data-batal="' + esc(r.id) + '">Batalkan</button>' : '') + '</td></tr>';
+          return '<tr><td>' + jamSaja(r.waktu) + '</td><td>' + esc(r.santri) + '</td><td>' + esc(r.kategori) + '</td><td class="n">' + rp(r.nominal) + '</td><td>' + UI.pilStatus(r.status) + (r.mode === 'offline' ? ' <span class="pil abu">offline</span>' : '') + (r.cara === 'qr_toko' ? ' <span class="pil info">QR toko</span>' : r.cara === 'qr_kasir' ? ' <span class="pil info">dari HP</span>' : r.cara === 'kartu_mahram' ? ' <span class="pil emas">kartu keluarga</span>' : '') + '</td><td>' + (boleh ? '<button class="btn bahaya kecil" data-batal="' + esc(r.id) + '">Batalkan</button>' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }, function (er) { $('#rIsi', m.el).innerHTML = gagal + (antre ? '<table class="t"><tbody>' + antre + '</tbody></table>' : '') + '<div class="alert tunggu mt">' + ikon('offline') + '<div>' + esc(er.message) + '</div></div>'; });
     m.el.addEventListener('click', function (e) {

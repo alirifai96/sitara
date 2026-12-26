@@ -444,7 +444,7 @@ Router.daftar('dompet', {
         '</div>';
       ctx.el.addEventListener('click', function (e) {
         var a = e.target.closest('[data-dga]');
-        if (a) { var k = a.dataset.dga; if (k === 'pindai') return window.Pindai ? Pindai.bayarKasir({ cek: 'dompet.cekKasir', bayar: 'dompet.bayarKasir', dompet: 'Dompet Guru', qrSendiri: /^SITARA-G1\./, saatTutup: function () { Router.muatUlang(); } }) : UI.toast('Pemindai belum termuat. Muat ulang halaman.', 'gagal');
+        if (a) { var k = a.dataset.dga; if (k === 'pindai') return window.Pindai ? Pindai.bayarKasir({ cek: 'dompet.cekKasir', bayar: 'dompet.bayarKasir', bayarToko: 'dompet.bayarToko', dompet: 'Dompet Guru', qrSendiri: /^SITARA-G1\./, saatTutup: function () { Router.muatUlang(); } }) : UI.toast('Pemindai belum termuat. Muat ulang halaman.', 'gagal');
         return k === 'pin' ? Dompet.pin(d.punyaPin) : k === 'kirim' ? Dompet.kirim(d) : k === 'topup' ? Dompet.topup(d) : Dompet.qr(d); }
         if (e.target.closest('#dgMata')) {
           var sbx = !dgSembunyi(); try { localStorage.setItem(DG_SEMBUNYI, sbx ? '1' : '0'); } catch (x) { }

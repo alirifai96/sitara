@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.26
+# Panduan Instalasi SITARA v2.0.27
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,40 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## QR toko: QR tetap per kantin/koperasi, dicetak & ditempel (v2.0.27)
+
+**Berkas backend yang berubah (5):** `Kasir.gs`, `DompetWali.gs`, `Guru.gs`, `Setup.gs`, `Kode.gs`. Frontend: zip baru.
+
+**Langkah pemasangan:**
+1. Ganti isi 5 berkas di atas di Apps Script.
+2. Jalankan **`setupAppEnvironment`** sekali lagi. Fungsi ini menambah kolom `qr_versi` dan `qr_aktif` di tab **Unit_Usaha**.
+3. **Deploy → Kelola deployment → ✎ → Versi baru → Deploy.**
+4. Unggah frontend baru ke GitHub, lalu tutup dan buka lagi aplikasi kasir.
+5. (Opsional) Di **Pengaturan**, isi `MAKS_BAYAR_QR_TOKO` (bawaan Rp500.000 per pembayaran).
+
+**Membuka & mencetak (Admin atau pengelola unit usaha):**
+- Buka **Unit Usaha → pilih unit → QR bayar toko** (pengelola: tombol yang sama di Ringkasan Penjualan).
+- Tekan **Buka pembayaran QR**, lalu **Cetak lembar QR (A5)**. Saat mencetak, pilih kertas **A5** (atau A4, lalu potong) dengan skala **100%**.
+- Laminasi lembarnya dan tempel di meja kasir.
+- Kasir juga bisa membuka dan mencetak ulang QR unitnya lewat tombol **QR toko** di aplikasi kasir, tetapi tidak bisa membuka, menutup, atau mengganti QR.
+
+**Cara bayar (wali & guru):**
+1. Wali: Portal Wali → Dompet → **Pindai kasir**. Guru: SITARA → Dompet → **Pindai kasir**. Arahkan kamera ke QR yang ditempel.
+2. Ketik **nominal** sesuai harga dari kasir dan pilih **kategori**.
+3. Ketik **PIN dompet di HP sendiri** → **Bayar**.
+4. Tunjukkan layar **"Berhasil"** ke kasir. Layar ini menampilkan jam yang terus berjalan, sehingga tangkapan layar lama mudah dikenali.
+
+**Di layar kasir:** muncul kartu hijau **"Pembayaran masuk · QR toko"** disertai bunyi, berisi nominal, nama pembeli (wali/guru), dan kategori.
+- Kasir mencocokkan nominal, lalu menekan **Oke, sesuai**.
+- Bila nominal salah, tekan **Batalkan** (maksimal 15 menit). Saldo kembali ke pembeli, dan pembeli membayar ulang dengan nominal yang benar.
+- Transaksi QR toko juga tampil di **Riwayat** dengan tanda "QR toko".
+
+**Keamanan:**
+- QR ditandatangani `HMAC_QR_SECRET`, jadi tidak bisa dipalsukan.
+- Bila lembar hilang, rusak, atau dicurigai ditimpa QR lain, tekan **Ganti QR**. Lembar lama langsung tidak berlaku; cetak dan tempel yang baru.
+- **Tutup pembayaran QR** menghentikan semua pembayaran ke unit itu.
+- Pembayaran yang terkirim ulang karena sinyal putus tidak memotong saldo dua kali.
 
 ## Guru juga bisa membayar dengan memindai QR kasir (v2.0.26)
 

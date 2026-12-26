@@ -260,6 +260,6 @@
   /** Pindai QR tagihan di layar kasir → periksa rincian → PIN dompet di HP sendiri (modul bersama di pindai.js). */
   Wali.wdPindai = function () {
     var self = this;
-    Pindai.bayarKasir({ cek: 'waliDompet.cekKasir', bayar: 'waliDompet.bayarKasir', dompet: 'Dompet Wali', qrSendiri: /^SITARA-W1\./, saatTutup: function () { self.wdSegarkan(); } });
+    Pindai.bayarKasir({ cek: 'waliDompet.cekKasir', bayar: 'waliDompet.bayarKasir', bayarToko: 'waliDompet.bayarToko', dompet: 'Dompet Wali', qrSendiri: /^SITARA-W1\./, saatTutup: function () { self.wdSegarkan(); } });
   };
 })();
