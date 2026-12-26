@@ -257,52 +257,9 @@
     return m;
   };
 
-  /** Pindai QR tagihan di layar kasir → periksa rincian → PIN dompet di HP sendiri. */
+  /** Pindai QR tagihan di layar kasir → periksa rincian → PIN dompet di HP sendiri (modul bersama di pindai.js). */
   Wali.wdPindai = function () {
-    var self = this, tutup = false, kode = '';
-    if (!window.Pindai) return UI.toast('Pemindai belum termuat. Muat ulang halaman.', 'gagal');
-    var m = UI.modal({ judul: 'Pindai QR kasir', sub: 'Arahkan kamera ke QR di layar kasir', kaki: false,
-      isi: '<div class="wp" id="wpIsi"><div class="wp-kamera"><video id="wpVid" playsinline muted></video><span class="wp-bingkai" aria-hidden="true"></span></div><p class="wp-ket" id="wpKet">' + ikon('kamera', 'k') + ' Menyalakan kamera…</p></div>',
-      saatTutup: function () { tutup = true; Pindai.henti(); self.wdSegarkan(); } });
-    var el = m.el, isi = function (h) { var x = $('#wpIsi', el); if (x) x.innerHTML = h; };
-    var gagal = function (pesan, ulang) {
-      isi('<div class="alert gagal">' + ikon('peringatan') + '<div>' + esc(pesan) + '</div></div>' + (ulang ? '<button class="btn dua penuh mt" id="wpUlang">' + ikon('kamera', 'k') + ' Pindai lagi</button>' : ''));
-      var u = $('#wpUlang', el); if (u) u.addEventListener('click', function () { m.tutup(); self.wdPindai(); });
-    };
-    var tampil = function (d) {
-      isi('<div class="wp-tagih"><small>' + esc(d.usaha) + (d.kasir ? ' · kasir ' + esc(d.kasir) : '') + '</small><b class="angka">' + rp(d.nominal) + '</b><span>' + esc(d.kategori) + '</span></div>' +
-        '<div class="wp-saldo"><span>Saldo Dompet Wali</span><b>' + rp(d.saldo) + '</b></div>' +
-        (d.cukup ? '' : '<div class="alert gagal">' + ikon('peringatan') + '<div>Saldo tidak cukup. Isi saldo dulu, lalu minta kasir membuat QR baru.</div></div>') +
-        (d.cukup ? pinIn('pin', 'PIN Dompet Wali', 'Ketik di HP Anda') + '<div class="wp-pesan" id="wpPesan"></div><button class="btn penuh" id="wpBayar">' + ikon('gembok', 'k') + ' Bayar ' + rp(d.nominal) + '</button>' : '') +
-        '<button class="btn hantu penuh" id="wpBatal">Batal</button>');
-      rapikan(el);
-      var pin = $('[name=pin]', el); if (pin) setTimeout(function () { pin.focus(); }, 80);
-      $('#wpBatal', el).addEventListener('click', function () { m.tutup(); });
-      var bb = $('#wpBayar', el); if (!bb) return;
-      var bayar = function () {
-        if (pin.value.length !== 6) { $('#wpPesan', el).textContent = 'PIN dompet 6 angka.'; return; }
-        UI.tombolSibuk(bb, T('waliDompet.bayarKasir', { kode: kode, pin: pin.value }).then(function (x) {
-          if (!x.ok) { pin.value = ''; $('#wpPesan', el).textContent = x.pesan; if (!/PIN/.test(x.pesan)) setTimeout(function () { gagal(x.pesan); }, 900); return; }
-          if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
-          isi('<div class="hasil-ok wp-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><b class="angka">' + rp(x.nominal) + '</b><span>' + esc(x.usaha) + ' · ' + esc(x.kategori) + '</span><small>' + esc(x.no) + ' · ' + esc(String(x.waktu || '').slice(11, 16)) + '</small>' +
-            '<div class="wp-saldo"><span>Sisa saldo</span><b>' + rp(x.saldo) + '</b></div></div><button class="btn penuh" id="wpSelesai">Selesai</button>');
-          $('#wpSelesai', el).addEventListener('click', function () { m.tutup(); });
-        })).catch(function (er) { $('#wpPesan', el).textContent = er.message; });
-      };
-      bb.addEventListener('click', bayar);
-      pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); bayar(); } });
-    };
-    Pindai.mulai($('#wpVid', el), function (teks) {
-      if (tutup) return;
-      teks = String(teks || '').trim();
-      if (!/^SITARA-K1\./.test(teks)) { Pindai.henti(); return gagal(/^SITARA-W1\./.test(teks) ? 'Itu QR Dompet Wali Anda sendiri. Pindai QR yang tampil di layar kasir.' : 'Ini bukan QR tagihan kasir SITARA.', true); }
-      Pindai.henti(); kode = teks;
-      var sub = el.querySelector('.modal-kepala small, .modal-sub, .sub-modal'); if (sub) sub.textContent = 'Periksa rincian, lalu ketik PIN dompet';
-      if (navigator.vibrate) navigator.vibrate(60);
-      isi(UI.sk(120) + UI.sk(60));
-      API.panggil('waliDompet.cekKasir', { kode: kode }).then(function (d) { if (!tutup) tampil(d); }, function (er) { if (!tutup) gagal(er.message, true); });
-    }).then(function () { var k = $('#wpKet', el); if (k) k.innerHTML = ikon('qr', 'k') + ' Arahkan ke QR tagihan di layar kasir'; }, function (er) {
-      gagal(er && er.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser.' : (er && er.message) || 'Kamera tidak bisa dibuka.');
-    });
+    var self = this;
+    Pindai.bayarKasir({ cek: 'waliDompet.cekKasir', bayar: 'waliDompet.bayarKasir', dompet: 'Dompet Wali', qrSendiri: /^SITARA-W1\./, saatTutup: function () { self.wdSegarkan(); } });
   };
 })();

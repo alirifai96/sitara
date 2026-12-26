@@ -422,7 +422,7 @@ Router.daftar('dompet', {
       var sb = dgSembunyi(), saring = (window.HST && HST.dompet && HST.dompet.saring) || 'semua';
       var nb = new Date(), bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][nb.getMonth()] + ' ' + nb.getFullYear();
       var maks = Math.max(1, d.bulan.masuk, d.bulan.keluar);
-      var aksi = [d.online ? ['topup', 'tambah', 'Isi saldo', ''] : null, ['qr', 'qr', 'Bayar QR', d.punyaPin ? '' : 'Buat PIN dulu'], ['kirim', 'kirim', 'Kirim', d.punyaPin ? '' : 'Buat PIN dulu'], ['pin', 'gembok', d.punyaPin ? 'Ganti PIN' : 'Buat PIN', '']].filter(Boolean);
+      var aksi = [d.online ? ['topup', 'tambah', 'Isi saldo', ''] : null, ['pindai', 'kamera', 'Pindai kasir', d.punyaPin ? '' : 'Buat PIN dulu'], ['qr', 'qr', 'QR saya', d.punyaPin ? '' : 'Buat PIN dulu'], ['kirim', 'kirim', 'Kirim', d.punyaPin ? '' : 'Buat PIN dulu'], ['pin', 'gembok', d.punyaPin ? 'Ganti PIN' : 'Buat PIN', '']].filter(Boolean);
       ctx.el.innerHTML = '<div class="dg">' +
         '<div class="dg-sapa"><div><small>Assalamu\'alaikum,</small><h1>' + esc(typeof namaSapa === 'function' ? namaSapa(d.nama) : d.nama) + '</h1></div>' + (d.unit ? '<div class="dg-unit">' + String(d.unit).split(/,\s*/).map(function (u) { return '<span>' + esc(u) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
         '<div class="dg-kartu"><div class="dgk-motif" aria-hidden="true"></div>' +
@@ -430,7 +430,7 @@ Router.daftar('dompet', {
           '<div class="dgk-saldo"><small>Saldo tersedia</small><div><b id="dgSaldo" class="' + (sb ? 'samar' : '') + '">' + (sb ? 'Rp ••••••' : rp(d.saldo)) + '</b><button class="dgk-mata" id="dgMata" aria-label="' + (sb ? 'Tampilkan saldo' : 'Sembunyikan saldo') + '" aria-pressed="' + sb + '">' + ikon('lihat', 'k') + '</button></div></div>' +
           '<div class="dgk-bawah"><div><small>Pemegang</small><b>' + esc(d.nama) + '</b></div><div class="dgk-kartu-no"><small>Kartu RFID</small><b>' + esc(d.kartu || 'Belum ada') + '</b></div><span class="dgk-chip" aria-hidden="true"></span></div>' +
         '</div>' +
-        '<div class="dg-aksi">' + aksi.map(function (a) { return '<button class="dga" data-dga="' + a[0] + '"' + (a[3] ? ' disabled title="' + a[3] + '"' : '') + '><span class="dga-ik">' + ikon(a[1]) + '</span><span>' + a[2] + '</span></button>'; }).join('') + '</div>' +
+        '<div class="dg-aksi" style="grid-template-columns:repeat(' + aksi.length + ',minmax(0,1fr))">' + aksi.map(function (a) { return '<button class="dga" data-dga="' + a[0] + '"' + (a[3] ? ' disabled title="' + a[3] + '"' : '') + '><span class="dga-ik">' + ikon(a[1]) + '</span><span>' + a[2] + '</span></button>'; }).join('') + '</div>' +
         '<div id="dpTunda"></div>' +
         (!d.punyaPin ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Buat PIN dulu.</b> PIN 6 angka dibutuhkan untuk belanja (kartu atau QR), tarik tunai, dan kirim saldo. <button class="btn kecil mt" data-dga="pin">Buat PIN sekarang</button></div></div>' : '') +
         (d.terkunci ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div>PIN terkunci 15 menit karena 3 kali salah.</div></div>' : '') +
@@ -440,11 +440,12 @@ Router.daftar('dompet', {
           '<div class="dgr keluar"><small>Keluar</small><b>' + rp(d.bulan.keluar) + '</b><i style="width:' + Math.round(d.bulan.keluar / maks * 100) + '%"></i></div>' +
           '<div class="dgr belanja"><small>Belanja</small><b>' + rp(d.bulan.belanja) + '</b><i style="width:' + Math.round(d.bulan.belanja / maks * 100) + '%"></i></div></div></div>' +
         '<div class="kartu dg-riwayat"><div class="dgr-kepala"><b>Riwayat</b><div class="dg-saring" role="tablist">' + ['semua', 'masuk', 'keluar'].map(function (k) { return '<button role="tab" data-saring="' + k + '" class="' + (k === saring ? 'aktif' : '') + '" aria-selected="' + (k === saring) + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div><div id="dgRiwayat">' + dgRiwayat(d.mutasi, saring) + '</div></div>' +
-        '<div class="dg-tips">' + [['qr', 'Belanja', 'Tempel kartu atau tunjukkan QR, lalu ketik PIN di kasir.'], ['loket', 'Tunai', 'Isi saldo atau tarik tunai di loket Staf Keuangan.'], ['gaji', 'Gaji', 'Gaji yang disetujui Kabag langsung masuk ke saldo ini.']].map(function (t) { return '<div>' + ikon(t[0], 'k') + '<span><b>' + t[1] + '</b>' + t[2] + '</span></div>'; }).join('') + '</div>' +
+        '<div class="dg-tips">' + [['kamera', 'Pindai kasir', 'Pindai QR di layar kasir, lalu ketik PIN di HP Anda sendiri.'], ['qr', 'Belanja', 'Tempel kartu atau tunjukkan QR, lalu ketik PIN di kasir.'], ['loket', 'Tunai', 'Isi saldo atau tarik tunai di loket Staf Keuangan.'], ['gaji', 'Gaji', 'Gaji yang disetujui Kabag langsung masuk ke saldo ini.']].map(function (t) { return '<div>' + ikon(t[0], 'k') + '<span><b>' + t[1] + '</b>' + t[2] + '</span></div>'; }).join('') + '</div>' +
         '</div>';
       ctx.el.addEventListener('click', function (e) {
         var a = e.target.closest('[data-dga]');
-        if (a) { var k = a.dataset.dga; return k === 'pin' ? Dompet.pin(d.punyaPin) : k === 'kirim' ? Dompet.kirim(d) : k === 'topup' ? Dompet.topup(d) : Dompet.qr(d); }
+        if (a) { var k = a.dataset.dga; if (k === 'pindai') return window.Pindai ? Pindai.bayarKasir({ cek: 'dompet.cekKasir', bayar: 'dompet.bayarKasir', dompet: 'Dompet Guru', qrSendiri: /^SITARA-G1\./, saatTutup: function () { Router.muatUlang(); } }) : UI.toast('Pemindai belum termuat. Muat ulang halaman.', 'gagal');
+        return k === 'pin' ? Dompet.pin(d.punyaPin) : k === 'kirim' ? Dompet.kirim(d) : k === 'topup' ? Dompet.topup(d) : Dompet.qr(d); }
         if (e.target.closest('#dgMata')) {
           var sbx = !dgSembunyi(); try { localStorage.setItem(DG_SEMBUNYI, sbx ? '1' : '0'); } catch (x) { }
           var b = $('#dgSaldo', ctx.el); b.textContent = sbx ? 'Rp ••••••' : rp(d.saldo); b.classList.toggle('samar', sbx);

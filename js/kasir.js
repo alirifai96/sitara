@@ -151,7 +151,7 @@ var Kasir = {
   /** v2.0.25: tombol "Wali bayar dari HP" di bawah area pindai. */
   pasangTombolQr: function () {
     var el = $('#kKartuId'), self = this; if (!el || $('#kQrWali', el)) return;
-    el.insertAdjacentHTML('beforeend', '<button class="btn dua penuh mt kasir-qrwali" id="kQrWali">' + ikon('qr', 'k') + ' Wali bayar dari HP <small>(pindai QR kasir)</small></button>');
+    el.insertAdjacentHTML('beforeend', '<button class="btn dua penuh mt kasir-qrwali" id="kQrWali">' + ikon('qr', 'k') + ' Bayar dari HP <small>(wali / guru pindai QR kasir)</small></button>');
     $('#kQrWali', el).addEventListener('click', function () {
       if (!self.online) return UI.toast('Pembayaran QR kasir hanya bisa saat online.', 'gagal');
       self.hentikanKamera(); self.st.santri = null; self.st.modeQr = true; self.gambarSantri(); self.gambarBayar(); self.langkah(2);
@@ -160,9 +160,9 @@ var Kasir = {
   qrTagih: function () {
     var self = this, n = this.st.nominal, kat = this.st.kat, id = 'TX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
     var tutup = false, putar = null, habis = 0, selesai = false;
-    var m = UI.modal({ judul: 'Wali bayar dari HP', sub: kat + ' · ' + rp(n), kaki: '<button class="btn dua" data-tutup>Batalkan tagihan</button>',
+    var m = UI.modal({ judul: 'Bayar dari HP', sub: kat + ' · ' + rp(n), kaki: '<button class="btn dua" data-tutup>Batalkan tagihan</button>',
       isi: '<div class="kq"><div class="kq-qr" id="kqQr">' + UI.sk(240) + '</div><div class="kq-nom angka">' + rp(n) + '</div><div class="kq-st" id="kqSt">' + ikon('segar', 'k putar') + ' Membuat QR…</div>' +
-        '<ol class="dq-langkah"><li>Wali membuka <b>Portal Wali → Dompet → Pindai QR kasir</b>.</li><li>Wali memindai QR ini lalu mengetik <b>PIN dompet di HP-nya</b>.</li><li>Layar ini otomatis berubah saat pembayaran masuk.</li></ol></div>',
+        '<ol class="dq-langkah"><li>Wali: <b>Portal Wali → Dompet → Pindai kasir</b>. Guru: <b>SITARA → Dompet → Pindai kasir</b>.</li><li>Pindai QR ini, lalu ketik <b>PIN dompet di HP sendiri</b>.</li><li>Layar ini otomatis berubah saat pembayaran masuk.</li></ol></div>',
       saatTutup: function () {
         tutup = true; clearTimeout(putar);
         if (selesai) return;
@@ -176,7 +176,7 @@ var Kasir = {
         if (r.status === 'lunas') { selesai = true; m.tutup(); self.lunasQr(r.hasil, n, kat); return; }
         if (r.status === 'kedaluwarsa' || r.status === 'batal') { st(ikon('peringatan', 'k') + ' QR kedaluwarsa. Tutup lalu buat tagihan baru.', 'gagal'); var q = $('#kqQr', el); if (q) q.classList.add('basi'); return; }
         var sd = Math.max(0, Math.round((habis - Date.now()) / 1000));
-        st(ikon('jam', 'k') + ' Menunggu wali membayar · ' + Math.floor(sd / 60) + ':' + ('0' + sd % 60).slice(-2));
+        st(ikon('jam', 'k') + ' Menunggu pembayaran · ' + Math.floor(sd / 60) + ':' + ('0' + sd % 60).slice(-2));
         putar = setTimeout(cek, 2500);
       }, function () { if (!tutup) putar = setTimeout(cek, 4000); });
     };
@@ -188,7 +188,7 @@ var Kasir = {
   lunasQr: function (h, n, kat) {
     h = h || {};
     this.st.modeQr = false;
-    this.st.santri = { id: '', n: h.nama || 'Wali santri', u: 'Dompet wali', k: 'Bayar dari HP', km: '', kt: 'WALI', sd: h.saldo == null ? 0 : h.saldo, bt: 0, bl: 0, kb: [], ub: 0, th: 0, wali: 1 };
+    this.st.santri = { id: '', n: h.nama || 'Wali santri', u: 'Dibayar dari HP', k: (h.struk && /Guru/.test(h.struk.metode)) ? 'Dompet guru' : 'Dompet wali', km: '', kt: 'WALI', sd: h.saldo == null ? 0 : h.saldo, bt: 0, bl: 0, kb: [], ub: 0, th: 0, wali: 1 };
     this.st.nominal = n; this.st.kat = kat;
     this.berhasil({ saldo: h.saldo, struk: h.struk, qr: true });
   },
@@ -289,7 +289,7 @@ var Kasir = {
   gambarSantri: function () {
     var el = $('#kSantri'); if (!el) return;
     var x = this.st.santri;
-    if (!x && this.st.modeQr) { el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px">' + ikon('qr') + '</div><div style="flex:1"><h3>Wali bayar dari HP</h3><div style="color:var(--teks-2)">Pilih kategori &amp; nominal, lalu tampilkan QR tagihan. Wali memindai dengan Portal Wali dan mengetik PIN di HP-nya sendiri.</div></div></div><div class="ganti-santri"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('kiri', 'k') + ' Kembali</button></div>'; $('#kBatalSantri', el).addEventListener('click', function () { Kasir.reset(); }); return; }
+    if (!x && this.st.modeQr) { el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px">' + ikon('qr') + '</div><div style="flex:1"><h3>Bayar dari HP</h3><div style="color:var(--teks-2)">Pilih kategori &amp; nominal, lalu tampilkan QR tagihan. Wali (Portal Wali) atau guru (SITARA → Dompet) memindai, lalu mengetik PIN di HP-nya sendiri.</div></div></div><div class="ganti-santri"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('kiri', 'k') + ' Kembali</button></div>'; $('#kBatalSantri', el).addEventListener('click', function () { Kasir.reset(); }); return; }
     if (!x) { el.innerHTML = UI.kosong('Belum ada santri', 'Tempelkan kartu RFID atau pindai QR NISN.', 'santri'); return; }
     var sisa = this.sisaJajan(x);
     el.innerHTML = (x.foto ? '<div class="santri-k kasir-kartu"><img class="kasir-foto" src="' + x.foto + '" alt="Foto ' + esc(x.n) + '">' : '<div class="santri-k"><div class="avatar" style="width:64px;height:64px;font-size:20px">' + esc(inisial(x.n)) + '</div>') + '<div style="flex:1"><h3>' + esc(x.n) + '</h3><div style="color:var(--teks-2)">' + esc([x.u, x.k, x.km].filter(Boolean).join(' · ')) + '</div></div>' + (x.kartu ? '<span class="pil emas">Kartu keluarga</span>' : x.wali ? '<span class="pil tunggu">Wali</span>' : x.guru ? '<span class="pil info">Guru</span>' : UI.pilKategori(x.kt)) + '</div>' + (x.kartu ? '<div class="alert info mt">' + ikon('info') + '<div>Cocokkan wajah pembeli dengan foto. Saldo diambil dari Dompet Wali; pembeli mengetik <b>PIN kartu</b>.</div></div>' : '') +
@@ -398,7 +398,7 @@ var Kasir = {
     this.gambarSantri();
     UI.modal({ judul: 'Transaksi berhasil', kaki: (r.struk ? '<button class="btn dua" id="sCetak">' + ikon('cetak', 'k') + ' Cetak struk</button>' : '') + '<button class="btn" data-tutup>Transaksi baru</button>',
       isi: '<div class="hasil-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><div style="font-size:28px;font-weight:800" class="angka">' + rp(n) + '</div><div style="color:var(--teks-2)">' + esc(x.n) + ' · ' + esc(self.st.kat) + '</div>' +
-        (r.qr ? '<div class="mt">' + ikon('centang', 'k') + ' Dibayar wali dari HP (Dompet Wali)</div>' : '<div class="mt">Sisa saldo <b>' + rp(r.saldo) + '</b></div>') + (r.offline ? '<div class="alert tunggu mt">' + ikon('offline') + '<div>Tersimpan di perangkat. Akan dikirim otomatis saat internet kembali.</div></div>' : '') + '</div>',
+        (r.qr ? '<div class="mt">' + ikon('centang', 'k') + ' Dibayar dari HP pembeli</div>' : '<div class="mt">Sisa saldo <b>' + rp(r.saldo) + '</b></div>') + (r.offline ? '<div class="alert tunggu mt">' + ikon('offline') + '<div>Tersimpan di perangkat. Akan dikirim otomatis saat internet kembali.</div></div>' : '') + '</div>',
       siap: function (el) { if (r.struk) $('#sCetak', el).addEventListener('click', function () { var s = Object.assign({ lembaga: self.sal.aturan.lembaga, header: self.sal.aturan.strukHeader }, r.struk); s.footer = s.footer || self.sal.aturan.strukFooter; Struk.pratinjau(s, 'STRUK BELANJA'); }); },
       saatTutup: function () { self.reset(); } });
     if (navigator.vibrate) navigator.vibrate([40, 40, 40]);

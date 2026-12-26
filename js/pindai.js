@@ -52,3 +52,58 @@ var Pindai = {
 };
 document.addEventListener('visibilitychange', function () { if (document.hidden) Pindai.henti(); });
 window.addEventListener('hashchange', function () { Pindai.henti(); });
+
+/**
+ * v2.0.25: bayar tagihan kasir dari HP sendiri (wali & guru). Kamera membaca QR "SITARA-K1…" di layar kasir,
+ * server mengembalikan rincian, pembayar mengetik PIN dompet di HP-nya, layar kasir berubah otomatis.
+ * o = { cek: aksi rincian, bayar: aksi bayar, dompet: 'Dompet Wali' | 'Dompet Guru', qrSendiri: RegExp QR milik pembayar, saatTutup }
+ */
+Pindai.bayarKasir = function (o) {
+  var tutup = false, kode = '', self = this;
+  var pinIn = function () { return '<div class="f"><label>PIN ' + esc(o.dompet) + '</label><input class="in besar pin-wd" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Ketik di HP Anda"></div>'; };
+  var m = UI.modal({ judul: 'Pindai QR kasir', sub: 'Arahkan kamera ke QR di layar kasir', kaki: false,
+    isi: '<div class="wp" id="wpIsi"><div class="wp-kamera"><video id="wpVid" playsinline muted></video><span class="wp-bingkai" aria-hidden="true"></span></div><p class="wp-ket" id="wpKet">' + ikon('kamera', 'k') + ' Menyalakan kamera…</p></div>',
+    saatTutup: function () { tutup = true; self.henti(); if (o.saatTutup) o.saatTutup(); } });
+  var el = m.el, isi = function (h) { var x = $('#wpIsi', el); if (x) x.innerHTML = h; };
+  var sub = function (t) { var x = el.querySelector('.modal-kepala small'); if (x) x.textContent = t; };
+  var gagal = function (pesan, ulang) {
+    isi('<div class="alert gagal">' + ikon('peringatan') + '<div>' + esc(pesan) + '</div></div>' + (ulang ? '<button class="btn dua penuh mt" id="wpUlang">' + ikon('kamera', 'k') + ' Pindai lagi</button>' : ''));
+    var u = $('#wpUlang', el); if (u) u.addEventListener('click', function () { m.tutup(); Pindai.bayarKasir(o); });
+  };
+  var tampil = function (d) {
+    sub('Periksa rincian, lalu ketik PIN');
+    isi('<div class="wp-tagih"><small>' + esc(d.usaha) + (d.kasir ? ' · kasir ' + esc(d.kasir) : '') + '</small><b class="angka">' + rp(d.nominal) + '</b><span>' + esc(d.kategori) + '</span></div>' +
+      '<div class="wp-saldo"><span>Saldo ' + esc(o.dompet) + '</span><b>' + rp(d.saldo) + '</b></div>' +
+      (!d.punyaPin ? '<div class="alert tunggu">' + ikon('peringatan') + '<div>Buat PIN dompet dulu di menu Dompet, lalu pindai ulang.</div></div>' :
+        d.cukup ? pinIn() + '<div class="wp-pesan" id="wpPesan"></div><button class="btn penuh" id="wpBayar">' + ikon('gembok', 'k') + ' Bayar ' + rp(d.nominal) + '</button>'
+          : '<div class="alert gagal">' + ikon('peringatan') + '<div>Saldo tidak cukup. Isi saldo dulu, lalu minta kasir membuat QR baru.</div></div>') +
+      '<button class="btn hantu penuh" id="wpBatal">Batal</button>');
+    var pin = $('[name=pin]', el);
+    if (pin) { pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); }); setTimeout(function () { pin.focus(); }, 80); }
+    $('#wpBatal', el).addEventListener('click', function () { m.tutup(); });
+    var bb = $('#wpBayar', el); if (!bb) return;
+    var bayar = function () {
+      if (pin.value.length !== 6) { $('#wpPesan', el).textContent = 'PIN 6 angka.'; return; }
+      UI.tombolSibuk(bb, T(o.bayar, { kode: kode, pin: pin.value }).then(function (x) {
+        if (!x.ok) { pin.value = ''; $('#wpPesan', el).textContent = x.pesan; if (!/PIN/.test(x.pesan)) setTimeout(function () { gagal(x.pesan); }, 900); return; }
+        if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+        sub('Pembayaran berhasil');
+        isi('<div class="hasil-ok wp-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><b class="angka">' + rp(x.nominal) + '</b><span>' + esc(x.usaha) + ' · ' + esc(x.kategori) + '</span><small>' + esc(x.no) + ' · ' + esc(String(x.waktu || '').slice(11, 16)) + '</small>' +
+          '<div class="wp-saldo"><span>Sisa saldo</span><b>' + rp(x.saldo) + '</b></div></div><button class="btn penuh" id="wpSelesai">Selesai</button>');
+        $('#wpSelesai', el).addEventListener('click', function () { m.tutup(); });
+      })).catch(function (er) { $('#wpPesan', el).textContent = er.message; });
+    };
+    bb.addEventListener('click', bayar);
+    pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); bayar(); } });
+  };
+  this.mulai($('#wpVid', el), function (teks) {
+    if (tutup) return;
+    teks = String(teks || '').trim();
+    if (!/^SITARA-K1\./.test(teks)) return gagal(o.qrSendiri && o.qrSendiri.test(teks) ? 'Itu QR Anda sendiri. Pindai QR yang tampil di layar kasir.' : 'Ini bukan QR tagihan kasir SITARA.', true);
+    kode = teks;
+    isi(UI.sk(120) + UI.sk(60));
+    API.panggil(o.cek, { kode: kode }).then(function (d) { if (!tutup) tampil(d); }, function (er) { if (!tutup) gagal(er.message, true); });
+  }).then(function () { var k = $('#wpKet', el); if (k) k.innerHTML = ikon('qr', 'k') + ' Arahkan ke QR tagihan di layar kasir'; }, function (er) {
+    gagal((er && er.message) || 'Kamera tidak bisa dibuka.');
+  });
+};

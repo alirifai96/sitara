@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.25
+# Panduan Instalasi SITARA v2.0.26
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,18 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Guru juga bisa membayar dengan memindai QR kasir (v2.0.26)
+
+**Berkas backend yang berubah (4):** `Kasir.gs`, `DompetWali.gs`, `Guru.gs`, `Kode.gs`. Frontend: zip baru. Tidak perlu menjalankan setupAppEnvironment (kecuali v2.0.25 belum dipasang; ikuti juga langkah v2.0.25 di bawah).
+
+**Langkah pemasangan:** ganti isi 4 berkas → **Deploy → Kelola deployment → ✎ → Versi baru → Deploy** → unggah frontend baru.
+
+**Cara kerja:**
+- **Kasir:** ketuk **Bayar dari HP (wali / guru pindai QR kasir)** → pilih kategori & nominal → **Tampilkan QR tagihan**.
+- **Guru:** buka SITARA → **Dompet** → **Pindai kasir** → arahkan kamera ke QR → periksa rincian → ketik **PIN Dompet Guru di HP sendiri** → **Bayar**.
+- Wali tetap lewat Portal Wali → Dompet → Pindai kasir. Satu QR tagihan bisa dibayar wali atau guru (siapa pun yang memindai lebih dulu dan PIN-nya benar).
+- Struk menulis metode "Pindai QR Kasir (Dompet Guru)" atau "(Dompet Wali)". Salah PIN 3 kali tetap mengunci PIN guru 15 menit, sama seperti di kasir.
 
 ## Kartu bayar keluarga & bayar dengan memindai QR kasir (v2.0.25)
 
