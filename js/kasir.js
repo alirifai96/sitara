@@ -32,6 +32,8 @@ var Simpan = {
 };
 
 /** QR Dompet guru: SITARA-G1.<id>.<kedaluwarsa menit>.<tanda>. Tanda diperiksa server; di sini hanya bentuk & masa berlaku. */
+/** v2.0.25: QR kartu mahram (kartu bayar keluarga): MH<kode>v<versi>.<tanda>. */
+function qrKartu(t) { return /^MH[\d-]+v\d+\.[\w-]+$/.test(String(t || '').trim()); }
 function qrWali(t) { return /^SITARA-W1\.[A-Za-z0-9_-]+\.\d{6,10}\.[A-Za-z0-9_-]{22}$/.test(String(t || '').trim()); }
 function qrGuru(t) { var m = String(t || '').trim().match(/^SITARA-G1\.([A-Za-z0-9_-]+)\.(\d{6,10})\.([A-Za-z0-9_-]{22})$/); return m ? { id: m[1], basi: Number(m[2]) * 60000 < Date.now() - 60000 } : null; }
 var Kasir = {
@@ -104,6 +106,7 @@ var Kasir = {
   },
   cari: function (it) {
     if (it.qrw) return this.waliX && this.waliX.qrw === it.qrw ? this.waliX : null;
+    if (it.qrm) return this.waliX && this.waliX.qrm === it.qrm ? this.waliX : null;
     if (it.qrg) { var q = qrGuru(it.qrg); return q && !q.basi && this.byId[q.id] && this.byId[q.id].guru ? this.byId[q.id] : null; }
     return it.uid ? this.uid[String(it.uid).toUpperCase()] : it.nisn ? this.nisn[String(it.nisn)] : this.byId[it.id_orang];
   },
@@ -136,13 +139,58 @@ var Kasir = {
       this.fokus();
     } else {
       el.innerHTML = '<div class="pindai-area" style="flex-direction:column;align-items:stretch"><video class="video-qr" id="kVid" playsinline muted hidden></video><div style="display:flex;gap:8px"><input class="in" id="kNisn" placeholder="Ketik NISN bila kamera tidak bisa" inputmode="numeric" autocomplete="off"><button class="btn" id="kCariNisn">Cari</button></div>' +
-        '<button class="btn dua" id="kKamera">' + ikon('kamera', 'k') + ' Buka kamera</button><small class="ket-kamera">Arahkan QR NISN pada kartu santri, QR Dompet guru, atau QR Dompet wali ke kamera.</small></div>';
-      var n = $('#kNisn', el), cari = function () { var v = n.value.trim(); if (!v) return; n.value = ''; if (qrWali(v)) return self.kenaliWali(v); if (/^SITARA-G1\./.test(v)) return self.kenali({ qrg: v }); self.kenali({ nisn: v }); };
+        '<button class="btn dua" id="kKamera">' + ikon('kamera', 'k') + ' Buka kamera</button><small class="ket-kamera">Arahkan QR NISN kartu santri, QR Dompet guru/wali, atau QR kartu keluarga (kartu mahram) ke kamera.</small></div>';
+      var n = $('#kNisn', el), cari = function () { var v = n.value.trim(); if (!v) return; n.value = ''; if (qrWali(v)) return self.kenaliWali(v); if (qrKartu(v)) return self.kenaliKartu(v); if (/^SITARA-G1\./.test(v)) return self.kenali({ qrg: v }); self.kenali({ nisn: v }); };
       n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); cari(); } });
       $('#kCariNisn', el).addEventListener('click', cari);
       $('#kKamera', el).addEventListener('click', function () { self.kameraDitolak = false; self.kamera(); });
       this.kameraOtomatis();
     }
+    this.pasangTombolQr();
+  },
+  /** v2.0.25: tombol "Wali bayar dari HP" di bawah area pindai. */
+  pasangTombolQr: function () {
+    var el = $('#kKartuId'), self = this; if (!el || $('#kQrWali', el)) return;
+    el.insertAdjacentHTML('beforeend', '<button class="btn dua penuh mt kasir-qrwali" id="kQrWali">' + ikon('qr', 'k') + ' Wali bayar dari HP <small>(pindai QR kasir)</small></button>');
+    $('#kQrWali', el).addEventListener('click', function () {
+      if (!self.online) return UI.toast('Pembayaran QR kasir hanya bisa saat online.', 'gagal');
+      self.hentikanKamera(); self.st.santri = null; self.st.modeQr = true; self.gambarSantri(); self.gambarBayar(); self.langkah(2);
+    });
+  },
+  qrTagih: function () {
+    var self = this, n = this.st.nominal, kat = this.st.kat, id = 'TX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+    var tutup = false, putar = null, habis = 0, selesai = false;
+    var m = UI.modal({ judul: 'Wali bayar dari HP', sub: kat + ' · ' + rp(n), kaki: '<button class="btn dua" data-tutup>Batalkan tagihan</button>',
+      isi: '<div class="kq"><div class="kq-qr" id="kqQr">' + UI.sk(240) + '</div><div class="kq-nom angka">' + rp(n) + '</div><div class="kq-st" id="kqSt">' + ikon('segar', 'k putar') + ' Membuat QR…</div>' +
+        '<ol class="dq-langkah"><li>Wali membuka <b>Portal Wali → Dompet → Pindai QR kasir</b>.</li><li>Wali memindai QR ini lalu mengetik <b>PIN dompet di HP-nya</b>.</li><li>Layar ini otomatis berubah saat pembayaran masuk.</li></ol></div>',
+      saatTutup: function () {
+        tutup = true; clearTimeout(putar);
+        if (selesai) return;
+        API.panggil('kasir.qrBatal', { id: id }, { diam: true }).then(function (r) { if (r.status === 'lunas') self.lunasQr(r.hasil, n, kat); }).catch(function () { });
+      } });
+    var el = m.el, st = function (h, kls) { var e = $('#kqSt', el); if (e) { e.className = 'kq-st ' + (kls || ''); e.innerHTML = h; } };
+    var cek = function () {
+      if (tutup) return;
+      API.panggil('kasir.qrStatus', { id: id }, { diam: true, batasMs: 10000 }).then(function (r) {
+        if (tutup) return;
+        if (r.status === 'lunas') { selesai = true; m.tutup(); self.lunasQr(r.hasil, n, kat); return; }
+        if (r.status === 'kedaluwarsa' || r.status === 'batal') { st(ikon('peringatan', 'k') + ' QR kedaluwarsa. Tutup lalu buat tagihan baru.', 'gagal'); var q = $('#kqQr', el); if (q) q.classList.add('basi'); return; }
+        var sd = Math.max(0, Math.round((habis - Date.now()) / 1000));
+        st(ikon('jam', 'k') + ' Menunggu wali membayar · ' + Math.floor(sd / 60) + ':' + ('0' + sd % 60).slice(-2));
+        putar = setTimeout(cek, 2500);
+      }, function () { if (!tutup) putar = setTimeout(cek, 4000); });
+    };
+    Promise.all([API.panggil('kasir.qrBuat', { id: id, nominal: n, kategori: kat }, { batasMs: 12000 }), Struk.muatQr()]).then(function (h) {
+      if (tutup) return;
+      habis = h[0].berlaku; $('#kqQr', el).innerHTML = Struk.qrSvg(h[0].kode, 260); cek();
+    }).catch(function (er) { st(ikon('peringatan', 'k') + ' ' + esc(er.message || 'QR gagal dibuat.'), 'gagal'); selesai = true; });
+  },
+  lunasQr: function (h, n, kat) {
+    h = h || {};
+    this.st.modeQr = false;
+    this.st.santri = { id: '', n: h.nama || 'Wali santri', u: 'Dompet wali', k: 'Bayar dari HP', km: '', kt: 'WALI', sd: h.saldo == null ? 0 : h.saldo, bt: 0, bl: 0, kb: [], ub: 0, th: 0, wali: 1 };
+    this.st.nominal = n; this.st.kat = kat;
+    this.berhasil({ saldo: h.saldo, struk: h.struk, qr: true });
   },
   fokus: function () { var i = $('#kUid'); if (i && !document.querySelector('.latar')) i.focus({ preventScroll: true }); },
   /** v2.0.1: QR Dompet Wali → tanya server (butuh internet), lalu lanjut seperti pembeli lain. */
@@ -155,7 +203,19 @@ var Kasir = {
       self.kenali({ qrw: qrw });
     }, function (er) { UI.toast(er.message, 'gagal'); self.kameraOtomatis(); });
   },
+  /** v2.0.25: kartu keluarga (kartu mahram) → tanya server, tampilkan foto agar kasir mencocokkan wajah. */
+  kenaliKartu: function (qrm) {
+    var self = this;
+    if (!this.online) return UI.toast('Kartu keluarga hanya bisa dipakai saat kasir online.', 'gagal');
+    this.hentikanKamera();
+    API.panggil('kasir.mahram', { qrm: qrm }, { batasMs: 12000 }).then(function (d) {
+      if (d.terkunci) UI.toast('PIN kartu ini sedang terkunci 15 menit.', 'tunggu');
+      self.waliX = { id: d.id, n: d.nama, u: 'Kartu keluarga · ' + d.hubungan, k: 'Dompet ' + d.wali, km: '', kt: 'WALI', uid: '', sd: d.saldo, bt: d.batas, bl: d.terpakai, kb: [], ub: 0, th: 0, ps: '', ph: '1', wali: 1, kartu: 1, foto: d.foto, qrm: qrm };
+      self.kenali({ qrm: qrm });
+    }, function (er) { UI.toast(er.message, 'gagal'); self.kameraOtomatis(); });
+  },
   kenali: function (it) {
+    this.st.modeQr = false;
     if (!this.sal) return UI.toast('Data santri belum termuat. Periksa internet.', 'gagal');
     var x = this.cari(it);
     if (!x) { var qg = it.qrg && qrGuru(it.qrg); return UI.toast(qg && qg.basi ? 'QR sudah kedaluwarsa. Minta guru membuka ulang QR di Dompet.' : it.qrg ? 'QR guru tidak dikenal atau akun nonaktif.' : it.nisn ? 'NISN ' + it.nisn + ' tidak dikenal.' : 'Kartu tidak dikenal atau nonaktif.', 'gagal'); }
@@ -209,6 +269,7 @@ var Kasir = {
           if (!self.stream) return;
           deteksi(vid, kanvas, ctx2).then(function (teks) {
             if (teks && qrWali(teks)) { if (navigator.vibrate) navigator.vibrate(60); self.kenaliWali(String(teks).trim()); return; }
+            if (teks && qrKartu(teks)) { if (navigator.vibrate) navigator.vibrate(60); self.kenaliKartu(String(teks).trim()); return; }
             if (teks && /^SITARA-G1\./.test(String(teks).trim())) { if (navigator.vibrate) navigator.vibrate(60); self.kenali({ qrg: String(teks).trim() }); return; }
             var nisn = teks && String(teks).replace(/\D/g, '');
             if (nisn && nisn.length >= 8) { if (navigator.vibrate) navigator.vibrate(60); self.kenali({ nisn: nisn }); }
@@ -228,12 +289,13 @@ var Kasir = {
   gambarSantri: function () {
     var el = $('#kSantri'); if (!el) return;
     var x = this.st.santri;
+    if (!x && this.st.modeQr) { el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px">' + ikon('qr') + '</div><div style="flex:1"><h3>Wali bayar dari HP</h3><div style="color:var(--teks-2)">Pilih kategori &amp; nominal, lalu tampilkan QR tagihan. Wali memindai dengan Portal Wali dan mengetik PIN di HP-nya sendiri.</div></div></div><div class="ganti-santri"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('kiri', 'k') + ' Kembali</button></div>'; $('#kBatalSantri', el).addEventListener('click', function () { Kasir.reset(); }); return; }
     if (!x) { el.innerHTML = UI.kosong('Belum ada santri', 'Tempelkan kartu RFID atau pindai QR NISN.', 'santri'); return; }
     var sisa = this.sisaJajan(x);
-    el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px;font-size:20px">' + esc(inisial(x.n)) + '</div><div style="flex:1"><h3>' + esc(x.n) + '</h3><div style="color:var(--teks-2)">' + esc([x.u, x.k, x.km].filter(Boolean).join(' · ')) + '</div></div>' + (x.wali ? '<span class="pil tunggu">Wali</span>' : x.guru ? '<span class="pil info">Guru</span>' : UI.pilKategori(x.kt)) + '</div>' +
+    el.innerHTML = (x.foto ? '<div class="santri-k kasir-kartu"><img class="kasir-foto" src="' + x.foto + '" alt="Foto ' + esc(x.n) + '">' : '<div class="santri-k"><div class="avatar" style="width:64px;height:64px;font-size:20px">' + esc(inisial(x.n)) + '</div>') + '<div style="flex:1"><h3>' + esc(x.n) + '</h3><div style="color:var(--teks-2)">' + esc([x.u, x.k, x.km].filter(Boolean).join(' · ')) + '</div></div>' + (x.kartu ? '<span class="pil emas">Kartu keluarga</span>' : x.wali ? '<span class="pil tunggu">Wali</span>' : x.guru ? '<span class="pil info">Guru</span>' : UI.pilKategori(x.kt)) + '</div>' + (x.kartu ? '<div class="alert info mt">' + ikon('info') + '<div>Cocokkan wajah pembeli dengan foto. Saldo diambil dari Dompet Wali; pembeli mengetik <b>PIN kartu</b>.</div></div>' : '') +
       (x.th ? '<div class="alert gagal mt">' + ikon('blokir') + '<div><b>Kartu ditahan.</b> Saldo minus — ' + (x.guru ? 'guru perlu mengisi saldo di loket dulu.' : 'wali perlu mengisi saldo dulu.') + '</div></div>' : '') +
       (x.ub ? '<div class="alert gagal mt">' + ikon('blokir') + '<div>Wali memblokir belanja di unit usaha ini.</div></div>' : '') +
-      '<div class="saldo-grid"><div><small>' + (x.wali ? 'Saldo dompet wali' : x.guru ? 'Saldo guru' : 'Saldo uang saku') + '</small><div class="nil">' + rp(x.sd) + '</div></div><div><small>' + (x.guru || x.wali ? 'Batas belanja' : 'Sisa jajan hari ini') + '</small><div class="nil" style="color:' + (sisa === 0 ? '#DC2626' : 'var(--emas-tua, #A16207)') + '">' + (sisa == null ? 'Bebas' : rp(sisa)) + '</div></div></div>' +
+      '<div class="saldo-grid"><div><small>' + (x.wali ? 'Saldo dompet wali' : x.guru ? 'Saldo guru' : 'Saldo uang saku') + '</small><div class="nil">' + rp(x.sd) + '</div></div><div><small>' + (x.kartu ? 'Sisa batas kartu hari ini' : x.guru || x.wali ? 'Batas belanja' : 'Sisa jajan hari ini') + '</small><div class="nil" style="color:' + (sisa === 0 ? '#DC2626' : 'var(--emas-tua, #A16207)') + '">' + (sisa == null ? 'Bebas' : rp(sisa)) + '</div></div></div>' +
       '<div class="ganti-santri"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('kiri', 'k') + (x.guru || x.wali ? ' Ganti pembeli' : ' Ganti santri') + '</button></div>';
     $('#kBatalSantri', el).addEventListener('click', function () { Kasir.reset(); });
   },
@@ -247,7 +309,8 @@ var Kasir = {
       '<h3 class="jdl-k jdl-nom">Nominal</h3><div class="nominal-box"><span>Rp</span><b id="kNom">' + (this.st.nominal ? this.st.nominal.toLocaleString('id-ID') : '0') + '</b></div>' +
       '<div class="cepat">' + [2000, 5000, 10000, 20000].map(function (n) { return '<button data-cepat="' + n + '">' + rpSingkat(n).replace(' rb', 'rb') + '</button>'; }).join('') + '</div>' +
       '<div class="pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '000'].map(function (d) { return '<button data-d="' + d + '" class="' + (d === 'C' ? 'c' : '') + '">' + d + '</button>'; }).join('') + '</div>' +
-      '<button class="btn penuh mt" id="kLanjut"' + (this.siap() ? '' : ' disabled') + '>' + ikon('gembok', 'k') + (this.st.santri && this.st.santri.wali ? ' Lanjut ke PIN dompet wali' : this.st.santri && this.st.santri.guru ? ' Lanjut ke PIN guru' : ' Lanjut ke PIN santri') + '</button>';
+      (this.st.modeQr && !this.st.santri ? '<button class="btn penuh mt" id="kLanjut"' + (this.siap() ? '' : ' disabled') + '>' + ikon('qr', 'k') + ' Tampilkan QR tagihan</button>' :
+      '<button class="btn penuh mt" id="kLanjut"' + (this.siap() ? '' : ' disabled') + '>' + ikon('gembok', 'k') + (this.st.santri && this.st.santri.kartu ? ' Lanjut ke PIN kartu' : this.st.santri && this.st.santri.wali ? ' Lanjut ke PIN dompet wali' : this.st.santri && this.st.santri.guru ? ' Lanjut ke PIN guru' : ' Lanjut ke PIN santri') + '</button>');
     if (gulir) $('.kat-grid', el).scrollLeft = gulir;
     el.onclick = function (e) {
       var k = e.target.closest('[data-kat]'); if (k && !k.disabled) { self.st.kat = k.dataset.kat; return self.gambarBayar(); }
@@ -257,11 +320,11 @@ var Kasir = {
         self.st.nominal = v === 'C' ? 0 : Math.min(10000000, Number((s === '0' ? '' : s) + v) || 0);
         return self.gambarBayar();
       }
-      if (e.target.closest('#kLanjut')) self.mintaPin();
+      if (e.target.closest('#kLanjut')) { if (self.st.modeQr && !self.st.santri) self.qrTagih(); else self.mintaPin(); }
     };
   },
-  siap: function () { var x = this.st.santri; return !!(x && this.st.kat && this.st.nominal > 0 && !x.th && !x.ub); },
-  reset: function () { this.st.santri = null; this.st.nominal = 0; this.st.kat = ''; this.gambarSantri(); this.gambarBayar(); this.langkah(1); },
+  siap: function () { var x = this.st.santri; if (!x && this.st.modeQr) return !!(this.st.kat && this.st.nominal > 0); return !!(x && this.st.kat && this.st.nominal > 0 && !x.th && !x.ub); },
+  reset: function () { this.st.modeQr = false; this.st.santri = null; this.st.nominal = 0; this.st.kat = ''; this.gambarSantri(); this.gambarBayar(); this.langkah(1); },
 
   /* ---------- PIN & transaksi ---------- */
   mintaPin: function () {
@@ -269,8 +332,8 @@ var Kasir = {
     var kunci = this.kunciPin[x.id];
     if (kunci && kunci > Date.now()) return UI.toast('PIN terkunci ' + Math.ceil((kunci - Date.now()) / 60000) + ' menit lagi.', 'gagal');
     this.langkah(3);
-    var m = UI.modal({ judul: x.wali ? 'PIN Dompet Wali' : x.guru ? 'PIN Guru' : 'PIN Santri', sub: x.n + ' · ' + this.st.kat + ' · ' + rp(n), kaki: false,
-      isi: '<p style="text-align:center;color:var(--teks-2)">Minta ' + (x.wali ? 'wali' : x.guru ? 'guru' : 'santri') + ' mengetik 6 angka PIN' + (x.wali ? ' dompet' : '') + '.</p><div class="pin-dot" id="pDot">' + '<i></i>'.repeat(6) + '</div><div id="pPesan" style="min-height:22px;text-align:center;color:#DC2626;margin:8px 0"></div>' +
+    var m = UI.modal({ judul: x.kartu ? 'PIN Kartu Keluarga' : x.wali ? 'PIN Dompet Wali' : x.guru ? 'PIN Guru' : 'PIN Santri', sub: x.n + ' · ' + this.st.kat + ' · ' + rp(n), kaki: false,
+      isi: '<p style="text-align:center;color:var(--teks-2)">Minta ' + (x.kartu ? 'pemegang kartu' : x.wali ? 'wali' : x.guru ? 'guru' : 'santri') + ' mengetik 6 angka PIN' + (x.kartu ? ' kartu' : x.wali ? ' dompet' : '') + '.</p><div class="pin-dot" id="pDot">' + '<i></i>'.repeat(6) + '</div><div id="pPesan" style="min-height:22px;text-align:center;color:#DC2626;margin:8px 0"></div>' +
         '<div class="pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map(function (d) { return '<button data-p="' + d + '" class="' + (d === 'C' ? 'c' : '') + '">' + d + '</button>'; }).join('') + '</div>',
       siap: function (el) {
         var gambar = function () { $$('#pDot i', el).forEach(function (i, j) { i.classList.toggle('isi', j < pin.length); }); };
@@ -333,10 +396,10 @@ var Kasir = {
   berhasil: function (r) {
     var self = this, x = this.st.santri, n = this.st.nominal;
     this.gambarSantri();
-    UI.modal({ judul: 'Transaksi berhasil', kaki: '<button class="btn dua" id="sCetak">' + ikon('cetak', 'k') + ' Cetak struk</button><button class="btn" data-tutup>Transaksi baru</button>',
+    UI.modal({ judul: 'Transaksi berhasil', kaki: (r.struk ? '<button class="btn dua" id="sCetak">' + ikon('cetak', 'k') + ' Cetak struk</button>' : '') + '<button class="btn" data-tutup>Transaksi baru</button>',
       isi: '<div class="hasil-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><div style="font-size:28px;font-weight:800" class="angka">' + rp(n) + '</div><div style="color:var(--teks-2)">' + esc(x.n) + ' · ' + esc(self.st.kat) + '</div>' +
-        '<div class="mt">Sisa saldo <b>' + rp(r.saldo) + '</b></div>' + (r.offline ? '<div class="alert tunggu mt">' + ikon('offline') + '<div>Tersimpan di perangkat. Akan dikirim otomatis saat internet kembali.</div></div>' : '') + '</div>',
-      siap: function (el) { $('#sCetak', el).addEventListener('click', function () { var s = Object.assign({ lembaga: self.sal.aturan.lembaga, header: self.sal.aturan.strukHeader }, r.struk); s.footer = s.footer || self.sal.aturan.strukFooter; Struk.pratinjau(s, 'STRUK BELANJA'); }); },
+        (r.qr ? '<div class="mt">' + ikon('centang', 'k') + ' Dibayar wali dari HP (Dompet Wali)</div>' : '<div class="mt">Sisa saldo <b>' + rp(r.saldo) + '</b></div>') + (r.offline ? '<div class="alert tunggu mt">' + ikon('offline') + '<div>Tersimpan di perangkat. Akan dikirim otomatis saat internet kembali.</div></div>' : '') + '</div>',
+      siap: function (el) { if (r.struk) $('#sCetak', el).addEventListener('click', function () { var s = Object.assign({ lembaga: self.sal.aturan.lembaga, header: self.sal.aturan.strukHeader }, r.struk); s.footer = s.footer || self.sal.aturan.strukFooter; Struk.pratinjau(s, 'STRUK BELANJA'); }); },
       saatTutup: function () { self.reset(); } });
     if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
   },

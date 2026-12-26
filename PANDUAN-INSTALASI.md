@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.24
+# Panduan Instalasi SITARA v2.0.25
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,31 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Kartu bayar keluarga & bayar dengan memindai QR kasir (v2.0.25)
+
+**Berkas backend yang berubah (5):** `Mahram.gs`, `Kasir.gs`, `DompetWali.gs`, `Setup.gs`, `Kode.gs`. Frontend: zip baru (wajib diunggah ulang).
+
+**Langkah pemasangan:**
+1. Ganti isi 5 berkas di atas di Apps Script.
+2. Jalankan **`setupAppEnvironment`** sekali lagi. Fungsi ini menambah kolom kartu bayar di tab **Mahram** dan kolom `id_kartu` di **Transaksi_Usaha**. Data lama tidak terhapus.
+3. **Deploy → Kelola deployment → ✎ → Versi baru → Deploy.**
+4. Unggah frontend baru ke GitHub. Di HP kasir dan HP wali, tutup aplikasi lalu buka lagi.
+
+**1. Kartu mahram sebagai kartu bayar keluarga**
+- Wali mengaktifkannya di **Portal Wali → Dompet → Kartu bayar keluarga** (atau dari detail kartu di tab Izin): nyalakan **Bisa dipakai membayar**, pilih **batas belanja per hari** (Rp10.000–Rp1.000.000, bawaan Rp100.000), buat **PIN kartu** 6 angka, lalu konfirmasi dengan **PIN Dompet Wali**.
+- PIN kartu milik pemegang kartu (misalnya ibu) dan harus berbeda dengan PIN Dompet Wali. Salah PIN 3 kali hanya mengunci kartu itu selama 15 menit; Dompet Wali tetap bisa dipakai.
+- **Di kasir:** pilih **QR NISN**, pindai QR kartu mahram. Layar menampilkan **foto pemegang kartu**, saldo Dompet Wali, dan sisa batas hari ini. Kasir mencocokkan wajah, memilih kategori & nominal, lalu pemegang kartu mengetik **PIN kartu**.
+- Saldo dipotong dari Dompet Wali. Riwayat dompet wali menulis siapa yang belanja (misalnya "Kantin Putra · Makanan · kartu Siti Aminah").
+- Hanya bisa saat kasir **online** (tidak masuk antrean offline).
+- **Ganti kartu**, **cabut**, atau kartu kedaluwarsa langsung menghentikan pembayaran. Setelah Ganti kartu, kartu baru langsung bisa dipakai dengan PIN dan batas yang sama.
+
+**2. Wali membayar dengan memindai QR di layar kasir**
+- **Di kasir:** ketuk **Wali bayar dari HP (pindai QR kasir)** → pilih kategori & nominal → **Tampilkan QR tagihan**. QR berlaku 5 menit.
+- **Di HP wali:** **Portal Wali → Dompet → Pindai kasir** → arahkan kamera ke QR → periksa nama kantin/koperasi, kategori, dan nominal → ketik **PIN dompet di HP sendiri** → **Bayar**.
+- Layar kasir otomatis berubah menjadi "Transaksi berhasil" dan struk bisa dicetak. Saldo wali tidak ditampilkan ke kasir.
+- PIN tidak pernah diketik di perangkat kasir. Tagihan yang sudah dibayar, dibatalkan kasir, atau kedaluwarsa tidak bisa dibayar lagi. Transaksi bisa dibatalkan kasir seperti biasa (saldo kembali ke dompet wali).
+- Cara lama (wali menunjukkan **QR saya** lalu mengetik PIN di perangkat kasir) tetap tersedia.
 
 ## Kartu Mahram: cetak kartu, pengajuan wali, pindai di pos (v2.0.24)
 

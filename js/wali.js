@@ -159,7 +159,7 @@ var Wali = {
       var pil = function (r) { var c = { menunggu: 'tunggu', aktif: 'ok', ditolak: 'gagal', dicabut: 'gagal' }[r.status] || 'abu'; return '<span class="pil ' + c + '">' + esc(r.status === 'aktif' && !r.berlaku ? 'Kedaluwarsa' : r.label) + '</span>'; };
       box.innerHTML = '<section class="kartu"><div class="wl-blok-kepala p"><b>Kartu mahram</b><span class="wl-abu">Untuk menjenguk & menjemput</span></div>' +
         (rows.length ? '<div class="daftar-hp">' + rows.map(function (r) {
-          return '<div class="item-hp klik" role="button" tabindex="0" data-mh="' + esc(r.id) + '">' + UI.itemHp({ av: inisial(r.nama), judul: r.nama, pil: pil(r), sub: r.hubungan + (r.status === 'aktif' && r.berlaku_sampai ? ' · s.d. ' + tgl(r.berlaku_sampai) : '') + (r.status === 'ditolak' && r.catatan ? ' · ' + r.catatan : '') }) + '</div>';
+          return '<div class="item-hp klik" role="button" tabindex="0" data-mh="' + esc(r.id) + '">' + UI.itemHp({ av: inisial(r.nama), judul: r.nama, pil: pil(r), sub: r.hubungan + (r.status === 'aktif' && r.berlaku_sampai ? ' · s.d. ' + tgl(r.berlaku_sampai) : '') + (r.berlaku && r.bayar && r.bayar.aktif ? ' · bisa bayar' : '') + (r.status === 'ditolak' && r.catatan ? ' · ' + r.catatan : '') }) + '</div>';
         }).join('') + '</div>'
           : '<div class="p wl-catatan">Daftarkan ayah, ibu, atau keluarga lain yang biasa menjenguk dan menjemput. Setelah disetujui, petugas mencetak kartu ber-foto & QR yang dipindai di pos gerbang.</div>') +
         '<div class="p"><button type="button" class="btn dua penuh" data-aksi="mahramAjukan">' + ikon('tambah', 'k') + ' Daftarkan mahram</button></div></section>';
@@ -168,7 +168,8 @@ var Wali = {
   lihatMahram: function (id) {
     var self = this, m = this.mh, r = m && m.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
     KartuMahram.pasangCss();
-    var kaki = '<button class="btn dua" data-tutup>Tutup</button>' + (r.status === 'menunggu' ? '<button class="btn bahaya" data-mh-batal>Batalkan pengajuan</button>' : '');
+    var bisaBayar = r.status === 'aktif' && r.berlaku && m.dompet && m.dompet.aktif && m.dompet.siap;
+    var kaki = '<button class="btn dua" data-tutup>Tutup</button>' + (r.status === 'menunggu' ? '<button class="btn bahaya" data-mh-batal>Batalkan pengajuan</button>' : '') + (bisaBayar ? '<button class="btn" data-mh-bayar>' + ikon('kartu', 'k') + (r.bayar && r.bayar.aktif ? ' Kartu bayar: aktif' : ' Aktifkan kartu bayar') + '</button>' : '');
     var info = { menunggu: 'Menunggu pemeriksaan petugas perizinan. Anda akan menerima WhatsApp setelah diputuskan.', aktif: r.berlaku ? 'Kartu aktif. Kartu fisik diambil di kantor perizinan; tunjukkan kartu (atau layar ini) di pos gerbang.' : 'Masa berlaku kartu habis. Hubungi bagian perizinan untuk memperpanjang.', ditolak: 'Pengajuan ditolak' + (r.catatan ? ': ' + r.catatan : '.') + ' Silakan ajukan ulang dengan data yang benar.', dicabut: 'Kartu dicabut' + (r.catatan ? ': ' + r.catatan : '.') }[r.status] || '';
     var md = UI.modal({ judul: r.nama, sub: r.hubungan + ' · ' + r.kode, kaki: kaki, lebar: true,
       isi: '<div class="mh-kartu-wali"><div id="wlKm">' + UI.sk(200) + '</div><div class="bantu ' + (r.status === 'aktif' && r.berlaku ? 'ok' : r.status === 'menunggu' ? 'info' : 'gagal') + '">' + ikon('info', 'k') + '<span>' + esc(info) + '</span></div></div>' });
@@ -176,6 +177,8 @@ var Wali = {
       var el = $('#wlKm', md.el); if (!el) return;
       KartuMahram.tampil(el, Object.assign({}, r, { foto: f }), { lembaga: m.lembaga, jadwal: m.jadwal });
     });
+    var kb = $('[data-mh-bayar]', md.el);
+    if (kb) kb.addEventListener('click', function () { md.tutup(); self.mhDompet = m; self.wdKartuAtur(r); });
     var bb = $('[data-mh-batal]', md.el);
     if (bb) bb.addEventListener('click', function () { md.tutup(); UI.konfirmasi('Batalkan pengajuan', 'Batalkan pengajuan kartu mahram untuk ' + r.nama + '?', 'Batalkan', true).then(function (y) { if (y) return T('mahram.batalWali', { id: r.id }).then(function (x) { UI.toast(x.pesan); self.isiMahram(); }); }).catch(self.tangani); });
   },
