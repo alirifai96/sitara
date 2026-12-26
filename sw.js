@@ -1,6 +1,6 @@
 /* SITARA — service worker: aset statis saja. API Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'sitara-2.0.27';
-var ASET = ["./", "./manifest.json", "./css/style.css?v=2.0.27", "./js/config.js?v=2.0.27", "./daftar-wali.html", "./js/lisensi.js?v=2.0.27", "./index.html", "./js/index.min.js?v=2.0.27", "./kasir.html", "./manifest-kasir.json", "./js/kasir.min.js?v=2.0.27", "./pos.html", "./manifest-pos.json", "./js/pos.min.js?v=2.0.27", "./verifikasi.html", "./js/pindai.js?v=2.0.27", "./wali.html", "./manifest-wali.json", "./js/wali.min.js?v=2.0.27", "./img/icon-192.png", "./img/icon-512.png", "./img/logo-ikon.png", "./img/logo-putih.png", "./img/favicon.png", "./font/inter.woff2"];
+var VERSI = 'sitara-2.0.28';
+var ASET = ["./", "./manifest.json", "./css/style.css?v=2.0.28", "./js/config.js?v=2.0.28", "./daftar-wali.html", "./js/lisensi.js?v=2.0.28", "./index.html", "./js/index.min.js?v=2.0.28", "./kasir.html", "./manifest-kasir.json", "./js/kasir.min.js?v=2.0.28", "./pos.html", "./manifest-pos.json", "./js/pos.min.js?v=2.0.28", "./verifikasi.html", "./js/pindai.js?v=2.0.28", "./wali.html", "./manifest-wali.json", "./js/wali.min.js?v=2.0.28", "./img/icon-192.png", "./img/icon-512.png", "./img/logo-ikon.png", "./img/logo-putih.png", "./img/favicon.png", "./font/inter.woff2"];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {

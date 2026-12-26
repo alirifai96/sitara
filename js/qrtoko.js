@@ -53,7 +53,7 @@ var QrToko = (function () {
           '<div class="bantu info">' + ikon('info', 'k') + '<span>Wali & guru memindai QR ini dari HP, mengetik nominal dan PIN sendiri. Layar kasir berbunyi dan menampilkan <b>pembayaran masuk</b>. Periksa nominal sebelum menyerahkan barang.</span></div>' +
           '<button class="btn penuh" id="qtCetak">' + ikon('cetak', 'k') + ' Cetak lembar QR (A5)</button>' +
           (d.boleh ? '<div class="qt-atur"><button class="btn dua" id="qtAktif">' + (d.aktif ? ikon('blokir', 'k') + ' Tutup pembayaran QR' : ikon('centang', 'k') + ' Buka pembayaran QR') + '</button><button class="btn dua" id="qtGanti">' + ikon('segar', 'k') + ' Ganti QR</button></div>' +
-            '<p class="sub">Ganti QR bila lembar hilang, rusak, atau dicurigai ditimpa QR lain. Lembar lama langsung tidak berlaku.</p>' : '<p class="sub">Membuka, menutup, dan mengganti QR dilakukan Admin atau pengelola unit usaha.</p>') + '</div>';
+            '<p class="sub">Ganti QR bila lembar hilang, rusak, atau dicurigai ditimpa QR lain. Lembar lama langsung tidak berlaku.</p>' : '<p class="sub">Membuka, menutup, dan mengganti QR dilakukan Admin atau Pengelola Unit Usaha.' + (d.aktif ? '' : ' QR ini masih <b>ditutup</b>, jadi belum bisa dipakai membayar.') + '</p>') + '</div>';
         $('#qtCetak', box).addEventListener('click', function () { cetak(d); });
         var ba = $('#qtAktif', box); if (ba) ba.addEventListener('click', function () { UI.tombolSibuk(ba, T('usaha.qrAtur', { id: d.id, aktif: !d.aktif }).then(function (x) { UI.toast(x.pesan); return gambar(); })).catch(UI.galat); });
         var bg = $('#qtGanti', box); if (bg) bg.addEventListener('click', function () {

@@ -65,12 +65,12 @@ var Pencairan = (function () {
     else if (r.boleh_serah_kas) kaki += '<button class="btn" data-pu="serahkas">' + ikon('pencairan', 'k') + ' Serahkan dari Buku Kas</button>';
     else if (r.boleh_serah_kp) kaki += '<button class="btn" data-pu="serahkp">' + ikon('pencairan', 'k') + ' Serahkan dari kas Kopontren</button>';
     var baris = function (a, b) { return '<div class="iz-baris"><span>' + a + '</span><b>' + b + '</b></div>'; };
-    var m = UI.modal({ judul: 'Pencairan ' + r.usaha, sub: r.id, kaki: kaki,
+    var m = UI.modal({ judul: 'Pencairan ' + r.usaha, sub: r.id + (r.mitra === 'luar' ? ' · mitra luar pondok' : ''), kaki: kaki,
       isi: '<div class="op-angka"><div><small>Penjualan</small><b>' + rp(r.total) + '</b></div><div><small>Bagi hasil ' + r.persen + '%</small><b>−' + rp(r.bagi) + '</b></div><div class="hijau"><small>Dibayarkan</small><b>' + rp(r.dibayar) + '</b></div></div>' +
         '<div class="iz-detail">' + baris('Periode', esc(rentang(r)) + ' · ' + r.jumlah + ' transaksi') + baris('Diajukan', esc(r.pengaju) + ' (' + esc(r.peran_pengaju) + ') · ' + tgl(r.waktu, true)) +
         baris('Status', pil(r.status) + (r.status === 'menunggu' ? '' : r.pencair ? ' · ' + esc(r.pencair) + ' · ' + tgl(r.waktu_cair, true) : '')) +
         (r.penerima ? baris('Diterima oleh', esc(r.penerima) + (r.penyerah ? ' · diserahkan ' + esc(r.penyerah) + (r.cara_serah === 'loket' ? ' di loket' : r.cara_serah === 'kopontren' ? ' dari kas Kopontren' : ' dari Buku Kas') : '')) : '') + (r.catatan ? baris('Catatan', esc(r.catatan)) : '') + '</div>' +
-        (r.status === 'disetujui' ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Sudah disetujui. Pengelola mengambil uangnya di loket teller; teller mencatat nama penerima saat menyerahkan. Uang lalu masuk Kas Unit Usaha.</span></div>' : '') +
+        (r.status === 'disetujui' ? '<div class="bantu info">' + ikon('info', 'k') + '<span>' + (r.mitra === 'luar' ? 'Sudah disetujui. Pemilik mitra (' + esc(r.pemilik) + ') mengambil uangnya tunai di loket teller dan menandatangani bukti.' : 'Sudah disetujui. Pengelola mengambil uangnya di loket teller; teller mencatat nama penerima saat menyerahkan. Uang lalu masuk Kas Unit Usaha.') + '</span></div>' : '') +
         (r.status === 'menunggu' && !r.boleh_cair && Sesi.is('MANAJER_KOPONTREN', 'BENDAHARA') ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Anda pengaju, jadi pencairan disetujui ' + (Sesi.is('MANAJER_KOPONTREN') ? 'Bendahara' : 'Manajer Kopontren') + '.</span></div>' : '') });
     $('.modal-kaki', m.el).classList.add('kw-kaki');
     $('.modal-kaki', m.el).addEventListener('click', function (e) {
@@ -78,9 +78,10 @@ var Pencairan = (function () {
       if (a === 'cetak') return cetak(r.id);
       m.tutup();
       if (a === 'cair') UI.modal({ judul: 'Cairkan ' + rp(r.dibayar), sub: r.usaha + ' · ' + r.id, ok: 'Setujui',
-        isi: '<div class="f"><label>Cara menyerahkan uang</label><div class="rk-radio"><label><input type="radio" name="puCara" value="loket" checked> Diambil di loket teller</label><label><input type="radio" name="puCara" value="bukukas"> Saya serahkan sekarang dari ' + (Sesi.is('MANAJER_KOPONTREN') ? 'kas Kopontren' : 'Buku Kas') + '</label></div></div>' +
+        isi: (r.mitra === 'luar' ? '<div class="bantu info">' + ikon('info', 'k') + '<span><b>Mitra luar pondok:</b> uang selalu diambil tunai oleh pemilik (' + esc(r.pemilik) + ') di loket teller.</span></div><input type="radio" name="puCara" value="loket" checked hidden>' :
+          '<div class="f"><label>Cara menyerahkan uang</label><div class="rk-radio"><label><input type="radio" name="puCara" value="loket" checked> Diambil di loket teller</label><label><input type="radio" name="puCara" value="bukukas"> Saya serahkan sekarang dari ' + (Sesi.is('MANAJER_KOPONTREN') ? 'kas Kopontren' : 'Buku Kas') + '</label></div></div>') +
           '<div class="f" id="puPenF" hidden><label for="puPen">Nama penerima uang</label><input class="in" id="puPen" maxlength="60" placeholder="mis. Ust. Ahmad (penanggung jawab)"></div>' +
-          '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Rp' + Number(r.dibayar).toLocaleString('id-ID') + ' menjadi saldo Kas Unit Usaha ' + esc(r.usaha) + ' setelah diserahkan. Uang ini titipan santri sehingga tidak dikirim ke ADAYA; bagi hasil Kopontren ' + rp(r.bagi) + ' dicatat sebagai pendapatan.</span></div>',
+          '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Rp' + Number(r.dibayar).toLocaleString('id-ID') + (r.mitra === 'luar' ? ' diserahkan ke pemilik mitra dan keluar dari pondok (tidak masuk Kas Unit Usaha).' : ' menjadi saldo Kas Unit Usaha ' + esc(r.usaha) + ' setelah diserahkan.') + ' Uang ini titipan santri sehingga tidak dikirim ke ADAYA; bagi hasil Kopontren ' + rp(r.bagi) + ' dicatat sebagai pendapatan.</span></div>',
         siap: function (el) { $$('[name=puCara]', el).forEach(function (x) { x.addEventListener('change', function () { var kas = $('[name=puCara]:checked', el).value === 'bukukas'; $('#puPenF', el).hidden = !kas; if (kas) $('#puPen', el).focus(); }); }); },
         saatOk: function (el) { var cara = $('[name=puCara]:checked', el).value, n = $('#puPen', el).value.trim();
           if (cara === 'bukukas' && n.length < 3) { UI.toast('Tulis nama penerima.', 'gagal'); return false; }
@@ -92,8 +93,8 @@ var Pencairan = (function () {
   }
   function serahkan(r, cara) {
     UI.modal({ judul: 'Serahkan ' + rp(r.dibayar), sub: r.usaha + ' · ' + r.id, ok: 'Serahkan',
-      isi: '<div class="f"><label for="puPen2">Nama penerima uang</label><input class="in" id="puPen2" maxlength="60" placeholder="mis. Ust. Ahmad (pengelola)"></div>' +
-        '<div class="bantu info mt">' + ikon('info', 'k') + '<span>' + (cara === 'loket' ? 'Uang keluar dari laci kas Anda dan tercatat di Kas Harian. Saat tutup kas, Kabag melihatnya sebagai pencairan usaha.' : cara === 'kopontren' ? 'Uang keluar dari kas Kopontren.' : 'Uang keluar dari Buku Kas.') + ' Setelah diserahkan, uang menjadi saldo Kas Unit Usaha.</span></div>',
+      isi: '<div class="f"><label for="puPen2">Nama penerima uang</label><input class="in" id="puPen2" maxlength="60" value="' + esc(r.mitra === 'luar' ? r.pemilik : '') + '" placeholder="mis. Ust. Ahmad (pengelola)"></div>' + (r.mitra === 'luar' ? '<div class="bantu tunggu">' + ikon('peringatan', 'k') + '<span>Mitra luar pondok: serahkan hanya kepada pemilik terdaftar atau orang yang membawa surat kuasa. Minta tanda tangan di bukti pencairan.</span></div>' : '') +
+        '<div class="bantu info mt">' + ikon('info', 'k') + '<span>' + (cara === 'loket' ? 'Uang keluar dari laci kas Anda dan tercatat di Kas Harian. Saat tutup kas, Kabag melihatnya sebagai pencairan usaha.' : cara === 'kopontren' ? 'Uang keluar dari kas Kopontren.' : 'Uang keluar dari Buku Kas.') + (r.mitra === 'luar' ? ' Uang keluar dari pondok ke pemilik mitra.' : ' Setelah diserahkan, uang menjadi saldo Kas Unit Usaha.') + '</span></div>',
       siap: function (el) { setTimeout(function () { $('#puPen2', el).focus(); }, 50); },
       saatOk: function (el) { var n = $('#puPen2', el).value.trim(); if (n.length < 3) { UI.toast('Tulis nama penerima.', 'gagal'); return false; }
         return T('pencairan.serahkan', { id: r.id, penerima: n, cara: cara }).then(function (x) { selesai(x); UI.konfirmasi('Cetak bukti', 'Cetak bukti pencairan untuk ditandatangani penerima?', 'Cetak').then(function (y) { if (y) cetak(r.id); }); }); } });

@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.27
+# Panduan Instalasi SITARA v2.0.28
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,34 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Mitra usaha luar pondok (v2.0.28)
+
+**Berkas backend yang berubah (5):** `Kasir.gs`, `Pencairan.gs`, `Admin.gs`, `Setup.gs`, `Kode.gs`. Frontend: zip baru.
+
+**Langkah pemasangan:**
+1. Ganti isi 5 berkas di atas di Apps Script.
+2. Jalankan **`setupAppEnvironment`** sekali lagi. Fungsi ini menambah kolom `mitra`, `pemilik`, `no_wa_pemilik`, `alamat`, dan `mulai_kerjasama` di tab **Unit_Usaha**.
+3. **Deploy → Kelola deployment → ✎ → Versi baru → Deploy.**
+4. Unggah frontend baru ke GitHub.
+
+**⚠️ Sebelum mitra luar menerima pembayaran:** konsultasikan status uang elektronik pondok ke Bank Indonesia atau konsultan hukum. Saldo yang hanya dipakai di unit milik pondok termasuk *closed loop*. Dipakai di toko milik pihak luar, statusnya bisa berubah. Halaman Unit Usaha menampilkan **total saldo belanja pengguna (dana float)** dibandingkan dengan batas Rp1 miliar. Semua mitra luar bisa ditutup sekaligus dengan Pengaturan **`MITRA_LUAR_AKTIF` = tidak**.
+
+**Mendaftarkan mitra (Admin):**
+- Buka **Unit Usaha → Tambah Unit Usaha → Kepemilikan: Mitra luar pondok**, lalu isi nama pemilik, WA pemilik, alamat, dan **Bagi hasil ke Kopontren (%)** (saran 1–3%).
+- Buat akun **Kasir** untuk mitra di menu Pengguna & Peran (peran KASIR, unit usaha = mitra itu). Bila pemilik ingin melihat penjualannya, buat juga peran **Pengelola Unit Usaha**.
+- QR toko (v2.0.27) juga bisa dibuka dan dicetak untuk mitra.
+
+**Belanja:** santri (kartu RFID / QR NISN + PIN), guru, dan wali (QR dompet, kartu keluarga, pindai QR kasir, QR toko) bisa berbelanja di mitra luar seperti di kantin pondok. Batas jajan santri dan blokir unit usaha oleh wali tetap berlaku.
+
+**Bagi hasil:** dibebankan ke mitra, bukan ke pembeli. Persen dipotong dari penjualan saat pencairan dan masuk **pendapatan Kopontren**. Mitra tidak boleh menambah "biaya admin" ke pembeli yang membayar dengan SITARA.
+
+**Pencairan (selalu tunai di loket):**
+1. Kabag/Bendahara (atau pemilik bila punya peran Pengelola) mengajukan pencairan.
+2. Manajer Kopontren / Bendahara menyetujui. Untuk mitra luar, cara penyerahan otomatis "diambil di loket".
+3. Teller (Staf Keuangan) menyerahkan uang tunai kepada **pemilik terdaftar** (nama terisi otomatis) dan mencetak bukti untuk ditandatangani. Uang keluar dari laci teller dan **tidak masuk Kas Unit Usaha** pondok.
+
+**Pengaturan baru yang bisa diisi dari Pengaturan:** `MITRA_LUAR_AKTIF`, `MAKS_BAYAR_QR_TOKO`, dan `KONTAK_PERIZINAN`. Dua yang terakhir sudah disebut di panduan v2.0.24 dan v2.0.27, tetapi baru bisa diisi dari dashboard mulai versi ini.
 
 ## QR toko: QR tetap per kantin/koperasi, dicetak & ditempel (v2.0.27)
 
