@@ -101,7 +101,7 @@ Router.daftar('izin', {
 });
 
 /* ---------- Halaman Absensi malam ---------- */
-var LBL_ABSEN = { hadir: 'H', izin: 'I', sakit: 'S', alpa: 'A' }, NM_ABSEN = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa' };
+var LBL_ABSEN = { hadir: 'H', izin: 'I', sakit: 'S', alpa: 'A' }, NM_ABSEN = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa', belum: 'Belum' };
 Router.daftar('absensi', {
   judul: 'Absensi Malam',
   muat: function () { return [['absensi.kamar', { tanggal: hariIni(), id_kamar: '' }]]; },   // v2.0.22
@@ -112,37 +112,82 @@ Router.daftar('absensi', {
       if (!st.kamar && d.kamar.length === 1 && Sesi.is('MUSYRIF')) { st.kamar = d.kamar[0].id_kamar; return Router.tampilkan({ diam: true }); }
       var bolehTgl = !Sesi.is('MUSYRIF');
       var kepala = '<div class="kepala"><div><h1>Absensi Malam</h1><p>' + (st.kamar ? esc(d.nama_kamar) + ' · ' : '') + tgl(d.tanggal) + '. Satu kali kirim per kamar; santri yang sedang di luar otomatis Izin.</p></div><div class="aksi">' +
-        (st.kamar && d.kamar.length > 1 ? '<button class="btn dua" id="abKembali">' + ikon('kiri', 'k') + ' Semua kamar</button>' : '') + (bolehTgl ? '<input class="in" type="date" id="abTgl" value="' + esc(d.tanggal) + '" max="' + hariIni() + '">' : '') + '</div></div>';
+        (st.kamar && d.boleh_kirim && d.santri && d.santri.length ? '<button class="btn" id="abPindai">' + ikon('kamera', 'k') + ' Absen dengan pindai kartu</button>' : '') + (st.kamar && d.kamar.length > 1 ? '<button class="btn dua" id="abKembali">' + ikon('kiri', 'k') + ' Semua kamar</button>' : '') + (bolehTgl ? '<input class="in" type="date" id="abTgl" value="' + esc(d.tanggal) + '" max="' + hariIni() + '">' : '') + '</div></div>';
       if (!st.kamar) {
         var sudah = d.kamar.filter(function (k) { return k.terkirim; }).length;
         ctx.el.innerHTML = kepala + '<div class="alert ' + (sudah === d.kamar.length ? 'ok' : 'tunggu') + ' mb">' + ikon(sudah === d.kamar.length ? 'centang' : 'jam') + '<div><b>' + sudah + ' dari ' + d.kamar.length + ' kamar</b> sudah mengirim absensi.</div></div>' +
           (d.kamar.length ? '<div class="ab-kamar">' + d.kamar.map(function (k) { return '<button class="kartu ab-k" data-kamar="' + esc(k.id_kamar) + '"><span class="ikon-hp ' + (k.terkirim ? '' : 'emas') + '">' + ikon(k.terkirim ? 'centang' : 'absensi') + '</span><span><b>' + esc(k.nama) + '</b><small>' + (k.terkirim ? 'Terkirim ' + jamSaja(k.info.waktu) + ' · ' + k.info.n + ' santri' + (k.info.alpa ? ' · ' + k.info.alpa + ' alpa' : '') : 'Belum dikirim') + '</small></span>' + ikon('kanan', 'k') + '</button>'; }).join('') + '</div>' : UI.kosong('Belum ada kamar', 'Kamar dibaca dari Buku Induk.', 'absensi'));
       } else {
-        var nilai = {}; d.santri.forEach(function (s) { nilai[s.id] = s.status; });
-        var ringkas = function () { var c = { hadir: 0, izin: 0, sakit: 0, alpa: 0 }; Object.keys(nilai).forEach(function (k) { c[nilai[k]]++; }); return c; };
+        var nilai = {}, jamPindai = {}, pindai = null; d.santri.forEach(function (s) { nilai[s.id] = s.status; });
+        var ringkas = function () { var c = { hadir: 0, izin: 0, sakit: 0, alpa: 0, belum: 0 }; Object.keys(nilai).forEach(function (k) { c[nilai[k]]++; }); return c; };
         var baris = function (s) {
           var kunci = !d.boleh_kirim || s.terkunci;
-          return '<div class="ab-baris' + (nilai[s.id] === 'alpa' ? ' alpa' : '') + '" data-s="' + esc(s.id) + '"><div class="ab-n"><b>' + esc(s.nama) + '</b><small>' + esc([s.kelas, s.unit].filter(Boolean).join(' · ')) + (s.ket ? ' · <span class="pil ungu">' + esc(s.ket) + '</span>' : '') + '</small></div>' +
+          return '<div class="ab-baris' + (nilai[s.id] === 'alpa' ? ' alpa' : nilai[s.id] === 'belum' ? ' belum' : '') + (jamPindai[s.id] ? ' dipindai' : '') + '" data-s="' + esc(s.id) + '"><div class="ab-n"><b>' + esc(s.nama) + '</b><small>' + esc([s.kelas, s.unit].filter(Boolean).join(' · ')) + (s.ket ? ' · <span class="pil ungu">' + esc(s.ket) + '</span>' : '') + (jamPindai[s.id] ? ' · <span class="pil ok">' + ikon('qr', 'k') + ' ' + esc(jamPindai[s.id].slice(0, 5)) + '</span>' : s.cara === 'pindai' ? ' · <span class="pil ok">' + ikon('qr', 'k') + ' dipindai</span>' : '') + '</small></div>' +
             '<div class="ab-pil" role="radiogroup" aria-label="Status ' + esc(s.nama) + '">' + ['hadir', 'izin', 'sakit', 'alpa'].map(function (x) { return '<button type="button" role="radio" aria-checked="' + (nilai[s.id] === x) + '" title="' + NM_ABSEN[x] + '" data-v="' + x + '" class="' + x + (nilai[s.id] === x ? ' aktif' : '') + '"' + (kunci ? ' disabled' : '') + '>' + LBL_ABSEN[x] + '</button>'; }).join('') + '</div></div>';
         };
         var c = ringkas();
         ctx.el.innerHTML = kepala + (d.terkirim ? '<div class="alert ok mb">' + ikon('centang') + '<div>Terkirim oleh <b>' + esc(d.oleh) + '</b> pukul ' + jamSaja(d.waktu) + '. Absensi tidak bisa diubah lagi.</div></div>' : !d.boleh_kirim ? '<div class="alert tunggu mb">' + ikon('info') + '<div>Belum ada absensi untuk tanggal ini.</div></div>' : '') +
-          '<div class="kartu ab-daftar">' + (d.santri.length ? d.santri.map(baris).join('') : UI.kosong('Tidak ada santri MUKIM aktif', '', 'santri')) + '</div>' +
+          '<div id="abScan"></div><div class="kartu ab-daftar">' + (d.santri.length ? d.santri.map(baris).join('') : UI.kosong('Tidak ada santri MUKIM aktif', '', 'santri')) + '</div>' +
           (d.boleh_kirim && d.santri.length ? '<div class="ab-kaki"><div id="abRingkas"></div><button class="btn" id="abKirim">' + ikon('kirim', 'k') + ' Kirim absensi</button></div>' : '');
-        var tulisRingkas = function () { var c2 = ringkas(), el = $('#abRingkas', ctx.el); if (el) el.innerHTML = ['hadir', 'izin', 'sakit', 'alpa'].map(function (x) { return '<span class="ab-c ' + x + '">' + LBL_ABSEN[x] + ' <b>' + c2[x] + '</b></span>'; }).join(''); };
+        var tulisRingkas = function () { var c2 = ringkas(), el = $('#abRingkas', ctx.el); if (el) el.innerHTML = ['hadir', 'izin', 'sakit', 'alpa'].map(function (x) { return '<span class="ab-c ' + x + '">' + LBL_ABSEN[x] + ' <b>' + c2[x] + '</b></span>'; }).join('') + (c2.belum ? '<span class="ab-c belum">Belum <b>' + c2.belum + '</b></span>' : ''); };
+        var gambarBaris = function (id) { var s = d.santri.filter(function (x) { return x.id === id; })[0], lama = $('[data-s="' + id + '"]', ctx.el); if (s && lama) { var t = document.createElement('div'); t.innerHTML = baris(s); lama.replaceWith(t.firstChild); } };
         tulisRingkas();
         ctx.el.addEventListener('click', function (e) {
           var b = e.target.closest('.ab-pil button'); if (!b || b.disabled) return;
           var row = b.closest('[data-s]'); nilai[row.dataset.s] = b.dataset.v;
           $$('button', row).forEach(function (x) { var on = x === b; x.classList.toggle('aktif', on); x.setAttribute('aria-checked', on); });
-          row.classList.toggle('alpa', b.dataset.v === 'alpa'); tulisRingkas();
+          row.classList.toggle('alpa', b.dataset.v === 'alpa'); row.classList.remove('belum'); tulisRingkas(); if (pindai) pindai.segar();
+        });
+        /* v2.0.29: absen dengan memindai QR NISN / kartu RFID santri. Yang belum memindai berstatus Belum sampai musyrif memutuskan. */
+        var tombolPindai = $('#abPindai', ctx.el);
+        if (tombolPindai) tombolPindai.addEventListener('click', function () {
+          if (pindai) return;
+          if (!window.Pindai) return UI.toast('Pemindai belum termuat. Muat ulang halaman.', 'gagal');
+          d.santri.forEach(function (s) { if (!s.terkunci && !jamPindai[s.id]) nilai[s.id] = 'belum'; });
+          d.santri.forEach(function (s) { gambarBaris(s.id); }); tulisRingkas();
+          tombolPindai.hidden = true;
+          var box = $('#abScan', ctx.el), peta = {}, wajib = d.santri.filter(function (s) { return !s.terkunci; }).length;
+          d.santri.forEach(function (s) { if (s.nisn) peta['N' + s.nisn.replace(/\D/g, '')] = s; if (s.uid) peta['U' + s.uid] = s; });
+          box.innerHTML = '<div class="kartu ab-scan"><div class="ab-scan-kam"><video id="abVid" playsinline muted></video><span class="wp-bingkai" aria-hidden="true"></span></div>' +
+            '<div class="ab-scan-isi"><div class="ab-scan-hit"><b id="abHit">0</b><span>dari ' + wajib + ' santri sudah memindai</span></div><div class="ab-scan-akhir" id="abAkhir">' + ikon('qr', 'k') + ' Santri bergantian menunjukkan QR NISN di kartunya ke kamera.</div>' +
+            '<div class="f"><label for="abUid">Atau tempel kartu RFID / ketik NISN</label><input class="in" id="abUid" autocomplete="off" placeholder="UID kartu atau NISN, lalu Enter"></div>' +
+            '<button class="btn dua penuh" id="abSelesai">' + ikon('centang', 'k') + ' Selesai memindai</button></div></div>';
+          var akhir = function (h, kls) { var e = $('#abAkhir', box); if (e) { e.className = 'ab-scan-akhir ' + (kls || ''); e.innerHTML = h; } };
+          var hit = function () { var n = Object.keys(jamPindai).length; var e = $('#abHit', box); if (e) e.textContent = n; return n; };
+          var catat = function (teks) {
+            teks = String(teks || '').trim(); if (!teks) return;
+            var s = peta['U' + teks.toUpperCase()] || peta['N' + teks.replace(/\D/g, '')];
+            if (!s) { Pindai.bunyi(false); return akhir(ikon('peringatan', 'k') + ' Kartu tidak dikenal atau bukan santri kamar ini.', 'gagal'); }
+            if (s.terkunci) { Pindai.bunyi(false); return akhir(ikon('info', 'k') + ' ' + esc(s.nama) + ' sedang di luar pondok (izin), otomatis Izin.', 'info'); }
+            if (jamPindai[s.id]) { Pindai.bunyi(true); return akhir(ikon('centang', 'k') + ' ' + esc(s.nama) + ' sudah tercatat hadir.', 'info'); }
+            var d0 = new Date(); jamPindai[s.id] = ('0' + d0.getHours()).slice(-2) + ':' + ('0' + d0.getMinutes()).slice(-2) + ':' + ('0' + d0.getSeconds()).slice(-2);
+            nilai[s.id] = 'hadir'; gambarBaris(s.id); tulisRingkas(); Pindai.bunyi(true);
+            var n = hit(); akhir(ikon('centang', 'k') + ' <b>' + esc(s.nama) + '</b> hadir · ' + n + '/' + wajib, 'ok');
+            var r = $('[data-s="' + s.id + '"]', ctx.el); if (r) { r.classList.add('kilat'); setTimeout(function () { r.classList.remove('kilat'); }, 900); }
+            if (n >= wajib) akhir(ikon('centang', 'k') + ' Semua santri sudah memindai. Tekan <b>Selesai memindai</b>, lalu Kirim absensi.', 'ok');
+          };
+          var cam = Pindai.terus($('#abVid', box), catat);
+          cam.siap.catch(function (er) { var k = $('.ab-scan-kam', box); if (k) k.hidden = true; akhir(ikon('peringatan', 'k') + ' ' + esc(er.message) + ' Gunakan pembaca kartu RFID atau ketik NISN.', 'gagal'); });
+          var inp = $('#abUid', box);
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); catat(inp.value); inp.value = ''; } });
+          pindai = { henti: function () { cam.henti(); }, segar: function () { hit(); } };
+          $('#abSelesai', box).addEventListener('click', function () {
+            cam.henti(); box.innerHTML = ''; pindai = null;
+            var belum = d.santri.filter(function (s) { return nilai[s.id] === 'belum'; });
+            if (!belum.length) return UI.toast('Semua santri sudah tercatat. Periksa lalu kirim absensi.');
+            UI.modal({ judul: belum.length + ' santri belum memindai', kaki: '<button class="btn dua" data-tutup>Pilih manual</button><button class="btn bahaya" data-ok>Tandai Alpa</button>',
+              isi: '<p>' + belum.map(function (s) { return '<b>' + esc(s.nama) + '</b>'; }).join(', ') + '</p><p class="sub">Tandai semuanya <b>Alpa</b>, atau pilih Izin/Sakit satu per satu di daftar.</p>',
+              saatOk: function () { belum.forEach(function (s) { nilai[s.id] = 'alpa'; gambarBaris(s.id); }); tulisRingkas(); return true; } });
+          });
         });
         var kirim = $('#abKirim', ctx.el);
         if (kirim) kirim.addEventListener('click', function () {
           var c3 = ringkas();
+          if (c3.belum) return UI.toast('Masih ada ' + c3.belum + ' santri berstatus Belum. Pilih H/I/S/A atau tekan Selesai memindai.', 'gagal');
+          if (pindai) { pindai.henti(); pindai = null; var sb = $('#abScan', ctx.el); if (sb) sb.innerHTML = ''; }
           UI.konfirmasi('Kirim absensi', 'Kirim absensi <b>' + esc(d.nama_kamar) + '</b>: ' + c3.hadir + ' hadir, ' + c3.izin + ' izin, ' + c3.sakit + ' sakit, <b>' + c3.alpa + ' alpa</b>.' + (c3.alpa ? ' Santri alpa diteruskan ke Sistem Kedisiplinan.' : '') + ' Absensi hanya bisa dikirim sekali.', 'Kirim').then(function (y) {
             if (!y) return;
-            UI.tombolSibuk(kirim, T('absensi.kirim', { id_kamar: st.kamar, data: Object.keys(nilai).map(function (k) { return { id_orang: k, status: nilai[k] }; }) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat);
+            UI.tombolSibuk(kirim, T('absensi.kirim', { id_kamar: st.kamar, data: Object.keys(nilai).map(function (k) { return { id_orang: k, status: nilai[k], cara: jamPindai[k] ? 'pindai' : 'manual', jam: jamPindai[k] || '' }; }) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat);
           });
         });
       }

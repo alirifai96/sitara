@@ -58,6 +58,42 @@ window.addEventListener('hashchange', function () { Pindai.henti(); });
  * server mengembalikan rincian, pembayar mengetik PIN dompet di HP-nya, layar kasir berubah otomatis.
  * o = { cek: aksi rincian, bayar: aksi bayar, dompet: 'Dompet Wali' | 'Dompet Guru', qrSendiri: RegExp QR milik pembayar, saatTutup }
  */
+/**
+ * v2.0.29: pemindai terus-menerus (absensi): kamera tetap menyala, saatKode(teks) dipanggil untuk setiap QR baru.
+ * QR yang sama diabaikan selama 2,5 detik. Mengembalikan fungsi untuk berhenti.
+ */
+Pindai.terus = function (vid, saatKode) {
+  var self = this, jalan = true, terakhir = '', kapan = 0, stream = null;
+  var henti = function () { jalan = false; if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { henti: henti, siap: Promise.reject(new Error('Kamera tidak tersedia di perangkat ini.')) };
+  var det = this.detektor();
+  var siap = navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (s) {
+    if (!jalan || !vid.isConnected) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    stream = s; vid.srcObject = s; vid.setAttribute('playsinline', ''); vid.muted = true; vid.play().catch(function () { });
+    var kanvas = document.createElement('canvas'), c2 = kanvas.getContext('2d', { willReadFrequently: true });
+    return det.then(function (deteksi) {
+      var loop = function () {
+        if (!jalan || !vid.isConnected) return henti();
+        deteksi(vid, kanvas, c2).then(function (teks) {
+          teks = String(teks || '').trim();
+          if (teks && (teks !== terakhir || Date.now() - kapan > 2500)) { terakhir = teks; kapan = Date.now(); try { saatKode(teks); } catch (e) { } }
+          setTimeout(loop, 160);
+        }, function () { setTimeout(loop, 300); });
+      };
+      if (vid.readyState >= 2) loop(); else vid.addEventListener('loadeddata', loop, { once: true });
+    });
+  }, function (e) { throw new Error(e && e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser.' : 'Kamera tidak bisa dibuka.'); });
+  return { henti: henti, siap: siap };
+};
+/** Bunyi singkat untuk umpan balik pindai: ok = dua nada naik, gagal = nada rendah. */
+Pindai.bunyi = function (ok) {
+  try {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    var c = Pindai._audio || (Pindai._audio = new A()), t = c.currentTime, nada = ok ? [988, 1319] : [220, 196];
+    nada.forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(); o.type = ok ? 'sine' : 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + i * 0.12); g.gain.exponentialRampToValueAtTime(ok ? 0.3 : 0.12, t + i * 0.12 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.11); o.connect(g); g.connect(c.destination); o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.12); });
+  } catch (e) { }
+  if (navigator.vibrate) navigator.vibrate(ok ? 50 : [80, 50, 80]);
+};
 Pindai.bayarKasir = function (o) {
   var tutup = false, kode = '', self = this;
   var pinIn = function () { return '<div class="f"><label>PIN ' + esc(o.dompet) + '</label><input class="in besar pin-wd" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Ketik di HP Anda"></div>'; };

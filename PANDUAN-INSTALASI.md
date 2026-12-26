@@ -364,7 +364,7 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 **Mendaftarkan mitra (Admin):**
 - Buka **Unit Usaha → Tambah Unit Usaha → Kepemilikan: Mitra luar pondok**, lalu isi nama pemilik, WA pemilik, alamat, dan **Bagi hasil ke Kopontren (%)** (saran 1–3%).
 - Buat akun **Kasir** untuk mitra di menu Pengguna & Peran (peran KASIR, unit usaha = mitra itu). Bila pemilik ingin melihat penjualannya, buat juga peran **Pengelola Unit Usaha**.
-- QR toko (v2.0.27) juga bisa dibuka dan dicetak untuk mitra.
+- QR toko (v2.0.27) juga bisa dibuka dan dicetak untuk mitra oleh Admin, atau oleh pemilik bila ia diberi peran Pengelola Unit Usaha.
 
 **Belanja:** santri (kartu RFID / QR NISN + PIN), guru, dan wali (QR dompet, kartu keluarga, pindai QR kasir, QR toko) bisa berbelanja di mitra luar seperti di kantin pondok. Batas jajan santri dan blokir unit usaha oleh wali tetap berlaku.
 
@@ -392,7 +392,7 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Buka **Unit Usaha → pilih unit → QR bayar toko** (pengelola: tombol yang sama di Ringkasan Penjualan).
 - Tekan **Buka pembayaran QR**, lalu **Cetak lembar QR (A5)**. Saat mencetak, pilih kertas **A5** (atau A4, lalu potong) dengan skala **100%**.
 - Laminasi lembarnya dan tempel di meja kasir.
-- Kasir juga bisa membuka dan mencetak ulang QR unitnya lewat tombol **QR toko** di aplikasi kasir, tetapi tidak bisa membuka, menutup, atau mengganti QR.
+- **Hanya Admin dan Pengelola Unit Usaha** (untuk unitnya sendiri) yang bisa melihat dan mencetak QR toko. Kasir, Kabag, Bendahara, dan staf tidak bisa membukanya; kasir cukup menerima pemberitahuan pembayaran masuk.
 
 **Cara bayar (wali & guru):**
 1. Wali: Portal Wali → Dompet → **Pindai kasir**. Guru: SITARA → Dompet → **Pindai kasir**. Arahkan kamera ke QR yang ditempel.

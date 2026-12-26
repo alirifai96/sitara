@@ -68,13 +68,12 @@ var Kasir = {
   layarUtama: function () {
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
-      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kQrToko" hidden>' + ikon('qr', 'k') + '<span class="teks-hp"> QR toko</span></button><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
       '<ol class="langkah-kasir" id="kLangkah" aria-label="Langkah transaksi"><li data-l="1">Santri</li><li data-l="2">Belanja</li><li data-l="3">PIN</li></ol>' +
       '<div class="kasir-isi"><div class="grid"><div class="kartu p" id="kKartuId"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
       '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
     $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });
     $('#kRiwayat').addEventListener('click', function () { Kasir.riwayat(); });
-    $('#kQrToko').addEventListener('click', function () { if (window.QrToko) QrToko.buka(); });
     document.body.insertAdjacentHTML('beforeend', '<div class="k-masuk" id="kMasuk" aria-live="assertive"></div>');
     $$('[data-cara]').forEach(function (b) { b.addEventListener('click', function () { Kasir.gantiCara(b.dataset.cara); }); });
     try { if (localStorage.getItem('sitara_kasir_cara') === 'qr') this.st.cara = 'qr'; } catch (e) { }
@@ -103,7 +102,6 @@ var Kasir = {
     // terapkan belanja antrean yang belum tersinkron ke saldo salinan
     this.antre.forEach(function (it) { var x = self.cari(it); if (x) { x.sd -= it.nominal; if (String(it.waktu).slice(0, 10) === s.waktu.slice(0, 10)) x.bl += it.nominal; } });
     $('#kUsaha').textContent = s.usaha.nama;
-    var bq = $('#kQrToko'); if (bq) bq.hidden = !s.usaha.qrToko;
     if (s.usaha.qrToko) this.mulaiMasuk(s.waktu);
     if (this.st.santri) this.st.santri = this.byId[this.st.santri.id] || null;
     this.status(); this.gambarSantri(); this.gambarBayar();

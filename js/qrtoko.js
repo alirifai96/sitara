@@ -1,5 +1,5 @@
 /* SITARA — qrtoko.js (v2.0.27): QR tetap per unit usaha — lihat, buka/tutup, ganti, dan cetak lembar tempel A5.
- * Dipakai panel (Admin/Pengelola usaha) dan aplikasi kasir (lihat & cetak saja). */
+ * Hanya Admin dan Pengelola Unit Usaha (unitnya sendiri) yang bisa melihat & mencetak. */
 var QrToko = (function () {
   var LOGO = './img/logo-putih.png', logoData = '';
   function siapLogo() {
@@ -52,8 +52,8 @@ var QrToko = (function () {
         box.innerHTML = '<div class="qt"><div class="qt-kartu"><div class="qt-nama"><b>' + esc(d.nama) + '</b><span class="pil ' + (d.aktif ? 'ok' : 'abu') + '">' + (d.aktif ? 'Dibuka' : 'Ditutup') + '</span></div><div class="qt-qr' + (d.aktif ? '' : ' redup') + '">' + Struk.qrSvg(d.kode, 220) + '</div><small>QR versi ' + d.versi + ' · maksimal ' + rp(d.maks) + ' per pembayaran</small></div>' +
           '<div class="bantu info">' + ikon('info', 'k') + '<span>Wali & guru memindai QR ini dari HP, mengetik nominal dan PIN sendiri. Layar kasir berbunyi dan menampilkan <b>pembayaran masuk</b>. Periksa nominal sebelum menyerahkan barang.</span></div>' +
           '<button class="btn penuh" id="qtCetak">' + ikon('cetak', 'k') + ' Cetak lembar QR (A5)</button>' +
-          (d.boleh ? '<div class="qt-atur"><button class="btn dua" id="qtAktif">' + (d.aktif ? ikon('blokir', 'k') + ' Tutup pembayaran QR' : ikon('centang', 'k') + ' Buka pembayaran QR') + '</button><button class="btn dua" id="qtGanti">' + ikon('segar', 'k') + ' Ganti QR</button></div>' +
-            '<p class="sub">Ganti QR bila lembar hilang, rusak, atau dicurigai ditimpa QR lain. Lembar lama langsung tidak berlaku.</p>' : '<p class="sub">Membuka, menutup, dan mengganti QR dilakukan Admin atau Pengelola Unit Usaha.' + (d.aktif ? '' : ' QR ini masih <b>ditutup</b>, jadi belum bisa dipakai membayar.') + '</p>') + '</div>';
+          ('<div class="qt-atur"><button class="btn dua" id="qtAktif">' + (d.aktif ? ikon('blokir', 'k') + ' Tutup pembayaran QR' : ikon('centang', 'k') + ' Buka pembayaran QR') + '</button><button class="btn dua" id="qtGanti">' + ikon('segar', 'k') + ' Ganti QR</button></div>' +
+            '<p class="sub">Ganti QR bila lembar hilang, rusak, atau dicurigai ditimpa QR lain. Lembar lama langsung tidak berlaku.</p>') + '</div>';
         $('#qtCetak', box).addEventListener('click', function () { cetak(d); });
         var ba = $('#qtAktif', box); if (ba) ba.addEventListener('click', function () { UI.tombolSibuk(ba, T('usaha.qrAtur', { id: d.id, aktif: !d.aktif }).then(function (x) { UI.toast(x.pesan); return gambar(); })).catch(UI.galat); });
         var bg = $('#qtGanti', box); if (bg) bg.addEventListener('click', function () {
