@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.22
+# Panduan Instalasi SITARA v2.0.23
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -348,6 +348,16 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Perbaikan tampilan HP & ikon menu baru (v2.0.23)
+
+**Berkas backend yang berubah (2):** `Keuangan.gs`, `Kode.gs`. Frontend: zip baru (wajib diunggah ulang).
+
+**Langkah:** ganti 2 berkas backend → **Deploy → Versi baru** → unggah frontend baru. Di HP, tutup aplikasi atau tab lalu buka lagi agar versi baru termuat.
+
+- **Perbaikan:** di v2.0.22, bagian bawah beranda yang panjang di HP bisa tertutup latar hijau tua sehingga tulisan tidak terbaca. Sekarang latar gelap hanya dipakai layar pembuka.
+- **Peringatan sinkronisasi ADAYA** ("Kirim ke ADAYA gagal", "… data ditolak ADAYA") tidak lagi tampil di beranda. Statusnya tetap bisa dilihat di menu **Notifikasi & Integrasi**.
+- **Ikon menu beranda (HP)** kini berupa petak bergradasi dengan ikon putih, kilau di bagian atas, dan bayangan berwarna. Saat beranda pertama dibuka, petak muncul bertahap. Lencana jumlah juga diberi gradasi.
 
 ## Aplikasi lebih cepat & layar pembuka baru (v2.0.22)
 

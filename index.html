@@ -13,8 +13,8 @@
   <link rel="preload" as="image" href="./img/logo-putih.png" fetchpriority="high">
   <style>
   /* CSS kritis layar pembuka — tampil seketika; style.css dimuat tanpa menahan tampilan (lihat App.gantiBody). */
-  html, body { margin: 0; background: #03301F; }
-  /* Layar pembuka v2.0.22 (menyambung splash PWA): aurora, cincin emas berputar, denyut, judul bertahap, status berganti. */
+  body { margin: 0; }   /* v2.0.23: latar gelap hanya di .layar-awal (sebelumnya tertinggal di html → bagian bawah halaman panjang ikut gelap) */
+  /* Layar pembuka v2.0.23 (menyambung splash PWA): aurora, cincin emas berputar, denyut, judul bertahap, status berganti. */
   .layar-awal { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; overflow: hidden; color: #fff; font-family: Inter, system-ui, sans-serif;
     background: radial-gradient(120% 85% at 50% 30%, #0B7A4E 0%, #075C3B 50%, #03301F 100%); transition: opacity .45s ease, transform .45s ease, filter .45s ease; }
   .layar-awal.keluar { opacity: 0; transform: scale(1.04); filter: blur(6px); pointer-events: none; }
@@ -48,8 +48,8 @@
   @keyframes laMelayang { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(6vmax, 4vmax) scale(1.15); } }
   @media (prefers-reduced-motion: reduce) { .layar-awal *, .layar-awal { animation: none !important; transition: opacity .2s !important; } .la-sub { opacity: .8; } .la-busur { stroke-dasharray: 120 226; } }
   </style>
-  <link rel="preload" as="style" href="./css/style.css?v=2.0.22" id="gayaUtama" onload="this.onload=null;this.rel='stylesheet';window.__gayaSiap=1">
-  <noscript><link rel="stylesheet" href="./css/style.css?v=2.0.22"></noscript>
+  <link rel="preload" as="style" href="./css/style.css?v=2.0.23" id="gayaUtama" onload="this.onload=null;this.rel='stylesheet';window.__gayaSiap=1">
+  <noscript><link rel="stylesheet" href="./css/style.css?v=2.0.23"></noscript>
   <link rel="preload" href="./font/inter.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
@@ -69,7 +69,7 @@
     </div>
   </div>
   <noscript>SITARA membutuhkan JavaScript.</noscript>
-  <script src="./js/config.js?v=2.0.22"></script>
+  <script src="./js/config.js?v=2.0.23"></script>
   <script>
   /* turbo2: boot dini — auth.boot (+ data beranda) dikirim selagi JS aplikasi diunduh, jadi waktu tunggu server tidak ditambahkan ke waktu unduh. */
   (function () {
@@ -87,6 +87,6 @@
     } catch (e) { }
   })();
   </script>
-  <script defer src="./js/index.min.js?v=2.0.22"></script>
+  <script defer src="./js/index.min.js?v=2.0.23"></script>
 </body>
 </html>

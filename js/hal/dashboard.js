@@ -81,10 +81,11 @@ function berandaHp(d, z) {
   else if (z) { kiri = ['Sedang di luar pondok', String(z.hitung.luar)]; kanan = ['Terlambat kembali', String(z.hitung.terlambat)]; }
   else if (k.santri != null) { kiri = ['Santri dalam wewenang', String(k.santri)]; }
   var jam = new Date().getHours(), salam = 'Assalamu\'alaikum,';
+  var animasi = !window.__ikonSudahMuncul; window.__ikonSudahMuncul = true;   // v2.0.23: animasi muncul hanya sekali per sesi
   var grup = (GRUP_HP[peran] || GRUP_HP._).map(function (g) {
     var isi = g.isi.filter(function (id) { var x = IKON_HP[id]; return x && (x.aksi ? (!x.peran || x.peran.indexOf(peran) > -1) : App.boleh(id)); });
     if (!isi.length || g.judul === 'Sistem') return '';
-    return (g.judul ? '<div class="grup-hp">' + esc(g.judul) + '</div>' : '') + '<div class="grid-ikon">' + isi.map(function (id) {
+    return (g.judul ? '<div class="grup-hp">' + esc(g.judul) + '</div>' : '') + '<div class="grid-ikon' + (animasi ? ' muncul' : '') + '">' + isi.map(function (id) {
       var x = IKON_HP[id], bd = x.badge && b.badge && b.badge[x.badge];
       var dalam = '<span class="ik-hp ' + x.w + '">' + ikon(x.ikon) + (bd ? '<span class="bd-hp">' + (bd > 99 ? '99+' : bd) + '</span>' : '') + '</span><span class="lb-hp">' + esc(x.label) + '</span>';
       return x.aksi ? '<button type="button" class="it-hp" data-aksi-hp="' + id + '">' + dalam + '</button>' : '<a class="it-hp" href="#/' + id + '">' + dalam + '</a>';
