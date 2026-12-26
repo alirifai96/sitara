@@ -18,6 +18,7 @@ var MENU_DEF = [
   { id: 'izin', label: 'Perizinan', ikon: 'perizinan', grup: 'Kesantrian' },
   { id: 'absensi', label: 'Absensi Malam', ikon: 'absensi', grup: 'Kesantrian' },
   { id: 'sambangan', label: 'Sambangan', ikon: 'sambangan', grup: 'Kesantrian' },
+  { id: 'mahram', label: 'Kartu Mahram', ikon: 'kartu', grup: 'Kesantrian' },
   { id: 'kartu', label: 'Kartu RFID', ikon: 'kartu', grup: 'Kesantrian' },
   { id: 'guru', label: 'Data Guru', ikon: 'guru', grup: 'Guru' },
   { id: 'gaji', label: 'Gaji Guru', ikon: 'gaji', grup: 'Guru' },

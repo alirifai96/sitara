@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.23
+# Panduan Instalasi SITARA v2.0.24
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -8,8 +8,8 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 ## A. Backend — Google Apps Script
 1. Buka https://script.google.com/home/projects/create dengan **akun Google pemilik aplikasi**. Beri nama proyek `SITARA Backend`.
 2. ⚙ Setelan proyek → centang **Tampilkan file manifes "appsscript.json"**.
-3. Tempel 28 berkas backend (diberikan terpisah dari zip ini), urutannya:
-   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `UbahTagihan.gs` · `Guru.gs` · `Gaji.gs` · `Loket.gs` · `Wali.gs` · `DompetWali.gs` · `Koreksi.gs` · `Izin.gs` · `Tarik.gs` · `Opname.gs` · `Laporan.gs` · `Online.gs` · `Rekening.gs` · `Pencairan.gs` · `KasUsaha.gs` · `Kopontren.gs` · `DaftarWali.gs` · `Integrasi.gs` · `Kasir.gs` · `Lisensi.gs` · `Admin.gs` · `Setup.gs`.
+3. Tempel 29 berkas backend (diberikan terpisah dari zip ini), urutannya:
+   `appsscript.json` (ganti isinya) · `Kode.gs` (berkas bawaan, ganti isinya) · `Auth.gs` · `Akses.gs` · `Data.gs` · `Keuangan.gs` · `UbahTagihan.gs` · `Guru.gs` · `Gaji.gs` · `Loket.gs` · `Wali.gs` · `DompetWali.gs` · `Koreksi.gs` · `Izin.gs` · `Mahram.gs` · `Tarik.gs` · `Opname.gs` · `Laporan.gs` · `Online.gs` · `Rekening.gs` · `Pencairan.gs` · `KasUsaha.gs` · `Kopontren.gs` · `DaftarWali.gs` · `Integrasi.gs` · `Kasir.gs` · `Lisensi.gs` · `Admin.gs` · `Setup.gs`.
    Berkas baru: **+** → **Skrip** → ketik nama tanpa `.gs` → tempel isi → **Ctrl+S**.
 4. Pilih fungsi `setupAppEnvironment` → **▷ Jalankan** → izinkan akses (Lanjutan → Buka … (tidak aman) → Izinkan). Tunggu log `✅ Setup selesai.`
 5. **Catat kata sandi darurat** yang tampil di log (hanya sekali). Hilang? Jalankan `resetAksesDarurat`.
@@ -348,6 +348,26 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Kartu Mahram: cetak kartu, pengajuan wali, pindai di pos (v2.0.24)
+
+**Berkas backend baru (1):** `Mahram.gs`. **Berkas yang berubah (7):** `Setup.gs`, `Izin.gs`, `Integrasi.gs`, `Akses.gs`, `Keuangan.gs`, `Data.gs`, `Kode.gs`. Frontend: zip baru (wajib diunggah ulang).
+
+**Langkah pemasangan:**
+1. Di Apps Script, buat berkas baru **+ → Skrip → `Mahram`** lalu tempel isinya. Ganti isi 7 berkas yang berubah.
+2. Jalankan **`setupAppEnvironment`** sekali lagi. Data lama tidak terhapus. Fungsi ini membuat tab **Mahram**, folder Drive **Foto_Mahram** (privat), kolom `keluar_mahram` di Perizinan, dan kolom `id_mahram` di Sambangan.
+3. **Deploy → Kelola deployment → ✎ → Versi baru → Deploy.**
+4. Unggah frontend baru ke GitHub. Di HP, tutup aplikasi lalu buka lagi.
+5. (Opsional) Di **Pengaturan**, isi `KONTAK_PERIZINAN` (nomor kantor perizinan, dicetak di balik kartu) dan `JADWAL_SAMBANGAN` (mis. `Ahad 08.00–15.00`).
+
+**Cara kerja:**
+- **Satu kartu untuk satu orang** (ayah, ibu, kakek, paman, dst.). Satu kartu bisa berlaku untuk beberapa anak dari wali yang sama.
+- **Wali mengajukan** di Portal Wali → tab **Izin** → bagian **Kartu mahram** → **Daftarkan mahram** (atau menu **Layanan → Kartu mahram**). Foto wajah wajib dan diambil langsung dari kamera HP; foto dipotong otomatis 4:5. Wali bisa membatalkan selama masih menunggu.
+- **Petugas Perizinan (atau Admin)** membuka menu **Kesantrian → Kartu Mahram**. Pengajuan baru juga muncul di **Perlu Tindakan**. Petugas mencocokkan foto dan hubungan, menentukan masa berlaku (bawaan: akhir tahun ajaran, 30 Juni), lalu **Setujui** atau **Tolak** dengan alasan. Wali menerima WhatsApp hasilnya. Wali yang datang langsung ke kantor bisa didaftarkan petugas lewat **Tambah mahram**; kartunya langsung aktif. Pengasuh hanya bisa melihat.
+- **Cetak:** di tab **Belum dicetak**, centang kartu → **Cetak kartu** → pilih bolak-balik. Kartu berukuran **ID 85,6 × 54 mm**, 10 kartu per lembar A4, dengan tanda potong. Saat mencetak, pilih kertas **A4**, skala **100%**, **tanpa margin**, dan bila bolak-balik, **balik pada sisi panjang**. Potong mengikuti tanda sudut, lalu laminasi.
+- **Kartu hilang atau rusak:** buka kartu → **Ganti kartu**. QR kartu lama langsung ditolak di pos ("KARTU SUDAH DIGANTI"), lalu cetak kartu baru. **Cabut** dipakai bila orang itu tidak lagi boleh menjenguk atau menjemput.
+- **Di pos gerbang:** pindai QR kartu mahram di kolom pindai yang sama dengan kartu santri (pembaca QR atau kamera). Layar menampilkan **foto besar**, nama, hubungan, dan status setiap santri. Petugas mencocokkan wajah, lalu menekan **Catat sambangan** (nama, hubungan, dan HP terisi otomatis dari kartu) atau **Dijemput · catat KELUAR** bila santri punya izin yang sudah siap. QR palsu, kartu yang dicabut, dan kartu kedaluwarsa ditolak. Saat kartu santri dipindai, daftar mahram terdaftar santri itu juga tampil.
+- QR ditandatangani dengan `HMAC_QR_SECRET` dari Script Properties, sehingga tidak bisa dipalsukan. Foto disimpan privat di Drive dan hanya dikirim ke petugas, wali pemilik, dan pos.
 
 ## Perbaikan tampilan HP & ikon menu baru (v2.0.23)
 

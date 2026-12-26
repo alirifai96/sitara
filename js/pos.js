@@ -89,7 +89,8 @@ var Pos = {
     API.panggil('pos.cari', { kode: kode }).then(function (r) {
       if (inp) inp.value = '';
       if (r.pilihan) return self.tampilPilihan(r.pilihan, kode);
-      self.hasil = r; self.tampilHasil(r);
+      self.hasil = r;
+      if (r.dari === 'mahram') self.tampilMahram(r); else self.tampilHasil(r);
       if (navigator.vibrate) navigator.vibrate(r.nada === 'ok' ? 40 : [80, 60, 80]);
     }).catch(function (er) {
       if (inp) { inp.value = ''; inp.focus(); }
@@ -114,6 +115,7 @@ var Pos = {
       '<div class="pos-status ' + esc(r.nada) + '"><div class="pos-ikon">' + ikon(ik) + '</div><b>' + esc(r.pesan) + '</b></div>' +
       (iz ? '<div class="pos-izin">' + baris('Jenis', iz.jenis === 'pulang' ? 'Izin pulang' : 'Izin keluar') + baris('Keluar', iz.jenis === 'keluar' ? 'Hari ini' : tgl(iz.tgl_keluar)) +
         baris('Kembali paling lambat', waktuIzin(iz.rencana_kembali)) + baris('Penjemput', iz.penjemput) + baris('Tujuan', iz.tujuan) + baris('Alasan', iz.alasan) + (iz.keluar_pos ? baris('Keluar pos', waktuIzin(iz.keluar_pos)) : '') + '</div>' : '') +
+      (r.mahram && r.mahram.length ? '<div class="pos-mh-daftar"><span>' + ikon('kartu', 'k') + ' Mahram terdaftar:</span> ' + r.mahram.map(function (m) { return '<b>' + esc(m.nama) + '</b> <small>(' + esc(m.hubungan) + ')</small>'; }).join(', ') + '</div>' : '') +
       '<div class="pos-aksi">' + (r.aksi === 'keluar' ? '<button class="btn pos-besar" data-aksi="keluar">' + ikon('keluar', 'k') + ' Catat KELUAR</button>' : r.aksi === 'kembali' ? '<button class="btn pos-besar ' + (iz && iz.status === 'terlambat' ? 'bahaya-isi' : '') + '" data-aksi="kembali">' + ikon('rumah', 'k') + ' Catat KEMBALI</button>' : '') +
       '<button class="btn dua" data-aksi="sambang">' + ikon('sambangan', 'k') + ' Catat sambangan</button><button class="btn hantu" data-aksi="ulang">Pindai santri lain</button></div></div>';
     el.onclick = function (e) {
@@ -125,6 +127,35 @@ var Pos = {
         el.innerHTML = '<div class="kartu p pos-status ok selesai"><div class="pos-ikon">' + ikon('centang') + '</div><b>' + esc(x.pesan) + '</b><span>Siap memindai santri berikutnya.</span></div>';
         var i = $('#pKode'); if (i) i.focus();
       })).catch(UI.galat);
+    };
+  },
+
+  /* ---------- Kartu mahram dipindai (v2.0.24): cocokkan wajah, lalu catat sambangan / penjemputan ---------- */
+  tampilMahram: function (r) {
+    var el = $('#pHasil'), self = this; if (!el) return;
+    var m = r.mahram || {}, ik = r.nada === 'ok' ? 'centang' : 'blokir';
+    var foto = m.foto ? '<img src="' + m.foto + '" alt="Foto ' + esc(m.nama) + '">' : '<span>' + esc(inisial(m.nama || '?')) + '</span>';
+    el.innerHTML = '<div class="kartu pos-kartu pos-mh"><div class="pos-mh-kepala"><div class="pos-mh-foto">' + foto + '</div><div class="pos-mh-id"><small>KARTU MAHRAM</small><b>' + esc(m.nama || '-') + '</b><span class="pil emas">' + esc(m.hubungan || '') + '</span>' +
+        (m.no_hp ? '<span class="sub">' + esc(m.no_hp) + '</span>' : '') + '<span class="sub mono">' + esc(m.kode || '') + (m.berlaku_sampai ? ' · s.d. ' + esc(tgl(m.berlaku_sampai)) : '') + '</span></div></div>' +
+      '<div class="pos-status ' + esc(r.nada) + '"><div class="pos-ikon">' + ikon(ik) + '</div><b>' + esc(r.pesan) + '</b></div>' +
+      (r.santri.length ? '<div class="pos-mh-santri">' + r.santri.map(function (s) {
+        var iz = s.izin;
+        return '<div class="pos-mh-s"><div class="pos-mh-s-atas"><div class="avatar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b><small>' + esc([s.kelas, s.unit, s.kamar].filter(Boolean).join(' · ')) + '</small></div></div>' +
+          '<div class="pos-mh-s-st ' + esc(s.nada) + '">' + ikon(s.nada === 'ok' ? 'centang' : s.nada === 'tunggu' ? 'jam' : s.nada === 'gagal' ? 'blokir' : 'info', 'k') + ' ' + esc(s.pesan) + (iz && iz.penjemput ? ' · penjemput: ' + esc(iz.penjemput) : '') + '</div>' +
+          '<div class="pos-mh-s-aksi">' + (s.aksi === 'keluar' ? '<button class="btn" data-mh-keluar="' + esc(iz.id) + '">' + ikon('keluar', 'k') + ' Dijemput · catat KELUAR</button>' : '') +
+          '<button class="btn dua" data-mh-sambang="' + esc(s.id) + '">' + ikon('sambangan', 'k') + ' Catat sambangan</button></div></div>';
+      }).join('') + '</div>' : '') +
+      '<div class="pos-aksi"><button class="btn hantu" data-aksi="ulang">Pindai lagi</button></div></div>';
+    var selesai = function (x) {
+      UI.toast(x.pesan, x.terlambat || x.di_luar_jadwal ? 'tunggu' : 'ok'); self.hasil = null; self.segarkan();
+      el.innerHTML = '<div class="kartu p pos-status ok selesai"><div class="pos-ikon">' + ikon('centang') + '</div><b>' + esc(x.pesan) + '</b><span>Siap memindai berikutnya.</span></div>';
+      var i = $('#pKode'); if (i) i.focus();
+    };
+    el.onclick = function (e) {
+      var b;
+      if ((b = e.target.closest('[data-aksi="ulang"]'))) { self.hasil = null; el.innerHTML = self.htmlKosong(); var i = $('#pKode'); if (i) i.focus(); return; }
+      if ((b = e.target.closest('[data-mh-keluar]'))) return UI.tombolSibuk(b, API.panggil('pos.keluar', { id: b.dataset.mhKeluar, id_mahram: m.id }).then(selesai)).catch(UI.galat);
+      if ((b = e.target.closest('[data-mh-sambang]'))) return UI.tombolSibuk(b, API.panggil('pos.sambangan.catat', { id_orang: b.dataset.mhSambang, id_mahram: m.id }).then(selesai)).catch(UI.galat);
     };
   },
 

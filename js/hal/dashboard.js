@@ -47,6 +47,7 @@ var IKON_HP = {
   izinbaru:   { label: 'Catat izin', ikon: 'tambah', w: 'g', peran: ['MUSYRIF', 'ADMIN'], aksi: function () { Izin.form(); } },
   absensi:    { label: 'Absensi malam', ikon: 'absensi', w: 'a' },
   sambangan:  { label: 'Sambangan', ikon: 'sambangan', w: 't' },
+  mahram:     { label: 'Kartu mahram', ikon: 'kartu', w: 'p' },
   guru:       { label: 'Data guru', ikon: 'guru', w: 'b' },
   gaji:       { label: 'Gaji guru', ikon: 'gaji', w: 'a' },
   kartu:      { label: 'Kartu RFID', ikon: 'kartu', w: 'p' },
@@ -62,13 +63,13 @@ var GRUP_HP = {
   STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'rekening', 'tagihan', 'laporan'] }],
   PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'tagihan'] }],
   ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'rekening'] },
-          { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Kesantrian', isi: ['santri', 'izin', 'absensi', 'sambangan', 'kartu'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
+          { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Kesantrian', isi: ['santri', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
   KABAG: [{ judul: 'Persetujuan & kas', isi: ['tindakan', 'kas', 'bukukas', 'opname', 'penarikan', 'rekening'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'laporan', 'online'] },
           { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Lainnya', isi: ['santri', 'notifikasi', 'log'] }],
   ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan', 'laporan'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
-  PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan'] }, { judul: 'Lainnya', isi: ['santri'] }],
-  PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'santri'] }, { judul: 'Laporan', isi: ['laporan'] }],
+  PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan', 'mahram'] }, { judul: 'Lainnya', isi: ['santri'] }],
+  PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'mahram', 'santri'] }, { judul: 'Laporan', isi: ['laporan'] }],
   PENGELOLA_USAHA: [{ isi: ['usaha', 'pencairan', 'laporan'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'usaha', 'pencairan'] }]
 };
@@ -208,7 +209,7 @@ function dashUnit(d) {
     Grafik.batang(d.tunggakanBulan.map(function (t) { return { l: BULAN[Number(t.bulan.slice(5, 7)) - 1] || t.bulan, v: t.total }; }), { seri: [{ k: 'v', w: '#F87171', l: 'Tunggakan' }] }) + '</div></div></div>';
 }
 function daftarTindakan(items) {
-  var ik = { izin: ['perizinan', 'biru'], terlambat: ['jam', 'merah'], setoran: ['kas', 'merah'], tagihan: ['tagihan', 'biru'], sinkron: ['segar', 'merah'], kartu: ['kartu', 'emas'], kas: ['jam', 'emas'], koreksi: ['mundur', 'merah'], tarik: ['penarikan', 'emas'], opname: ['kas', 'biru'], pencairan: ['pencairan', 'emas'], rekening: ['bank', 'emas'], daftarwali: ['pengguna1', 'biru'], ubahtagihan: ['tagihan', 'emas'], gaji: ['gaji', 'emas'], wa: ['pesan', 'emas'], kasusaha: ['bukukas', 'emas'], kopontren: ['uangsaku', 'hijau'] };
+  var ik = { izin: ['perizinan', 'biru'], terlambat: ['jam', 'merah'], setoran: ['kas', 'merah'], tagihan: ['tagihan', 'biru'], sinkron: ['segar', 'merah'], kartu: ['kartu', 'emas'], mahram: ['kartu', 'hijau'], kas: ['jam', 'emas'], koreksi: ['mundur', 'merah'], tarik: ['penarikan', 'emas'], opname: ['kas', 'biru'], pencairan: ['pencairan', 'emas'], rekening: ['bank', 'emas'], daftarwali: ['pengguna1', 'biru'], ubahtagihan: ['tagihan', 'emas'], gaji: ['gaji', 'emas'], wa: ['pesan', 'emas'], kasusaha: ['bukukas', 'emas'], kopontren: ['uangsaku', 'hijau'] };
   return '<div class="daftar-t">' + items.map(function (t) {
     var x = ik[t.jenis] || ['info', ''];
     return '<div class="it"><div class="ikb ' + (t.lewat ? 'merah' : x[1]) + '">' + ikon(x[0]) + '</div><div class="teks"><b>' + esc(t.judul) + (t.nominal ? ' — ' + rp(t.nominal) : '') + '</b> ' + (t.label ? '<span class="tbl">' + esc(t.label) + '</span> ' : '') +
@@ -225,7 +226,7 @@ Router.daftar('tindakan', {
     return Q('tindakan.list', {}).then(function (items) {
       if (ctx.basi()) return;
       var f = ctx.st.f || 'semua', jenis = {}; items.forEach(function (i) { jenis[i.jenis] = (jenis[i.jenis] || 0) + 1; });
-      var nm = { setoran: 'Setoran Tutup Kas', tagihan: 'Tagihan Unit', sinkron: 'Sinkron', kartu: 'Kartu Ditahan', kas: 'Kas Belum Ditutup', koreksi: 'Pembatalan Kuitansi', izin: 'Perizinan', terlambat: 'Terlambat Kembali', tarik: 'Tarik Tunai', opname: 'Opname Kas', pencairan: 'Pencairan Usaha', rekening: 'Rekening Online', daftarwali: 'Nomor Wali', ubahtagihan: 'Perubahan Tagihan', gaji: 'Gaji Guru', wa: 'WhatsApp Manual', kasusaha: 'Kas Unit Usaha', kopontren: 'Kopontren' };
+      var nm = { setoran: 'Setoran Tutup Kas', tagihan: 'Tagihan Unit', sinkron: 'Sinkron', kartu: 'Kartu Ditahan', kas: 'Kas Belum Ditutup', koreksi: 'Pembatalan Kuitansi', izin: 'Perizinan', terlambat: 'Terlambat Kembali', tarik: 'Tarik Tunai', opname: 'Opname Kas', pencairan: 'Pencairan Usaha', rekening: 'Rekening Online', daftarwali: 'Nomor Wali', ubahtagihan: 'Perubahan Tagihan', gaji: 'Gaji Guru', wa: 'WhatsApp Manual', kasusaha: 'Kas Unit Usaha', kopontren: 'Kopontren', mahram: 'Kartu Mahram' };
       var tampil = items.filter(function (i) { return f === 'semua' || i.jenis === f; }), info = tampil.filter(function (i) { return i.info; }), tugas = tampil.filter(function (i) { return !i.info; }), lewat = tugas.filter(function (i) { return i.lewat; }), biasa = tugas.filter(function (i) { return !i.lewat; });
       ctx.el.innerHTML = '<div class="kepala"><div><h1>Perlu Tindakan</h1><p>Semua pekerjaan yang menunggu Anda sebagai ' + esc(Sesi.boot.me.labelPeran) + '.</p></div></div>' +
         '<div class="chips mb"><button class="chip ' + (f === 'semua' ? 'aktif' : '') + '" data-f="semua">Semua (' + items.length + ')</button>' + Object.keys(jenis).map(function (j) { return '<button class="chip ' + (f === j ? 'aktif' : '') + '" data-f="' + j + '">' + esc(nm[j] || j) + ' (' + jenis[j] + ')</button>'; }).join('') + '</div>' +

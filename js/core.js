@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '2.0.23';
+var VERSI_APP = '2.0.24';
 /* Peringatan bila backend (Apps Script) lebih lama dari frontend: fitur baru butuh .gs terbaru + "Versi baru". Tidak tampil di Portal Wali. */
 function cekVersiServer(v) {
   var lebihLama = function (a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
@@ -118,7 +118,7 @@ var Data = {
     this.inflight[k] = pr; return pr;
   },
   _antre: function (a, p, diam) {
-    BACA[a] = 1;   // v2.0.23: semua yang lewat Q()/prefetch adalah aksi baca — jangan dianggap tulis (yang membuang cache & hasil prefetch)
+    BACA[a] = 1;   // v2.0.24: semua yang lewat Q()/prefetch adalah aksi baca — jangan dianggap tulis (yang membuang cache & hasil prefetch)
     var self = this;
     return new Promise(function (ok, gagal) {
       if (!self.antre) { self.antre = []; setTimeout(function () { self._kirimAntre(); }, 0); }
