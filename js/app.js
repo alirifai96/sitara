@@ -39,7 +39,7 @@ var GRUP_URUT = ['Utama', 'Keuangan', 'Kesantrian', 'Guru', 'Usaha', 'Laporan', 
 /* v2.0.36.1 — menu ringkas: peran di sini hanya melihat menu inti di atas; menu lain dilipat di "Lainnya" (hak akses tidak berubah). */
 var MENU_INTI = { KABAG: { dashboard: 'Dashboard', kas: 'Terima Setoran', bukukas: 'Buku Kas', tindakan: 'Persetujuan' } };
 /* v2.0.36.2 — Staf Keuangan (pusat & unit) tampil seperti kasir: buka langsung di Loket, 4 menu kerja + Perlu Tindakan. */
-MENU_INTI.STAF = MENU_INTI.PETUGAS_UNIT = { loket: 'Loket Kasir', kas: 'Tutup Kas', pembayaran: 'Riwayat Transaksi', tindakan: 'Perlu Tindakan' };   // v2.0.37: hanya menerima & setor
+MENU_INTI.STAF = MENU_INTI.PETUGAS_UNIT = { loket: 'Loket Kasir', kas: 'Tutup Kas', pembayaran: 'Riwayat Transaksi', guru: 'Saldo Guru', tindakan: 'Perlu Tindakan' };   // v2.0.39: tanpa menu Lainnya   // v2.0.37: hanya menerima & setor
 /* v2.0.36.3 — semua peran: hanya menu kerja harian yang tampil, sisanya dilipat di "Lainnya". GURU cukup satu menu (Dompet). */
 MENU_INTI.ADMIN = { dashboard: 'Dashboard', tindakan: 'Perlu Tindakan', santri: 'Data Santri', pengguna: 'Pengguna & Peran', pengaturan: 'Pengaturan' };
 MENU_INTI.BENDAHARA = { dashboard: 'Dashboard', tagihan: 'Tarif & Tagihan', rekening: 'Rekening Yayasan', tindakan: 'Persetujuan', laporan: 'Laporan' };
@@ -49,6 +49,7 @@ MENU_INTI.PENGASUH = { dashboard: 'Dashboard', izin: 'Perizinan', absensi: 'Abse
 MENU_INTI.MUSYRIF = { dashboard: 'Dashboard', absensi: 'Absensi Malam', izin: 'Perizinan', tindakan: 'Perlu Tindakan' };
 MENU_INTI.PENGELOLA_USAHA = { dashboard: 'Dashboard', kasusaha: 'Kas Usaha', pencairan: 'Pencairan', laporan: 'Laporan' };
 MENU_INTI.MANAJER_KOPONTREN = { loket: 'Loket Kopontren', penarikan: 'Tarik Tunai', pencairan: 'Pencairan Usaha', kopontren: 'Kas Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.37: tabungan & semua uang keluar
+var TANPA_LIPAT = { KABAG: 1, ADMIN_UNIT: 1, STAF: 1, PETUGAS_UNIT: 1 };   // v2.0.40: menu lain tampil sesuai kelompoknya, tanpa "Lainnya"
 var AWAL_PERAN = { STAF: 'loket', PETUGAS_UNIT: 'loket', MANAJER_KOPONTREN: 'loket' };
 var GRUP_GANTI = {
   PERIZINAN: { santri: 'Kesantrian' }, MUSYRIF: { santri: 'Kesantrian' },
@@ -61,7 +62,7 @@ function menuPeran() {
   if (inti) {
     var urutInti = Object.keys(inti);
     return MENU_DEF.filter(function (m) { return App.boleh(m.id); }).map(function (m, i) { var k = urutInti.indexOf(m.id);
-        return { id: m.id, label: k > -1 ? inti[m.id] : m.label, ikon: m.ikon, badge: m.badge, grup: k > -1 ? 'Utama' : 'Lainnya', i: k > -1 ? k : 100 + i }; })
+        return { id: m.id, label: k > -1 ? inti[m.id] : m.label, ikon: m.ikon, badge: m.badge, grup: k > -1 ? 'Utama' : TANPA_LIPAT[peran] ? (ganti[m.id] || m.grup) : 'Lainnya', i: k > -1 ? k : 100 + i }; })
       .sort(function (a, b) { return GRUP_URUT.indexOf(a.grup) - GRUP_URUT.indexOf(b.grup) || a.i - b.i; });
   }
   return MENU_DEF.filter(function (m) { return App.boleh(m.id); }).map(function (m, i) { return { id: m.id, label: m.label, ikon: m.ikon, badge: m.badge, grup: ganti[m.id] || m.grup, i: ganti[m.id] ? i + 1000 : i }; })

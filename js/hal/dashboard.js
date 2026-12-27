@@ -65,16 +65,16 @@ var LABEL_HP_PERAN = { KABAG: { kas: 'Terima setoran', tindakan: 'Persetujuan' }
 if (!IKON_HP.kopontren) IKON_HP.kopontren = { label: 'Kopontren', ikon: 'uangsaku', w: 'g' };
 if (!IKON_HP.kasusaha) IKON_HP.kasusaha = { label: 'Kas usaha', ikon: 'bukukas', w: 'b' };
 var GRUP_HP = {
-  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'guru', 'rekening', 'tagihan', 'laporan'] }],
-  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'guru', 'tagihan'] }],
+  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan', 'guru'] }],
+  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan', 'guru'] }],
   ADMIN: [{ isi: ['tindakan', 'santri', 'sinkron', 'laporan'] },
           { judul: 'Lainnya', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'rekening', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] },
           { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
   BENDAHARA: [{ isi: ['tagihan', 'rekening', 'tindakan', 'laporan'] },
           { judul: 'Lainnya', isi: ['pembayaran', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'santri', 'notifikasi', 'log'] }],
   KABAG: [{ isi: ['kas', 'bukukas', 'tindakan', 'laporan'] },
-          { judul: 'Lainnya', isi: ['opname', 'penarikan', 'rekening', 'online', 'pembayaran', 'tagihan', 'uangsaku', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'santri', 'notifikasi', 'log'] }],
-  ADMIN_UNIT: [{ isi: ['tagihan', 'santri', 'tindakan', 'laporan'] }, { judul: 'Lainnya', isi: ['pembayaran', 'kartu'] }],
+          { judul: 'Keuangan', isi: ['tagihan', 'santri', 'penarikan', 'opname', 'rekening', 'kopontren', 'gaji', 'pencairan', 'kasusaha', 'notifikasi'] }],
+  ADMIN_UNIT: [{ isi: ['tagihan', 'santri', 'tindakan', 'laporan', 'pembayaran', 'kartu'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['izin', 'sambangan', 'mahram', 'tindakan'] }, { judul: 'Lainnya', isi: ['absensi', 'santri'] }],
   PENGASUH: [{ isi: ['izin', 'absensi', 'laporan'] }, { judul: 'Lainnya', isi: ['sambangan', 'mahram', 'santri'] }],

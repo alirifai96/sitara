@@ -1147,3 +1147,16 @@ clasp deployments
 - Bila perlu `setupAppEnvironment` (mis. lompat dari v2.0.36): `clasp open-script` → pilih fungsi `setupAppEnvironment` → Jalankan.
 - Jangan pakai ID `@HEAD` (hanya-baca). Jangan hapus `.clasp.json`.
 
+## Pembaruan v2.0.39 — Staf Keuangan hanya melihat menu transaksi
+
+- Menu Staf Keuangan (pusat & unit): **Loket Kasir, Tutup Kas, Riwayat Transaksi, Saldo Guru, Perlu Tindakan**. Bagian **Lainnya** (Dashboard, Data Santri, Tarif & Tagihan, Uang Saku, Rekening, Laporan) dihapus dari peran ini; alamat halaman tersebut juga tidak bisa dibuka langsung.
+- Saldo Guru tetap ada karena staf melayani isi saldo guru tunai.
+- Pasang lewat PowerShell seperti bagian "Update backend lewat PowerShell" (ganti angka versi menjadi `v2.0.39`), lalu perbarui frontend.
+
+## Pembaruan v2.0.40 — Menu Kabag Keuangan dan Admin Unit hanya yang berkaitan dengan tugasnya
+
+- **Kabag Keuangan:** Dashboard, Terima Setoran, Buku Kas, Persetujuan; Data Santri (dispensasi), Tarif & Tagihan (setujui perubahan), Tarik Tunai, Opname Kas, Laporan, Rekening Online, Kopontren, Gaji Guru, Pencairan Usaha, Kas Unit Usaha, Notifikasi & Integrasi (kirim SIDAYA). Dihapus: Pembayaran, Uang Saku, Pembayaran Online, Data Guru, Unit Usaha, Log Aktivitas.
+- **Admin Unit:** Dashboard, Tagihan Unit, Data Siswa, Perlu Tindakan, Laporan, Pembayaran, Kartu RFID.
+- Tidak ada lagi bagian "Lainnya" yang dilipat untuk Kabag, Admin Unit, dan Staf Keuangan. Halaman yang dihapus juga tidak bisa dibuka lewat alamat langsung.
+- Pasang lewat PowerShell (versi `v2.0.40`), lalu perbarui frontend.
+
