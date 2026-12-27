@@ -65,7 +65,7 @@ var LABEL_HP_PERAN = { KABAG: { kas: 'Terima setoran', tindakan: 'Persetujuan' }
 if (!IKON_HP.kopontren) IKON_HP.kopontren = { label: 'Kopontren', ikon: 'uangsaku', w: 'g' };
 if (!IKON_HP.kasusaha) IKON_HP.kasusaha = { label: 'Kas usaha', ikon: 'bukukas', w: 'b' };
 var GRUP_HP = {
-  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan', 'guru'] }],
+  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }],
   PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan', 'guru'] }],
   ADMIN: [{ isi: ['tindakan', 'santri', 'sinkron', 'laporan'] },
           { judul: 'Lainnya', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'rekening', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] },

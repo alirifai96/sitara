@@ -39,7 +39,7 @@ var GRUP_URUT = ['Utama', 'Riwayat & persetujuan', 'Keuangan', 'Kesantrian', 'Gu
 /* v2.0.36.1 — menu ringkas: peran di sini hanya melihat menu inti di atas; menu lain dilipat di "Lainnya" (hak akses tidak berubah). */
 var MENU_INTI = { KABAG: { dashboard: 'Dashboard', kas: 'Terima Setoran', bukukas: 'Buku Kas', tindakan: 'Persetujuan' } };
 /* v2.0.36.2 — Staf Keuangan (pusat & unit) tampil seperti kasir: buka langsung di Loket, 4 menu kerja + Perlu Tindakan. */
-MENU_INTI.STAF = MENU_INTI.PETUGAS_UNIT = { loket: 'Loket Kasir', kas: 'Tutup Kas', pembayaran: 'Riwayat Transaksi', guru: 'Saldo Guru', tindakan: 'Perlu Tindakan' };   // v2.0.39: tanpa menu Lainnya   // v2.0.37: hanya menerima & setor
+MENU_INTI.STAF = MENU_INTI.PETUGAS_UNIT = { loket: 'Loket Kasir', kas: 'Tutup Kas', pembayaran: 'Riwayat Transaksi', tindakan: 'Perlu Tindakan' };   // v2.0.39: tanpa menu Lainnya   // v2.0.37: hanya menerima & setor
 /* v2.0.36.3 — semua peran: hanya menu kerja harian yang tampil, sisanya dilipat di "Lainnya". GURU cukup satu menu (Dompet). */
 MENU_INTI.ADMIN = { dashboard: 'Dashboard', tindakan: 'Perlu Tindakan', santri: 'Data Santri', pengguna: 'Pengguna & Peran', pengaturan: 'Pengaturan' };
 MENU_INTI.BENDAHARA = { dashboard: 'Dashboard', tagihan: 'Tarif & Tagihan', rekening: 'Rekening Yayasan', tindakan: 'Persetujuan', laporan: 'Laporan' };

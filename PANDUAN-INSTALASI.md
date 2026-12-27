@@ -1167,6 +1167,14 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.44 — Satu loket untuk santri, saldo wali, dan saldo guru (Staf)
+
+Backend **dan** frontend berubah. Data tidak berubah.
+
+- Loket Kasir Staf Keuangan dan Petugas Unit kini punya tiga tab di bawah kolom cari yang sama: **Santri** (tagihan, uang saku, tabungan), **Saldo wali** (isi dompet wali tunai), dan **Saldo guru** (isi saldo guru tunai).
+- Menu **Saldo Guru** dihapus dari Staf Keuangan dan Petugas Unit. Isi saldo guru sekarang lewat tab **Saldo guru** di loket. Uangnya tetap masuk kas harian staf dan ikut disetor saat tutup kas.
+- Daftar guru dan wali diambil lebih dulu saat loket dibuka, sehingga pencarian di kedua tab tidak menunggu server.
+
 ## Pembaruan v2.0.43.1 — Isi dompet wali lewat tab di loket Staf
 
 Hanya frontend. Tombol **Isi dompet wali** diganti tab **Dompet wali** di bawah kolom cari loket. Staf memakai kolom cari yang sama: pilih tab **Dompet wali**, ketik nama wali, nama anak, atau nomor HP wali, lalu pilih walinya. Formulir isi dompet langsung terbuka dengan wali tersebut. Tab **Santri** tetap untuk tagihan, uang saku, dan tabungan.
