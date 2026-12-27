@@ -153,7 +153,7 @@ var App = {
       Sesi.terapkanBoot(bootLama); Data.pulihkanSesi(); App.shell(); Router.tampilkan();
       Data._antre('auth.boot', {}, true).then(function (b) { if (hashData(b) !== hashData(bootLama)) { Sesi.terapkanBoot(b); App.gambarMenu(); } }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') Sesi.berakhir(er.message); });
     } else if (ada) {                           // layar pembuka tetap tampil (tidak diganti ikon putar) sampai kerangka siap
-      var r0 = Router.parse(), d0 = Halaman[r0.id || 'dashboard'], dini = window.__bootDini; window.__bootDini = null;
+      var r0 = Router.parse(), d0 = Halaman[r0.id || AWAL_PERAN[Sesi.me && Sesi.me.peran] || 'dashboard'], dini = window.__bootDini; window.__bootDini = null;
       var biasa = function () {
         var p = Data._antre('auth.boot', {}, false);
         if (d0 && d0.muat) Data.prefetch(d0.muat(r0.q, r0.arg), true);         // ikut tik yang sama → 1 batch
@@ -163,7 +163,7 @@ var App = {
         var b = res && res.ok && res.data && res.data[0];
         if (!b || !b.ok) { var e = new Error((b && b.error && b.error.message) || 'boot dini gagal'); e.code = b && b.error && b.error.code; throw e; }
         res.data.forEach(function (x) { if (x && x.tokenBaru) { API.token = x.tokenBaru; Sesi.simpanToken(x.tokenBaru); } });
-        if (dini.beranda && res.data[1] && res.data[1].ok) Data.c[Data.kunci('dash.data', {})] = { d: res.data[1].data, t: Date.now(), h: hashData(res.data[1].data) };
+        (dini.ikut || (dini.beranda ? [['dash.data', {}]] : [])).forEach(function (x, i) { var r = res.data[i + 1]; if (r && r.ok) Data.c[Data.kunci(x[0], x[1])] = { d: r.data, t: Date.now(), h: hashData(r.data) }; });
         return b.data;
       }).catch(function (e) { if (e && e.code === 'AUTH_REQUIRED') throw e; return biasa(); }) : biasa();
       if (dini && !dini.beranda && d0 && d0.muat) Data.prefetch(d0.muat(r0.q, r0.arg), true);   // data halaman tujuan ikut berjalan bersamaan

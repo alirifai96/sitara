@@ -1167,6 +1167,25 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.43 — Loket & pencarian lebih cepat (turbo2)
+
+Backend **dan** frontend berubah. Data tidak berubah.
+
+- **Buka loket**: data loket ikut di panggilan pertama bersama data login, sehingga Staf, Petugas Unit, dan Manajer Kopontren tidak menunggu dua kali.
+- **Cari wali**: daftar wali diambil sekali saat loket dibuka, lalu pencarian berjalan di perangkat (tanpa menunggu server per ketikan). Cari dengan nomor HP tetap ke server, karena nomor utuh tidak dikirim ke perangkat.
+- **Pilih santri**: tagihan santri sudah diambil saat kursor atau jari menyentuh hasil cari, atau saat hasil tinggal 1–3 santri. Data ini hanya dipakai bila umurnya ≤ 20 detik dan belum ada transaksi tersimpan sesudahnya.
+- **Loket Kopontren**: daftar guru diambil lebih dulu saat loket dibuka.
+
+Ukuran dengan latensi buatan 1 detik per panggilan:
+
+| Momen | v2.0.42 | v2.0.43 |
+|---|---|---|
+| Buka loket (sesi baru) | 2,7 dtk | 1,6 dtk |
+| Pilih santri → tagihan | 1,4 dtk | 0,06 dtk |
+| Cari wali | 1,4 dtk (1 panggilan per ketikan) | 0,3 dtk (0 panggilan) |
+
+Saldo dompet wali di daftar cari boleh tertinggal paling lama 30 detik dari transaksi petugas lain. Saldo selalu diperiksa ulang oleh server saat tarik.
+
 ## Pembaruan v2.0.42 — Satu loket untuk semua tarik tunai (Manajer Kopontren)
 
 - Menu **Loket Tarik Tunai**: pilih **Santri · Wali · Guru · Unit usaha**, cari namanya, lalu layani.

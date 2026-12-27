@@ -84,7 +84,13 @@ Router.daftar('loket', {
           '<div class="lk-struk-total"><small>Total</small><b>' + rp(tot) + '</b></div>' +
           (w ? '<div class="lk-struk-wali">' + ikon('pengguna', 'k') + '<span>Wali: <b>' + esc(w.nama) + '</b>' + (Loket.noWa(w.no_wa) ? ' · WA tersedia' : ' · nomor WA belum ada') + '</span></div>' : '') + '</div>';
       }
-      var isi = $('#lkIsi', ctx.el);
+      var isi = $('#lkIsi', ctx.el), PRA = {};
+      ['pointerover', 'touchstart', 'focusin'].forEach(function (ev) {
+        isi.addEventListener(ev, function (e) { var b = e.target.closest && e.target.closest('[data-pilih^="s:"], [data-kp^="s:"]'); if (b) praDetail((b.dataset.pilih || b.dataset.kp).slice(2)); }, { passive: true });
+      });
+      var praAtas = debounce(function () { var c = $$('[data-pilih^="s:"], [data-kp^="s:"]', isi); if (c.length && c.length <= 3) c.forEach(function (b) { praDetail((b.dataset.pilih || b.dataset.kp).slice(2)); }); }, 350);
+      isi.addEventListener('input', praAtas);
+      Data.prefetch(KP ? [['waliDompet.daftar', {}], ['guru.list', {}]] : [['waliDompet.daftar', {}]]);   // saat idle: cari wali & guru tanpa menunggu server
 
       function langkah(n) {
         Pindai.henti();
@@ -118,7 +124,7 @@ Router.daftar('loket', {
               .map(function (x) { return baris('s:' + x.id, { av: inisial(x.nama), judul: x.nama, sub: [x.nis, x.unit, x.kelas].filter(Boolean).join(' · '), kanan: rp(x.saldo), kananSub: 'tabungan ' + rp(x.tabungan || 0), panah: true }); }).join(''));
           } else if (jk === 'wali') {
             if (q.length < 3) { el.innerHTML = '<p class="lk-belum">' + ikon('info', 'k') + ' Ketik minimal 3 huruf nama wali atau nama anak.</p>'; return; }
-            API.panggil('waliDompet.cari', { q: q }, { diam: true }).then(function (r) {
+            cariWali(q).then(function (r) {
               if (no !== cariKe) return;
               if (!r.aktif) { el.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Dompet wali belum dibuka. Admin dapat mengaktifkannya di Pengaturan.</div></div>'; return; }
               el._wali = r.rows;
@@ -138,7 +144,7 @@ Router.daftar('loket', {
             }).catch(UI.galat);
           }
         }
-        inp.addEventListener('input', debounce(cari, 200)); cari();
+        inp.addEventListener('input', debounce(cari, jk === 'usaha' ? 200 : 90)); cari();
         if (!UI.hp()) setTimeout(function () { inp.focus(); }, 60);
         el.addEventListener('click', function (e) {
           var b = e.target.closest('[data-kp]'); if (!b) return;
@@ -235,13 +241,25 @@ Router.daftar('loket', {
         if (jenis === 's') pilihSantri(id); else if (jenis === 'w') pilihAnak(W[id].anak.slice()); else if (jenis === 'r') pilihAnak(id.split(','));
       });
       function pilihSantri(id) { pilihAnak([id]); }
+      /* v2.0.43 (turbo2): tagihan santri diambil lebih dulu saat kursor/jari menyentuh hasil cari, atau saat hasil tinggal 1–3 santri.
+         Hasil ambil-dulu hanya dipakai bila ≤ 20 detik dan belum ada transaksi tersimpan sesudahnya. */
+      function praDetail(id) {
+        var x = PRA[id]; if (!id || (x && Date.now() - x.t < 20000 && x.ep === Data.epoch)) return;
+        var p = Data._antre('santri.detail', { id: id }, true); PRA[id] = { t: Date.now(), ep: Data.epoch, p: p };
+        p.catch(function () { delete PRA[id]; });
+      }
+      function ambilDetail(id) {
+        var x = PRA[id]; delete PRA[id];
+        if (x && Date.now() - x.t < 20000 && x.ep === Data.epoch) return x.p.catch(function () { return Q('santri.detail', { id: id }, { paksa: true }); });
+        return Q('santri.detail', { id: id }, { paksa: true });
+      }
       function pilihAnak(ids) {
         L.anak = ids; L.pilih = {}; L.topup = {}; L.tabung = {}; L.tg = {};
         isi.innerHTML = UI.sk(220);
         muatTagihan(ids).then(function () { if (L.mode === 'tagihan' && !adaTagihan()) L.mode = 'pilih'; langkah(2); }).catch(function (er) { UI.galat(er); langkah(1); });
       }
       function muatTagihan(ids) {
-        return Promise.all(ids.map(function (id) { return Q('santri.detail', { id: id }, { paksa: true }); })).then(function (h) {
+        return Promise.all(ids.map(ambilDetail)).then(function (h) {
           h.forEach(function (det, i) {
             var id = ids[i], t = (det.tagihan || []).filter(function (x) { return x.status !== 'lunas' && x.total - x.terbayar > 0; });
             t.sort(function (a, b) { return String(a.periode || a.jatuh_tempo).localeCompare(String(b.periode || b.jatuh_tempo)); });
@@ -499,8 +517,20 @@ Router.daftar('loket', {
 });
 
 /* ---------- v2.0.1: isi Dompet Wali tunai di loket ---------- */
+/* v2.0.43 (turbo2): cari wali di perangkat dari daftar ringkas yang di-cache (0 panggilan server per ketikan).
+   Cari per nomor HP tetap ke server (nomor utuh tidak dikirim ke perangkat). Server lama tanpa waliDompet.daftar → cari ke server. */
+var _waliLama = false;
+function cariWali(q) {
+  q = String(q || '').trim().toLowerCase();
+  var keServer = function () { return API.panggil('waliDompet.cari', { q: q }, { diam: true }); };
+  if (_waliLama || /^[\d\s+\-]+$/.test(q)) return keServer();
+  return Q('waliDompet.daftar', {}).then(function (r) {
+    if (!r || !r.rows) return keServer();
+    return { aktif: r.aktif, rows: r.rows.filter(function (w) { if (w._k == null) w._k = ((w.nama || '') + ' ' + (w.anak || '')).toLowerCase(); return w._k.indexOf(q) > -1; }).slice(0, 15) };
+  }, function () { _waliLama = true; return keServer(); });
+}
 function isiDompetWali(preset) {
-  var pilih = preset && preset.id ? preset : null, cariKe = 0, tarik = Loket.kp();   // v2.0.42.1: event klik bukan wali   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
+  var pilih = preset && preset.id ? preset : null, cariKe = 0, tarik = Loket.kp();   // v2.0.43: event klik bukan wali   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
   var m = UI.modal({ judul: tarik ? 'Tarik tunai dompet wali' : 'Isi dompet wali (tunai)', sub: tarik ? 'Wali mengetik PIN dompetnya di perangkat ini' : 'Saldo milik wali untuk belanja di koperasi & kirim ke anak', ok: tarik ? 'Tarik & serahkan uang' : 'Terima uang & isi saldo', lebar: 560,
     isi: '<div class="f"><label>Cari wali</label><div class="input-ik">' + ikon('cari') + '<input class="in" id="dwQ" placeholder="Nama wali, nama anak, atau 4 angka terakhir HP" autocomplete="off"></div></div><div id="dwHasil" class="dw-hasil"></div>' +
       '<div id="dwForm" hidden><div class="f"><label>' + (tarik ? 'Uang yang ditarik' : 'Uang yang diterima') + ' <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' + Guru.chipNominal() +
@@ -513,7 +543,7 @@ function isiDompetWali(preset) {
       var cari = debounce(function () {
         var v = q.value.trim(), no = ++cariKe;
         if (v.length < 3) { hasil.innerHTML = '<p class="sub">Ketik minimal 3 huruf.</p>'; return; }
-        API.panggil('waliDompet.cari', { q: v }, { diam: true }).then(function (r) {
+        cariWali(v).then(function (r) {
           if (no !== cariKe) return;
           if (!r.aktif) { hasil.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Dompet wali belum dibuka. Admin dapat mengaktifkannya di Pengaturan.</div></div>'; return; }
           hasil.innerHTML = r.rows.length ? r.rows.map(function (w) { return '<button type="button" class="dw-w' + (pilih && pilih.id === w.id ? ' aktif' : '') + '" data-dw="' + esc(w.id) + '"><span><b>' + esc(w.nama || 'Wali') + '</b><small>' + esc((w.anak ? 'Wali dari ' + w.anak : '') + (w.wa ? ' · HP ' + w.wa : '')) + '</small></span><span class="n">' + rp(w.saldo) + '</span></button>'; }).join('') : UI.kosong('Wali tidak ditemukan', 'Coba nama anak atau nomor HP.', 'cari');
