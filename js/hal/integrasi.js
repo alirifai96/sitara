@@ -101,7 +101,8 @@ function halIntegrasi(el, d, admin) {
       '<div><small>Belum terkirim</small><b>' + d.adaya.belum + '</b></div><div><small>Ditolak SIDAYA</small><b class="' + (d.adaya.ditolak ? 'merah' : '') + '">' + (d.adaya.ditolak || 0) + '</b></div>',
       { atur: admin ? '<div class="f"><label>Kirim data mulai tanggal (kosong = semua data)</label><div class="baris-aksi"><input class="in" type="date" id="igMulai" value="' + esc(d.adaya.mulai || '') + '" style="flex:1;min-width:0"></div></div>' +
           '<div class="f"><label>Nama tahun anggaran di SIDAYA</label><select class="in" id="igTahun"><option value="ajaran"' + (d.adaya.formatTahun !== 'kalender' ? ' selected' : '') + '>Tahun ajaran (mis. 2026/2027, Juli–Juni)</option><option value="kalender"' + (d.adaya.formatTahun === 'kalender' ? ' selected' : '') + '>Tahun kalender (mis. 2026)</option></select></div>' +
-          '<button class="btn dua" id="igMulaiSimpan">Simpan pengaturan SIDAYA</button>' : '',
+          '<button class="btn dua" id="igMulaiSimpan">Simpan pengaturan SIDAYA</button>' +
+          '<div class="f mt"><label>Database SIDAYA dikosongkan?</label><button class="btn dua" id="igUlangAdaya">' + ikon('segar', 'k') + ' Kirim ulang semua ke SIDAYA</button></div>' : '',
         tanpaGagal: true, tombol: d.adaya.tersambung ? '<button class="btn dua" id="igCek">' + ikon('centang', 'k') + ' Cek kecocokan setoran</button>' : '' }) +
     kartu('kedisiplinan', 'Sistem Kedisiplinan', 'Terlambat kembali & alpa absensi. Otomatis begitu ada data (coba ulang maks 3 kali).', d.kedisiplinan, '<div><small>Menunggu dikirim</small><b>' + d.kedisiplinan.antre + '</b></div>') + '</div>' +
     (admin ? '<div class="kartu p mb"><div class="ig-kepala"><span class="ikon-hp biru">' + ikon('gembok') + '</span><div><h3>Kunci API SITARA</h3><small>Dipakai SINAYA dan aplikasi raport untuk mengecek status lunas santri (aksi <code>api.ceklunas</code>).</small></div>' + (d.api.ada ? '<span class="pil ok">Ada</span>' : '<span class="pil tunggu">Belum ada</span>') + '</div>' +
@@ -116,6 +117,12 @@ function halIntegrasi(el, d, admin) {
     var b = e.target.closest('button'); if (!b) return;
     var segar = function (r) { UI.toast(r.pesan, r.ok === false ? 'gagal' : 'ok'); Router.muatUlang(); };
     if (b.dataset.simpan) { var i = $('[data-rh="' + b.dataset.simpan + '"]', el), v = i.value.trim(); if (!v) return UI.toast('Isi dulu kolomnya.', 'tunggu'); return UI.tombolSibuk(b, T('rahasia.simpan', { kunci: b.dataset.simpan, nilai: v }).then(function (r) { i.value = ''; segar(r); })).catch(UI.galat); }
+    if (b.id === 'igUlangAdaya') return T('integrasi.ulangAdaya', { hitung: true }).then(function (h) {
+      UI.modal({ judul: 'Kirim ulang semua ke SIDAYA?', ok: 'Tandai kirim ulang',
+        isi: '<p>' + h.jumlah + ' data yang sudah pernah diterima SIDAYA akan dikirim lagi. Pakai ini <b>hanya bila database SIDAYA sudah dikosongkan</b>. Bila SIDAYA masih berisi data lama, setoran akan tercatat dua kali.</p>' +
+          '<div class="f"><label>Ketik <b>KIRIM ULANG</b> untuk melanjutkan</label><input class="in" id="iuKonf" autocomplete="off"></div>',
+        saatOk: function (m) { return T('integrasi.ulangAdaya', { konfirmasi: $('#iuKonf', m).value }).then(segar); } });
+    }).catch(UI.galat);
     if (b.dataset.kirim) return UI.tombolSibuk(b, T('integrasi.kirim', { tujuan: b.dataset.kirim }).then(segar)).catch(UI.galat);
     if (b.id === 'igMulaiSimpan') return UI.tombolSibuk(b, T('pengaturan.simpan', { nilai: { ADAYA_MULAI: $('#igMulai', el).value || '', ADAYA_TAHUN: $('#igTahun', el).value } }).then(function () { segar({ pesan: 'Pengaturan SIDAYA disimpan.' }); })).catch(UI.galat);
     if (b.id === 'igCek') return UI.tombolSibuk(b, T('integrasi.cekAdaya', {}).then(function (r) {
