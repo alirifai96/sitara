@@ -28,7 +28,7 @@ Router.daftar('dashboard', {
 /* ---------- Beranda HP: kepala hijau + kartu angka + grid ikon per peran (gaya aplikasi) ---------- */
 var IKON_HP = {
   loket:      { label: 'Loket', ikon: 'loket', w: 'g' },
-  tutupkas:   { label: 'Tutup kas', ikon: 'kas', w: 'p', aksi: function () { location.hash = '#/kas'; }, peran: ['STAF', 'PETUGAS_UNIT'] },
+  tutupkas:   { label: 'Tutup kas', ikon: 'kas', w: 'p', aksi: function () { location.hash = '#/kas'; }, peran: ['STAF', 'PETUGAS_UNIT', 'MUSYRIF'] },
   riwayat:    { label: 'Riwayat kuitansi', ikon: 'tagihan', w: 'b', aksi: function () { HST.pembayaran = Object.assign(HST.pembayaran || {}, { tab: 'riwayat' }); location.hash = '#/pembayaran'; }, peran: ['ADMIN', 'STAF', 'PETUGAS_UNIT'] },
   pembayaran: { label: 'Pembayaran', ikon: 'pembayaran', w: 'g' },
   tagihan:    { label: 'Tarif & tagihan', ikon: 'tagihan', w: 'a' },
@@ -75,7 +75,7 @@ var GRUP_HP = {
   KABAG: [{ isi: ['kas', 'bukukas', 'tindakan', 'laporan'] },
           { judul: 'Keuangan', isi: ['tagihan', 'santri', 'penarikan', 'opname', 'rekening', 'kopontren', 'gaji', 'pencairan', 'kasusaha', 'notifikasi'] }],
   ADMIN_UNIT: [{ isi: ['tagihan', 'santri', 'tindakan', 'laporan', 'pembayaran', 'kartu'] }],
-  MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
+  MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan', 'loket', 'tutupkas'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['izin', 'sambangan', 'mahram', 'tindakan'] }, { judul: 'Lainnya', isi: ['absensi', 'santri'] }],
   PENGASUH: [{ isi: ['izin', 'absensi', 'laporan'] }, { judul: 'Lainnya', isi: ['sambangan', 'mahram', 'santri'] }],
   PENGELOLA_USAHA: [{ isi: ['kasusaha', 'pencairan', 'laporan'] }, { judul: 'Lainnya', isi: ['usaha'] }],

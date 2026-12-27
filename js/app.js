@@ -46,7 +46,7 @@ MENU_INTI.BENDAHARA = { dashboard: 'Dashboard', tagihan: 'Tarif & Tagihan', reke
 MENU_INTI.ADMIN_UNIT = { dashboard: 'Dashboard', tagihan: 'Tagihan Unit', santri: 'Data Siswa', tindakan: 'Perlu Tindakan', laporan: 'Laporan' };
 MENU_INTI.PERIZINAN = { dashboard: 'Dashboard', izin: 'Perizinan', sambangan: 'Sambangan', mahram: 'Kartu Mahram', tindakan: 'Perlu Tindakan' };
 MENU_INTI.PENGASUH = { dashboard: 'Dashboard', izin: 'Perizinan', absensi: 'Absensi Malam', laporan: 'Laporan' };
-MENU_INTI.MUSYRIF = { dashboard: 'Dashboard', absensi: 'Absensi Malam', izin: 'Perizinan', tindakan: 'Perlu Tindakan' };
+MENU_INTI.MUSYRIF = { dashboard: 'Dashboard', absensi: 'Absensi Malam', izin: 'Perizinan', loket: 'Titip Saku & Tabungan', kas: 'Setor ke Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.46
 MENU_INTI.PENGELOLA_USAHA = { dashboard: 'Dashboard', kasusaha: 'Kas Usaha', pencairan: 'Pencairan', laporan: 'Laporan' };
 MENU_INTI.MANAJER_KOPONTREN = { loket: 'Loket Tarik Tunai', kopontren: 'Kas Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.42: santri, wali, guru, unit usaha dilayani di satu loket
 var LABEL_MENU_PERAN = { MANAJER_KOPONTREN: { penarikan: 'Tarik Tunai Santri', pencairan: 'Tarik Tunai Unit Usaha' } };   // v2.0.37: tabungan & semua uang keluar
@@ -74,7 +74,7 @@ function menuPeran() {
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
-  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin'],
+  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['absensi', 'izin', 'loket'],
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
@@ -301,7 +301,7 @@ var App = {
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
     var dl = $('#sisi details.lipat'); if (dl) dl.addEventListener('toggle', function () { try { localStorage.setItem('sitara_lainnya', dl.open ? '1' : '0'); } catch (e) { } });
-    var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' }, STAF: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, PETUGAS_UNIT: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, MANAJER_KOPONTREN: { loket: 'Tarik tunai', kopontren: 'Kas', tindakan: 'Tindakan' } }[Sesi.me.peran] || {};
+    var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' }, STAF: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, PETUGAS_UNIT: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, MANAJER_KOPONTREN: { loket: 'Tarik tunai', kopontren: 'Kas', tindakan: 'Tindakan' }, MUSYRIF: { loket: 'Titipan' } }[Sesi.me.peran] || {};
     var LBL = { pengguna: 'Pengguna', kasusaha: 'Kas usaha', kopontren: 'Kopontren', rekening: 'Rekening', laporan: 'Laporan', izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
     var IK = { dashboard: 'rumah' }, urut = NAV_HP[Sesi.me.peran] || ['dashboard', 'loket', 'pembayaran', 'santri', 'tindakan'];
     var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);

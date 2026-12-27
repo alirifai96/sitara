@@ -1167,6 +1167,24 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.46 — Musyrif menerima titip uang saku & tabungan
+
+Backend **dan** frontend berubah. Data tidak berubah, tidak perlu menjalankan fungsi apa pun.
+
+- Musyrif kini punya menu **Titip Saku & Tabungan** (loket) dan **Setor ke Kopontren** (kas harian). Di HP, menu bawah Musyrif menjadi Absensi · Izin · Titipan.
+- Di loket, Musyrif hanya menemukan santri di **kamarnya sendiri**, lalu memilih **Titip uang saku** atau **Setor tabungan**. Kuitansi dicetak seperti di loket Staf.
+- Musyrif **tidak** menerima pembayaran tagihan (server menolak), tidak melihat tunggakan, dan tidak punya tab Saldo wali/guru.
+- Di akhir hari Musyrif membuka **Setor ke Kopontren** → hitung uang → **Tutup kas**. Seluruh uangnya titipan, jadi semuanya masuk antrean **Kas Kopontren → Setoran loket** milik Manajer Kopontren; tidak ada yang ke Kabag.
+- Pembatalan kuitansi Musyrif dilakukan oleh Kabag Keuangan seperti biasa.
+
+## Pembaruan v2.0.45.2 — Perbaikan nominal setoran di Persetujuan Kabag
+
+Hanya backend. Di **Persetujuan** (Perlu Tindakan) Kabag, setoran tutup kas staf kini menampilkan **bagian tagihan saja**, sama dengan yang diterima Kabag. Sebelumnya yang tampil adalah total uang laci, termasuk titipan yang disetor ke Manajer Kopontren.
+
+## Pembaruan v2.0.45.1 — Struk tetap mencetak sisa saldo
+
+Hanya backend. Struk isi saldo guru, tarik tunai guru, isi dompet wali, dan tarik dompet wali kembali mencetak baris **Sisa saldo**, karena struk diserahkan ke guru atau wali. Di layar loket (daftar cari, judul formulir, pesan berhasil) saldo tetap tidak tampil.
+
 ## Pembaruan v2.0.45 — Saldo wali & guru tidak terlihat petugas loket
 
 Backend **dan** frontend berubah. Data tidak berubah.

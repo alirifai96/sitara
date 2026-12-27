@@ -10,6 +10,7 @@ var Loket = {
     return this.L; },
   /* v2.0.38: Staf Keuangan menerima (tagihan, titip uang saku, setor tabungan); Manajer Kopontren hanya mencairkan tarik tunai. */
   kp: function () { return Sesi.is('MANAJER_KOPONTREN'); },
+  ms: function () { return Sesi.is('MUSYRIF'); },   // v2.0.46: Musyrif hanya menerima titip uang saku & setor tabungan
   danaBoleh: function () { return this.kp() ? [] : ['topup', 'tabung']; },
   /** Buka Loket (dari halaman lain), opsional langsung dengan santri tertentu. */
   buka: function (idOrang, saku) {
@@ -52,12 +53,13 @@ Router.daftar('loket', {
     var L = Loket.L || Loket.baru(), KP = Loket.kp();
     if (KP && !L.hasil) L.mode = 'tarik';
     if (!KP && L.mode === 'tarik') { L.mode = 'tagihan'; L.dana = ''; }
+    var MS = Loket.ms(); if (MS && !L.hasil && L.mode === 'tagihan') L.mode = 'pilih';
     return Q('loket.data', {}).then(function (d) {
       if (ctx.basi()) return;
       var S = {}, W = {}; d.santri.forEach(function (s) { S[s.id] = s; }); d.wali.forEach(function (w) { W[w.id] = w; });
       var waliDari = function (id) { var s = S[id]; return s && s.id_wali ? W[s.id_wali] : null; };
       ctx.el.innerHTML = '<div class="loket"><div class="lk-utama">' +
-        '<ol class="langkah-loket" id="lkLangkah" aria-label="Langkah loket"><li data-l="1">' + (KP ? 'Pilih' : 'Santri') + '</li><li data-l="2" id="lkL2">Tagihan</li><li data-l="3">' + (KP ? 'Serahkan uang' : 'Terima uang') + '</li></ol>' +
+        '<ol class="langkah-loket" id="lkLangkah" aria-label="Langkah loket"><li data-l="1">' + (KP ? 'Pilih' : 'Santri') + '</li><li data-l="2" id="lkL2">' + (Loket.ms() ? 'Titipan' : 'Tagihan') + '</li><li data-l="3">' + (KP ? 'Serahkan uang' : 'Terima uang') + '</li></ol>' +
         '<div id="lkIsi"></div></div><aside class="lk-samping desk" id="lkSamping" aria-label="Ringkasan loket"></aside></div>';
       var samping = $('#lkSamping', ctx.el), kasSaya = null;
       /* Panel kanan (layar lebar saja): langkah 1 = kas saya hari ini; langkah 2–3 = ringkasan pembayaran seperti struk. */
@@ -90,12 +92,13 @@ Router.daftar('loket', {
       });
       var praAtas = debounce(function () { var c = $$('[data-pilih^="s:"], [data-kp^="s:"]', isi); if (c.length && c.length <= 3) c.forEach(function (b) { praDetail((b.dataset.pilih || b.dataset.kp).slice(2)); }); }, 350);
       isi.addEventListener('input', praAtas);
-      Data.prefetch([['waliDompet.daftar', {}], ['guru.list', {}]]);   // saat idle: cari wali & guru tanpa menunggu server
+      if (!MS) Data.prefetch([['waliDompet.daftar', {}], ['guru.list', {}]]);   // saat idle: cari wali & guru tanpa menunggu server
 
       function langkah(n) {
         Pindai.henti();
+        if (MS && L.mode === 'tagihan') L.mode = 'pilih';
         L.langkah = n;
-        var l2 = $('#lkL2', ctx.el); if (l2) l2.textContent = L.mode === 'tarik' ? 'Tarik tunai' : L.mode === 'dana' ? (L.dana === 'tabung' ? 'Tabungan' : 'Uang saku') : 'Tagihan';
+        var l2 = $('#lkL2', ctx.el); if (l2) l2.textContent = L.mode === 'tarik' ? 'Tarik tunai' : L.mode === 'dana' ? (L.dana === 'tabung' ? 'Tabungan' : 'Uang saku') : MS ? 'Titipan' : 'Tagihan';
         $$('#lkLangkah li', ctx.el).forEach(function (li) { var l = Number(li.dataset.l); li.className = L.hasil ? 'selesai' : l < n ? 'selesai klik' : l === n ? 'kini' : ''; li.setAttribute('aria-current', l === n ? 'step' : 'false'); });
         if (L.hasil) { gambarSelesai(); return gambarSamping(); }
         if (n === 1) { if (KP) gambar1Kp(); else gambar1(); } else if (n === 2) { gambar2(); bannerTarik(); } else gambar3();
@@ -160,10 +163,10 @@ Router.daftar('loket', {
       }
       function gambar1() {
         var kini = new Date(), hariNm = kini.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
-        isi.innerHTML = '<div class="kartu p lk-cari"><div class="lk-sapa"><div><small>' + esc(hariNm) + '</small><b>Siapa yang dilayani?</b></div><span class="lk-sapa-ik">' + ikon('loket') + '</span></div><div class="input-ik besar">' + ikon('cari') + '<input class="in" id="lkQ" placeholder="' + ({ wali: 'Nama wali, nama anak, atau nomor HP wali', guru: 'Nama guru atau NIP' }[L.tabLk] || 'Nama santri, NIS, NISN, atau nama wali') + '" autocomplete="off" enterkeyhint="search" value="' + esc(L.q) + '"></div>' +
+        isi.innerHTML = '<div class="kartu p lk-cari"><div class="lk-sapa"><div><small>' + esc(hariNm) + '</small><b>' + (MS ? 'Titip uang saku atau tabungan' : 'Siapa yang dilayani?') + '</b></div><span class="lk-sapa-ik">' + ikon('loket') + '</span></div><div class="input-ik besar">' + ikon('cari') + '<input class="in" id="lkQ" placeholder="' + ({ wali: 'Nama wali, nama anak, atau nomor HP wali', guru: 'Nama guru atau NIP' }[L.tabLk] || 'Nama santri, NIS, NISN, atau nama wali') + '" autocomplete="off" enterkeyhint="search" value="' + esc(L.q) + '"></div>' +
           '<div class="lk-alat"><button type="button" class="btn dua" id="lkScan">' + ikon('qr', 'k') + ' Pindai QR NISN</button><span class="lk-ket desk">' + ikon('rfid', 'k') + ' Kartu RFID: tempelkan ke pembaca, langsung terbaca</span></div>' +
-          /* v2.0.45: santri, saldo wali, dan saldo guru memakai kolom cari yang sama — cukup pindah tab */
-          '<div class="seg penuh lk-tab" style="margin-top:12px" role="tablist" aria-label="Yang dicari">' + [['santri', 'Santri'], ['wali', 'Saldo wali'], ['guru', 'Saldo guru']].map(function (x) { var on = (L.tabLk || 'santri') === x[0]; return '<button type="button" role="tab" data-tablk="' + x[0] + '" aria-selected="' + on + '"' + (on ? ' class="aktif"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+          /* v2.0.46: santri, saldo wali, dan saldo guru memakai kolom cari yang sama — cukup pindah tab */
+          (MS ? '' : '<div class="seg penuh lk-tab" style="margin-top:12px" role="tablist" aria-label="Yang dicari">' + [['santri', 'Santri'], ['wali', 'Saldo wali'], ['guru', 'Saldo guru']].map(function (x) { var on = (L.tabLk || 'santri') === x[0]; return '<button type="button" role="tab" data-tablk="' + x[0] + '" aria-selected="' + on + '"' + (on ? ' class="aktif"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>') +
           '<div id="lkKam" hidden class="lk-kamera"><video id="lkVid" muted playsinline></video><div class="lk-bingkai"></div><button type="button" class="btn dua kecil" id="lkKamTutup">' + ikon('tutup', 'k') + ' Tutup kamera</button></div></div>' +
           '<div id="lkHasil"></div>';
         var inp = $('#lkQ', isi);
@@ -213,7 +216,7 @@ Router.daftar('loket', {
       }
       function barisSantri(s, sub) {
         return '<button type="button" class="item-hp klik lk-item" data-pilih="s:' + esc(s.id) + '">' + UI.itemHp({ av: inisial(s.nama), judul: s.nama,
-          sub: sub || [s.nis, s.unit, s.kelas].filter(Boolean).join(' · '), kanan: s.tunggakan ? rp(s.tunggakan) : '<span class="pil ok">Lunas</span>', kananSub: s.tunggakan ? 'tunggakan' : '', panah: true }) + '</button>';
+          sub: sub || [s.nis, s.unit, s.kelas].filter(Boolean).join(' · '), kanan: MS ? (s.kamar ? '<span class="pil abu">' + esc(s.kamar) + '</span>' : '') : s.tunggakan ? rp(s.tunggakan) : '<span class="pil ok">Lunas</span>', kananSub: !MS && s.tunggakan ? 'tunggakan' : '', panah: true }) + '</button>';
       }
       function hasil() {
         var el = $('#lkHasil', isi), q = L.q.trim().toLowerCase();
@@ -270,7 +273,7 @@ Router.daftar('loket', {
         if (jenis === 's') pilihSantri(id); else if (jenis === 'w') pilihAnak(W[id].anak.slice()); else if (jenis === 'r') pilihAnak(id.split(','));
       });
       function pilihSantri(id) { pilihAnak([id]); }
-      /* v2.0.45 (turbo2): tagihan santri diambil lebih dulu saat kursor/jari menyentuh hasil cari, atau saat hasil tinggal 1–3 santri.
+      /* v2.0.46 (turbo2): tagihan santri diambil lebih dulu saat kursor/jari menyentuh hasil cari, atau saat hasil tinggal 1–3 santri.
          Hasil ambil-dulu hanya dipakai bila ≤ 20 detik dan belum ada transaksi tersimpan sesudahnya. */
       function praDetail(id) {
         var x = PRA[id]; if (!id || (x && Date.now() - x.t < 20000 && x.ep === Data.epoch)) return;
@@ -283,7 +286,7 @@ Router.daftar('loket', {
         return Q('santri.detail', { id: id }, { paksa: true });
       }
       function pilihAnak(ids) {
-        L.anak = ids; L.pilih = {}; L.topup = {}; L.tabung = {}; L.tg = {};
+        L.anak = ids; L.pilih = {}; L.topup = {}; L.tabung = {}; L.tg = {}; if (MS) L.mode = 'pilih';
         isi.innerHTML = UI.sk(220);
         muatTagihan(ids).then(function () { if (L.mode === 'tagihan' && !adaTagihan()) L.mode = 'pilih'; langkah(2); }).catch(function (er) { UI.galat(er); langkah(1); });
       }
@@ -358,10 +361,10 @@ Router.daftar('loket', {
       }
       function gambarPilihDana() {
         var nm = L.anak.map(function (id) { return S[id].nama.split(' ')[0]; }).join(', ');
-        isi.innerHTML = (adaTagihan() ? '' : '<div class="alert ok mb">' + ikon('centang') + '<div><b>' + esc(nm) + '</b> tidak punya tagihan yang belum lunas.</div></div>') +
+        isi.innerHTML = (MS || adaTagihan() ? '' : '<div class="alert ok mb">' + ikon('centang') + '<div><b>' + esc(nm) + '</b> tidak punya tagihan yang belum lunas.</div></div>') +
           htmlPilihDana('Apa yang dititipkan wali?', 'Pilih salah satu. Masing-masing dicatat dengan kuitansi sendiri.') +
-          '<section class="kartu p lk-pilih-dana mt"><button type="button" class="lk-dana dimuka" data-dimuka="' + esc(L.anak[0]) + '">' + ikon('tagihan') + '<span><b>Bayar tagihan bulan berikutnya</b><small>Di muka, sebelum tagihannya terbit</small></span>' + ikon('kanan', 'k') + '</button></section>' +
-          '<div class="lk-kaki"><div class="lk-kaki-tombol"><button type="button" class="btn dua" data-ke="1">' + ikon('kiri', 'k') + ' Ganti santri</button>' + (adaTagihan() ? '<button type="button" class="btn dua" data-mode="tagihan">' + ikon('tagihan', 'k') + ' Kembali ke tagihan</button>' : '') + '</div></div>';
+          (MS ? '' : '<section class="kartu p lk-pilih-dana mt"><button type="button" class="lk-dana dimuka" data-dimuka="' + esc(L.anak[0]) + '">' + ikon('tagihan') + '<span><b>Bayar tagihan bulan berikutnya</b><small>Di muka, sebelum tagihannya terbit</small></span>' + ikon('kanan', 'k') + '</button></section>') +
+          '<div class="lk-kaki"><div class="lk-kaki-tombol"><button type="button" class="btn dua" data-ke="1">' + ikon('kiri', 'k') + ' Ganti santri</button>' + (!MS && adaTagihan() ? '<button type="button" class="btn dua" data-mode="tagihan">' + ikon('tagihan', 'k') + ' Kembali ke tagihan</button>' : '') + '</div></div>';
       }
       /** Langkah 2 mode dana: hanya satu jenis (titip saku ATAU tabungan) agar tidak tertukar dengan tagihan. */
       function gambarDana() {
@@ -546,7 +549,7 @@ Router.daftar('loket', {
 });
 
 /* ---------- v2.0.1: isi Dompet Wali tunai di loket ---------- */
-/* v2.0.45 (turbo2): cari wali di perangkat dari daftar ringkas yang di-cache (0 panggilan server per ketikan).
+/* v2.0.46 (turbo2): cari wali di perangkat dari daftar ringkas yang di-cache (0 panggilan server per ketikan).
    Cari per nomor HP tetap ke server (nomor utuh tidak dikirim ke perangkat). Server lama tanpa waliDompet.daftar → cari ke server. */
 var _waliLama = false;
 function cariWali(q) {
@@ -559,7 +562,7 @@ function cariWali(q) {
   }, function () { _waliLama = true; return keServer(); });
 }
 function isiDompetWali(preset) {
-  var pilih = preset && preset.id ? preset : null, cariKe = 0, tarik = Loket.kp();   // v2.0.45: event klik bukan wali   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
+  var pilih = preset && preset.id ? preset : null, cariKe = 0, tarik = Loket.kp();   // v2.0.46: event klik bukan wali   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
   var m = UI.modal({ judul: tarik ? 'Tarik tunai dompet wali' : 'Isi dompet wali (tunai)', sub: tarik ? 'Wali mengetik PIN dompetnya di perangkat ini' : 'Saldo milik wali untuk belanja di koperasi & kirim ke anak', ok: tarik ? 'Tarik & serahkan uang' : 'Terima uang & isi saldo', lebar: 560,
     isi: '<div class="f"><label>Cari wali</label><div class="input-ik">' + ikon('cari') + '<input class="in" id="dwQ" placeholder="Nama wali, nama anak, atau 4 angka terakhir HP" autocomplete="off"></div></div><div id="dwHasil" class="dw-hasil"></div>' +
       '<div id="dwForm" hidden><div class="f"><label>' + (tarik ? 'Uang yang ditarik' : 'Uang yang diterima') + ' <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' + Guru.chipNominal() +
