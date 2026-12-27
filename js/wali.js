@@ -32,6 +32,13 @@ var Wali = {
       '<p class="wl-bantu">' + ikon('info', 'k') + ' Lupa PIN, nomor HP berganti, atau tidak bisa masuk? Hubungi bagian keuangan pondok untuk reset PIN.</p>' + Instal.tombol('Portal Wali', 'dua penuh') + '</div>' +
       '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a></div>';
     var pin = $('#wlPin'); pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
+    Q('auth.config', {}, { ttl: 600000 }).then(function (c) {         // v2.0.30: masuk cepat di mode latihan
+      if (!c.latihan) return; Latihan.tampil();
+      var lt = document.createElement('div'); $('#wlMasuk').parentNode.insertBefore(lt, $('#wlMasuk'));
+      Latihan.kotak(lt, c.latihanAkun, 'wali', function () {
+        return T('auth.latihan', { peran: 'WALI' }).then(function (r) { Data.hapusSemua(); Sesi.simpan(r.token, Object.assign({}, r.me, { wajibGanti: false })); Wali.layarUtama(); });
+      });
+    }).catch(function () { });
     if (hpLalu) setTimeout(function () { pin.focus(); }, 60);
     $('#wlMasuk').addEventListener('submit', function (e) {
       e.preventDefault(); var hp = $('#wlHp').value, b = $('button.btn', this);

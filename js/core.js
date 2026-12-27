@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '2.0.29';
+var VERSI_APP = '2.0.31';
 /* Peringatan bila backend (Apps Script) lebih lama dari frontend: fitur baru butuh .gs terbaru + "Versi baru". Tidak tampil di Portal Wali. */
 function cekVersiServer(v) {
   var lebihLama = function (a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
@@ -58,6 +58,7 @@ var API = {
       if (res.tokenBaru) { self.token = res.tokenBaru; Sesi.simpanToken(res.tokenBaru); }
       if (res.ms != null) self.lastMs = res.ms;
       if (res.v) cekVersiServer(res.v);
+      if (res.lat) Latihan.tampil(); else if (res.v) Latihan.lepas();
       if (res.lis) Lisensi.simpan(res.lis);
       if (!res.ok) {
         var er = res.error || {};
@@ -118,7 +119,7 @@ var Data = {
     this.inflight[k] = pr; return pr;
   },
   _antre: function (a, p, diam) {
-    BACA[a] = 1;   // v2.0.29: semua yang lewat Q()/prefetch adalah aksi baca — jangan dianggap tulis (yang membuang cache & hasil prefetch)
+    BACA[a] = 1;   // v2.0.30: semua yang lewat Q()/prefetch adalah aksi baca — jangan dianggap tulis (yang membuang cache & hasil prefetch)
     var self = this;
     return new Promise(function (ok, gagal) {
       if (!self.antre) { self.antre = []; setTimeout(function () { self._kirimAntre(); }, 0); }
@@ -484,7 +485,7 @@ var GoogleMasuk = {
     if (!el) return;
     el.innerHTML = '<div class="alert info">' + ikon('segar', 'putar') + '<div>Menyiapkan tombol Google…</div></div>';
     Q('auth.config', {}, { ttl: 600000 }).then(function (c) {
-      if (!c.googleClientId) { el.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Login Google belum dikonfigurasi. Minta Admin mengisi <b>GOOGLE_CLIENT_ID</b>.</div></div>'; return; }
+      if (!c.googleClientId) { el.innerHTML = c.latihan ? '' : '<div class="alert tunggu">' + ikon('peringatan') + '<div>Login Google belum dikonfigurasi. Minta Admin mengisi <b>GOOGLE_CLIENT_ID</b>.</div></div>'; return; }
       var gambar = function () {
         google.accounts.id.initialize({ client_id: c.googleClientId, callback: function (r) { cb(r.credential); }, ux_mode: 'popup' });
         el.innerHTML = ''; var lebar = Math.min(360, Math.max(240, el.clientWidth || 300));
@@ -504,17 +505,79 @@ var GoogleMasuk = {
       if (!dv.id && !nama.trim()) { formDv.hidden = false; lanjut.hidden = false; $('[name=nama_perangkat]').focus(); UI.toast('Isi nama perangkat ini dulu.', 'tunggu'); return; }
       var pesan = $('#lgPesan'); if (pesan) pesan.innerHTML = '<div class="alert info">' + ikon('segar', 'putar') + '<div>Memeriksa akun…</div></div>';
       T('auth.googlePerangkat', { idToken: tunda, peran: o.peran, id_perangkat: dv.id || '', nama_perangkat: nama.trim() }).then(function (d) {
-        if (pesan) pesan.innerHTML = '';
+        if (pesan) pesan.innerHTML = ''; selesai(d);
+      }).catch(gagal);
+    };
+    var selesai = function (d) {
         if (d.perluPerangkat) { dv = {}; formDv.hidden = false; lanjut.hidden = false; $('[name=nama_perangkat]').focus(); UI.toast('Perangkat baru: beri nama perangkat ini.', 'tunggu'); return; }
         if (!d.me || d.me.peran !== o.peran) return UI.toast(o.peran === 'POS' ? 'Akun ini bukan akun petugas pos.' : 'Akun ini bukan akun kasir.', 'gagal');
         localStorage.setItem(o.kunci, JSON.stringify({ id: d.id_perangkat, nama: d.nama_perangkat }));
         Sesi.simpan(d.token, d.me); o.masuk();
-      }).catch(function (er) {
-        if (pesan) pesan.innerHTML = '<div class="alert gagal">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
-        if (/dicabut/i.test(er.message)) { localStorage.removeItem(o.kunci); dv = {}; formDv.hidden = false; lanjut.hidden = false; }
-      });
     };
+    var gagal = function (er) {
+      var pesan = $('#lgPesan'); if (pesan) pesan.innerHTML = '<div class="alert gagal">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
+      if (/dicabut/i.test(er.message)) { localStorage.removeItem(o.kunci); dv = {}; formDv.hidden = false; lanjut.hidden = false; }
+    };
+    // v2.0.30: masuk cepat di SITARA mode latihan
+    Q('auth.config', {}, { ttl: 600000 }).then(function (c) {
+      if (!c.latihan || !$('#gbtn')) return;
+      Latihan.tampil();
+      var lt = document.createElement('div'); $('#gbtn').parentNode.insertBefore(lt, $('#gbtn'));
+      Latihan.kotak(lt, (c.latihanAkun || []).filter(function (a) { return a.peran === o.peran; }), 'perangkat', function () {
+        var nama = (($('[name=nama_perangkat]') || {}).value || '').trim();
+        return T('auth.latihan', { peran: o.peran, id_perangkat: dv.id || '', nama_perangkat: nama }).then(selesai, function (er) { gagal(er); });
+      });
+    }).catch(function () { });
     if (lanjut) lanjut.addEventListener('click', function () { if (!tunda) return UI.toast('Tekan tombol Masuk dengan Google dulu.', 'tunggu'); kirim(); });
     GoogleMasuk.pasang($('#gbtn'), function (cred) { tunda = cred; kirim(); });
   }
 };
+
+/* v2.0.30 — MODE LATIHAN: bingkai + pita oranye di semua layar, dan tombol "Masuk cepat" per peran.
+ * Tanda datang dari server (res.lat / auth.config.latihan), disimpan per URL backend agar tampil seketika saat dibuka ulang. */
+var Latihan = {
+  kunci: function () { var s = String(CFG.GAS_API_URL || ''), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 'sitara_latihan_' + h; },
+  aktif: function () { try { return localStorage.getItem(this.kunci()) === '1'; } catch (e) { return false; } },
+  tampil: function () {
+    try { localStorage.setItem(this.kunci(), '1'); } catch (e) { }
+    if (!this._amati && window.MutationObserver && document.body) {     // layar yang mengganti seluruh body tidak menghapus pita
+      this._amati = new MutationObserver(function () { if (!document.getElementById('latPita')) Latihan.pasang(); });
+      this._amati.observe(document.body, { childList: true });
+    }
+    this.pasang();
+  },
+  pasang: function () {
+    if (!document.body || document.getElementById('latPita')) return;
+    document.documentElement.classList.add('mode-latihan');
+    var b = document.createElement('div'); b.className = 'lat-bingkai'; b.setAttribute('aria-hidden', 'true');
+    var p = document.createElement('button'); p.type = 'button'; p.id = 'latPita'; p.className = 'lat-pita'; p.innerHTML = '<b>MODE LATIHAN</b><span> · data contoh</span>';
+    p.title = 'Apa itu mode latihan?';
+    p.addEventListener('click', function () {
+      UI.modal({ judul: 'Mode Latihan', sub: 'SITARA ini khusus untuk pelatihan dan demo.', ok: 'Mengerti',
+        isi: '<ul class="lat-daftar"><li>Semua data adalah <b>data contoh</b>. Silakan mencoba apa saja, tidak ada yang memengaruhi SITARA asli.</li>' +
+          '<li><b>WhatsApp tidak dikirim</b> ke wali (antrean ditandai "latihan").</li><li><b>Pembayaran online (Midtrans) dimatikan</b>; uang yang dicatat bukan uang sungguhan.</li>' +
+          '<li>ADAYA, Kedisiplinan, dan Buku Induk <b>tidak dihubungi</b>.</li><li>Admin dapat <b>mengatur ulang</b> semua data ke kondisi awal di Pengaturan → Mode Latihan.</li></ul>' });
+    });
+    document.body.appendChild(b); document.body.appendChild(p);
+  },
+  lepas: function () {
+    if (!this.aktif() && !document.getElementById('latPita')) return;
+    try { localStorage.removeItem(this.kunci()); } catch (e) { }
+    if (this._amati) { this._amati.disconnect(); this._amati = null; }
+    document.documentElement.classList.remove('mode-latihan');
+    $$('.lat-bingkai,#latPita').forEach(function (x) { x.remove(); });
+  },
+  /** Kotak tombol masuk cepat. jenis: 'panel' | 'perangkat' | 'wali'. cb(akun) dipanggil saat tombol ditekan. */
+  kotak: function (el, akun, jenis, cb, tautan) {
+    if (!el) return;
+    var daftar = (akun || []).filter(function (a) { return a.jenis === jenis; });
+    el.innerHTML = '<div class="lat-kotak"><div class="lat-kotak-k"><b>Masuk cepat (latihan)</b><small>Tanpa Google dan tanpa PIN. Pilih peran yang ingin dicoba.</small></div>' +
+      '<div class="lat-peran">' + daftar.map(function (a, i) { return '<button type="button" class="lat-tb" data-lat="' + i + '"><b>' + esc(a.label) + '</b><small>' + esc(a.nama) + '</small></button>'; }).join('') + '</div>' +
+      (tautan ? '<div class="lat-tautan">' + tautan + '</div>' : '') + '</div>';
+    $$('[data-lat]', el).forEach(function (b) {
+      b.addEventListener('click', function () { var a = daftar[Number(b.dataset.lat)]; $$('[data-lat]', el).forEach(function (x) { x.disabled = true; }); b.classList.add('sibuk');
+        Promise.resolve(cb(a)).catch(function (er) { UI.galat(er); }).then(function () { $$('[data-lat]', el).forEach(function (x) { x.disabled = false; }); b.classList.remove('sibuk'); }); });
+    });
+  }
+};
+if (Latihan.aktif()) { if (document.body) Latihan.tampil(); else document.addEventListener('DOMContentLoaded', function () { Latihan.tampil(); }); }

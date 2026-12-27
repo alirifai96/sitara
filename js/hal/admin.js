@@ -122,7 +122,13 @@ Router.daftar('pengaturan', {
       var tab = ctx.st.tab || 'umum';
       var grup = { umum: ['NAMA_LEMBAGA', 'SUB_LEMBAGA', 'KOPONTREN_NAMA', 'JATUH_TEMPO_TGL', 'URL_PORTAL_WALI', 'TTD_SURAT_BEBAS', 'JADWAL_SAMBANGAN'], batas: ['BATAS_JAJAN_BAWAAN', 'BATAS_JAJAN_MAKS', 'BATAS_JAJAN_SMP', 'BATAS_JAJAN_MA', 'BATAS_JAJAN_SMK', 'BATAS_JAJAN_STIQ', 'BATAS_JAJAN_RA', 'BATAS_OFFLINE_TRX', 'BATAS_OFFLINE_HARIAN', 'AMBANG_KOREKSI', 'KP_BATAS_ATAS', 'KP_HARI_CADANGAN', 'AMBANG_SALDO_WA', 'MAKS_KIRIM_GURU', 'BIAYA_KARTU_PENGGANTI'], struk: ['STRUK_HEADER', 'STRUK_FOOTER', 'STRUK_LEBAR'], laporan: ['NAMA_LEMBAGA', 'SUB_LEMBAGA', 'ALAMAT_LEMBAGA', 'KONTAK_LEMBAGA', 'KOTA_LEMBAGA', 'TTD_KIRI_JABATAN', 'TTD_KIRI_NAMA', 'TTD_KANAN_JABATAN', 'TTD_KANAN_NAMA'] };
       var nav = { umum: 'Umum', batas: 'Batas & Ambang', struk: 'Struk', laporan: 'Kop & tanda tangan laporan', integrasi: 'Integrasi & Keamanan' };
-      var isi = tab === 'integrasi' ?
+      if (d.latihan) nav.latihan = 'Mode Latihan';
+      var isi = tab === 'latihan' && d.latihan ?
+        '<div class="grid"><div class="kartu p lat-set"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Mode Latihan aktif</b><span class="pil emas">Latihan</span></div>' +
+          '<p class="bantu-teks">SITARA ini khusus pelatihan. WhatsApp tidak dikirim, pembayaran online dimatikan, dan integrasi ADAYA, Kedisiplinan, serta Buku Induk tidak dihubungi. Saklar ini hanya bisa dimatikan dari editor Apps Script (fungsi <code>matikanModeLatihan</code>).</p></div>' +
+          '<div class="kartu p"><b>Atur ulang data latihan</b><p class="bantu-teks">Menghapus semua transaksi, tagihan, pembayaran, izin, dan data yang dibuat peserta, lalu mengisi ulang data contoh awal (16 santri, 8 wali, 3 guru, kantin, akun latihan per peran). Pengaturan dan akun pengurus asli tetap ada.' +
+          (d.latihan.reset ? '<br>Terakhir diatur ulang: <b>' + tgl(d.latihan.reset, true) + '</b>.' : '') + '</p><button class="btn bahaya" id="latReset">' + ikon('segar', 'k') + ' Atur ulang data latihan</button></div></div>'
+        : tab === 'integrasi' ?
         '<div class="grid">' + [['GOOGLE_CLIENT_ID', 'Google OAuth Client ID', 'Dari Google Cloud Console → Credentials. Bukan rahasia, tetapi disimpan di Script Properties.'], ['BUKU_INDUK_API_URL', 'URL /exec API Buku Induk', 'Web App Buku Induk yang menyediakan aksi ekspor.sitara.'], ['BUKU_INDUK_API_KEY', 'Kunci API Buku Induk', 'Rahasia — hanya ditampilkan tersamar. Isi nilai yang sama di Script Properties Buku Induk.']].map(function (x) {
           var r = d.rahasia[x[0]]; return '<div class="kartu p"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>' + x[1] + '</b>' + (r.ada ? '<span class="pil ok">Terisi</span>' : '<span class="pil tunggu">Belum diisi</span>') + '<span class="tbl">' + x[0] + '</span></div><p style="color:var(--teks-2);font-size:13px;margin:4px 0 10px">' + x[2] + '</p>' +
             '<div style="display:flex;gap:8px"><input class="in" type="' + (x[0].indexOf('KEY') > -1 ? 'password' : 'text') + '" autocomplete="off" data-rh="' + x[0] + '" placeholder="' + esc(r.samar || 'Belum diisi') + '"><button class="btn" data-simpan-rh="' + x[0] + '">Simpan</button></div></div>';
@@ -138,6 +144,9 @@ Router.daftar('pengaturan', {
         var t = e.target.closest('[data-tab]'); if (t) { ctx.st.tab = t.dataset.tab; return Router.tampilkan({ diam: true }); }
         var rh = e.target.closest('[data-simpan-rh]'); if (rh) { var k = rh.dataset.simpanRh, inp = $('[data-rh="' + k + '"]', ctx.el); return UI.tombolSibuk(rh, T('rahasia.simpan', { kunci: k, nilai: inp.value }).then(function (r) { inp.value = ''; UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat); }
         if (e.target.closest('#pgSimpan')) { var nilai = {}; $$('[data-k]', ctx.el).forEach(function (i) { nilai[i.dataset.k] = /(^|_)(BATAS|AMBANG|BIAYA)(_|$)/.test(i.dataset.k) ? (angka(i.value) || '') : i.value; }); return UI.tombolSibuk(e.target.closest('#pgSimpan'), T('pengaturan.simpan', { nilai: nilai }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat); }
+        if (e.target.closest('#latReset')) return UI.modal({ judul: 'Atur ulang data latihan?', sub: 'Semua data yang dibuat peserta akan dihapus dan diganti data contoh awal.', ok: 'Atur ulang',
+          isi: '<div class="f"><label>Ketik <b>ATUR ULANG</b> untuk melanjutkan</label><input class="in" id="latKonf" autocomplete="off"></div>',
+          saatOk: function (el) { return T('latihan.reset', { konfirmasi: $('#latKonf', el).value }).then(function (r) { Data.hapusSemua(); UI.toast(r.pesan); Router.muatUlang(); }); } });
         var dr = e.target.closest('#drSimpan'); if (dr) return UI.tombolSibuk(dr, T('darurat.ganti', { sandi: $('#drSandi', ctx.el).value }).then(function (r) { $('#drSandi', ctx.el).value = ''; UI.toast(r.pesan); })).catch(UI.galat);
       });
     });

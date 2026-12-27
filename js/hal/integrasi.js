@@ -2,7 +2,7 @@
  * Admin: WhatsApp (token, saklar per jenis, template, antrean) + Integrasi (ADAYA, Kedisiplinan, kunci API SITARA).
  * Kabag & Bendahara: hanya tab Integrasi (status, kirim, cek kecocokan ADAYA), tanpa URL/kunci.
  */
-var PIL_ANTRE = { antre: ['tunggu', 'Antre'], terkirim: ['ok', 'Terkirim'], gagal: ['gagal', 'Gagal'], batal: ['abu', 'Dibatalkan'], kedaluwarsa: ['abu', 'Kedaluwarsa'], manual: ['ok', 'Dikirim manual'] };
+var PIL_ANTRE = { antre: ['tunggu', 'Antre'], terkirim: ['ok', 'Terkirim'], gagal: ['gagal', 'Gagal'], batal: ['abu', 'Dibatalkan'], kedaluwarsa: ['abu', 'Kedaluwarsa'], manual: ['ok', 'Dikirim manual'], latihan: ['emas', 'Latihan (tidak dikirim)'] };
 function pilAntre(s) { var x = PIL_ANTRE[s] || ['abu', s]; return '<span class="pil ' + x[0] + '">' + x[1] + '</span>'; }
 function waMe(no, isi) { var n = String(no || '').replace(/\D/g, '').replace(/^0/, '62'); return 'https://wa.me/' + n + '?text=' + encodeURIComponent(isi || ''); }
 

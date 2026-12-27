@@ -120,10 +120,31 @@ function labelLingkup(t, j) { return t.kelas ? 'Kelas ' + t.kelas : t.jenjang ? 
 function formJenis(d, id) {
   var j = d.jenis.filter(function (x) { return x.id === id; })[0] || { unit: d.unit || Sesi.boot.me.unit || 'SMP', tipe: 'rutin', berlaku_potongan: true, aktif: true };
   UI.modal({ judul: id ? 'Ubah Jenis Tagihan' : 'Jenis Tagihan Baru',
-    isi: '<div class="grid g2"><div class="f"><label>Unit <span class="wajib">*</span></label><select class="in" name="unit"' + (Sesi.is('ADMIN_UNIT') ? ' disabled' : '') + '>' + UI.pilihan(Sesi.boot.unit, j.unit) + '</select></div><div class="f"><label>Tipe</label><select class="in" name="tipe">' + UI.pilihan([{ v: 'rutin', l: 'Rutin bulanan' }, { v: 'insidental', l: 'Insidental' }], j.tipe) + '</select></div></div>' +
+    isi: '<div class="grid g2"><div class="f"><label>Unit <span class="wajib">*</span></label><select class="in" name="unit"' + (Sesi.is('ADMIN_UNIT') ? ' disabled' : '') + '>' + UI.pilihan((Sesi.boot.unitTagihan || Sesi.boot.unit).map(function (u) { return { v: u, l: u === 'PONDOK' ? 'PONDOK (santri mukim)' : u }; }), j.unit) + '</select></div><div class="f"><label>Tipe</label><select class="in" name="tipe">' + UI.pilihan([{ v: 'rutin', l: 'Rutin bulanan' }, { v: 'insidental', l: 'Insidental' }], j.tipe) + '</select></div></div>' +
       '<div class="f"><label>Nama <span class="wajib">*</span></label><input class="in" name="nama" value="' + esc(j.nama || '') + '" placeholder="mis. SPP Bulanan SMK"></div>' +
       '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="berlaku_potongan"' + (j.berlaku_potongan ? ' checked' : '') + '> Potongan yatim/dhuafa/beasiswa berlaku</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="aktif"' + (j.aktif ? ' checked' : '') + '> Aktif</label>',
-    saatOk: function (el) { var f = UI.form(el); if (Sesi.is('ADMIN_UNIT')) f.unit = Sesi.boot.me.unit; f.id = id || ''; return T('jenis.simpan', f).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+    saatOk: function (el) {
+      var f = UI.form(el); if (Sesi.is('ADMIN_UNIT')) f.unit = Sesi.boot.me.unit; f.id = id || '';
+      if (id && j.unit && f.unit !== j.unit && Sesi.is('BENDAHARA')) return pindahUnit(j, f.unit);   // v2.0.31
+      return T('jenis.simpan', f).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); });
+    } });
+}
+/** v2.0.31: pindahkan jenis tagihan beserta tagihan, pembayaran, kas online, dan koreksi ADAYA ke unit lain (mis. PONDOK). */
+function pindahUnit(j, unit) {
+  return T('tagihan.pindahUnit', { id_jenis: j.id, unit: unit, hitung: true }).then(function (h) {
+    setTimeout(function () {
+      UI.modal({ judul: 'Pindahkan ' + j.nama + ' ke ' + unit + '?', ok: 'Pindahkan', bahaya: true,
+        sub: unit === 'PONDOK' ? 'Mulai sekarang tagihan ini untuk semua santri mukim dan tercatat sebagai pendapatan pondok.' : '',
+        isi: '<table class="t"><tbody>' +
+          '<tr><td>Unit</td><td class="kanan"><b>' + esc(h.dari) + ' → ' + esc(h.ke) + '</b></td></tr>' +
+          '<tr><td>Tagihan dipindah</td><td class="kanan">' + h.tagihan + '</td></tr>' +
+          '<tr><td>Pembayaran dipindah</td><td class="kanan">' + h.pembayaran + ' (' + rp(h.nominal) + ')</td></tr>' +
+          '<tr><td>Catatan rekening online</td><td class="kanan">' + (h.kas_online + h.buku_bank) + '</td></tr></tbody></table>' +
+          '<div class="alert tunggu mt">' + ikon('peringatan') + '<div>Uang yang sudah diterima ADAYA dikoreksi otomatis: dikurangi dari ' + esc(h.dari) + ' dan dikirim ke ' + esc(h.ke) + '.' + (unit === 'PONDOK' ? ' Tambahkan dulu unit berkode <b>PONDOK</b> di ADAYA.' : '') + '</div></div>' +
+          '<div class="f mt"><label>Ketik <b>PINDAHKAN</b> untuk melanjutkan</label><input class="in" id="puKonf" autocomplete="off"></div>',
+        saatOk: function (el) { return T('tagihan.pindahUnit', { id_jenis: j.id, unit: unit, konfirmasi: $('#puKonf', el).value }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+    }, 0);
+  });
 }
 function formTarif(d, id, untuk) {
   var t = d.tarif.filter(function (x) { return x.id === id; })[0] || { aktif: true, id_jenis: untuk || '' };

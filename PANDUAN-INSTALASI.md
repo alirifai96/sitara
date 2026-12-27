@@ -1,4 +1,4 @@
-# Panduan Instalasi SITARA v2.0.28
+# Panduan Instalasi SITARA v2.0.30
 
 SITARA = administrasi keuangan & kesantrian Pondok Pesantren An-Nur Tebing Suluh.
 Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis di GitHub Pages.
@@ -53,6 +53,24 @@ Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (h
 
 ## E. Pasang di HP
 Android (Chrome): ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahkan ke Layar Utama.
+
+## Mode Latihan untuk pelatihan & demo (v2.0.30)
+Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asli.
+1. Backend latihan: proyek Apps Script baru → tempel semua berkas `.gs` (termasuk `Latihan.gs`) → jalankan `setupAppEnvironment` → jalankan **`aktifkanModeLatihan`** (otomatis mengisi data contoh dan membuat akun latihan per peran) → Deploy sebagai aplikasi web → salin URL `/exec`.
+2. Frontend latihan: pakai paket `sitara-frontend-latihan-…zip`, isi `js/config.js` dengan URL `/exec` latihan, unggah ke repositori GitHub baru (mis. `sitara-latihan`).
+3. Saat aktif:
+   - Semua layar diberi **bingkai oranye** dan pita **MODE LATIHAN** (di HP berupa tab tegak di tepi kanan). Ketuk pita untuk penjelasan.
+   - Halaman masuk panel, kasir, pos, dan portal wali menampilkan **Masuk cepat (latihan)**: satu tombol per peran, tanpa Google dan tanpa PIN.
+   - WhatsApp tidak dikirim (antrean ditandai *Latihan*), pembayaran online Midtrans ditolak, ADAYA/Kedisiplinan/Buku Induk tidak dihubungi.
+   - Admin bisa **Pengaturan → Mode Latihan → Atur ulang data latihan** (ketik `ATUR ULANG`) untuk kembali ke data contoh awal sebelum sesi berikutnya. Pengaturan dan akun pengurus asli (mis. pelatih) tetap ada.
+4. Saklar hanya ada di editor Apps Script: `aktifkanModeLatihan`, `matikanModeLatihan`, `aturUlangDataLatihan`. Tidak bisa dinyalakan dari dashboard, jadi SITARA asli aman dari salah klik.
+5. Akun masuk cepat: Admin, Kabag, Bendahara, Staf Loket, Staf Unit SMP, Admin Unit SMP, Petugas Izin, Pengasuh, Musyrif Al-Fatih 01, Pengelola Kantin Putra, Manajer Kopontren, Guru (Ust. Hasan Basri), Kasir Kantin Putra, Petugas Pos, dan Wali (Bpk. Wali 1, PIN-nya menjadi `135790`). PIN santri contoh `123456`, PIN guru contoh `246810`.
+
+## Unit PONDOK: tagihan milik pondok, mis. kos makan (v2.0.31)
+- Jenis tagihan sekarang bisa ber-unit **PONDOK (santri mukim)**. Tagihan ini otomatis untuk **semua santri mukim** yang aktif, apa pun unit sekolahnya, dan tercatat sebagai pendapatan pondok (bukan MADIN atau sekolah). Dibayar di loket pusat atau online. Hanya Bendahara yang bisa membuatnya.
+- Ke ADAYA dikirim dengan kode unit **PONDOK**. **Tambahkan dulu unit berkode `PONDOK` di ADAYA** (Master → Unit). Selama belum ada, baris PONDOK ditolak ADAYA lalu dikirim ulang otomatis.
+- Memindah jenis lama (mis. *Kos Makan* yang terdaftar MADIN): Tagihan → Jenis → ubah jenis → pilih unit PONDOK → Simpan. SITARA menampilkan jumlah tagihan, pembayaran, dan nominal yang dipindah; ketik `PINDAHKAN`. Tagihan, pembayaran, rekening online, dan buku bank ikut pindah. Uang yang sudah diterima ADAYA dikoreksi otomatis: dikurangi dari MADIN (setoran.koreksi) dan dikirim ke PONDOK pada kiriman berikutnya.
+- Berkas baru `UnitPondok.gs` dan sheet `Koreksi_Adaya` (dibuat otomatis saat pertama dipakai, atau jalankan `setupAppEnvironment` sekali lagi).
 
 ## Memperbarui
 - Backend berubah: Deploy → Kelola deployment → ✏ → Versi baru → Deploy (URL tetap).
@@ -348,6 +366,29 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 - Kolomnya: jumlah transaksi, total belanja, rata-rata, usaha favorit, kategori favorit, dan waktu belanja terakhir.
 - Saringan kategori pembeli tersedia, dan laporan bisa diunduh ke Excel atau PDF.
 - Pengelola unit usaha hanya melihat usahanya sendiri.
+
+## Absensi malam dengan pindai kartu santri (v2.0.29)
+
+**Berkas backend yang berubah (3):** `Izin.gs`, `Setup.gs`, `Kode.gs`. Frontend: zip baru.
+
+**Langkah pemasangan:**
+1. Ganti isi 3 berkas di atas di Apps Script.
+2. Jalankan **`setupAppEnvironment`** sekali lagi. Fungsi ini menambah kolom `cara` dan `waktu_pindai` di tab **Absensi**.
+3. **Deploy → Kelola deployment → ✎ → Versi baru → Deploy.**
+4. Unggah frontend baru ke GitHub.
+
+**Cara memakai (musyrif):**
+1. Buka **Absensi Malam** → tekan **Absen dengan pindai kartu**. Kamera HP menyala dan semua santri berstatus **Belum**, kecuali yang sedang di luar pondok (otomatis Izin).
+2. Santri bergantian menunjukkan **QR NISN** di kartunya ke kamera. Setiap pindaian berhasil berbunyi, ditandai **Hadir** beserta jamnya, dan penghitung bertambah ("12 dari 20").
+3. Kartu santri kamar lain atau kartu asing ditolak dengan bunyi gagal. Kartu yang sudah dipindai diabaikan.
+4. Tanpa kamera: pakai **pembaca kartu RFID** (tempel kartu) atau ketik NISN di kolom yang tersedia, lalu Enter.
+5. Tekan **Selesai memindai**. Bila masih ada yang belum, pilih **Tandai Alpa**, atau **Pilih manual** untuk mengisi Izin/Sakit satu per satu.
+6. Tekan **Kirim absensi** seperti biasa. Absensi tidak bisa dikirim selama masih ada santri berstatus Belum.
+
+**Catatan:**
+- Cara manual (H/I/S/A tanpa pindai) tetap tersedia.
+- Server mencatat siapa yang hadir **lewat pindai** beserta jam pindainya, sehingga Pengasuh/Perizinan bisa membedakan absen pindai dan manual (tanda "dipindai").
+- Santri alpa tetap diteruskan ke Sistem Kedisiplinan.
 
 ## Mitra usaha luar pondok (v2.0.28)
 

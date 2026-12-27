@@ -156,7 +156,7 @@ var App = {
       '<div class="hero-login-hp"><div class="logo-hp"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><b>SITARA</b><small id="lgSubHp">Pondok Pesantren An-Nur · Tebing Suluh</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login">' + (darurat ?
         '<h2>Akses Darurat</h2><p class="sub">Hanya untuk keadaan darurat. Setiap percobaan tercatat.</p><form id="fDar" class="grid"><div class="f"><label>Nama pengguna</label><input class="in" name="username" autocomplete="off" required></div><div class="f"><label>Kata sandi</label><input class="in" name="sandi" type="password" autocomplete="off" required></div><button class="btn penuh">Masuk</button></form>'
-        : '<h2>Masuk ke SITARA</h2><p class="sub">Pengurus, staf, dan guru masuk dengan akun Google yang terdaftar di Pondok Pesantren An-Nur.</p><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
+        : '<h2>Masuk ke SITARA</h2><p class="sub">Pengurus, staf, dan guru masuk dengan akun Google yang terdaftar di Pondok Pesantren An-Nur.</p><div id="lgLatihan"></div><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
           '<div class="portal-judul"><span>Portal lain</span></div>' +
           '<a class="portal-wali" href="wali.html"><span class="pw-ik">' + ikon('akunwali') + '</span><span class="pw-teks"><small>Untuk orang tua</small><b>Portal Wali Santri</b><span>Tagihan, uang saku, tabungan & surat bebas</span></span><span class="pw-panah">' + ikon('kanan', 'k') + '</span></a>' +
           '<div class="portal-grid">' +
@@ -176,6 +176,12 @@ var App = {
     }
     Q('auth.config', {}, { ttl: 600000 }).then(function (c) {
       $('#lgNama').textContent = c.nama; $('#lgSub').textContent = c.sub + ' · Terintegrasi'; $('#lgSubHp').textContent = c.nama + ' · ' + c.sub;
+      if (c.latihan) {                                   // v2.0.30: masuk cepat per peran
+        Latihan.tampil();
+        Latihan.kotak($('#lgLatihan'), c.latihanAkun, 'panel', App.masukLatihan,
+          '<a href="./kasir.html">' + ikon('usaha', 'k') + ' Kasir</a><a href="./pos.html">' + ikon('perizinan', 'k') + ' Pos gerbang</a><a href="./wali.html">' + ikon('pengguna1', 'k') + ' Portal wali</a>');
+        if (!c.googleClientId) { $('#gbtn').innerHTML = ''; return; }
+      }
       if (!c.googleClientId) { $('#gbtn').innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Login Google belum dikonfigurasi. Admin perlu mengisi <b>GOOGLE_CLIENT_ID</b> lewat akses darurat (tambahkan <code>#darurat</code> di alamat).</div></div>'; return; }
       var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
       s.onload = function () {
@@ -188,16 +194,22 @@ var App = {
   },
   saatGoogle: function (resp) {
     var p = $('#lgPesan'); if (p) p.innerHTML = '<div class="alert info mt">' + ikon('segar', 'putar') + '<div>Memeriksa akun…</div></div>';
-    T('auth.google', { idToken: resp.credential }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(function (res) {
+    T('auth.google', { idToken: resp.credential }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin).catch(function (er) {
+      if (p) p.innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
+    });
+  },
+  /** v2.0.30: masuk cepat di SITARA mode latihan (tanpa Google). */
+  masukLatihan: function (a) {
+    Data.hapusSemua();
+    return T('auth.latihan', { peran: a.peran }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin);
+  },
+  terimaLogin: function (res) {
       var d = res.data;
       Sesi.simpan(d.token, d.me);
       if (d.pilihPeran) return App.pilihPeranAwal(d);
       var boot = res.sesudah && res.sesudah[0];
       if (boot && boot.ok) { Sesi.terapkanBoot(boot.data); if (res.sesudah[1] && res.sesudah[1].ok) Data.c[Data.kunci('dash.data', {})] = { d: res.sesudah[1].data, t: Date.now(), h: 0 }; App.shell(); Router.ke('#/dashboard'); }
-      else App.setelahLogin();
-    }).catch(function (er) {
-      if (p) p.innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
-    });
+      else return App.setelahLogin();
   },
   pilihPeranAwal: function (d) {
     UI.modal({ judul: 'Masuk Sebagai', sub: 'Akun Anda memiliki lebih dari satu akses peran.', ok: 'Lanjutkan',
