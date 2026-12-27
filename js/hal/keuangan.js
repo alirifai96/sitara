@@ -88,10 +88,12 @@ var PECAHAN = [{ v: 100000 }, { v: 50000 }, { v: 20000 }, { v: 10000 }, { v: 500
 function kasStaf(ctx) {
   return Q('kas.saya', {}).then(function (k) {
     if (ctx.basi()) return;
-    ctx.el.innerHTML = '<div class="kepala"><div><h1>Kas Harian Saya</h1><p>Setiap rupiah tunai yang Anda terima diserahkan ke Kabag Keuangan lewat tutup kas.</p></div></div>' +
+    var titip = k.item.reduce(function (a, i) { return a + (i.jenis === 'Pembayaran' ? 0 : i.nominal); }, 0);   // v2.0.37: disetor ke Kopontren
+    ctx.el.innerHTML = '<div class="kepala"><div><h1>Kas Harian Saya</h1><p>Uang pembayaran tagihan diserahkan ke Kabag Keuangan; uang titipan (titip uang saku, setor tabungan, isi saldo guru, isi Dompet Wali) diserahkan ke Manajer Kopontren.</p></div></div>' +
       '<div class="grid g-8-4 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Transaksi sejak tutup kas terakhir</h3><small>' + (k.dari ? 'Sejak ' + tgl(k.dari, true) : 'Belum pernah tutup kas') + '</small></div></div>' +
       (k.item.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Santri</th><th>Ref</th><th class="n">Nominal</th></tr></thead><tbody>' + k.item.map(function (i) { return '<tr><td>' + tgl(i.waktu, true) + '</td><td>' + esc(i.jenis) + '</td><td>' + esc(i.santri) + '</td><td><span class="tbl">' + esc(i.ref) + '</span></td><td class="n"><b>' + rp(i.nominal) + '</b></td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada transaksi tunai', '', 'kas')) + '</div>' +
-      '<div class="kartu p kas-tutup" style="align-self:start"><div style="color:var(--teks-2)">Total menurut sistem</div><div style="font-size:28px;font-weight:800;margin:4px 0 16px" class="angka">' + rp(k.total) + '</div>' +
+      '<div class="kartu p kas-tutup" style="align-self:start"><div style="color:var(--teks-2)">Total menurut sistem</div><div style="font-size:28px;font-weight:800;margin:4px 0 8px" class="angka">' + rp(k.total) + '</div>' +
+      (titip > 0 ? '<div class="kas-pisah mb"><div><span>' + ikon('kas', 'k') + ' Ke Kabag Keuangan</span><b>' + rp(k.total - titip) + '</b><small>pembayaran tagihan</small></div><div><span>' + ikon('uangsaku', 'k') + ' Ke Manajer Kopontren</span><b>' + rp(titip) + '</b><small>titipan</small></div></div>' : '<div style="margin-bottom:12px"></div>') +
       '<details class="pecahan" id="kPecW"' + (UI.hp() ? '' : ' open') + '><summary>' + ikon('kas', 'k') + ' Hitung per pecahan</summary><div class="pecahan-isi">' + PECAHAN.map(function (p) { return '<div class="pch"><span>' + (p.koin ? 'Koin' : rp(p.v)) + '</span><div class="pch-alat"><button type="button" data-pk="' + p.v + '" data-d="-1" aria-label="Kurangi">−</button><input inputmode="numeric" data-pc="' + p.v + '" value="" placeholder="0" aria-label="Jumlah lembar ' + (p.koin ? 'koin (rupiah)' : rp(p.v)) + '"><button type="button" data-pk="' + p.v + '" data-d="1" aria-label="Tambah">+</button></div><b data-pt="' + p.v + '">Rp 0</b></div>'; }).join('') + '</div><small class="pecahan-ket">Koin diisi total rupiahnya. Total otomatis masuk ke jumlah uang fisik.</small></details>' +
       '<div class="f"><label>Jumlah uang fisik <span class="wajib">*</span></label><div class="rp-in"><input class="in" id="kFisik" inputmode="numeric"></div></div><div id="kSelisih" style="margin:10px 0"></div>' +
       '<div class="f" id="kKetW" hidden><label>Keterangan selisih <span class="wajib">*</span></label><textarea class="in" id="kKet"></textarea></div>' +
@@ -122,21 +124,23 @@ function kasStaf(ctx) {
     });
   });
 }
+/** v2.0.37: bagian setoran untuk Kabag (tagihan); titipan disetor staf ke Manajer Kopontren. */
+function kabagDari(s) { return s.ke_kabag === undefined ? s.fisik : s.ke_kabag; }
 function kasKabag(ctx) {
   return Promise.all([Q('kas.setoran', {}), Q('bukukas.list', {})]).then(function (h) {
     if (ctx.basi()) return;
     var setor = h[0], bk = h[1], tunggu = setor.filter(function (s) { return s.status === 'menunggu'; });
     ctx.el.innerHTML = '<div class="grid g3 mb">' + kpiKartu('Saldo Buku Kas Saat Ini', rp(bk.saldo), 'Saldo kas tunai & brankas utama', 'bank') +
-      kpiKartu('Setoran Staf Menunggu', rp(tunggu.reduce(function (a, s) { return a + s.fisik; }, 0)), '<span class="pil tunggu">' + tunggu.length + ' menunggu</span> Perlu verifikasi fisik', 'jam', 'emas') +
-      kpiKartu('Kirim ke ADAYA', bk.kirimAdaya ? 'Terakhir ' + jamSaja(bk.kirimAdaya) : 'Belum pernah', 'Setoran tagihan per unit, tiap malam 23.00', 'kirim', 'biru') + '</div>' +
+      kpiKartu('Setoran Staf Menunggu', rp(tunggu.reduce(function (a, s) { return a + kabagDari(s); }, 0)), '<span class="pil tunggu">' + tunggu.length + ' menunggu</span> Bagian tagihan · titipan ke Kopontren', 'jam', 'emas') +
+      kpiKartu('Kirim ke SIDAYA', bk.kirimAdaya ? 'Terakhir ' + jamSaja(bk.kirimAdaya) : 'Belum pernah', 'Setoran tagihan per unit, tiap malam 23.00', 'kirim', 'biru') + '</div>' +
       '<div class="chips mb"><a class="btn" href="#/bukukas">' + ikon('bukukas', 'k') + ' Catat Pengeluaran / Setor Bank</a></div>' +
       '<div class="kartu"><div class="kartu-kepala"><div><h3>Setoran Tutup Kas Staf</h3><small>Hitung ulang uang fisik, lalu terima dengan jumlah yang benar-benar diterima.</small></div><div class="kanan"><select class="in" id="ksUnit" style="width:160px">' + UI.pilihan(['PUSAT'].concat(Sesi.boot.unit), ctx.st.unit || '', 'Semua unit') + '</select></div></div><div id="tblSetor"></div></div>';
     var t = new Tabel({ el: $('#tblSetor', ctx.el), cari: ['staf'],
-      kartu: function (s) { return UI.itemHp({ av: inisial(s.staf), judul: s.staf, pil: s.lewat ? '<span class="pil gagal">> 1 hari</span>' : '', sub: s.trx + ' trx · ' + (s.dari ? tgl(s.dari, true) : 'awal') + ' – ' + tgl(s.sampai, true) + (s.selisih ? ' · selisih ' + rp(s.selisih) : ''), kanan: rp(s.fisik), kananSub: s.status === 'menunggu' ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima</button>' : UI.pilStatus(s.status) }); },
+      kartu: function (s) { return UI.itemHp({ av: inisial(s.staf), judul: s.staf, pil: s.lewat ? '<span class="pil gagal">> 1 hari</span>' : '', sub: s.trx + ' trx · ' + (s.dari ? tgl(s.dari, true) : 'awal') + ' – ' + tgl(s.sampai, true) + (s.selisih ? ' · selisih ' + rp(s.selisih) : ''), kanan: rp(kabagDari(s)), kananSub: s.status === 'menunggu' ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima</button>' : UI.pilStatus(s.status) }); },
       kolom: [
       { judul: 'Staf / Petugas', isi: function (s) { return '<b>' + esc(s.staf) + '</b><div class="sub">' + esc(s.peran) + (s.unit !== 'PUSAT' ? ' · ' + esc(s.unit) : '') + '</div>'; } },
       { judul: 'Periode', isi: function (s) { return (s.dari ? tgl(s.dari, true) : 'awal') + '<div class="sub">s.d. ' + tgl(s.sampai, true) + ' · ' + s.trx + ' trx</div>'; } },
-      { judul: 'Total Sistem', n: 1, isi: function (s) { return rp(s.sistem); } }, { judul: 'Total Fisik', n: 1, isi: function (s) { return rp(s.fisik); } },
+      { judul: 'Total Sistem', n: 1, isi: function (s) { return rp(s.sistem); } }, { judul: 'Untuk Kabag', n: 1, isi: function (s) { return '<b>' + rp(kabagDari(s)) + '</b>' + (s.ke_kopontren ? '<div class="sub">+ titipan ' + rp(s.ke_kopontren) + ' ke Kopontren</div>' : ''); } },
       { judul: 'Selisih', n: 1, isi: function (s) { return s.selisih ? '<span class="pil gagal" title="' + esc(s.keterangan) + '">' + rp(s.selisih) + '</span>' : rp(0); } },
       { judul: 'Status', isi: function (s) { return UI.pilStatus(s.status) + (s.lewat ? ' <span class="pil gagal">> 1 hari</span>' : ''); } },
       { judul: 'Aksi', n: 1, isi: function (s) { return s.status === 'menunggu' ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima Setoran</button>' : '<span style="color:var(--teks-2)">' + rp(s.diterima) + '</span>'; } }] });
@@ -145,8 +149,8 @@ function kasKabag(ctx) {
       var b = e.target.closest('[data-terima]'); if (!b) return;
       var s = setor.filter(function (x) { return x.id === b.dataset.terima; })[0];
       UI.modal({ judul: 'Terima Setoran', sub: s.staf + ' · ' + s.id, ok: 'Terima & Catat ke Buku Kas',
-        isi: '<div class="grid g2"><div class="kartu kpi"><div class="lbl">Total sistem</div><div class="nil">' + rp(s.sistem) + '</div></div><div class="kartu kpi"><div class="lbl">Dilaporkan fisik</div><div class="nil">' + rp(s.fisik) + '</div></div></div>' + (s.keterangan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(s.keterangan) + '</div></div>' : '') +
-          '<div class="f"><label>Jumlah yang benar-benar diterima</label><div class="rp-in"><input class="in" id="jt" inputmode="numeric" value="' + s.fisik.toLocaleString('id-ID') + '"></div></div>',
+        isi: '<div class="grid g2"><div class="kartu kpi"><div class="lbl">Total sistem</div><div class="nil">' + rp(s.sistem) + '</div></div><div class="kartu kpi"><div class="lbl">Untuk Kabag (tagihan)</div><div class="nil">' + rp(kabagDari(s)) + '</div></div></div>' + (s.ke_kopontren ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Uang fisik ' + rp(s.fisik) + ': titipan ' + rp(s.ke_kopontren) + ' diserahkan staf langsung ke Manajer Kopontren, bukan ke Anda.</span></div>' : '') + (s.keterangan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(s.keterangan) + '</div></div>' : '') +
+          '<div class="f"><label>Jumlah yang benar-benar diterima</label><div class="rp-in"><input class="in" id="jt" inputmode="numeric" value="' + kabagDari(s).toLocaleString('id-ID') + '"></div></div>',
         siap: function (el) { UI.rpInput($('#jt', el)); },
         saatOk: function (el) { return T('kas.terima', { id: s.id, jumlah: angka($('#jt', el).value) }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
     });

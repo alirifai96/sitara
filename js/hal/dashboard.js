@@ -61,21 +61,25 @@ var IKON_HP = {
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
 };
 /* v2.0.36.1 — label menu inti per peran (lihat MENU_INTI di app.js) + ikon untuk menu yang dilipat di "Lainnya". */
-var LABEL_HP_PERAN = { KABAG: { kas: 'Terima setoran', tindakan: 'Persetujuan' } };
+var LABEL_HP_PERAN = { KABAG: { kas: 'Terima setoran', tindakan: 'Persetujuan' }, MANAJER_KOPONTREN: { loket: 'Loket Kopontren', kopontren: 'Kas Kopontren' } };
 if (!IKON_HP.kopontren) IKON_HP.kopontren = { label: 'Kopontren', ikon: 'uangsaku', w: 'g' };
 if (!IKON_HP.kasusaha) IKON_HP.kasusaha = { label: 'Kas usaha', ikon: 'bukukas', w: 'b' };
 var GRUP_HP = {
-  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'rekening', 'tagihan', 'laporan'] }],
-  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'tagihan'] }],
-  ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'rekening'] },
-          { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Kesantrian', isi: ['santri', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
+  STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'guru', 'rekening', 'tagihan', 'laporan'] }],
+  PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['santri', 'pembayaran', 'uangsaku', 'guru', 'tagihan'] }],
+  ADMIN: [{ isi: ['tindakan', 'santri', 'sinkron', 'laporan'] },
+          { judul: 'Lainnya', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'rekening', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] },
+          { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
+  BENDAHARA: [{ isi: ['tagihan', 'rekening', 'tindakan', 'laporan'] },
+          { judul: 'Lainnya', isi: ['pembayaran', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'santri', 'notifikasi', 'log'] }],
   KABAG: [{ isi: ['kas', 'bukukas', 'tindakan', 'laporan'] },
           { judul: 'Lainnya', isi: ['opname', 'penarikan', 'rekening', 'online', 'pembayaran', 'tagihan', 'uangsaku', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'santri', 'notifikasi', 'log'] }],
-  ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan', 'laporan'] }],
+  ADMIN_UNIT: [{ isi: ['tagihan', 'santri', 'tindakan', 'laporan'] }, { judul: 'Lainnya', isi: ['pembayaran', 'kartu'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
-  PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan', 'mahram'] }, { judul: 'Lainnya', isi: ['santri'] }],
-  PENGASUH: [{ isi: ['izin', 'absensi', 'sambangan', 'mahram', 'santri'] }, { judul: 'Laporan', isi: ['laporan'] }],
-  PENGELOLA_USAHA: [{ isi: ['usaha', 'pencairan', 'laporan'] }],
+  PERIZINAN: [{ isi: ['izin', 'sambangan', 'mahram', 'tindakan'] }, { judul: 'Lainnya', isi: ['absensi', 'santri'] }],
+  PENGASUH: [{ isi: ['izin', 'absensi', 'laporan'] }, { judul: 'Lainnya', isi: ['sambangan', 'mahram', 'santri'] }],
+  PENGELOLA_USAHA: [{ isi: ['kasusaha', 'pencairan', 'laporan'] }, { judul: 'Lainnya', isi: ['usaha'] }],
+  MANAJER_KOPONTREN: [{ isi: ['loket', 'penarikan', 'pencairan', 'kopontren'] }, { judul: 'Lainnya', isi: ['tindakan', 'guru', 'uangsaku', 'opname', 'rekening', 'laporan', 'santri', 'log'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'usaha', 'pencairan'] }]
 };
 function berandaHp(d, z) {

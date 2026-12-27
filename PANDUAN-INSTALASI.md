@@ -1076,3 +1076,74 @@ Semua pembayaran online masuk ke **satu rekening yayasan**. Mulai v2.0.2 SITARA 
 - Dashboard Kabag punya kartu **Laporan keuangan** menuju halaman Laporan.
 - Hak akses Kabag tidak berubah. Backend tidak perlu dipasang ulang (tetap v2.0.36).
 - Cara pasang: ganti isi folder frontend dengan ZIP v2.0.36.1, **jangan timpa `js/config.js` milik Anda**, lalu `git add .` → `git commit -m "v2.0.36.1"` → `git push`.
+
+## Pembaruan v2.0.36.2 — Tampilan Staf Keuangan seperti kasir (frontend saja)
+
+- Staf Keuangan dan Staf Keuangan Unit langsung membuka **Loket Kasir** setelah masuk.
+- Menu samping: **Loket Kasir**, **Tarik Tunai**, **Tutup Kas**, **Riwayat Transaksi**, **Perlu Tindakan**. Menu lain (Dashboard, Data Santri, Uang Saku, Data Guru, Laporan, dll.) dilipat di **Lainnya**.
+- Bilah bawah HP: Loket · Tarik · Tutup kas · Akun.
+- Hak akses tidak berubah. Backend tetap v2.0.36, tidak perlu dipasang ulang. Jangan timpa `js/config.js` milik Anda.
+
+## Pembaruan v2.0.36.3 — Semua peran disederhanakan (frontend saja)
+
+Setiap peran kini hanya melihat menu kerja hariannya; menu lain dilipat di **Lainnya** (terbuka otomatis bila sedang dipakai). Hak akses tidak berubah.
+
+| Peran | Menu utama |
+|---|---|
+| Admin Pusat | Dashboard, Perlu Tindakan, Data Santri, Pengguna & Peran, Pengaturan |
+| Bendahara | Dashboard, Tarif & Tagihan, Rekening Yayasan, Persetujuan, Laporan |
+| Kabag Keuangan | Dashboard, Terima Setoran, Buku Kas, Persetujuan |
+| Staf Keuangan (pusat & unit) | Loket Kasir, Tarik Tunai, Tutup Kas, Riwayat Transaksi, Perlu Tindakan (langsung membuka Loket) |
+| Admin Unit | Dashboard, Tagihan Unit, Data Siswa, Perlu Tindakan, Laporan |
+| Perizinan | Dashboard, Perizinan, Sambangan, Kartu Mahram, Perlu Tindakan |
+| Pengasuh | Dashboard, Perizinan, Absensi Malam, Laporan |
+| Musyrif | Dashboard, Absensi Malam, Perizinan, Perlu Tindakan |
+| Pengelola Unit Usaha | Dashboard, Kas Usaha, Pencairan, Laporan |
+| Manajer Kopontren | Dashboard, Kopontren, Tarik Tunai, Perlu Tindakan |
+| Guru | Dompet (tidak berubah) |
+
+Backend tetap v2.0.36. Jangan timpa `js/config.js` milik Anda.
+
+## Pembaruan v2.0.37 — Tabungan, tarik tunai, dan pencairan pindah ke Manajer Kopontren (backend + frontend)
+
+**Pembagian tugas baru**
+- **Staf Keuangan** (pusat & unit) hanya **menerima** lalu **menyetor**: pembayaran tagihan, titip uang saku, isi saldo guru, isi Dompet Wali.
+  - Saat tutup kas, uangnya dipisah: bagian **tagihan → Kabag Keuangan**, bagian **titipan → Manajer Kopontren**. Bila tidak ada tagihan, setoran di sisi Kabag selesai otomatis.
+  - Staf tidak lagi menerima setoran tabungan, mencairkan tarik tunai, menarik saldo guru, atau menyerahkan pencairan unit usaha.
+- **Manajer Kopontren** punya **Loket Kopontren** (langsung terbuka setelah masuk):
+  - menerima **setoran tabungan** (masuk kas Kopontren),
+  - **mencairkan tarik tunai** uang saku & tabungan (kode 6 angka dari wali), dan **tarik saldo guru** (PIN guru) dari kas Kopontren,
+  - **menyerahkan pencairan unit usaha**, termasuk mitra luar pondok, dari kas Kopontren,
+  - **menerima setoran titipan** dari tutup kas staf (menu Kas Kopontren atau Perlu Tindakan).
+  - Tarik tunai tetap disetujui Manajer Kopontren (+ Bendahara bila ≥ ambang). Bila Manajer sendiri yang mengajukan, Bendahara yang menyetujui.
+- **Kabag Keuangan** menerima bagian tagihan dari staf. Tombol **Serahkan ke Kopontren** tetap dipakai untuk dana titipan yang masih ada di kas pondok (setoran lama sebelum v2.0.37, dana gaji guru, dll.).
+- Pembatalan kuitansi: setoran tabungan di Loket Kopontren dikembalikan dari kas Kopontren; titipan yang belum diterima Kopontren mengurangi jumlah yang harus disetor.
+
+**Cara pasang**
+1. Backend: tempel semua berkas `.gs` dari `sitara-backend-lengkap-v2.0.37.zip`, lalu jalankan **`setupAppEnvironment`** sekali (menambah kolom baru di tab `Tutup_Kas`). Deploy → Kelola deployment → Versi baru.
+2. Frontend: ganti isi folder frontend, **jangan timpa `js/config.js`**, lalu `git add .` → `git commit -m "v2.0.37"` → `git push`.
+3. Sebelum mulai: Manajer Kopontren perlu modal tunai di kas Kopontren untuk melayani tarik tunai (Kabag → **Serahkan ke Kopontren**).
+
+## Pembaruan v2.0.38 — Setor tabungan kembali di Staf Keuangan
+
+- **Setor tabungan** diterima di loket **Staf Keuangan** (seperti sebelum v2.0.37). Uangnya termasuk titipan, jadi saat tutup kas disetor ke **Manajer Kopontren**.
+- **Loket Kopontren** kini khusus **mencairkan tarik tunai** (uang saku & tabungan) yang sudah disetujui. Tarik saldo guru dan pencairan unit usaha tetap oleh Manajer Kopontren.
+- Pasang: tempel `.gs` dari `sitara-backend-lengkap-v2.0.38.zip` → Deploy → Versi baru (tidak perlu `setupAppEnvironment` bila v2.0.37 sudah dijalankan). Frontend: ganti folder, jangan timpa `js/config.js`, lalu push.
+
+## Update backend lewat PowerShell (clasp)
+
+Folder backend: `E:\WEB\sitara\sitara-backend` (berisi `.clasp.json`). ID deployment produksi: `AKfycbxBcgPpik8aR8gR01MWhZLMgu6cN-F7gzoSKOKBsXVKyRNDPKbnHCUqAX2o2le2Qh4d`.
+
+```powershell
+cd E:\WEB\sitara\sitara-backend
+Expand-Archive -Force $HOME\Downloads\sitara-backend-lengkap-v2.0.38.zip .
+clasp push --force
+$v = (clasp version "v2.0.38" | Out-String) -replace '\D', ''
+clasp redeploy AKfycbxBcgPpik8aR8gR01MWhZLMgu6cN-F7gzoSKOKBsXVKyRNDPKbnHCUqAX2o2le2Qh4d -V $v -d "v2.0.38"
+clasp deployments
+```
+
+- `clasp deployments` harus menampilkan `@<nomor> - v2.0.38` pada ID produksi.
+- Bila perlu `setupAppEnvironment` (mis. lompat dari v2.0.36): `clasp open-script` → pilih fungsi `setupAppEnvironment` → Jalankan.
+- Jangan pakai ID `@HEAD` (hanya-baca). Jangan hapus `.clasp.json`.
+

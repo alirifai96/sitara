@@ -1,7 +1,7 @@
 /* SITARA — tarik.js: tarik tunai & pengembalian saldo (F29).
  * Tarik.form(idOrang)  : ajukan penarikan (staf/Kabag/Admin).
  * Tarik.buka(id)       : detail + Setujui/Tolak (Manajer Kopontren/Bendahara) atau Batalkan.
- * Tarik.cairkan(row)   : staf loket memasukkan kode 6 angka dari wali → uang diserahkan + bukti dicetak.
+ * Tarik.cairkan(row)   : Manajer Kopontren (v2.0.37) memasukkan kode 6 angka dari wali → uang diserahkan + bukti dicetak.
  * Tarik.penyelesaian(id): daftar tunggakan & sisa saldo santri keluar/lulus.
  */
 var Tarik = (function () {
@@ -68,7 +68,7 @@ var Tarik = (function () {
       var kaki = '<button class="btn dua" data-tutup>Tutup</button>';
       if ((r.status === 'menunggu' || r.status === 'disetujui') && (r.mine || Sesi.is('MANAJER_KOPONTREN', 'BENDAHARA'))) kaki += '<button class="btn dua" data-tr="batal">Batalkan</button>';
       if (r.boleh_putus) kaki += '<button class="btn dua" data-tr="tolak">Tolak</button><button class="btn" data-tr="setuju">' + ikon('centang', 'k') + ' Setujui</button>';
-      if (r.status === 'disetujui' && Sesi.is('STAF', 'PETUGAS_UNIT')) kaki += '<button class="btn" data-tr="cairkan">' + ikon('uangsaku', 'k') + ' Cairkan</button>';
+      if (r.status === 'disetujui' && Sesi.is('MANAJER_KOPONTREN')) kaki += '<button class="btn" data-tr="cairkan">' + ikon('uangsaku', 'k') + ' Cairkan</button>';
       var m = UI.modal({ judul: 'Tarik tunai ' + r.id, isi: isiDetail(r), kaki: kaki });
       $('.modal-kaki', m.el).classList.add('kw-kaki');
       $('.modal-kaki', m.el).addEventListener('click', function (e) {
