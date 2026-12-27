@@ -35,7 +35,7 @@ var MENU_DEF = [
 ];
 
 /* Menu samping per peran: menu yang dikelompokkan ulang agar sesuai pekerjaan peran itu. */
-var GRUP_URUT = ['Utama', 'Keuangan', 'Kesantrian', 'Guru', 'Usaha', 'Laporan', 'Sistem', 'Lainnya'];
+var GRUP_URUT = ['Utama', 'Riwayat & persetujuan', 'Keuangan', 'Kesantrian', 'Guru', 'Usaha', 'Laporan', 'Sistem', 'Lainnya'];
 /* v2.0.36.1 — menu ringkas: peran di sini hanya melihat menu inti di atas; menu lain dilipat di "Lainnya" (hak akses tidak berubah). */
 var MENU_INTI = { KABAG: { dashboard: 'Dashboard', kas: 'Terima Setoran', bukukas: 'Buku Kas', tindakan: 'Persetujuan' } };
 /* v2.0.36.2 — Staf Keuangan (pusat & unit) tampil seperti kasir: buka langsung di Loket, 4 menu kerja + Perlu Tindakan. */
@@ -48,21 +48,23 @@ MENU_INTI.PERIZINAN = { dashboard: 'Dashboard', izin: 'Perizinan', sambangan: 'S
 MENU_INTI.PENGASUH = { dashboard: 'Dashboard', izin: 'Perizinan', absensi: 'Absensi Malam', laporan: 'Laporan' };
 MENU_INTI.MUSYRIF = { dashboard: 'Dashboard', absensi: 'Absensi Malam', izin: 'Perizinan', tindakan: 'Perlu Tindakan' };
 MENU_INTI.PENGELOLA_USAHA = { dashboard: 'Dashboard', kasusaha: 'Kas Usaha', pencairan: 'Pencairan', laporan: 'Laporan' };
-MENU_INTI.MANAJER_KOPONTREN = { loket: 'Loket Kopontren', penarikan: 'Tarik Tunai', pencairan: 'Pencairan Usaha', kopontren: 'Kas Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.37: tabungan & semua uang keluar
-var TANPA_LIPAT = { KABAG: 1, ADMIN_UNIT: 1, STAF: 1, PETUGAS_UNIT: 1 };   // v2.0.40: menu lain tampil sesuai kelompoknya, tanpa "Lainnya"
+MENU_INTI.MANAJER_KOPONTREN = { loket: 'Loket Tarik Tunai', kopontren: 'Kas Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.42: santri, wali, guru, unit usaha dilayani di satu loket
+var LABEL_MENU_PERAN = { MANAJER_KOPONTREN: { penarikan: 'Tarik Tunai Santri', pencairan: 'Tarik Tunai Unit Usaha' } };   // v2.0.37: tabungan & semua uang keluar
+var TANPA_LIPAT = { KABAG: 1, ADMIN_UNIT: 1, STAF: 1, PETUGAS_UNIT: 1, MANAJER_KOPONTREN: 1 };   // v2.0.40: menu lain tampil sesuai kelompoknya, tanpa "Lainnya"
 var AWAL_PERAN = { STAF: 'loket', PETUGAS_UNIT: 'loket', MANAJER_KOPONTREN: 'loket' };
 var GRUP_GANTI = {
   PERIZINAN: { santri: 'Kesantrian' }, MUSYRIF: { santri: 'Kesantrian' },
   PENGASUH: { santri: 'Kesantrian', laporan: 'Laporan' },
   PENGELOLA_USAHA: { laporan: 'Usaha' },
-  ADMIN_UNIT: { kartu: 'Keuangan' }
+  ADMIN_UNIT: { kartu: 'Keuangan' },
+  MANAJER_KOPONTREN: { penarikan: 'Riwayat & persetujuan', pencairan: 'Riwayat & persetujuan' }
 };
 function menuPeran() {
   var peran = Sesi.me && Sesi.me.peran, ganti = GRUP_GANTI[peran] || {}, inti = MENU_INTI[peran];
   if (inti) {
     var urutInti = Object.keys(inti);
     return MENU_DEF.filter(function (m) { return App.boleh(m.id); }).map(function (m, i) { var k = urutInti.indexOf(m.id);
-        return { id: m.id, label: k > -1 ? inti[m.id] : m.label, ikon: m.ikon, badge: m.badge, grup: k > -1 ? 'Utama' : TANPA_LIPAT[peran] ? (ganti[m.id] || m.grup) : 'Lainnya', i: k > -1 ? k : 100 + i }; })
+        return { id: m.id, ikon: m.ikon, badge: m.badge, grup: k > -1 ? 'Utama' : TANPA_LIPAT[peran] ? (ganti[m.id] || m.grup) : 'Lainnya', label: k > -1 ? inti[m.id] : ((LABEL_MENU_PERAN[peran] || {})[m.id] || m.label), i: k > -1 ? k : 100 + i }; })
       .sort(function (a, b) { return GRUP_URUT.indexOf(a.grup) - GRUP_URUT.indexOf(b.grup) || a.i - b.i; });
   }
   return MENU_DEF.filter(function (m) { return App.boleh(m.id); }).map(function (m, i) { return { id: m.id, label: m.label, ikon: m.ikon, badge: m.badge, grup: ganti[m.id] || m.grup, i: ganti[m.id] ? i + 1000 : i }; })
@@ -73,7 +75,7 @@ var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
   PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin'],
-  PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'penarikan', 'kopontren']
+  PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
 function labelPeranAktif(b) {
@@ -299,7 +301,7 @@ var App = {
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
     var dl = $('#sisi details.lipat'); if (dl) dl.addEventListener('toggle', function () { try { localStorage.setItem('sitara_lainnya', dl.open ? '1' : '0'); } catch (e) { } });
-    var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' }, STAF: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, PETUGAS_UNIT: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, MANAJER_KOPONTREN: { penarikan: 'Tarik', kopontren: 'Kas' } }[Sesi.me.peran] || {};
+    var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' }, STAF: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, PETUGAS_UNIT: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, MANAJER_KOPONTREN: { loket: 'Tarik tunai', kopontren: 'Kas', tindakan: 'Tindakan' } }[Sesi.me.peran] || {};
     var LBL = { pengguna: 'Pengguna', kasusaha: 'Kas usaha', kopontren: 'Kopontren', rekening: 'Rekening', laporan: 'Laporan', izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
     var IK = { dashboard: 'rumah' }, urut = NAV_HP[Sesi.me.peran] || ['dashboard', 'loket', 'pembayaran', 'santri', 'tindakan'];
     var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);

@@ -2,7 +2,7 @@
  * Pengelola usaha / Kabag / Admin mengajukan s.d. tanggal tertentu → Kabag/Admin (bukan pengaju) menyetujui →
  * uang diserahkan langsung dari Buku Kas atau (v2.0.37) oleh Manajer Kopontren dari kas Kopontren → masuk Kas Unit Usaha → bukti ber-QR. */
 var Pencairan = (function () {
-  var ST = { menunggu: ['Menunggu dicairkan', 'tunggu'], disetujui: ['Siap diambil di loket', 'info'], dicairkan: ['Dicairkan', 'ok'], batal: ['Dibatalkan', 'abu'] };
+  var ST = { menunggu: ['Menunggu dicairkan', 'tunggu'], disetujui: ['Menunggu diserahkan', 'info'], dicairkan: ['Dicairkan', 'ok'], batal: ['Dibatalkan', 'abu'] };
   function pil(s) { var l = ST[s] || [s, 'abu']; return '<span class="pil ' + l[1] + '">' + l[0] + '</span>'; }
   function rentang(r) { return (r.dari && r.dari !== r.sampai ? tgl(r.dari) + ' – ' : 's.d. ') + tgl(r.sampai); }
   function selesai(x) { UI.toast(x.pesan); Router.muatUlang(); }
@@ -57,10 +57,35 @@ var Pencairan = (function () {
     return m;
   }
 
+  /** v2.0.41: Manajer Kopontren melayani tarik tunai unit usaha langsung (tanpa permintaan dari aplikasi). */
+  function langsung(u, hari) {
+    UI.modal({ judul: 'Tarik tunai unit usaha', sub: u.nama, ok: 'Bayar & serahkan uang',
+      isi: '<div class="f"><label for="plSampai">Penjualan s.d. tanggal</label><input class="in" type="date" id="plSampai" value="' + esc(hari) + '" max="' + esc(hari) + '"></div>' +
+        '<div id="plPrev" class="mt"><div class="sk" style="height:120px"></div></div>' +
+        '<div class="f mt"><label for="plPen">Nama penerima uang <span class="wajib">*</span></label><input class="in" id="plPen" maxlength="60" value="' + esc(u.mitra === 'luar' ? (u.pemilik || '') : '') + '" placeholder="mis. Ust. Ahmad (pengelola)"></div>',
+      siap: function (el) {
+        var muat = function () {
+          var box = $('#plPrev', el); box.innerHTML = '<div class="sk" style="height:120px"></div>';
+          Q('pencairan.hitung', { id_usaha: u.id, sampai: $('#plSampai', el).value }, { paksa: true }).then(function (h) {
+            el._h = h;
+            box.innerHTML = !h.jumlah ? UI.kosong('Tidak ada penjualan yang belum dicairkan s.d. tanggal ini.') :
+              '<div class="op-angka"><div><small>Penjualan</small><b>' + rp(h.total) + '</b></div><div><small>Bagi hasil ' + h.persen + '%</small><b>−' + rp(h.bagi) + '</b></div><div class="hijau"><small>Diserahkan</small><b>' + rp(h.dibayar) + '</b></div></div>' +
+              '<p class="sub mt">' + h.jumlah + ' transaksi · ' + tgl(h.dari) + ' – ' + tgl(h.sampai) + ' · uang keluar dari kas Kopontren</p>';
+          }).catch(function (e) { box.innerHTML = ''; UI.galat(e); });
+        };
+        $('#plSampai', el).addEventListener('change', muat); muat();
+      },
+      saatOk: function (el) {
+        var h = el._h, n = $('#plPen', el).value.trim();
+        if (!h || !h.jumlah) { UI.toast('Tidak ada yang bisa dibayarkan.', 'gagal'); return false; }
+        if (n.length < 3) { UI.toast('Tulis nama penerima.', 'gagal'); return false; }
+        return T('pencairan.langsung', { id_usaha: u.id, sampai: h.sampai, total: h.total, penerima: n }).then(function (x) { selesai(x); UI.konfirmasi('Cetak bukti', 'Cetak bukti untuk ditandatangani penerima?', 'Cetak').then(function (y) { if (y) cetak(x.id); }); });
+      } });
+  }
   function buka(r) {
     var kaki = '<button class="btn dua" data-tutup>Tutup</button><button class="btn dua" data-pu="cetak">' + ikon('cetak', 'k') + ' Cetak / PDF</button>';
     if (r.boleh_batal) kaki += '<button class="btn dua" data-pu="batal">Batalkan</button>';
-    if (r.boleh_cair) kaki += '<button class="btn" data-pu="cair">' + ikon('pencairan', 'k') + ' Cairkan</button>';
+    if (r.boleh_cair) kaki += '<button class="btn" data-pu="cair">' + ikon('pencairan', 'k') + (Sesi.is('MANAJER_KOPONTREN') ? ' Layani' : ' Cairkan') + '</button>';
     if (r.boleh_serah_loket) kaki += '<button class="btn" data-pu="serah">' + ikon('pencairan', 'k') + ' Serahkan di loket</button>';
     else if (r.boleh_serah_kas) kaki += '<button class="btn" data-pu="serahkas">' + ikon('pencairan', 'k') + ' Serahkan dari Buku Kas</button>';
     else if (r.boleh_serah_kp) kaki += '<button class="btn" data-pu="serahkp">' + ikon('pencairan', 'k') + ' Serahkan dari kas Kopontren</button>';
@@ -99,7 +124,7 @@ var Pencairan = (function () {
       saatOk: function (el) { var n = $('#puPen2', el).value.trim(); if (n.length < 3) { UI.toast('Tulis nama penerima.', 'gagal'); return false; }
         return T('pencairan.serahkan', { id: r.id, penerima: n, cara: cara }).then(function (x) { selesai(x); UI.konfirmasi('Cetak bukti', 'Cetak bukti pencairan untuk ditandatangani penerima?', 'Cetak').then(function (y) { if (y) cetak(r.id); }); }); } });
   }
-  return { buka: buka, cetak: cetak, ajukan: ajukan, pil: pil, rentang: rentang, serahkan: serahkan };
+  return { buka: buka, cetak: cetak, ajukan: ajukan, langsung: langsung, pil: pil, rentang: rentang, serahkan: serahkan };
 })();
 
 /** Tampilan teller (Staf Keuangan / Petugas Unit): pencairan yang siap diserahkan di loket. */
@@ -129,18 +154,21 @@ Router.daftar('pencairan', {
       if (ctx.basi()) return;
       if (d.teller) return tampilTeller(ctx, d);
       var totalBelum = d.unit.reduce(function (a, u) { return a + u.belum; }, 0), menunggu = d.rows.filter(function (r) { return r.status === 'menunggu'; }), siap = d.rows.filter(function (r) { return r.status === 'disetujui'; });
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pencairan Usaha</h1><p>Hasil penjualan kantin & koperasi (dibayar santri dari uang saku) dicairkan ke unit usaha, lalu menjadi saldo Kas Unit Usaha.</p></div></div>' +
+      var KPm = Sesi.is('MANAJER_KOPONTREN');
+      if (KPm) App.judul('Tarik Tunai Unit Usaha');
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>' + (KPm ? 'Tarik Tunai Unit Usaha' : 'Pencairan Usaha') + '</h1><p>' + (KPm ? 'Bayarkan hasil penjualan kantin & koperasi ke pengelola unit usaha dari kas Kopontren, langsung atau dari permintaan pengelola.' : 'Hasil penjualan kantin & koperasi (dibayar santri dari uang saku) dicairkan ke unit usaha, lalu menjadi saldo Kas Unit Usaha.') + '</p></div></div>' +
         '<div class="grid g4 mb">' + kpiKartu('Belum dicairkan', rp(totalBelum), d.unit.length + ' unit usaha', 'usaha', 'emas') +
           kpiKartu('Menunggu dicairkan', rp(menunggu.reduce(function (a, r) { return a + r.dibayar; }, 0)), menunggu.length + ' pengajuan', 'jam', 'biru') +
-          kpiKartu('Siap diambil di loket', rp(siap.reduce(function (a, r) { return a + r.dibayar; }, 0)), siap.length + ' pencairan', 'loket', siap.length ? 'emas' : '') +
+          kpiKartu(KPm ? 'Menunggu diserahkan' : 'Siap diambil di loket', rp(siap.reduce(function (a, r) { return a + r.dibayar; }, 0)), siap.length + ' pencairan', 'loket', siap.length ? 'emas' : '') +
           (d.saldo !== null ? kpiKartu('Saldo Buku Kas', rp(d.saldo), 'Sumber uang pencairan', 'bank') : kpiKartu('Bagi hasil', (d.unit[0] ? d.unit[0].persen : 0) + '%', 'Untuk pondok', 'pencairan')) + '</div>' +
         '<div class="pu-unit">' + (d.unit.length ? d.unit.map(function (u) {
           return '<div class="kartu p pu-kartu"><div class="pu-atas"><span class="ik-l emas">' + ikon('usaha') + '</span><div><b>' + esc(u.nama) + '</b><div class="sub">' + esc(u.jenis || '') + ' · bagi hasil ' + u.persen + '%' + (u.aktif ? '' : ' · nonaktif') + '</div></div></div>' +
             '<div class="pu-angka"><small>Belum dicairkan</small><b>' + rp(u.belum) + '</b><span class="sub">' + (u.trx ? u.trx + ' transaksi sejak ' + tgl(u.dari) : 'Tidak ada') + '</span></div>' +
-            (u.menunggu ? '<div class="pil tunggu">Ada pengajuan menunggu</div>' : '<button class="btn penuh" data-ajukan="' + esc(u.id) + '"' + (u.belum ? '' : ' disabled') + '>' + ikon('pencairan', 'k') + ' Ajukan pencairan</button>') + '</div>';
+            (u.menunggu ? '<div class="pil tunggu">' + (KPm ? 'Ada permintaan pengelola' : 'Ada pengajuan menunggu') + '</div>' : KPm ? '<button class="btn penuh" data-langsung="' + esc(u.id) + '"' + (u.belum ? '' : ' disabled') + '>' + ikon('pencairan', 'k') + ' Bayar tarik tunai</button>' : '<button class="btn penuh" data-ajukan="' + esc(u.id) + '"' + (u.belum ? '' : ' disabled') + '>' + ikon('pencairan', 'k') + ' Ajukan pencairan</button>') + '</div>';
         }).join('') : UI.kosong('Belum ada unit usaha.')) + '</div>' +
         '<div class="kartu mt"><div class="kartu-kepala"><h3>Riwayat pencairan</h3></div><div id="puRiw"></div></div>' +
         '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Uang titipan santri (setoran uang saku/tabungan dan pencairan usaha) tidak dikirim ke SIDAYA. Bagi hasil untuk pondok dikirim sebagai pendapatan.</span></div>';
+      $$('[data-langsung]', ctx.el).forEach(function (b) { b.addEventListener('click', function () { Pencairan.langsung(d.unit.filter(function (u) { return u.id === b.dataset.langsung; })[0], d.hari); }); });
       $$('[data-ajukan]', ctx.el).forEach(function (b) { b.addEventListener('click', function () { Pencairan.ajukan(d.unit.filter(function (u) { return u.id === b.dataset.ajukan; })[0], d.hari); }); });
       var t = new Tabel({ el: $('#puRiw', ctx.el), kosong: 'Belum ada pencairan', klik: function (r) { Pencairan.buka(r); },
         kartu: function (r) { return UI.itemHp({ ikon: 'pencairan', ikonWarna: r.status === 'menunggu' || r.status === 'disetujui' ? 'emas' : '', judul: esc(r.usaha), pil: Pencairan.pil(r.status), sub: esc(Pencairan.rentang(r)) + ' · ' + r.id, kanan: rp(r.dibayar), kananSub: r.jumlah + ' trx', panah: true }); },

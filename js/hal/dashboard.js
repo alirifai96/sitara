@@ -61,7 +61,7 @@ var IKON_HP = {
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
 };
 /* v2.0.36.1 — label menu inti per peran (lihat MENU_INTI di app.js) + ikon untuk menu yang dilipat di "Lainnya". */
-var LABEL_HP_PERAN = { KABAG: { kas: 'Terima setoran', tindakan: 'Persetujuan' }, MANAJER_KOPONTREN: { loket: 'Loket Kopontren', kopontren: 'Kas Kopontren' } };
+var LABEL_HP_PERAN = { KABAG: { kas: 'Terima setoran', tindakan: 'Persetujuan' }, MANAJER_KOPONTREN: { loket: 'Loket Kopontren', kopontren: 'Kas Kopontren', penarikan: 'Tarik santri', pencairan: 'Tarik usaha', guru: 'Tarik guru' } };
 if (!IKON_HP.kopontren) IKON_HP.kopontren = { label: 'Kopontren', ikon: 'uangsaku', w: 'g' };
 if (!IKON_HP.kasusaha) IKON_HP.kasusaha = { label: 'Kas usaha', ikon: 'bukukas', w: 'b' };
 var GRUP_HP = {
@@ -79,7 +79,7 @@ var GRUP_HP = {
   PERIZINAN: [{ isi: ['izin', 'sambangan', 'mahram', 'tindakan'] }, { judul: 'Lainnya', isi: ['absensi', 'santri'] }],
   PENGASUH: [{ isi: ['izin', 'absensi', 'laporan'] }, { judul: 'Lainnya', isi: ['sambangan', 'mahram', 'santri'] }],
   PENGELOLA_USAHA: [{ isi: ['kasusaha', 'pencairan', 'laporan'] }, { judul: 'Lainnya', isi: ['usaha'] }],
-  MANAJER_KOPONTREN: [{ isi: ['loket', 'penarikan', 'pencairan', 'kopontren'] }, { judul: 'Lainnya', isi: ['tindakan', 'guru', 'uangsaku', 'opname', 'rekening', 'laporan', 'santri', 'log'] }],
+  MANAJER_KOPONTREN: [{ isi: ['loket', 'kopontren', 'tindakan'] }, { judul: 'Riwayat & persetujuan', isi: ['penarikan', 'pencairan', 'opname', 'rekening'] }],
   _: [{ isi: ['tindakan', 'santri', 'pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'usaha', 'pencairan'] }]
 };
 function berandaHp(d, z) {

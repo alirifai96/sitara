@@ -1160,3 +1160,20 @@ clasp deployments
 - Tidak ada lagi bagian "Lainnya" yang dilipat untuk Kabag, Admin Unit, dan Staf Keuangan. Halaman yang dihapus juga tidak bisa dibuka lewat alamat langsung.
 - Pasang lewat PowerShell (versi `v2.0.40`), lalu perbarui frontend.
 
+## Pembaruan v2.0.41 — Manajer Kopontren: layanan tarik tunai saja
+
+- **Menu Manajer Kopontren:** Loket Kopontren, Tarik Tunai Santri, Tarik Tunai Unit Usaha, Tarik Saldo Guru, Kas Kopontren, Perlu Tindakan, Opname Kas, Rekening Online. Dihapus: Dashboard, Data Santri, Uang Saku, Laporan, Log Aktivitas.
+- **Tarik tunai unit usaha langsung:** di menu Tarik Tunai Unit Usaha, tombol **Bayar tarik tunai** pada kartu unit usaha. Nominal dihitung sistem dari penjualan yang belum dicairkan s.d. tanggal, bagi hasil dipotong otomatis, uang keluar dari kas Kopontren. Pengelola tidak perlu mengajukan lewat aplikasi. Permintaan dari pengelola (bila ada) tetap dilayani lewat tombol **Layani**.
+- **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
+- Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
+
+## Pembaruan v2.0.42 — Satu loket untuk semua tarik tunai (Manajer Kopontren)
+
+- Menu **Loket Tarik Tunai**: pilih **Santri · Wali · Guru · Unit usaha**, cari namanya, lalu layani.
+  - Santri: tarik tunai yang sudah disetujui muncul dengan tombol **Cairkan** (kode 6 angka dari wali).
+  - Wali: tarik Dompet Wali, wali mengetik PIN.
+  - Guru: tarik saldo guru, guru mengetik PIN.
+  - Unit usaha: jumlah dihitung otomatis dari penjualan kasir; bila pengelola sudah mengirim permintaan, permintaan itu yang dilayani.
+- Menu Manajer Kopontren: Loket Tarik Tunai, Kas Kopontren, Perlu Tindakan; **Riwayat & persetujuan**: Tarik Tunai Santri, Tarik Tunai Unit Usaha; Opname Kas, Rekening Online.
+- Pasang lewat PowerShell (versi `v2.0.42`), lalu perbarui frontend.
+
