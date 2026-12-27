@@ -97,10 +97,11 @@ function halIntegrasi(el, d, admin) {
       '<div class="baris-aksi"><button class="btn ' + (x.tersambung ? '' : 'dua') + '" data-kirim="' + id.toUpperCase() + '"' + (x.tersambung ? '' : ' disabled') + '>' + ikon('kirim', 'k') + ' Kirim sekarang</button>' + ((tambahan && tambahan.tombol) || '') + '</div></div>';
   };
   el.innerHTML = '<div class="grid g2 mb ig-grid">' +
-    kartu('adaya', 'SIDAYA', 'Setoran tunai per tutup kas, pembayaran online yang cair, dan koreksi, dipecah per unit. Otomatis tiap malam 23.00.', d.adaya,
+    kartu('adaya', 'SIDAYA', 'Setoran tunai per tutup kas, pembayaran online yang cair, koreksi, dan pengeluaran kas per unit (kecuali unit yang dikelola penuh di SITARA). Otomatis tiap malam 23.00.', d.adaya,
       '<div><small>Belum terkirim</small><b>' + d.adaya.belum + '</b></div><div><small>Ditolak SIDAYA</small><b class="' + (d.adaya.ditolak ? 'merah' : '') + '">' + (d.adaya.ditolak || 0) + '</b></div>',
       { atur: admin ? '<div class="f"><label>Kirim data mulai tanggal (kosong = semua data)</label><div class="baris-aksi"><input class="in" type="date" id="igMulai" value="' + esc(d.adaya.mulai || '') + '" style="flex:1;min-width:0"></div></div>' +
           '<div class="f"><label>Nama tahun anggaran di SIDAYA</label><select class="in" id="igTahun"><option value="ajaran"' + (d.adaya.formatTahun !== 'kalender' ? ' selected' : '') + '>Tahun ajaran (mis. 2026/2027, Juli–Juni)</option><option value="kalender"' + (d.adaya.formatTahun === 'kalender' ? ' selected' : '') + '>Tahun kalender (mis. 2026)</option></select></div>' +
+          '<div class="f"><label>Unit yang <b>tidak</b> dikirim ke SIDAYA (dikelola penuh di SITARA)</label><div class="cek-baris" style="flex-wrap:wrap;gap:4px 16px">' + (d.adaya.unitPilihan || []).map(function (u) { return '<label class="cek"><input type="checkbox" data-utk="' + esc(u) + '"' + ((d.adaya.unitTidak || []).indexOf(u) > -1 ? ' checked' : '') + '> ' + esc(u) + '</label>'; }).join(' ') + '</div><small>Setoran, pembayaran online, koreksi, dan pengeluaran unit yang dicentang tidak dikirim. Data yang sudah terlanjur terkirim tidak ditarik kembali.</small></div>' +
           '<button class="btn dua" id="igMulaiSimpan">Simpan pengaturan SIDAYA</button>' +
           '<div class="f mt"><label>Database SIDAYA dikosongkan?</label><button class="btn dua" id="igUlangAdaya">' + ikon('segar', 'k') + ' Kirim ulang semua ke SIDAYA</button></div>' : '',
         tanpaGagal: true, tombol: d.adaya.tersambung ? '<button class="btn dua" id="igCek">' + ikon('centang', 'k') + ' Cek kecocokan setoran</button>' : '' }) +
@@ -124,7 +125,7 @@ function halIntegrasi(el, d, admin) {
         saatOk: function (m) { return T('integrasi.ulangAdaya', { konfirmasi: $('#iuKonf', m).value }).then(segar); } });
     }).catch(UI.galat);
     if (b.dataset.kirim) return UI.tombolSibuk(b, T('integrasi.kirim', { tujuan: b.dataset.kirim }).then(segar)).catch(UI.galat);
-    if (b.id === 'igMulaiSimpan') return UI.tombolSibuk(b, T('pengaturan.simpan', { nilai: { ADAYA_MULAI: $('#igMulai', el).value || '', ADAYA_TAHUN: $('#igTahun', el).value } }).then(function () { segar({ pesan: 'Pengaturan SIDAYA disimpan.' }); })).catch(UI.galat);
+    if (b.id === 'igMulaiSimpan') return UI.tombolSibuk(b, T('pengaturan.simpan', { nilai: { ADAYA_MULAI: $('#igMulai', el).value || '', ADAYA_TAHUN: $('#igTahun', el).value, ADAYA_UNIT_TIDAK: $$('[data-utk]', el).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.utk; }).join(',') || '-' } }).then(function () { segar({ pesan: 'Pengaturan SIDAYA disimpan.' }); })).catch(UI.galat);
     if (b.id === 'igCek') return UI.tombolSibuk(b, T('integrasi.cekAdaya', {}).then(function (r) {
       var baris = (r.rekap || []).map(function (x) { return '<tr><td>' + esc(x.tanggal) + '</td><td>' + esc(x.kode_unit) + '</td><td class="kanan">' + rp(x.total_sitara) + '</td><td class="kanan">' + rp(x.total_adaya) + '</td><td>' + (x.cocok ? '<span class="pil ok">Cocok</span>' : '<span class="pil gagal">Beda</span>') + '</td></tr>'; }).join('');
       UI.modal({ judul: 'Kecocokan setoran tunai dengan ADAYA', kaki: '<button class="btn" data-tutup>Tutup</button>',

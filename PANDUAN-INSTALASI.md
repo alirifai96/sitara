@@ -76,6 +76,15 @@ Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asl
 - Buku Induk sekarang bernama **SINAYA**, ADAYA sekarang bernama **SIDAYA**. Semua tulisan di layar SITARA sudah memakai nama baru.
 - Nama teknis **tidak berubah**, jadi sambungan yang sudah berjalan tetap jalan tanpa diisi ulang: Script Properties `BUKU_INDUK_API_URL`, `BUKU_INDUK_API_KEY`, `ADAYA_API_URL`, `ADAYA_API_KEY`, `ADAYA_MULAI`, `ADAYA_TAHUN`, aksi `ekspor.sitara` dan `terima.wali.sitara`, serta isi kolom *tujuan* di sheet `Integrasi_Log` (`BUKU_INDUK`, `ADAYA`).
 
+## Pengeluaran Kabag ikut ke SIDAYA (v2.0.35)
+- Buku Kas → Catat Kas Keluar → **Pengeluaran** sekarang wajib memilih **unit yang dibebani** (termasuk PONDOK). *Setor ke bank / yayasan* tidak perlu unit dan tidak dikirim.
+- Setiap pengeluaran dikirim ke SIDAYA (aksi `pengeluaran.terima`) dan tercatat di SIDAYA sebagai **Pencairan berstatus Selesai** pada unit itu, sehingga saldo unit berkurang. Pengeluaran lama tanpa unit tidak dikirim.
+- Di SIDAYA tempel berkas baru `PengeluaranSitara.gs` lalu Deploy versi baru. Selama belum dipasang, kiriman pengeluaran ditolak SIDAYA dan dicoba lagi pada kiriman berikutnya; setoran tetap terkirim.
+
+## Unit yang dikelola penuh di SITARA (v2.0.36)
+- Integrasi → kartu SIDAYA → Sambungan → **Unit yang tidak dikirim ke SIDAYA**. Bawaan: **PONDOK** (kos makan). Setoran, pembayaran online, koreksi, dan pengeluaran unit yang dicentang tidak dikirim; saldonya hanya ada di Buku Kas & laporan SITARA.
+- Data yang sudah terlanjur terkirim tidak ditarik kembali: kosongkan SIDAYA lalu pakai *Kirim ulang semua*, atau buat penyesuaian manual di SIDAYA.
+
 ## Memperbarui
 - Backend berubah: Deploy → Kelola deployment → ✏ → Versi baru → Deploy (URL tetap).
 - Frontend berubah: `git add .` → `git commit -m "…"` → `git push`, lalu Ctrl+Shift+R.
