@@ -159,7 +159,7 @@ Router.daftar('loket', {
           '<div id="lkKam" hidden class="lk-kamera"><video id="lkVid" muted playsinline></video><div class="lk-bingkai"></div><button type="button" class="btn dua kecil" id="lkKamTutup">' + ikon('tutup', 'k') + ' Tutup kamera</button></div></div>' +
           '<div id="lkHasil"></div>';
         var inp = $('#lkQ', isi);
-        if ($('#lkDompetWali', isi)) $('#lkDompetWali', isi).addEventListener('click', isiDompetWali);
+        if ($('#lkDompetWali', isi)) $('#lkDompetWali', isi).addEventListener('click', function () { isiDompetWali(); });
         var cari = function () { L.q = inp.value; hasil(); };
         inp.addEventListener('input', debounce(cari, 60));
         var enter = function () {
@@ -500,7 +500,7 @@ Router.daftar('loket', {
 
 /* ---------- v2.0.1: isi Dompet Wali tunai di loket ---------- */
 function isiDompetWali(preset) {
-  var pilih = preset || null, cariKe = 0, tarik = Loket.kp();   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
+  var pilih = preset && preset.id ? preset : null, cariKe = 0, tarik = Loket.kp();   // v2.0.42.1: event klik bukan wali   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
   var m = UI.modal({ judul: tarik ? 'Tarik tunai dompet wali' : 'Isi dompet wali (tunai)', sub: tarik ? 'Wali mengetik PIN dompetnya di perangkat ini' : 'Saldo milik wali untuk belanja di koperasi & kirim ke anak', ok: tarik ? 'Tarik & serahkan uang' : 'Terima uang & isi saldo', lebar: 560,
     isi: '<div class="f"><label>Cari wali</label><div class="input-ik">' + ikon('cari') + '<input class="in" id="dwQ" placeholder="Nama wali, nama anak, atau 4 angka terakhir HP" autocomplete="off"></div></div><div id="dwHasil" class="dw-hasil"></div>' +
       '<div id="dwForm" hidden><div class="f"><label>' + (tarik ? 'Uang yang ditarik' : 'Uang yang diterima') + ' <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' + Guru.chipNominal() +
