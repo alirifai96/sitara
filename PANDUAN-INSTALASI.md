@@ -1068,3 +1068,11 @@ Semua pembayaran online masuk ke **satu rekening yayasan**. Mulai v2.0.2 SITARA 
 | Kamera QR tidak terbuka | Wajib HTTPS + izin kamera; atau ketik NISN |
 | "Tab Persetujuan_Koreksi tidak ada" | Jalankan `setupAppEnvironment` sekali lagi, lalu Deploy versi baru |
 | Kasir offline | Tetap bisa transaksi (batas offline di Pengaturan); antrean terkirim otomatis |
+
+## Pembaruan v2.0.36.1 — Menu Kabag Keuangan disederhanakan (frontend saja)
+
+- Menu samping Kabag kini hanya menampilkan 4 menu: **Dashboard**, **Terima Setoran** (Kas Harian), **Buku Kas**, dan **Persetujuan** (Perlu Tindakan). Menu lain dilipat di **Lainnya** dan terbuka otomatis bila sedang dipakai.
+- Bilah bawah HP: Setoran · Buku kas · Setujui · Akun. Beranda HP menampilkan 4 ikon inti dan **Lainnya**.
+- Dashboard Kabag punya kartu **Laporan keuangan** menuju halaman Laporan.
+- Hak akses Kabag tidak berubah. Backend tidak perlu dipasang ulang (tetap v2.0.36).
+- Cara pasang: ganti isi folder frontend dengan ZIP v2.0.36.1, **jangan timpa `js/config.js` milik Anda**, lalu `git add .` → `git commit -m "v2.0.36.1"` → `git push`.

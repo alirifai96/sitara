@@ -35,7 +35,9 @@ var MENU_DEF = [
 ];
 
 /* Menu samping per peran: menu yang dikelompokkan ulang agar sesuai pekerjaan peran itu. */
-var GRUP_URUT = ['Utama', 'Keuangan', 'Kesantrian', 'Guru', 'Usaha', 'Laporan', 'Sistem'];
+var GRUP_URUT = ['Utama', 'Keuangan', 'Kesantrian', 'Guru', 'Usaha', 'Laporan', 'Sistem', 'Lainnya'];
+/* v2.0.36.1 — menu ringkas: peran di sini hanya melihat menu inti di atas; menu lain dilipat di "Lainnya" (hak akses tidak berubah). */
+var MENU_INTI = { KABAG: { dashboard: 'Dashboard', kas: 'Terima Setoran', bukukas: 'Buku Kas', tindakan: 'Persetujuan' } };
 var GRUP_GANTI = {
   PERIZINAN: { santri: 'Kesantrian' }, MUSYRIF: { santri: 'Kesantrian' },
   PENGASUH: { santri: 'Kesantrian', laporan: 'Laporan' },
@@ -43,14 +45,20 @@ var GRUP_GANTI = {
   ADMIN_UNIT: { kartu: 'Keuangan' }
 };
 function menuPeran() {
-  var ganti = GRUP_GANTI[Sesi.me && Sesi.me.peran] || {};
+  var peran = Sesi.me && Sesi.me.peran, ganti = GRUP_GANTI[peran] || {}, inti = MENU_INTI[peran];
+  if (inti) {
+    var urutInti = Object.keys(inti);
+    return MENU_DEF.filter(function (m) { return App.boleh(m.id); }).map(function (m, i) { var k = urutInti.indexOf(m.id);
+        return { id: m.id, label: k > -1 ? inti[m.id] : m.label, ikon: m.ikon, badge: m.badge, grup: k > -1 ? 'Utama' : 'Lainnya', i: k > -1 ? k : 100 + i }; })
+      .sort(function (a, b) { return GRUP_URUT.indexOf(a.grup) - GRUP_URUT.indexOf(b.grup) || a.i - b.i; });
+  }
   return MENU_DEF.filter(function (m) { return App.boleh(m.id); }).map(function (m, i) { return { id: m.id, label: m.label, ikon: m.ikon, badge: m.badge, grup: ganti[m.id] || m.grup, i: ganti[m.id] ? i + 1000 : i }; })
     .sort(function (a, b) { return GRUP_URUT.indexOf(a.grup) - GRUP_URUT.indexOf(b.grup) || a.i - b.i; });
 }
 /* Bilah bawah HP: 3 pintasan utama tiap peran (+ Akun). */
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['dashboard', 'loket', 'santri'], PETUGAS_UNIT: ['dashboard', 'loket', 'santri'],
-  ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'rekening', 'tagihan'], KABAG: ['dashboard', 'tindakan', 'rekening'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
+  ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'rekening', 'tagihan'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
   PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin'],
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['dashboard', 'kopontren', 'tindakan']
 };
@@ -64,7 +72,7 @@ var App = {
   boleh: function (id) { return !!Halaman[id] && App.menu.indexOf(id) > -1; },
   awal: function () { return App.menu.indexOf('dashboard') > -1 ? 'dashboard' : (App.menu[0] || 'dashboard'); },
   judul: function (j, r) { if (j === 'Dashboard' && UI.hp()) j = 'Beranda'; var el = $('#judul'); if (el) el.innerHTML = r && r.arg && r.arg.length && Halaman[r.id] && Halaman[r.id].judulAnak ? '<span class="remah">SITARA / ' + esc(j) + ' /</span> ' + esc(Halaman[r.id].judulAnak) : esc(j); document.title = j + ' · SITARA'; },
-  tandaiMenu: function (id) { $$('[data-menu]').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === id); }); App.laci(false); },
+  tandaiMenu: function (id) { $$('[data-menu]').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === id); if (a.dataset.menu === id) { var d = a.closest && a.closest('details.lipat'); if (d) d.open = true; } }); App.laci(false); },
   /** Buka/tutup laci menu (HP & tablet). */
   laci: function (buka) {
     var s = $('#sisi'), l = $('#latarLaci'); if (!s) return;
@@ -263,18 +271,27 @@ var App = {
   gambarMenu: function () {
     var b = Sesi.boot, grup = '', html = '<div class="merek"><img class="logo" src="./img/logo-ikon.png" alt="Logo SITARA"><div><b>SITARA</b><small>' + esc(b.lembaga.nama) + '</small></div><button type="button" class="tutup-laci" id="tutupLaci" aria-label="Tutup menu">' + ikon('tutup') + '</button></div>';
     App.menu = b.menu;
+    var lipat = !!MENU_INTI[Sesi.me.peran], buka = false;
+    try { buka = localStorage.getItem('sitara_lainnya') === '1'; } catch (e) { }
     menuPeran().forEach(function (m) {
-      if (m.grup !== grup) { grup = m.grup; html += '<div class="grup">' + esc(grup) + '</div>'; }
+      if (m.grup !== grup) {
+        if (lipat && grup === 'Lainnya') html += '</details>';
+        grup = m.grup;
+        html += lipat && grup === 'Lainnya' ? '<details class="lipat"' + (buka ? ' open' : '') + '><summary class="grup">Lainnya' + ikon('bawah', 'k') + '</summary>' : '<div class="grup">' + esc(grup) + '</div>';
+      }
       var bd = m.badge && b.badge[m.badge];
       html += '<a href="#/' + m.id + '" data-menu="' + m.id + '">' + ikon(m.ikon) + '<span>' + esc(m.label) + '</span>' + (bd ? '<span class="badge">' + bd + '</span>' : '') + '</a>';
     });
+    if (lipat && grup === 'Lainnya') html += '</details>';
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
+    var dl = $('#sisi details.lipat'); if (dl) dl.addEventListener('toggle', function () { try { localStorage.setItem('sitara_lainnya', dl.open ? '1' : '0'); } catch (e) { } });
+    var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' } }[Sesi.me.peran] || {};
     var LBL = { rekening: 'Rekening', laporan: 'Laporan', izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
     var IK = { dashboard: 'rumah' }, urut = NAV_HP[Sesi.me.peran] || ['dashboard', 'loket', 'pembayaran', 'santri', 'tindakan'];
     var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);
     $('#navbawah').innerHTML = pilih.map(function (id) { var m = MENU_DEF.filter(function (x) { return x.id === id; })[0]; var bd = m.badge && b.badge[m.badge];
-        return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL[id] || m.label) + '</span></a>'; }).join('') +
+        return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL_PERAN[id] || LBL[id] || m.label) + '</span></a>'; }).join('') +
       '<a href="#" id="akunHp">' + ikon('pengguna1') + '<span>Akun</span></a>';
     $('#akunHp').addEventListener('click', function (e) { e.preventDefault(); App.akunHp(); });
     $('#keluar').addEventListener('click', function (e) { e.preventDefault(); UI.konfirmasi('Keluar', 'Keluar dari SITARA di perangkat ini?', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); location.hash = ''; location.reload(); } }); });

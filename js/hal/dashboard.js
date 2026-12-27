@@ -10,6 +10,7 @@ Router.daftar('dashboard', {
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
+      if (d.peran === 'KABAG' && App.boleh('laporan')) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Laporan keuangan</h3><div class="kanan"><a href="#/laporan" class="btn hantu kecil">Buka laporan ' + ikon('kanan', 'k') + '</a></div></div><p class="bantu">Rekap penerimaan, tunggakan, kas, dan unit usaha per periode.</p></div>';
       else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
       else if (d.peran === 'PENGELOLA_USAHA') h += berandaUsaha(d, me);
@@ -59,13 +60,17 @@ var IKON_HP = {
   rekening:   { label: 'Rekening', ikon: 'kas', w: 'b' },
   sinkron:    { label: 'Sinkron data', ikon: 'segar', w: 'g', peran: ['ADMIN'], aksi: function (b) { UI.tombolSibuk(b, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan || 'Sinkron selesai'); })).catch(UI.galat); } }
 };
+/* v2.0.36.1 — label menu inti per peran (lihat MENU_INTI di app.js) + ikon untuk menu yang dilipat di "Lainnya". */
+var LABEL_HP_PERAN = { KABAG: { kas: 'Terima setoran', tindakan: 'Persetujuan' } };
+if (!IKON_HP.kopontren) IKON_HP.kopontren = { label: 'Kopontren', ikon: 'uangsaku', w: 'g' };
+if (!IKON_HP.kasusaha) IKON_HP.kasusaha = { label: 'Kas usaha', ikon: 'bukukas', w: 'b' };
 var GRUP_HP = {
   STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'rekening', 'tagihan', 'laporan'] }],
   PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }, { judul: 'Lainnya', isi: ['penarikan', 'santri', 'pembayaran', 'uangsaku', 'guru', 'tagihan'] }],
   ADMIN: [{ judul: 'Aksi cepat', isi: ['loket', 'tindakan', 'sinkron'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'laporan', 'online', 'rekening'] },
           { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Kesantrian', isi: ['santri', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] }, { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
-  KABAG: [{ judul: 'Persetujuan & kas', isi: ['tindakan', 'kas', 'bukukas', 'opname', 'penarikan', 'rekening'] }, { judul: 'Keuangan', isi: ['pembayaran', 'tagihan', 'uangsaku', 'laporan', 'online'] },
-          { judul: 'Guru & usaha', isi: ['guru', 'gaji', 'usaha', 'pencairan'] }, { judul: 'Lainnya', isi: ['santri', 'notifikasi', 'log'] }],
+  KABAG: [{ isi: ['kas', 'bukukas', 'tindakan', 'laporan'] },
+          { judul: 'Lainnya', isi: ['opname', 'penarikan', 'rekening', 'online', 'pembayaran', 'tagihan', 'uangsaku', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'santri', 'notifikasi', 'log'] }],
   ADMIN_UNIT: [{ isi: ['tagihan', 'pembayaran', 'santri', 'kartu', 'tindakan', 'laporan'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['tindakan', 'izin', 'absensi', 'sambangan', 'mahram'] }, { judul: 'Lainnya', isi: ['santri'] }],
@@ -88,7 +93,8 @@ function berandaHp(d, z) {
     if (!isi.length || g.judul === 'Sistem') return '';
     return (g.judul ? '<div class="grup-hp">' + esc(g.judul) + '</div>' : '') + '<div class="grid-ikon' + (animasi ? ' muncul' : '') + '">' + isi.map(function (id) {
       var x = IKON_HP[id], bd = x.badge && b.badge && b.badge[x.badge];
-      var dalam = '<span class="ik-hp ' + x.w + '">' + ikon(x.ikon) + (bd ? '<span class="bd-hp">' + (bd > 99 ? '99+' : bd) + '</span>' : '') + '</span><span class="lb-hp">' + esc(x.label) + '</span>';
+      var lbl = ((LABEL_HP_PERAN[peran] || {})[id]) || x.label;
+      var dalam = '<span class="ik-hp ' + x.w + '">' + ikon(x.ikon) + (bd ? '<span class="bd-hp">' + (bd > 99 ? '99+' : bd) + '</span>' : '') + '</span><span class="lb-hp">' + esc(lbl) + '</span>';
       return x.aksi ? '<button type="button" class="it-hp" data-aksi-hp="' + id + '">' + dalam + '</button>' : '<a class="it-hp" href="#/' + id + '">' + dalam + '</a>';
     }).join('') + '</div>';
   }).join('');
