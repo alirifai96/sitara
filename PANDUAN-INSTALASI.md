@@ -1167,6 +1167,10 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.43.1 — Isi dompet wali lewat tab di loket Staf
+
+Hanya frontend. Tombol **Isi dompet wali** diganti tab **Dompet wali** di bawah kolom cari loket. Staf memakai kolom cari yang sama: pilih tab **Dompet wali**, ketik nama wali, nama anak, atau nomor HP wali, lalu pilih walinya. Formulir isi dompet langsung terbuka dengan wali tersebut. Tab **Santri** tetap untuk tagihan, uang saku, dan tabungan.
+
 ## Pembaruan v2.0.43 — Loket & pencarian lebih cepat (turbo2)
 
 Backend **dan** frontend berubah. Data tidak berubah.
