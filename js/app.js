@@ -243,15 +243,15 @@ var App = {
     var b = Sesi.boot; App.menu = b.menu;
     App.gantiBody('<div id="progres"></div><div class="shell"><aside class="sisi" id="sisi"></aside><div class="utama"><header class="atas"><button class="btn ikon burger" id="burger" aria-label="Menu">' + ikon('menu') + '</button>' +
       '<div class="judul" id="judul">SITARA</div><div class="kanan"><button class="peran-btn" id="peranBtn">' + ikon('pengguna1', 'k') + '<span>Peran aktif: ' + esc(labelPeranAktif(b)) + '</span> ' + ikon('bawah', 'k') + '</button>' +
-      '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Sinkron Buku Induk">' + (b.sinkron.gagal ? 'Sinkron gagal' : 'Sinkron ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' +
+      '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Sinkron SINAYA">' + (b.sinkron.gagal ? 'Sinkron gagal' : 'Sinkron ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' +
       '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><div id="lisBanner"></div><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>');
     App.gambarMenu(); App.bannerLisensi();
     $('#burger').addEventListener('click', function () { App.laci(true); });
     App.pasangLaci();
     $('#peranBtn').addEventListener('click', App.menuPeran);
     $('#sinkChip').addEventListener('click', function () {
-      if (!Sesi.is('ADMIN')) return UI.toast(b.sinkron.gagal || 'Sinkron Buku Induk terakhir: ' + tgl(b.sinkron.terakhir, true), 'info');
-      UI.konfirmasi('Sinkron sekarang', 'Tarik perubahan data santri, kamar, dan wali dari Buku Induk sekarang?', 'Sinkron').then(function (ya) {
+      if (!Sesi.is('ADMIN')) return UI.toast(b.sinkron.gagal || 'Sinkron SINAYA terakhir: ' + tgl(b.sinkron.terakhir, true), 'info');
+      UI.konfirmasi('Sinkron sekarang', 'Tarik perubahan data santri, kamar, dan wali dari SINAYA sekarang?', 'Sinkron').then(function (ya) {
         if (ya) T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan, h.ok ? 'ok' : 'gagal'); Data.setelahTulis(); Router.muatUlang(); }).catch(UI.galat);
       });
     });

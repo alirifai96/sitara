@@ -16,7 +16,7 @@ Backend: Google Apps Script (REST API + Google Sheets). Frontend: halaman statis
 6. **Deploy → Deployment baru → Aplikasi web**: Jalankan sebagai **Saya**, akses **Siapa saja** → Deploy → salin URL `/exec`.
 7. Uji: buka URL `/exec` di browser → harus tampil `{"ok":true,...}`.
 
-Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API Buku Induk) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
+Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (hash), ID spreadsheet/folder, Client ID, kunci API SINAYA) tersimpan di **Script Properties**, tidak di kode, Sheets, atau frontend.
 
 ## B. Frontend — GitHub Pages
 1. Ekstrak `sitara-frontend-v1.6.2.zip`. Folder hasil ekstrak `sitara-frontend-v1.6.2` **langsung** berisi `index.html`, `kasir.html`, `css/`, `js/`, `img/`. **Folder inilah yang di-`git init`.**
@@ -43,9 +43,9 @@ Semua rahasia (SESSION_SECRET, PASSWORD_PEPPER, HMAC_QR_SECRET, sandi darurat (h
 ## D. Masuk pertama & setelan awal
 1. Buka `https://USERNAME.github.io/sitara/#darurat` → masuk `darurat` + sandi dari A5.
 2. **Pengaturan → Integrasi & Keamanan**: tempel Client ID → Simpan. Ganti sandi darurat.
-3. Apps Script: jalankan `pasangPemicu` (hangatkan tiap menit, sinkron Buku Induk tiap 15 menit, tagihan bulanan tiap tanggal 1).
+3. Apps Script: jalankan `pasangPemicu` (hangatkan tiap menit, sinkron SINAYA tiap 15 menit, tagihan bulanan tiap tanggal 1).
 4. Keluar, lalu **Masuk dengan Google** memakai akun yang menjalankan setup (otomatis Admin pertama).
-5. **Pengaturan → Integrasi**: isi URL `/exec` dan kunci API Buku Induk → **Data Santri → Sinkron sekarang**.
+5. **Pengaturan → Integrasi**: isi URL `/exec` dan kunci API SINAYA → **Data Santri → Sinkron sekarang**.
    Mau mencoba dulu? Jalankan `isiDataContoh` (16 santri, PIN `123456`, kartu `A1B2C100…`, kasir `kasir1@annur.sch.id`, 3 guru `guru1–3@annur.sch.id` dengan PIN `246810` dan kartu `G1A2B10…`).
 6. **Unit Usaha** → tambah unit. **Pengguna & Peran** → daftarkan semua pengurus, kasir, dan petugas pos dengan email Google. Guru didaftarkan di menu **Data Guru**.
 7. **Tarif & Tagihan** → jenis, tarif, kalender → Terbitkan tagihan rutin.
@@ -61,16 +61,20 @@ Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asl
 3. Saat aktif:
    - Semua layar diberi **bingkai oranye** dan pita **MODE LATIHAN** (di HP berupa tab tegak di tepi kanan). Ketuk pita untuk penjelasan.
    - Halaman masuk panel, kasir, pos, dan portal wali menampilkan **Masuk cepat (latihan)**: satu tombol per peran, tanpa Google dan tanpa PIN.
-   - WhatsApp tidak dikirim (antrean ditandai *Latihan*), pembayaran online Midtrans ditolak, ADAYA/Kedisiplinan/Buku Induk tidak dihubungi.
+   - WhatsApp tidak dikirim (antrean ditandai *Latihan*), pembayaran online Midtrans ditolak, SIDAYA/Kedisiplinan/SINAYA tidak dihubungi.
    - Admin bisa **Pengaturan → Mode Latihan → Atur ulang data latihan** (ketik `ATUR ULANG`) untuk kembali ke data contoh awal sebelum sesi berikutnya. Pengaturan dan akun pengurus asli (mis. pelatih) tetap ada.
 4. Saklar hanya ada di editor Apps Script: `aktifkanModeLatihan`, `matikanModeLatihan`, `aturUlangDataLatihan`. Tidak bisa dinyalakan dari dashboard, jadi SITARA asli aman dari salah klik.
 5. Akun masuk cepat: Admin, Kabag, Bendahara, Staf Loket, Staf Unit SMP, Admin Unit SMP, Petugas Izin, Pengasuh, Musyrif Al-Fatih 01, Pengelola Kantin Putra, Manajer Kopontren, Guru (Ust. Hasan Basri), Kasir Kantin Putra, Petugas Pos, dan Wali (Bpk. Wali 1, PIN-nya menjadi `135790`). PIN santri contoh `123456`, PIN guru contoh `246810`.
 
 ## Unit PONDOK: tagihan milik pondok, mis. kos makan (v2.0.31)
 - Jenis tagihan sekarang bisa ber-unit **PONDOK (santri mukim)**. Tagihan ini otomatis untuk **semua santri mukim** yang aktif, apa pun unit sekolahnya, dan tercatat sebagai pendapatan pondok (bukan MADIN atau sekolah). Dibayar di loket pusat atau online. Hanya Bendahara yang bisa membuatnya.
-- Ke ADAYA dikirim dengan kode unit **PONDOK**. **Tambahkan dulu unit berkode `PONDOK` di ADAYA** (Master → Unit). Selama belum ada, baris PONDOK ditolak ADAYA lalu dikirim ulang otomatis.
-- Memindah jenis lama (mis. *Kos Makan* yang terdaftar MADIN): Tagihan → Jenis → ubah jenis → pilih unit PONDOK → Simpan. SITARA menampilkan jumlah tagihan, pembayaran, dan nominal yang dipindah; ketik `PINDAHKAN`. Tagihan, pembayaran, rekening online, dan buku bank ikut pindah. Uang yang sudah diterima ADAYA dikoreksi otomatis: dikurangi dari MADIN (setoran.koreksi) dan dikirim ke PONDOK pada kiriman berikutnya.
+- Ke SIDAYA dikirim dengan kode unit **PONDOK**. **Tambahkan dulu unit berkode `PONDOK` di SIDAYA** (Master → Unit). Selama belum ada, baris PONDOK ditolak SIDAYA lalu dikirim ulang otomatis.
+- Memindah jenis lama (mis. *Kos Makan* yang terdaftar MADIN): Tagihan → Jenis → ubah jenis → pilih unit PONDOK → Simpan. SITARA menampilkan jumlah tagihan, pembayaran, dan nominal yang dipindah; ketik `PINDAHKAN`. Tagihan, pembayaran, rekening online, dan buku bank ikut pindah. Uang yang sudah diterima SIDAYA dikoreksi otomatis: dikurangi dari MADIN (setoran.koreksi) dan dikirim ke PONDOK pada kiriman berikutnya.
 - Berkas baru `UnitPondok.gs` dan sheet `Koreksi_Adaya` (dibuat otomatis saat pertama dipakai, atau jalankan `setupAppEnvironment` sekali lagi).
+
+## Nama baru: SINAYA dan SIDAYA (v2.0.32)
+- Buku Induk sekarang bernama **SINAYA**, ADAYA sekarang bernama **SIDAYA**. Semua tulisan di layar SITARA sudah memakai nama baru.
+- Nama teknis **tidak berubah**, jadi sambungan yang sudah berjalan tetap jalan tanpa diisi ulang: Script Properties `BUKU_INDUK_API_URL`, `BUKU_INDUK_API_KEY`, `ADAYA_API_URL`, `ADAYA_API_KEY`, `ADAYA_MULAI`, `ADAYA_TAHUN`, aksi `ekspor.sitara` dan `terima.wali.sitara`, serta isi kolom *tujuan* di sheet `Integrasi_Log` (`BUKU_INDUK`, `ADAYA`).
 
 ## Memperbarui
 - Backend berubah: Deploy → Kelola deployment → ✏ → Versi baru → Deploy (URL tetap).
@@ -113,7 +117,7 @@ Cara kerja:
 - Wali: menu **Tagihan → Bayar online** → pilih tagihan dan metode → rincian tagihan + biaya layanan + total tampil → **Bayar** → halaman Midtrans terbuka di tab baru. Batas bayar 24 jam.
 - Tagihan dilunasi sebesar nominal; biaya layanan dicatat terpisah. Kuitansi muncul di Portal Wali dan Riwayat Kuitansi (metode VA/QRIS/E-wallet).
 - Pelunasan otomatis lewat notifikasi Midtrans (tanda tangan diverifikasi) dan dicek ulang ke API Midtrans. Bila notifikasi tidak sampai, pemicu tiap menit memeriksa transaksi yang masih menunggu.
-- Uang online masuk ke saldo Midtrans lalu ke rekening bank pondok, **tidak** masuk Buku Kas (Buku Kas = uang tunai di brankas), sehingga opname kas tetap cocok. Rekap harian ke ADAYA memisahkan tunai dan online.
+- Uang online masuk ke saldo Midtrans lalu ke rekening bank pondok, **tidak** masuk Buku Kas (Buku Kas = uang tunai di brankas), sehingga opname kas tetap cocok. Rekap harian ke SIDAYA memisahkan tunai dan online.
 - Bila tagihan ternyata sudah dibayar tunai saat wali membayar online, kelebihannya otomatis masuk uang saku santri.
 - Catatan: Apps Script menjawab notifikasi dengan pengalihan (302), sehingga dashboard Midtrans bisa menandai notifikasi "gagal". Itu wajar: SITARA tetap memprosesnya, dan pemeriksaan tiap menit menjadi cadangan.
 
@@ -137,8 +141,8 @@ Cara kerja:
 - **Cairkan**: Kabag Keuangan atau Admin yang **bukan pengaju** menulis nama penerima → uang keluar dari Buku Kas → cetak bukti pencairan ber-QR untuk ditandatangani.
 - Pengajuan yang salah bisa **Dibatalkan** selama belum dicairkan; transaksinya kembali bisa diajukan.
 
-Aturan kiriman ke ADAYA (opsi a):
-| Baris Buku Kas | Dikirim ke ADAYA? |
+Aturan kiriman ke SIDAYA (opsi a):
+| Baris Buku Kas | Dikirim ke SIDAYA? |
 |---|---|
 | `setoran_staf` (pembayaran tagihan dari tutup kas) | Ya |
 | `setoran_titipan` (uang saku & tabungan dari tutup kas, dikurangi tarik tunai) | Tidak |
@@ -164,7 +168,7 @@ Tidak ada setelan baru. Ganti `Kode.gs` dan `Wali.gs`, buat **Versi baru** deplo
 3. Santri yang nomor walinya sudah tercatat, atau sudah diisi dan menunggu/disetujui, **tidak muncul lagi** di pencarian.
 4. Admin meninjau di **Pengajuan Nomor Wali** (juga muncul di Perlu Tindakan) → **Setujui** (boleh banyak sekaligus) atau **Tolak** dengan alasan. Yang ditolak bisa dicari dan diisi lagi.
 5. Setelah disetujui, wali langsung bisa masuk **Portal Wali** dengan nomor itu dan PIN awal 4 angka terakhir nomor HP. Nomor yang sama untuk beberapa anak otomatis digabung (kakak-adik) dalam satu akun.
-6. Data yang disetujui dikirim ke **Buku Induk** (aksi `terima.wali.sitara`). Pasang penerimanya: lihat `integrasi-penerima/PANDUAN-PENERIMA-SITARA.md` bagian C. Sinkron dari Buku Induk tidak menghapus nomor yang sudah disetujui walau Buku Induk belum diperbarui.
+6. Data yang disetujui dikirim ke **SINAYA** (aksi `terima.wali.sitara`). Pasang penerimanya: lihat `integrasi-penerima/PANDUAN-PENERIMA-SITARA.md` bagian C. Sinkron dari SINAYA tidak menghapus nomor yang sudah disetujui walau SINAYA belum diperbarui.
 
 Pengamanan: daftar nama tidak dibuka (minimal 3 huruf, maksimal 8 hasil), batas 6 pengisian per perangkat per hari dan 400 per hari, jebakan bot, serta sakelar **Dibuka/Ditutup** di menu Pengajuan Nomor Wali.
 Notifikasi WA "Nomor wali disetujui" bisa dinyalakan di menu Notifikasi WA (centang jenisnya bila daftar jenis sudah pernah diatur).
@@ -232,7 +236,7 @@ Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bu
 **6. Gaji ke saldo** (menu **Guru → Gaji Guru**)
 1. Admin → **Ajukan daftar gaji**: pilih bulan, keterangan (Gaji, THR, Insentif…), isi nominal per guru atau **Tempel dari Excel** (`email` atau `nip` + `nominal`).
 2. Kabag Keuangan menerima di **Perlu Tindakan** → buka daftar → centang **"Dana gaji sudah masuk kas"** → **Setujui & kirim ke saldo**. Pengaju tidak bisa menyetujui sendiri.
-3. Saldo semua guru di daftar bertambah sekaligus. Buku Kas mencatat **Dana gaji guru** (titipan, tidak dikirim ke ADAYA).
+3. Saldo semua guru di daftar bertambah sekaligus. Buku Kas mencatat **Dana gaji guru** (titipan, tidak dikirim ke SIDAYA).
 4. Guru yang sama tidak bisa masuk dua kali di daftar dengan bulan dan keterangan yang sama (mencegah gaji ganda).
 
 **Peran & hak**
@@ -243,24 +247,24 @@ Pemilih peran di atas kini menampilkan nama unit usaha (mis. "Kantin Putra"), bu
 | Admin | Semua di atas + tambah/impor guru, kartu, PIN, ajukan gaji |
 | Kabag Keuangan | Melihat data guru, menyetujui/menolak daftar gaji |
 
-## Guru mengajar di beberapa unit, data guru dari Buku Induk, isi saldo guru online (v1.8.1)
+## Guru mengajar di beberapa unit, data guru dari SINAYA, isi saldo guru online (v1.8.1)
 **Wajib setelah memperbarui backend:** ganti `Kode.gs`, `Guru.gs`, `Auth.gs`, `Data.gs`, `Online.gs`, `Admin.gs`, `Setup.gs`; jalankan sekali lagi `setupAppEnvironment` (menambah kolom `status`, `id_bi`, `sumber`, `disinkron_pada` di sheet `Guru` dan kolom `catatan` di `Sinkron_Log`; aman diulang). Deploy → Kelola deployment → Versi baru. Perbarui frontend dari zip v1.8.1.
-**Di proyek Apps Script Buku Induk:** ganti isi berkas `EksporSitara.gs` dengan versi v1.8.1 → Deploy → Kelola deployment → Versi baru.
+**Di proyek Apps Script SINAYA:** ganti isi berkas `EksporSitara.gs` dengan versi v1.8.1 → Deploy → Kelola deployment → Versi baru.
 
 **1. Satu guru, beberapa unit**
 - Di **Data Guru → Tambah/Ubah**, unit mengajar kini berupa tombol pilihan; centang semua unit tempat guru mengajar (mis. SMP + MADIN).
 - **Impor** dari Excel: tulis unit dipisah koma, mis. `SMP, MADIN`. Penulisan `MTs`, `Aliyah`, `Diniyah` dikenali otomatis.
 - Semua unit tampil di Data Guru, di Dompet guru, dan di kasir.
 
-**2. Data guru dari Buku Induk**
-- SITARA mengambil data guru saat **sinkron Buku Induk** (otomatis tiap 15 menit, atau **Sinkron sekarang**). Sheet guru dicari otomatis (`Guru`, `Data_Guru`, `Pegawai`, `PTK`, `GTK`, `Tenaga_Pendidik`, …). Kolom yang dipakai: ID guru, nama, **email Google**, NIP/NUPTK, unit mengajar, no. HP, status.
-- Bila Buku Induk punya sheet penugasan (`Guru_Unit`, `Penugasan`, `Tugas_Mengajar`, …: satu baris per guru per unit), semua unit aktif guru digabung.
-- Uji dulu di Buku Induk: jalankan `cekEksporSitara()` → Log menampilkan sheet & kolom guru yang terdeteksi, jumlah guru, guru yang mengajar >1 unit, dan **guru tanpa email**.
-- **Email Google wajib** di Buku Induk. Guru tanpa email dilewati (tidak bisa masuk) dan namanya muncul di log sinkron.
-- Guru yang sudah dibuat manual di SITARA dicocokkan lewat email atau NIP; **saldo, kartu RFID, PIN, dan riwayat tetap**. Setelah itu datanya ditandai **BI** dan nama/email/NIP/unit/WA/status hanya bisa diubah di Buku Induk.
-- Guru berstatus nonaktif/pensiun/keluar di Buku Induk, atau yang dihapus dari sheet guru, otomatis **nonaktif** di SITARA (tidak bisa masuk, tidak bisa belanja). Saldonya tetap tersimpan; aktif kembali bila statusnya dikembalikan.
+**2. Data guru dari SINAYA**
+- SITARA mengambil data guru saat **sinkron SINAYA** (otomatis tiap 15 menit, atau **Sinkron sekarang**). Sheet guru dicari otomatis (`Guru`, `Data_Guru`, `Pegawai`, `PTK`, `GTK`, `Tenaga_Pendidik`, …). Kolom yang dipakai: ID guru, nama, **email Google**, NIP/NUPTK, unit mengajar, no. HP, status.
+- Bila SINAYA punya sheet penugasan (`Guru_Unit`, `Penugasan`, `Tugas_Mengajar`, …: satu baris per guru per unit), semua unit aktif guru digabung.
+- Uji dulu di SINAYA: jalankan `cekEksporSitara()` → Log menampilkan sheet & kolom guru yang terdeteksi, jumlah guru, guru yang mengajar >1 unit, dan **guru tanpa email**.
+- **Email Google wajib** di SINAYA. Guru tanpa email dilewati (tidak bisa masuk) dan namanya muncul di log sinkron.
+- Guru yang sudah dibuat manual di SITARA dicocokkan lewat email atau NIP; **saldo, kartu RFID, PIN, dan riwayat tetap**. Setelah itu datanya ditandai **BI** dan nama/email/NIP/unit/WA/status hanya bisa diubah di SINAYA.
+- Guru berstatus nonaktif/pensiun/keluar di SINAYA, atau yang dihapus dari sheet guru, otomatis **nonaktif** di SITARA (tidak bisa masuk, tidak bisa belanja). Saldonya tetap tersimpan; aktif kembali bila statusnya dikembalikan.
 - Kartu RFID, PIN, isi/tarik saldo, dan gaji tetap dikelola di SITARA.
-- Bila Buku Induk belum punya sheet guru, tidak ada yang berubah: guru tetap diisi manual.
+- Bila SINAYA belum punya sheet guru, tidak ada yang berubah: guru tetap diisi manual.
 
 **3. Guru isi saldo online**
 - Syarat: **Pembayaran Online** sudah aktif (v1.4.0). Di **Pembayaran Online → Setelan** ada pilihan baru **"Guru boleh isi saldo dompet secara online"** (bawaan: ya).
@@ -516,7 +520,7 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 **Langkah:** ganti 2 berkas backend → **Deploy → Versi baru** → unggah frontend baru. Di HP, tutup aplikasi atau tab lalu buka lagi agar versi baru termuat.
 
 - **Perbaikan:** di v2.0.22, bagian bawah beranda yang panjang di HP bisa tertutup latar hijau tua sehingga tulisan tidak terbaca. Sekarang latar gelap hanya dipakai layar pembuka.
-- **Peringatan sinkronisasi ADAYA** ("Kirim ke ADAYA gagal", "… data ditolak ADAYA") tidak lagi tampil di beranda. Statusnya tetap bisa dilihat di menu **Notifikasi & Integrasi**.
+- **Peringatan sinkronisasi SIDAYA** ("Kirim ke SIDAYA gagal", "… data ditolak ADAYA") tidak lagi tampil di beranda. Statusnya tetap bisa dilihat di menu **Notifikasi & Integrasi**.
 - **Ikon menu beranda (HP)** kini berupa petak bergradasi dengan ikon putih, kilau di bagian atas, dan bayangan berwarna. Saat beranda pertama dibuka, petak muncul bertahap. Lencana jumlah juga diberi gradasi.
 
 ## Aplikasi lebih cepat & layar pembuka baru (v2.0.22)
@@ -550,7 +554,7 @@ SITARA kini bisa dijual berlangganan ke pondok lain. Setiap pondok memakai salin
 **Langkah setelah memperbarui:** ganti 4 berkas di atas → **jalankan `setupAppEnvironment` sekali** (membuat tab `Pendapatan_Kopontren`) → **Deploy → Versi baru** → unggah frontend baru.
 
 **Yang berubah:**
-- Saat pencairan unit usaha disetujui, **bagi hasil** (persen yang diatur per unit usaha) menjadi **pendapatan KOPONTREN ANNUR**. Bagi hasil tidak lagi dicatat di Buku Kas pondok, dan tetap **tidak dikirim ke ADAYA**.
+- Saat pencairan unit usaha disetujui, **bagi hasil** (persen yang diatur per unit usaha) menjadi **pendapatan KOPONTREN ANNUR**. Bagi hasil tidak lagi dicatat di Buku Kas pondok, dan tetap **tidak dikirim ke SIDAYA**.
 - Uang fisik bagi hasil tetap di kas yang membayar pencairan. Bila Manajer yang mencairkan, uangnya sudah di kas Kopontren. Bila dibayar dari Buku Kas atau loket, uangnya masih di kas pondok dan ikut terhitung di **Masih di kas pondok**, lalu Kabag menyerahkannya lewat **Serahkan ke Kopontren** seperti dana titipan.
 - Menu **Kopontren → Pendapatan** menampilkan dana milik Kopontren, bagi hasil dan belanja bulan ini, serta mutasinya.
 - **Catat belanja:** Manajer Kopontren langsung mencatat belanja (kategori, nominal, keperluan, foto nota opsional). Uang diambil dari kas Kopontren. Yang boleh dibelanjakan hanya dana milik Kopontren, bukan dana titipan santri. Belanja yang salah catat bisa dibatalkan pencatatnya dalam 24 jam, dengan alasan.
@@ -614,7 +618,7 @@ KOPONTREN ANNUR menjadi unit yang memegang dana titipan, yaitu uang saku & tabun
 | Uang dari isi saldo online | Rekening yayasan | Tetap rekening yayasan |
 | Kas unit usaha | Terpisah | Tetap terpisah |
 
-Serah terima dan mutasi kas Kopontren tidak dikirim ke ADAYA, karena itu uang titipan, bukan pendapatan.
+Serah terima dan mutasi kas Kopontren tidak dikirim ke SIDAYA, karena itu uang titipan, bukan pendapatan.
 
 **Langkah setelah memperbarui:**
 1. Ganti/tambah berkas backend di atas, lalu **jalankan `setupAppEnvironment` sekali**. Tab baru `Kas_Kopontren` dan `Serah_Kopontren` akan dibuat. Data lama tidak berubah.
@@ -632,26 +636,26 @@ Yang **tidak** berubah: tutup kas & penerimaan setoran loket tetap oleh Kabag, k
 
 **Berkas backend yang berubah (3):** `Integrasi.gs`, `Keuangan.gs`, `Kode.gs`. Frontend: zip baru.
 
-- Riwayat pengiriman kini menyebut tujuan yang benar: **ADAYA**, **Kedisiplinan**, atau **Buku Induk**. Kiriman nomor wali (jenis `wali`) sebelumnya keliru tertulis "Kedisiplinan".
-- Tombol **Kirim ulang yang gagal** kini berlaku untuk Kedisiplinan dan Buku Induk. Baris ADAYA yang ditolak tidak perlu tombol ini: otomatis dicoba lagi setiap kirim.
-- Dashboard memberi peringatan bila nomor wali gagal terkirim ke Buku Induk.
+- Riwayat pengiriman kini menyebut tujuan yang benar: **SIDAYA**, **Kedisiplinan**, atau **SINAYA**. Kiriman nomor wali (jenis `wali`) sebelumnya keliru tertulis "Kedisiplinan".
+- Tombol **Kirim ulang yang gagal** kini berlaku untuk Kedisiplinan dan SINAYA. Baris SIDAYA yang ditolak tidak perlu tombol ini: otomatis dicoba lagi setiap kirim.
+- Dashboard memberi peringatan bila nomor wali gagal terkirim ke SINAYA.
 
-Galat `Aksi tidak dikenal: terima.wali.sitara` berarti Buku Induk belum dipasangi `PenerimaWaliSitara.gs`. Lihat PANDUAN-PENERIMA-SITARA.md bagian C, lalu klik **Kirim ulang yang gagal**.
+Galat `Aksi tidak dikenal: terima.wali.sitara` berarti SINAYA belum dipasangi `PenerimaWaliSitara.gs`. Lihat PANDUAN-PENERIMA-SITARA.md bagian C, lalu klik **Kirim ulang yang gagal**.
 
-## Kirim ke ADAYA dengan kontrak ADAYA v1.1 (v2.0.17)
+## Kirim ke SIDAYA dengan kontrak SIDAYA v1.1 (v2.0.17)
 
 **Berkas backend yang berubah (7):** `Integrasi.gs`, `Keuangan.gs`, `Laporan.gs`, `Rekening.gs`, `Admin.gs`, `Akses.gs`, `Kode.gs`. Frontend: zip baru.
 
-- Kiriman ke ADAYA kini memakai aksi bawaan ADAYA: `setoran.terima` (tutup kas yang sudah diterima Kabag, per unit), `settlement.terima` (pembayaran online yang cair, per unit, beserta biaya), dan `setoran.koreksi` (kuitansi dibatalkan setelah disetor). Format lama `terima.sitara` tidak dipakai lagi.
-- ADAYA menjawab per baris. Baris yang ditolak tampil di **Notifikasi & Integrasi** dengan alasannya dan dicoba lagi tiap malam. Dashboard menampilkan peringatan bila ada yang ditolak.
-- Tombol baru **Cek kecocokan setoran**: membandingkan total setoran tunai per unit per tanggal (31 hari) dengan catatan ADAYA.
-- Pengaturan baru (Admin Pusat): **Kirim data mulai tanggal** dan **Nama tahun anggaran di ADAYA** (tahun ajaran `2026/2027` atau tahun kalender `2026`).
+- Kiriman ke SIDAYA kini memakai aksi bawaan SIDAYA: `setoran.terima` (tutup kas yang sudah diterima Kabag, per unit), `settlement.terima` (pembayaran online yang cair, per unit, beserta biaya), dan `setoran.koreksi` (kuitansi dibatalkan setelah disetor). Format lama `terima.sitara` tidak dipakai lagi.
+- SIDAYA menjawab per baris. Baris yang ditolak tampil di **Notifikasi & Integrasi** dengan alasannya dan dicoba lagi tiap malam. Dashboard menampilkan peringatan bila ada yang ditolak.
+- Tombol baru **Cek kecocokan setoran**: membandingkan total setoran tunai per unit per tanggal (31 hari) dengan catatan SIDAYA.
+- Pengaturan baru (Admin Pusat): **Kirim data mulai tanggal** dan **Nama tahun anggaran di SIDAYA** (tahun ajaran `2026/2027` atau tahun kalender `2026`).
 - Bendahara kini bisa membuka **Notifikasi & Integrasi** (status, kirim, cek kecocokan) tanpa melihat URL dan kunci.
 
 **Langkah setelah memasang:**
-1. Pasang **ADAYA v1.2.1** (atau minimal v1.2.0) dan isi **Kunci API SITARA** di ADAYA → Pengaturan → Keamanan.
-2. Di ADAYA, buat tahun anggaran `2026/2027` (status Aktif), atau di SITARA pilih *Tahun kalender* bila ADAYA tetap memakai `2026`.
-3. Di SITARA, isi URL `/exec` dan kunci ADAYA yang sama, atur **Kirim data mulai tanggal** bila data lama tidak perlu dikirim, lalu **Kirim sekarang**.
+1. Pasang **SIDAYA v1.2.1** (atau minimal v1.2.0) dan isi **Kunci API SITARA** di SIDAYA → Pengaturan → Keamanan.
+2. Di SIDAYA, buat tahun anggaran `2026/2027` (status Aktif), atau di SITARA pilih *Tahun kalender* bila SIDAYA tetap memakai `2026`.
+3. Di SITARA, isi URL `/exec` dan kunci SIDAYA yang sama, atur **Kirim data mulai tanggal** bila data lama tidak perlu dikirim, lalu **Kirim sekarang**.
 
 Tidak perlu menjalankan `setupAppEnvironment`.
 
@@ -661,7 +665,7 @@ Tidak perlu menjalankan `setupAppEnvironment`.
 
 | Peran | Memegang | Lihat saja |
 |---|---|---|
-| **Admin Pusat** (dulu Admin / Bendahara) | Pengguna & peran, akun wali, pengajuan nomor wali, pengaturan, notifikasi & integrasi, sinkron Buku Induk, kartu santri, data guru, kesantrian, log | Tagihan, pembayaran, Buku Kas, rekening, laporan, gaji, opname |
+| **Admin Pusat** (dulu Admin / Bendahara) | Pengguna & peran, akun wali, pengajuan nomor wali, pengaturan, notifikasi & integrasi, sinkron SINAYA, kartu santri, data guru, kesantrian, log | Tagihan, pembayaran, Buku Kas, rekening, laporan, gaji, opname |
 | **Bendahara** (baru) | Tarif & jenis tagihan, kalender & potongan, terbitkan tagihan bulanan, tagihan insidental langsung, ubah tagihan & tarif khusus, dispensasi, mencairkan tarik tunai rekening, cek saldo bank, gaji guru (mengajukan), penyetuju kedua (tarik tunai besar, koreksi kuitansi, opname, pencairan usaha), menerima setoran kas unit usaha | – |
 
 **Langkah setelah memasang (wajib):**
@@ -694,7 +698,7 @@ Tidak perlu menjalankan `setupAppEnvironment`. Tempel berkas backend, lalu buat 
 1. Wali membuka halaman pengisian nomor (`daftar-wali.html`), mencari nama anak, lalu mengisi nama dan nomor WhatsApp.
 2. Setelah **Simpan**, nomor langsung aktif untuk Portal Wali dan halaman otomatis pindah ke **halaman masuk Portal Wali** dengan nomor HP sudah terisi. Wali cukup mengetik PIN awal (4 angka terakhir nomor HP), lalu membuat PIN baru.
 3. Bila nomor itu sudah dipakai kakak/adiknya, anak langsung digabung ke akun yang sama, dan wali masuk dengan PIN yang biasa.
-4. Nomor tetap dikirim ke Buku Induk dan pemberitahuan WhatsApp akun wali tetap diantrekan.
+4. Nomor tetap dikirim ke SINAYA dan pemberitahuan WhatsApp akun wali tetap diantrekan.
 5. Admin melihat semua pengisian di **Pengajuan Nomor Wali** dengan keterangan "Disetujui otomatis". Nomor yang salah diperbaiki di menu **Akun Wali**.
 6. Sakelar **Persetujuan otomatis** di halaman yang sama bisa dimatikan. Bila dimatikan, pengajuan kembali menunggu persetujuan Admin seperti sebelumnya.
 7. Bila penerapan otomatis gagal (misalnya nomor tercatat di dua wali), pengajuan tetap masuk sebagai "Menunggu" dengan catatan penyebabnya.
@@ -748,7 +752,7 @@ Setoran ke Kabag Keuangan tetap lewat **Setor ke Kabag**. Laporan PDF Kas Usaha 
 - **Catat pengeluaran**: kategori (Belanja stok, Operasional, Gaji / honor, Perawatan, Lainnya), nominal, keterangan, foto nota (opsional).
 - **Setor ke Kabag**: pilih *Setoran hasil usaha (pendapatan pondok)* atau *Pengembalian sisa / modal*. Saldo langsung berkurang; Kabag **Terima uang** (masuk Buku Kas) atau **Tolak** (uang kembali ke kas usaha).
 - Laporan mutasi per periode, pengeluaran per kategori, dan **Laporan PDF**. Kabag dan Admin bisa melihat semua unit.
-- Setoran hasil usaha dikirim ke ADAYA sebagai pendapatan; pengembalian sisa/modal tidak.
+- Setoran hasil usaha dikirim ke SIDAYA sebagai pendapatan; pengembalian sisa/modal tidak.
 
 **5. Peran Staf Keuangan sebagai teller**
 - Tetap seperti sebelumnya: loket (terima bayar, titip/tarik uang saku, tabungan), Kas Harian, tutup kas, setor ke Kabag.
@@ -1032,7 +1036,7 @@ Semua pembayaran online masuk ke **satu rekening yayasan**. Mulai v2.0.2 SITARA 
 - **Dana titipan bukan pendapatan.** Gunakan hanya untuk pemiliknya (tarik ke kas uang saku, pengembalian ke wali).
 - **Tidak ada penghapusan.** Pembatalan kuitansi online membalik pendapatannya; dananya pindah ke pos *Pengembalian dana online* sampai dikembalikan ke wali (catat sebagai pemakaian saat ditransfer).
 - **Biaya layanan bersih** = biaya layanan dari wali − potongan Midtrans. Bila minus, biaya layanan belum menutup potongan.
-- **ADAYA** sekarang menerima `bank` (baris Buku Bank) dengan penanda `akun`: `pendapatan_unit`, `pendapatan_layanan`, `kewajiban_titipan`, `beban_bank`, `selisih_bank`. ADAYA perlu membaca array `bank` ini. Rekap harian per unit tetap dikirim sebagai informasi; jangan dijumlahkan dua kali dengan baris bank. Baris *tarik_bank* di Buku Kas tidak dikirim, karena sisi bank sudah dikirim.
+- **SIDAYA** sekarang menerima `bank` (baris Buku Bank) dengan penanda `akun`: `pendapatan_unit`, `pendapatan_layanan`, `kewajiban_titipan`, `beban_bank`, `selisih_bank`. SIDAYA perlu membaca array `bank` ini. Rekap harian per unit tetap dikirim sebagai informasi; jangan dijumlahkan dua kali dengan baris bank. Baris *tarik_bank* di Buku Kas tidak dikirim, karena sisi bank sudah dikirim.
 - **Rekening yayasan menerima dana lain?** Saldo buku hanya menghitung dana pembayaran online. Saat cek saldo, jelaskan selisih yang berasal dari dana lain.
 
 **Masalah umum v2.0.2**

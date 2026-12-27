@@ -1,4 +1,4 @@
-/* Halaman: Data Santri (salinan Buku Induk) + Detail Santri. */
+/* Halaman: Data Santri (salinan SINAYA) + Detail Santri. */
 Router.daftar('santri', {
   judul: 'Data Santri', judulAnak: 'Detail Santri',
   muat: function (q, arg) { return arg && arg[0] ? [['santri.detail', { id: arg[0] }]] : [['santri.list', {}]]; },
@@ -10,7 +10,7 @@ function daftarSantri(ctx) {
     if (ctx.basi()) return;
     var st = ctx.st, unit = {}, kelas = {}, kamar = {}, keu = !data.length || data[0].keu !== false;
     data.forEach(function (s) { unit[s.unit] = 1; kelas[s.kelas] = 1; if (s.kamar) kamar[s.kamar] = 1; });
-    ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1>Data Santri</h1><span class="pil info">' + ikon('info', 'k') + ' Data dari Buku Induk — ubah di Buku Induk</span></div>' +
+    ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1>Data Santri</h1><span class="pil info">' + ikon('info', 'k') + ' Data dari SINAYA — ubah di SINAYA</span></div>' +
       '<div class="aksi">' + (Sesi.is('ADMIN') ? '<button class="btn dua" id="sinkBtn">' + ikon('segar', 'k') + ' Sinkron sekarang</button>' : '') + '</div></div>' +
       '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="sCari" placeholder="Cari nama, NIS, atau NISN…" value="' + esc(st.cari || '') + '"></div>' +
       '<select class="in" id="sUnit">' + UI.pilihan(Object.keys(unit).sort(), st.unit || '', 'Unit: Semua') + '</select>' +
@@ -147,7 +147,7 @@ function detailSantri(ctx, id) {
           '<div class="sd-baris"><span>Surat bebas administrasi</span><b>' + (d.dispensasi ? 'Dispensasi s.d. ' + tgl(d.dispensasi.sampai) : d.tunggakan ? 'Belum bisa terbit' : 'Bisa diterbitkan wali') + '</b></div>' +
           (d.dispensasi ? '<p class="sd-ket">' + esc(d.dispensasi.keterangan) + '</p>' : '') +
           (d.boleh.dispensasi ? (d.dispensasi ? '<button class="btn hantu kecil" id="dsCabut">Cabut dispensasi</button>' : d.tunggakan ? '<button class="btn dua kecil" id="dsBeri">' + ikon('centang', 'k') + ' Beri dispensasi</button>' : '') : '') + '</section>' +
-        '<section><h3>Pengaturan lokal</h3><p class="sd-ket">Khusus SITARA, tidak ditimpa sinkron Buku Induk.</p>' +
+        '<section><h3>Pengaturan lokal</h3><p class="sd-ket">Khusus SITARA, tidak ditimpa sinkron SINAYA.</p>' +
           '<div class="f"><label>Kategori potongan</label><select class="in" id="lPot"' + (d.boleh.ubahLokal ? '' : ' disabled') + '>' + UI.pilihan([{ v: 'yatim', l: 'Yatim' }, { v: 'dhuafa', l: 'Dhuafa' }, { v: 'beasiswa', l: 'Beasiswa' }], s.kategori_potongan, 'Tidak ada') + '</select></div>' +
           '<div class="f"><label>Batas jajan harian (admin)</label><div class="rp-in"><input class="in" id="lBatas" inputmode="numeric" value="' + (s.batas_jajan_harian ? Number(s.batas_jajan_harian).toLocaleString('id-ID') : '') + '"' + (d.boleh.ubahLokal ? '' : ' disabled') + ' placeholder="Bawaan"></div><span class="bantu">Batas dari wali (bila ada) lebih diutamakan.</span></div>' +
           (d.boleh.ubahLokal ? '<button class="btn penuh" id="lSimpan">' + ikon('simpan', 'k') + ' Simpan pengaturan</button>' : '') + '</section></div>';

@@ -1,5 +1,5 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '2.0.31';
+var VERSI_APP = '2.0.33';
 /* Peringatan bila backend (Apps Script) lebih lama dari frontend: fitur baru butuh .gs terbaru + "Versi baru". Tidak tampil di Portal Wali. */
 function cekVersiServer(v) {
   var lebihLama = function (a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
@@ -556,7 +556,7 @@ var Latihan = {
       UI.modal({ judul: 'Mode Latihan', sub: 'SITARA ini khusus untuk pelatihan dan demo.', ok: 'Mengerti',
         isi: '<ul class="lat-daftar"><li>Semua data adalah <b>data contoh</b>. Silakan mencoba apa saja, tidak ada yang memengaruhi SITARA asli.</li>' +
           '<li><b>WhatsApp tidak dikirim</b> ke wali (antrean ditandai "latihan").</li><li><b>Pembayaran online (Midtrans) dimatikan</b>; uang yang dicatat bukan uang sungguhan.</li>' +
-          '<li>ADAYA, Kedisiplinan, dan Buku Induk <b>tidak dihubungi</b>.</li><li>Admin dapat <b>mengatur ulang</b> semua data ke kondisi awal di Pengaturan → Mode Latihan.</li></ul>' });
+          '<li>SIDAYA, Kedisiplinan, dan SINAYA <b>tidak dihubungi</b>.</li><li>Admin dapat <b>mengatur ulang</b> semua data ke kondisi awal di Pengaturan → Mode Latihan.</li></ul>' });
     });
     document.body.appendChild(b); document.body.appendChild(p);
   },

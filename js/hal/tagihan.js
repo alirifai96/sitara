@@ -129,7 +129,7 @@ function formJenis(d, id) {
       return T('jenis.simpan', f).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); });
     } });
 }
-/** v2.0.31: pindahkan jenis tagihan beserta tagihan, pembayaran, kas online, dan koreksi ADAYA ke unit lain (mis. PONDOK). */
+/** v2.0.31: pindahkan jenis tagihan beserta tagihan, pembayaran, kas online, dan koreksi SIDAYA ke unit lain (mis. PONDOK). */
 function pindahUnit(j, unit) {
   return T('tagihan.pindahUnit', { id_jenis: j.id, unit: unit, hitung: true }).then(function (h) {
     setTimeout(function () {
@@ -140,7 +140,7 @@ function pindahUnit(j, unit) {
           '<tr><td>Tagihan dipindah</td><td class="kanan">' + h.tagihan + '</td></tr>' +
           '<tr><td>Pembayaran dipindah</td><td class="kanan">' + h.pembayaran + ' (' + rp(h.nominal) + ')</td></tr>' +
           '<tr><td>Catatan rekening online</td><td class="kanan">' + (h.kas_online + h.buku_bank) + '</td></tr></tbody></table>' +
-          '<div class="alert tunggu mt">' + ikon('peringatan') + '<div>Uang yang sudah diterima ADAYA dikoreksi otomatis: dikurangi dari ' + esc(h.dari) + ' dan dikirim ke ' + esc(h.ke) + '.' + (unit === 'PONDOK' ? ' Tambahkan dulu unit berkode <b>PONDOK</b> di ADAYA.' : '') + '</div></div>' +
+          '<div class="alert tunggu mt">' + ikon('peringatan') + '<div>Uang yang sudah diterima SIDAYA dikoreksi otomatis: dikurangi dari ' + esc(h.dari) + ' dan dikirim ke ' + esc(h.ke) + '.' + (unit === 'PONDOK' ? ' Tambahkan dulu unit berkode <b>PONDOK</b> di SIDAYA.' : '') + '</div></div>' +
           '<div class="f mt"><label>Ketik <b>PINDAHKAN</b> untuk melanjutkan</label><input class="in" id="puKonf" autocomplete="off"></div>',
         saatOk: function (el) { return T('tagihan.pindahUnit', { id_jenis: j.id, unit: unit, konfirmasi: $('#puKonf', el).value }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
     }, 0);

@@ -33,8 +33,8 @@ var Guru = {
   },
   form: function (g, unit) {
     g = g || {};
-    if (g.sumber === 'bi') return UI.modal({ judul: g.nama, sub: 'Data dari Buku Induk', ok: 'Mengerti', kaki: '<button class="btn" data-tutup>Mengerti</button>',
-      isi: '<div class="alert info">' + ikon('info') + '<div>Nama, email, NIP, unit mengajar, nomor WA, dan status guru ini diambil dari <b>Buku Induk</b>. Ubah di Buku Induk, lalu tekan <b>Sinkron data</b>. Kartu RFID, PIN, dan saldo tetap dikelola di SITARA.</div></div>' +
+    if (g.sumber === 'bi') return UI.modal({ judul: g.nama, sub: 'Data dari SINAYA', ok: 'Mengerti', kaki: '<button class="btn" data-tutup>Mengerti</button>',
+      isi: '<div class="alert info">' + ikon('info') + '<div>Nama, email, NIP, unit mengajar, nomor WA, dan status guru ini diambil dari <b>SINAYA</b>. Ubah di SINAYA, lalu tekan <b>Sinkron data</b>. Kartu RFID, PIN, dan saldo tetap dikelola di SITARA.</div></div>' +
         '<dl class="dl-rapi"><dt>Email</dt><dd>' + esc(g.email || '-') + '</dd><dt>NIP</dt><dd>' + esc(g.nip || '-') + '</dd><dt>Unit</dt><dd>' + esc(g.unit || '-') + '</dd><dt>WhatsApp</dt><dd>' + esc(g.no_wa || '-') + '</dd><dt>Status</dt><dd>' + (g.aktif ? 'Aktif' : 'Nonaktif') + '</dd></dl>' });
     UI.modal({ judul: g.id ? 'Ubah data guru' : 'Tambah guru', lebar: true, ok: 'Simpan',
       isi: '<div class="grid g2"><div class="f"><label>Nama lengkap <span class="wajib">*</span></label><input class="in" name="nama" value="' + esc(g.nama || '') + '"></div>' +
@@ -73,7 +73,7 @@ var Guru = {
       isi: '<div class="gr-kelola"><button type="button" data-k="mutasi">' + ikon('log') + '<span><b>Riwayat saldo</b><small>Saldo ' + rp(g.saldo) + '</small></span></button>' +
         '<button type="button" data-k="kartu">' + ikon('kartu') + '<span><b>' + (g.uid ? 'Ganti kartu RFID' : 'Daftarkan kartu RFID') + '</b><small>' + (g.uid ? esc(g.uid) : 'Belum ada kartu') + '</small></span></button>' +
         '<button type="button" data-k="pin">' + ikon('gembok') + '<span><b>Atur ulang PIN</b><small>' + (g.punyaPin ? 'PIN sudah dibuat' : 'Guru belum membuat PIN') + '</small></span></button>' +
-        '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di Buku Induk' : 'Nama, email, NIP, unit, status') + '</small></span></button></div>' });
+        '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di SINAYA' : 'Nama, email, NIP, unit, status') + '</small></span></button></div>' });
     m.el.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; m.tutup(); var k = b.dataset.k; if (k === 'mutasi') Guru.mutasi(g); else if (k === 'kartu') Guru.kartu(g); else if (k === 'pin') Guru.pin(g); else Guru.form(g, unit); });
   },
   pin: function (g) {
@@ -130,7 +130,7 @@ Router.daftar('guru', {
       var pinPil = function (g) { return g.terkunci ? '<span class="pil gagal">Terkunci</span>' : g.punyaPin ? '<span class="pil ok">Ada</span>' : '<span class="pil tunggu">Belum</span>'; };
       var t = new Tabel({ el: $('#grTbl', ctx.el), cari: ['nama', 'nip', 'email'], urut: 'nama', kosong: 'Belum ada guru. Tambahkan atau impor dari Excel.', klik: function (g) { Guru.mutasi(g); },
         kartu: function (g) { return UI.itemHp({ av: inisial(g.nama), judul: g.nama, pil: g.aktif ? '' : '<span class="pil abu">Nonaktif</span>', sub: [g.nip, g.unit].filter(String).join(' · ') || g.email, kanan: rp(g.saldo), kananSub: (g.uid ? 'Kartu ✓' : 'Tanpa kartu') + ' · PIN ' + (g.terkunci ? 'terkunci' : g.punyaPin ? '✓' : 'belum'), subHtml: aksiHp(g) }); },
-        kolom: [{ judul: 'Guru', isi: function (g) { return '<b>' + esc(g.nama) + '</b>' + (g.aktif ? '' : ' <span class="pil abu">Nonaktif</span>') + (g.sumber === 'bi' ? ' <span class="pil info" title="Data dari Buku Induk">BI</span>' : '') + '<div class="sub">' + esc([g.nip, g.unit, g.email].filter(String).join(' · ')) + '</div>'; } },
+        kolom: [{ judul: 'Guru', isi: function (g) { return '<b>' + esc(g.nama) + '</b>' + (g.aktif ? '' : ' <span class="pil abu">Nonaktif</span>') + (g.sumber === 'bi' ? ' <span class="pil info" title="Data dari SINAYA">BI</span>' : '') + '<div class="sub">' + esc([g.nip, g.unit, g.email].filter(String).join(' · ')) + '</div>'; } },
           { judul: 'Kartu', isi: function (g) { return g.uid ? '<span class="tbl mono">' + esc(g.uid) + '</span>' : '<span class="pil tunggu">Belum</span>'; } },
           { judul: 'PIN', isi: pinPil }, { judul: 'Saldo', n: 1, isi: function (g) { return '<b>' + rp(g.saldo) + '</b>'; } }, { judul: '', n: 1, isi: aksi }] });
       t.isi(d.guru); t.pasangCari($('#grCari', ctx.el));

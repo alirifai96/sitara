@@ -1,6 +1,6 @@
 /* SITARA — integrasi.js: halaman "Notifikasi & Integrasi" (F18, F20, F21, F30).
- * Admin: WhatsApp (token, saklar per jenis, template, antrean) + Integrasi (ADAYA, Kedisiplinan, kunci API SITARA).
- * Kabag & Bendahara: hanya tab Integrasi (status, kirim, cek kecocokan ADAYA), tanpa URL/kunci.
+ * Admin: WhatsApp (token, saklar per jenis, template, antrean) + Integrasi (SIDAYA, Kedisiplinan, kunci API SITARA).
+ * Kabag & Bendahara: hanya tab Integrasi (status, kirim, cek kecocokan SIDAYA), tanpa URL/kunci.
  */
 var PIL_ANTRE = { antre: ['tunggu', 'Antre'], terkirim: ['ok', 'Terkirim'], gagal: ['gagal', 'Gagal'], batal: ['abu', 'Dibatalkan'], kedaluwarsa: ['abu', 'Kedaluwarsa'], manual: ['ok', 'Dikirim manual'], latihan: ['emas', 'Latihan (tidak dikirim)'] };
 function pilAntre(s) { var x = PIL_ANTRE[s] || ['abu', s]; return '<span class="pil ' + x[0] + '">' + x[1] + '</span>'; }
@@ -15,7 +15,7 @@ Router.daftar('notifikasi', {
     return muat.then(function (d) {
       if (ctx.basi()) return;
       var tab = admin ? '<div class="tab mb"><button data-tab="wa" class="' + (st.tab === 'wa' ? 'aktif' : '') + '">WhatsApp</button><button data-tab="integrasi" class="' + (st.tab === 'integrasi' ? 'aktif' : '') + '">Integrasi aplikasi</button></div>' : '';
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Notifikasi & Integrasi</h1><p>' + (admin ? 'Pesan WhatsApp ke wali dan pengiriman data ke ADAYA serta Sistem Kedisiplinan.' : 'Status pengiriman data ke ADAYA dan Sistem Kedisiplinan.') + '</p></div></div>' + tab + '<div id="ntIsi"></div>';
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Notifikasi & Integrasi</h1><p>' + (admin ? 'Pesan WhatsApp ke wali dan pengiriman data ke SIDAYA serta Sistem Kedisiplinan.' : 'Status pengiriman data ke SIDAYA dan Sistem Kedisiplinan.') + '</p></div></div>' + tab + '<div id="ntIsi"></div>';
       var el = $('#ntIsi', ctx.el);
       if (st.tab === 'wa') halWa(el, d, st); else halIntegrasi(el, d, admin);
       ctx.el.addEventListener('click', function (e) { var t = e.target.closest('[data-tab]'); if (t && t.closest('.tab')) { st.tab = t.dataset.tab; Router.tampilkan({ diam: true }); } });
@@ -85,7 +85,7 @@ function halWa(el, d, st) {
   });
 }
 
-var NAMA_TUJUAN = { ADAYA: 'ADAYA', KEDISIPLINAN: 'Kedisiplinan', BUKU_INDUK: 'Buku Induk' };
+var NAMA_TUJUAN = { ADAYA: 'SIDAYA', KEDISIPLINAN: 'Kedisiplinan', BUKU_INDUK: 'SINAYA' };
 function namaTujuan(t) { return NAMA_TUJUAN[t] || t; }
 function halIntegrasi(el, d, admin) {
   var kartu = function (id, judul, sub, x, isiKiri, tambahan) {
@@ -97,14 +97,14 @@ function halIntegrasi(el, d, admin) {
       '<div class="baris-aksi"><button class="btn ' + (x.tersambung ? '' : 'dua') + '" data-kirim="' + id.toUpperCase() + '"' + (x.tersambung ? '' : ' disabled') + '>' + ikon('kirim', 'k') + ' Kirim sekarang</button>' + ((tambahan && tambahan.tombol) || '') + '</div></div>';
   };
   el.innerHTML = '<div class="grid g2 mb ig-grid">' +
-    kartu('adaya', 'ADAYA', 'Setoran tunai per tutup kas, pembayaran online yang cair, dan koreksi, dipecah per unit. Otomatis tiap malam 23.00.', d.adaya,
-      '<div><small>Belum terkirim</small><b>' + d.adaya.belum + '</b></div><div><small>Ditolak ADAYA</small><b class="' + (d.adaya.ditolak ? 'merah' : '') + '">' + (d.adaya.ditolak || 0) + '</b></div>',
+    kartu('adaya', 'SIDAYA', 'Setoran tunai per tutup kas, pembayaran online yang cair, dan koreksi, dipecah per unit. Otomatis tiap malam 23.00.', d.adaya,
+      '<div><small>Belum terkirim</small><b>' + d.adaya.belum + '</b></div><div><small>Ditolak SIDAYA</small><b class="' + (d.adaya.ditolak ? 'merah' : '') + '">' + (d.adaya.ditolak || 0) + '</b></div>',
       { atur: admin ? '<div class="f"><label>Kirim data mulai tanggal (kosong = semua data)</label><div class="baris-aksi"><input class="in" type="date" id="igMulai" value="' + esc(d.adaya.mulai || '') + '" style="flex:1;min-width:0"></div></div>' +
-          '<div class="f"><label>Nama tahun anggaran di ADAYA</label><select class="in" id="igTahun"><option value="ajaran"' + (d.adaya.formatTahun !== 'kalender' ? ' selected' : '') + '>Tahun ajaran (mis. 2026/2027, Juli–Juni)</option><option value="kalender"' + (d.adaya.formatTahun === 'kalender' ? ' selected' : '') + '>Tahun kalender (mis. 2026)</option></select></div>' +
-          '<button class="btn dua" id="igMulaiSimpan">Simpan pengaturan ADAYA</button>' : '',
+          '<div class="f"><label>Nama tahun anggaran di SIDAYA</label><select class="in" id="igTahun"><option value="ajaran"' + (d.adaya.formatTahun !== 'kalender' ? ' selected' : '') + '>Tahun ajaran (mis. 2026/2027, Juli–Juni)</option><option value="kalender"' + (d.adaya.formatTahun === 'kalender' ? ' selected' : '') + '>Tahun kalender (mis. 2026)</option></select></div>' +
+          '<button class="btn dua" id="igMulaiSimpan">Simpan pengaturan SIDAYA</button>' : '',
         tanpaGagal: true, tombol: d.adaya.tersambung ? '<button class="btn dua" id="igCek">' + ikon('centang', 'k') + ' Cek kecocokan setoran</button>' : '' }) +
     kartu('kedisiplinan', 'Sistem Kedisiplinan', 'Terlambat kembali & alpa absensi. Otomatis begitu ada data (coba ulang maks 3 kali).', d.kedisiplinan, '<div><small>Menunggu dikirim</small><b>' + d.kedisiplinan.antre + '</b></div>') + '</div>' +
-    (admin ? '<div class="kartu p mb"><div class="ig-kepala"><span class="ikon-hp biru">' + ikon('gembok') + '</span><div><h3>Kunci API SITARA</h3><small>Dipakai Buku Induk dan aplikasi raport untuk mengecek status lunas santri (aksi <code>api.ceklunas</code>).</small></div>' + (d.api.ada ? '<span class="pil ok">Ada</span>' : '<span class="pil tunggu">Belum ada</span>') + '</div>' +
+    (admin ? '<div class="kartu p mb"><div class="ig-kepala"><span class="ikon-hp biru">' + ikon('gembok') + '</span><div><h3>Kunci API SITARA</h3><small>Dipakai SINAYA dan aplikasi raport untuk mengecek status lunas santri (aksi <code>api.ceklunas</code>).</small></div>' + (d.api.ada ? '<span class="pil ok">Ada</span>' : '<span class="pil tunggu">Belum ada</span>') + '</div>' +
       '<div class="baris-aksi"><span class="angka ig-kunci">' + esc(d.api.kunci || '—') + '</span><button class="btn dua" id="igKunci">Buat kunci baru</button></div></div>' : '') +
     '<div class="kartu"><div class="kartu-kepala"><div><h3>Riwayat pengiriman</h3><small>200 catatan terakhir</small></div>' + (admin && (d.kedisiplinan.gagal || (d.bukuInduk && d.bukuInduk.gagal)) ? '<div class="kanan"><button class="btn dua kecil" id="igUlang">Kirim ulang yang gagal (' + (d.kedisiplinan.gagal + ((d.bukuInduk && d.bukuInduk.gagal) || 0)) + ')</button></div>' : '') + '</div><div id="igTbl"></div></div>';
   var t = new Tabel({ el: $('#igTbl', el), cari: ['santri', 'ref', 'jenis'], kosong: 'Belum ada pengiriman',
@@ -117,14 +117,14 @@ function halIntegrasi(el, d, admin) {
     var segar = function (r) { UI.toast(r.pesan, r.ok === false ? 'gagal' : 'ok'); Router.muatUlang(); };
     if (b.dataset.simpan) { var i = $('[data-rh="' + b.dataset.simpan + '"]', el), v = i.value.trim(); if (!v) return UI.toast('Isi dulu kolomnya.', 'tunggu'); return UI.tombolSibuk(b, T('rahasia.simpan', { kunci: b.dataset.simpan, nilai: v }).then(function (r) { i.value = ''; segar(r); })).catch(UI.galat); }
     if (b.dataset.kirim) return UI.tombolSibuk(b, T('integrasi.kirim', { tujuan: b.dataset.kirim }).then(segar)).catch(UI.galat);
-    if (b.id === 'igMulaiSimpan') return UI.tombolSibuk(b, T('pengaturan.simpan', { nilai: { ADAYA_MULAI: $('#igMulai', el).value || '', ADAYA_TAHUN: $('#igTahun', el).value } }).then(function () { segar({ pesan: 'Pengaturan ADAYA disimpan.' }); })).catch(UI.galat);
+    if (b.id === 'igMulaiSimpan') return UI.tombolSibuk(b, T('pengaturan.simpan', { nilai: { ADAYA_MULAI: $('#igMulai', el).value || '', ADAYA_TAHUN: $('#igTahun', el).value } }).then(function () { segar({ pesan: 'Pengaturan SIDAYA disimpan.' }); })).catch(UI.galat);
     if (b.id === 'igCek') return UI.tombolSibuk(b, T('integrasi.cekAdaya', {}).then(function (r) {
       var baris = (r.rekap || []).map(function (x) { return '<tr><td>' + esc(x.tanggal) + '</td><td>' + esc(x.kode_unit) + '</td><td class="kanan">' + rp(x.total_sitara) + '</td><td class="kanan">' + rp(x.total_adaya) + '</td><td>' + (x.cocok ? '<span class="pil ok">Cocok</span>' : '<span class="pil gagal">Beda</span>') + '</td></tr>'; }).join('');
       UI.modal({ judul: 'Kecocokan setoran tunai dengan ADAYA', kaki: '<button class="btn" data-tutup>Tutup</button>',
-        isi: '<div class="alert ' + (r.beda ? 'tunggu' : 'ok') + ' mb">' + ikon(r.beda ? 'peringatan' : 'centang') + '<div>' + esc(r.pesan) + '</div></div>' + (baris ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Tanggal</th><th>Unit</th><th class="kanan">SITARA</th><th class="kanan">ADAYA</th><th></th></tr></thead><tbody>' + baris + '</tbody></table></div>' : '') });
+        isi: '<div class="alert ' + (r.beda ? 'tunggu' : 'ok') + ' mb">' + ikon(r.beda ? 'peringatan' : 'centang') + '<div>' + esc(r.pesan) + '</div></div>' + (baris ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Tanggal</th><th>Unit</th><th class="kanan">SITARA</th><th class="kanan">SIDAYA</th><th></th></tr></thead><tbody>' + baris + '</tbody></table></div>' : '') });
     })).catch(UI.galat);
     if (b.id === 'igUlang') return UI.tombolSibuk(b, T('integrasi.ulang', { semua: true }).then(segar)).catch(UI.galat);
-    if (b.id === 'igKunci') return UI.konfirmasi('Buat kunci API baru', 'Kunci lama langsung tidak berlaku. Buku Induk dan aplikasi raport harus diisi kunci baru.', 'Buat kunci baru', true).then(function (y) {
+    if (b.id === 'igKunci') return UI.konfirmasi('Buat kunci API baru', 'Kunci lama langsung tidak berlaku. SINAYA dan aplikasi raport harus diisi kunci baru.', 'Buat kunci baru', true).then(function (y) {
       if (!y) return;
       T('integrasi.kunciApi', {}).then(function (r) {
         UI.modal({ judul: 'Kunci API SITARA baru', kaki: '<button class="btn" data-tutup>Sudah saya salin</button>', isi: '<div class="alert tunggu">' + ikon('peringatan') + '<div>Salin sekarang. Kunci ini <b>hanya ditampilkan sekali</b>.</div></div><div class="ig-baru angka">' + esc(r.kunci) + '</div><button class="btn dua penuh" id="igSalin">Salin kunci</button>',

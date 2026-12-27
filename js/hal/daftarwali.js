@@ -6,7 +6,7 @@ var DaftarWali = (function () {
   function waLink(hp) { var d = String(hp || '').replace(/\D/g, ''); if (d.charAt(0) === '0') d = '62' + d.slice(1); return 'https://wa.me/' + d; }
   function putuskan(ids, keputusan, setelah) {
     var n = ids.length;
-    if (keputusan === 'setuju') return UI.konfirmasi('Setujui ' + n + ' pengajuan', 'Nomor WhatsApp langsung aktif untuk masuk Portal Wali (PIN awal 4 angka terakhir nomor HP) dan dikirim ke Buku Induk. Pastikan nama orang tua dan nomornya benar.', 'Setujui').then(function (y) {
+    if (keputusan === 'setuju') return UI.konfirmasi('Setujui ' + n + ' pengajuan', 'Nomor WhatsApp langsung aktif untuk masuk Portal Wali (PIN awal 4 angka terakhir nomor HP) dan dikirim ke SINAYA. Pastikan nama orang tua dan nomornya benar.', 'Setujui').then(function (y) {
       if (y) return T('daftarwali.putuskan', { ids: ids, keputusan: 'setuju' }).then(function (x) { UI.toast(x.pesan, x.gagal && x.gagal.length ? 'tunggu' : 'ok'); setelah(); }).catch(UI.galat);
     });
     UI.modal({ judul: 'Tolak ' + n + ' pengajuan', ok: 'Tolak', isi: '<div class="f"><label for="dwAl">Alasan</label><input class="in" id="dwAl" maxlength="200" placeholder="mis. Bukan orang tua santri / nomor tidak aktif"></div><p class="sub mt">Nama santrinya bisa dicari dan diisi lagi di halaman umum.</p>',
@@ -28,7 +28,7 @@ Router.daftar('daftarwali', {
       var list = d.rows.filter(function (r) { return (st.f === 'semua' || r.status === st.f) && (!q || (r.santri + ' ' + r.nama_wali + ' ' + r.no_wa + ' ' + r.kelas).toLowerCase().indexOf(q) > -1); });
       var dipilih = list.filter(function (r) { return r.status === 'menunggu' && st.pilih[r.id]; });
       var pesanWa = 'Assalamu\'alaikum Bapak/Ibu wali santri. Mohon isi nomor WhatsApp orang tua untuk Portal Wali di tautan berikut: ' + link;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pengajuan Nomor Wali</h1><p>Nomor WhatsApp yang diisi orang tua lewat halaman umum. Nomor yang disetujui (otomatis atau oleh Admin) aktif untuk Portal Wali dan dikirim ke Buku Induk.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pengajuan Nomor Wali</h1><p>Nomor WhatsApp yang diisi orang tua lewat halaman umum. Nomor yang disetujui (otomatis atau oleh Admin) aktif untuk Portal Wali dan dikirim ke SINAYA.</p></div>' +
           '<div class="aksi"><a class="btn dua" href="#/akunwali">' + ikon('akunwali', 'k') + ' Akun Wali</a></div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Menunggu ditinjau', String(hit.menunggu), 'pengajuan', 'jam', 'emas') + kpiKartu('Belum mengisi', String(d.belum), 'dari ' + d.total + ' santri aktif', 'santri', 'biru') + kpiKartu('Disetujui', String(hit.disetujui || 0), 'pengajuan', 'centang') + '</div>' +
         '<div class="kartu p mb dw-tautan"><div class="dw-baris"><div><b>Tautan untuk wali</b><div class="sub">' + (d.aktif ? 'Halaman sedang <b>dibuka</b> untuk umum.' : 'Halaman sedang <b>ditutup</b>. Wali melihat pesan "pendataan ditutup".') + '</div></div>' +
@@ -42,13 +42,13 @@ Router.daftar('daftarwali', {
           (st.f === 'menunggu' && list.length ? '<div class="aw-alat"><label class="cek-baris"><input type="checkbox" id="dwSemua"' + (list.every(function (r) { return st.pilih[r.id]; }) ? ' checked' : '') + '> Pilih semua yang tampil (' + list.length + ')</label></div>' : '') +
           (list.length ? '<div class="daftar-hp dw-daftar">' + list.map(function (r) {
             var catat = [];
-            if (r.wali_lama && r.wali_lama.no_wa && r.wali_lama.no_wa !== r.no_wa) catat.push('Buku Induk mencatat ' + esc(r.wali_lama.nama || 'wali') + ' · ' + esc(r.wali_lama.no_wa));
+            if (r.wali_lama && r.wali_lama.no_wa && r.wali_lama.no_wa !== r.no_wa) catat.push('SINAYA mencatat ' + esc(r.wali_lama.nama || 'wali') + ' · ' + esc(r.wali_lama.no_wa));
             if (r.nomor_lain.length) catat.push('Nomor yang sama juga untuk: ' + esc(r.nomor_lain.join(', ')) + ' (digabung sebagai kakak/adik bila disetujui)');
             return '<div class="aw-item' + (st.pilih[r.id] ? ' pilih' : '') + '">' + (r.status === 'menunggu' ? '<label class="aw-cek"><input type="checkbox" data-pilih="' + esc(r.id) + '"' + (st.pilih[r.id] ? ' checked' : '') + ' aria-label="Pilih ' + esc(r.santri) + '"></label>' : '<span class="aw-cek"></span>') +
               '<div class="aw-info"><div class="aw-nama"><b>' + esc(r.santri) + '</b>' + DaftarWali.pil(r.status) + '</div>' +
               '<small>' + esc([r.unit, r.kelas ? 'Kelas ' + r.kelas : '', r.nis ? 'NIS ' + r.nis : ''].filter(Boolean).join(' · ')) + '</small>' +
               '<div class="dw-wali">' + ikon('pengguna1', 'k') + ' <b>' + esc(r.nama_wali) + '</b> · <a href="' + esc(DaftarWali.waLink(r.no_wa)) + '" target="_blank" rel="noopener">' + esc(r.no_wa) + '</a></div>' +
-              '<small class="sub">Diisi ' + tgl(r.waktu, true) + (r.status === 'disetujui' ? ' · Buku Induk: ' + esc({ antre: 'menunggu dikirim', terkirim: 'terkirim', gagal: 'gagal dikirim' }[r.kirim_bi] || '-') : '') + (r.catatan ? ' · ' + esc(r.catatan) : '') + '</small>' +
+              '<small class="sub">Diisi ' + tgl(r.waktu, true) + (r.status === 'disetujui' ? ' · SINAYA: ' + esc({ antre: 'menunggu dikirim', terkirim: 'terkirim', gagal: 'gagal dikirim' }[r.kirim_bi] || '-') : '') + (r.catatan ? ' · ' + esc(r.catatan) : '') + '</small>' +
               (catat.length ? '<div class="aw-ganjil">' + ikon('peringatan', 'k') + ' ' + catat.join('<br>') + '</div>' : '') + '</div>' +
               (r.status === 'menunggu' ? '<div class="aw-tombol-baris"><button type="button" class="btn dua kecil" data-tolak="' + esc(r.id) + '">Tolak</button><button type="button" class="btn kecil" data-setuju="' + esc(r.id) + '">' + ikon('centang', 'k') + ' Setujui</button></div>' : '') + '</div>';
           }).join('') + '</div>' : UI.kosong(st.f === 'menunggu' ? 'Tidak ada pengajuan menunggu' : 'Tidak ada data', st.f === 'menunggu' ? 'Bagikan tautan di atas ke grup wali santri.' : '', 'akunwali')) + '</div>' +
