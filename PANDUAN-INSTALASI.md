@@ -1167,6 +1167,20 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.45 — Saldo wali & guru tidak terlihat petugas loket
+
+Backend **dan** frontend berubah. Data tidak berubah.
+
+- Staf Keuangan, Petugas Unit, dan Manajer Kopontren tidak lagi melihat sisa saldo wali dan guru: tidak di daftar cari, tidak di judul formulir, tidak di pesan berhasil, dan tidak di struk cetak.
+- Server juga tidak mengirim angka saldo itu ke perangkat petugas (daftar wali, daftar guru, hasil isi/tarik).
+- Bila saldo tidak cukup saat tarik tunai, pesan hanya berbunyi "Saldo … tidak cukup untuk penarikan ini" tanpa menyebut jumlahnya.
+- Daftar santri di Loket Tarik Tunai Kopontren tidak lagi menampilkan uang saku dan tabungan.
+- Guru dan wali tetap bisa melihat saldonya sendiri di aplikasi masing-masing. Admin, Bendahara, dan Kabag tetap melihat saldo guru di menu Data Guru.
+
+## Pembaruan v2.0.44.1 — Saldo tidak tampil di daftar wali & guru
+
+Hanya frontend. Di loket (Staf dan Manajer Kopontren), daftar hasil cari pada tab **Saldo wali** dan **Saldo guru** tidak lagi menampilkan sisa saldo. Baris hanya berisi nama, anak/unit, dan 4 digit akhir HP atau NIP.
+
 ## Pembaruan v2.0.44 — Satu loket untuk santri, saldo wali, dan saldo guru (Staf)
 
 Backend **dan** frontend berubah. Data tidak berubah.

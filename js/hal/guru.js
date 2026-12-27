@@ -4,10 +4,10 @@ var Guru = {
   chipNominal: function () { return '<div class="chips mt">' + Guru.nominalCepat.map(function (n) { return '<button type="button" class="chip" data-cepat="' + n + '">' + rp(n) + '</button>'; }).join('') + '</div>'; },
   pasangCepat: function (el) { var i = $('[name=nominal]', el); UI.rpInput(i); el.addEventListener('click', function (e) { var c = e.target.closest('[data-cepat]'); if (c) { i.value = Number(c.dataset.cepat).toLocaleString('id-ID'); i.dispatchEvent(new Event('input')); } }); },
   pinInput: function (label) { return '<div class="f"><label>' + esc(label) + ' <span class="wajib">*</span></label><input class="in pin-in" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="••••••"></div>'; },
-  struk: function (r, judul) { if (r.struk) UI.modal({ judul: 'Berhasil', isi: '<div class="alert ok">' + ikon('centang') + '<div>' + esc(r.pesan) + '<br>Saldo sekarang <b>' + rp(r.saldo) + '</b>.</div></div>', kaki: '<button class="btn dua" data-tutup>Tutup</button><button class="btn" data-ok>' + ikon('cetak', 'k') + ' Cetak struk</button>', saatOk: function () { Struk.pratinjau(r.struk, judul); } }); },
+  struk: function (r, judul) { if (r.struk) UI.modal({ judul: 'Berhasil', isi: '<div class="alert ok">' + ikon('centang') + '<div>' + esc(r.pesan) + (r.saldo != null ? '<br>Saldo sekarang <b>' + rp(r.saldo) + '</b>.' : '') + '</div></div>', kaki: '<button class="btn dua" data-tutup>Tutup</button><button class="btn" data-ok>' + ikon('cetak', 'k') + ' Cetak struk</button>', saatOk: function () { Struk.pratinjau(r.struk, judul); } }); },
 
   setor: function (g) {
-    UI.modal({ judul: 'Isi saldo guru (tunai)', sub: g.nama + ' · saldo ' + rp(g.saldo), ok: 'Terima uang & isi saldo',
+    UI.modal({ judul: 'Isi saldo guru (tunai)', sub: g.nama + (g.saldo != null ? ' · saldo ' + rp(g.saldo) : ''), ok: 'Terima uang & isi saldo',
       isi: '<div class="f"><label>Uang yang diterima <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' + Guru.chipNominal() +
         '<p class="bantu">' + ikon('info', 'k') + '<span>Uang ini masuk Kas Harian Anda sebagai titipan dan ikut disetor saat tutup kas.</span></p>',
       siap: function (el) { Guru.pasangCepat(el); },
@@ -15,7 +15,7 @@ var Guru = {
         return T('guru.setor', { id: g.id, nominal: n }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); Guru.struk(r, 'STRUK ISI SALDO GURU'); }); } });
   },
   tarik: function (g) {
-    UI.modal({ judul: 'Tarik tunai guru', sub: g.nama + ' · saldo ' + rp(g.saldo), ok: 'Tarik & serahkan uang',
+    UI.modal({ judul: 'Tarik tunai guru', sub: g.nama + (g.saldo != null ? ' · saldo ' + rp(g.saldo) : ''), ok: 'Tarik & serahkan uang',
       isi: '<div class="f"><label>Nominal <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' + Guru.chipNominal() +
         '<div class="alert info mt">' + ikon('info') + '<div>Berikan perangkat ke guru untuk mengetik PIN-nya sendiri.</div></div>' + Guru.pinInput('PIN guru') +
         '<div id="trkPesan"></div>',
@@ -23,7 +23,7 @@ var Guru = {
       saatOk: function (el) {
         var f = UI.form(el), n = angka(f.nominal);
         if (n < 1000) { UI.toast('Isi nominal minimal Rp1.000.', 'tunggu'); return false; }
-        if (n > g.saldo) { UI.toast('Saldo tidak cukup.', 'tunggu'); return false; }
+        if (g.saldo != null && n > g.saldo) { UI.toast('Saldo tidak cukup.', 'tunggu'); return false; }
         if (!/^\d{6}$/.test(f.pin)) { UI.toast('Minta guru mengetik PIN 6 angka.', 'tunggu'); return false; }
         return T('guru.tarik', { id: g.id, nominal: n, pin: f.pin }).then(function (r) {
           if (!r.ok) { $('#trkPesan', el).innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div>' + esc(r.pesan) + '</div></div>'; $('[name=pin]', el).value = ''; return false; }

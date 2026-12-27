@@ -121,20 +121,20 @@ Router.daftar('loket', {
           if (jk === 'santri') {
             if (!q) { el.innerHTML = '<p class="lk-belum">' + ikon('info', 'k') + ' Ketik nama santri. Tarik tunai yang sudah disetujui langsung muncul setelah santri dipilih.</p>'; return; }
             tampil(d.santri.filter(function (x) { var w = x.id_wali && W[x.id_wali]; return (x.nama + ' ' + x.nis + ' ' + (w ? w.nama : '')).toLowerCase().indexOf(q) > -1; }).slice(0, 25)
-              .map(function (x) { return baris('s:' + x.id, { av: inisial(x.nama), judul: x.nama, sub: [x.nis, x.unit, x.kelas].filter(Boolean).join(' · '), kanan: rp(x.saldo), kananSub: 'tabungan ' + rp(x.tabungan || 0), panah: true }); }).join(''));
+              .map(function (x) { return baris('s:' + x.id, { av: inisial(x.nama), judul: x.nama, sub: [x.nis, x.unit, x.kelas].filter(Boolean).join(' · '), panah: true }); }).join(''));
           } else if (jk === 'wali') {
             if (q.length < 3) { el.innerHTML = '<p class="lk-belum">' + ikon('info', 'k') + ' Ketik minimal 3 huruf nama wali atau nama anak.</p>'; return; }
             cariWali(q).then(function (r) {
               if (no !== cariKe) return;
               if (!r.aktif) { el.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Dompet wali belum dibuka. Admin dapat mengaktifkannya di Pengaturan.</div></div>'; return; }
               el._wali = r.rows;
-              tampil(r.rows.map(function (w) { return baris('w:' + w.id, { ikon: 'pengguna', ikonWarna: 'emas', judul: w.nama || 'Wali', sub: w.anak ? 'Wali dari ' + w.anak : '', kanan: rp(w.saldo || 0), kananSub: 'dompet', panah: true }); }).join(''));
+              tampil(r.rows.map(function (w) { return baris('w:' + w.id, { ikon: 'pengguna', ikonWarna: 'emas', judul: w.nama || 'Wali', sub: w.anak ? 'Wali dari ' + w.anak : '', panah: true }); }).join(''));
             }).catch(UI.galat);
           } else if (jk === 'guru') {
             (dataGuru ? Promise.resolve(dataGuru) : Q('guru.list', {}).then(function (g) { dataGuru = g.guru.filter(function (x) { return x.aktif; }); return dataGuru; })).then(function (gs) {
               if (no !== cariKe) return;
               tampil(gs.filter(function (g) { return !q || (g.nama + ' ' + (g.nip || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 30)
-                .map(function (g) { return baris('g:' + g.id, { av: inisial(g.nama), judul: g.nama, sub: [g.unit, g.nip ? 'NIP ' + g.nip : ''].filter(Boolean).join(' · '), kanan: rp(g.saldo), kananSub: 'saldo', panah: true }); }).join(''));
+                .map(function (g) { return baris('g:' + g.id, { av: inisial(g.nama), judul: g.nama, sub: [g.unit, g.nip ? 'NIP ' + g.nip : ''].filter(Boolean).join(' · '), panah: true }); }).join(''));
             }).catch(UI.galat);
           } else {
             (dataUsaha ? Promise.resolve(dataUsaha) : Q('pencairan.list', {}, { paksa: true }).then(function (x) { dataUsaha = x; return x; })).then(function (x) {
@@ -162,7 +162,7 @@ Router.daftar('loket', {
         var kini = new Date(), hariNm = kini.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
         isi.innerHTML = '<div class="kartu p lk-cari"><div class="lk-sapa"><div><small>' + esc(hariNm) + '</small><b>Siapa yang dilayani?</b></div><span class="lk-sapa-ik">' + ikon('loket') + '</span></div><div class="input-ik besar">' + ikon('cari') + '<input class="in" id="lkQ" placeholder="' + ({ wali: 'Nama wali, nama anak, atau nomor HP wali', guru: 'Nama guru atau NIP' }[L.tabLk] || 'Nama santri, NIS, NISN, atau nama wali') + '" autocomplete="off" enterkeyhint="search" value="' + esc(L.q) + '"></div>' +
           '<div class="lk-alat"><button type="button" class="btn dua" id="lkScan">' + ikon('qr', 'k') + ' Pindai QR NISN</button><span class="lk-ket desk">' + ikon('rfid', 'k') + ' Kartu RFID: tempelkan ke pembaca, langsung terbaca</span></div>' +
-          /* v2.0.44: santri, saldo wali, dan saldo guru memakai kolom cari yang sama — cukup pindah tab */
+          /* v2.0.45: santri, saldo wali, dan saldo guru memakai kolom cari yang sama — cukup pindah tab */
           '<div class="seg penuh lk-tab" style="margin-top:12px" role="tablist" aria-label="Yang dicari">' + [['santri', 'Santri'], ['wali', 'Saldo wali'], ['guru', 'Saldo guru']].map(function (x) { var on = (L.tabLk || 'santri') === x[0]; return '<button type="button" role="tab" data-tablk="' + x[0] + '" aria-selected="' + on + '"' + (on ? ' class="aktif"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
           '<div id="lkKam" hidden class="lk-kamera"><video id="lkVid" muted playsinline></video><div class="lk-bingkai"></div><button type="button" class="btn dua kecil" id="lkKamTutup">' + ikon('tutup', 'k') + ' Tutup kamera</button></div></div>' +
           '<div id="lkHasil"></div>';
@@ -248,7 +248,7 @@ Router.daftar('loket', {
           if (no !== dompetKe || !el.isConnected) return;
           if (!r.aktif) { el.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Dompet wali belum dibuka. Admin dapat mengaktifkannya di Pengaturan.</div></div>'; return; }
           dompetRows = r.rows;
-          el.innerHTML = r.rows.length ? '<div class="kartu daftar-hp">' + r.rows.map(function (w) { return '<button type="button" class="item-hp klik lk-item" data-pilih="d:' + esc(w.id) + '">' + UI.itemHp({ ikon: 'pengguna', ikonWarna: 'emas', judul: w.nama || 'Wali', sub: [w.anak ? 'Wali dari ' + w.anak : '', w.wa].filter(Boolean).join(' · '), kanan: rp(w.saldo || 0), kananSub: 'dompet', panah: true }) + '</button>'; }).join('') + '</div>'
+          el.innerHTML = r.rows.length ? '<div class="kartu daftar-hp">' + r.rows.map(function (w) { return '<button type="button" class="item-hp klik lk-item" data-pilih="d:' + esc(w.id) + '">' + UI.itemHp({ ikon: 'pengguna', ikonWarna: 'emas', judul: w.nama || 'Wali', sub: [w.anak ? 'Wali dari ' + w.anak : '', w.wa].filter(Boolean).join(' · '), panah: true }) + '</button>'; }).join('') + '</div>'
             : UI.kosong('Tidak ditemukan', 'Periksa ejaan nama wali atau nama anak.', 'cari');
         }).catch(UI.galat);
       }
@@ -258,7 +258,7 @@ Router.daftar('loket', {
         Q('guru.list', {}).then(function (g) {
           if (no !== guruKe || !el.isConnected) return;
           guruRows = g.guru.filter(function (x) { return x.aktif && (!q || (x.nama + ' ' + (x.nip || '')).toLowerCase().indexOf(q) > -1); }).slice(0, 30);
-          el.innerHTML = guruRows.length ? '<div class="kartu daftar-hp">' + guruRows.map(function (x) { return '<button type="button" class="item-hp klik lk-item" data-pilih="g:' + esc(x.id) + '">' + UI.itemHp({ av: inisial(x.nama), judul: x.nama, sub: [x.unit, x.nip ? 'NIP ' + x.nip : ''].filter(Boolean).join(' · '), kanan: rp(x.saldo), kananSub: 'saldo', panah: true }) + '</button>'; }).join('') + '</div>'
+          el.innerHTML = guruRows.length ? '<div class="kartu daftar-hp">' + guruRows.map(function (x) { return '<button type="button" class="item-hp klik lk-item" data-pilih="g:' + esc(x.id) + '">' + UI.itemHp({ av: inisial(x.nama), judul: x.nama, sub: [x.unit, x.nip ? 'NIP ' + x.nip : ''].filter(Boolean).join(' · '), panah: true }) + '</button>'; }).join('') + '</div>'
             : UI.kosong(q ? 'Tidak ditemukan' : 'Belum ada guru aktif', q ? 'Periksa ejaan nama guru atau NIP.' : 'Admin menambahkan guru di menu Data Guru.', 'cari');
         }).catch(UI.galat);
       }
@@ -270,7 +270,7 @@ Router.daftar('loket', {
         if (jenis === 's') pilihSantri(id); else if (jenis === 'w') pilihAnak(W[id].anak.slice()); else if (jenis === 'r') pilihAnak(id.split(','));
       });
       function pilihSantri(id) { pilihAnak([id]); }
-      /* v2.0.44 (turbo2): tagihan santri diambil lebih dulu saat kursor/jari menyentuh hasil cari, atau saat hasil tinggal 1–3 santri.
+      /* v2.0.45 (turbo2): tagihan santri diambil lebih dulu saat kursor/jari menyentuh hasil cari, atau saat hasil tinggal 1–3 santri.
          Hasil ambil-dulu hanya dipakai bila ≤ 20 detik dan belum ada transaksi tersimpan sesudahnya. */
       function praDetail(id) {
         var x = PRA[id]; if (!id || (x && Date.now() - x.t < 20000 && x.ep === Data.epoch)) return;
@@ -546,7 +546,7 @@ Router.daftar('loket', {
 });
 
 /* ---------- v2.0.1: isi Dompet Wali tunai di loket ---------- */
-/* v2.0.44 (turbo2): cari wali di perangkat dari daftar ringkas yang di-cache (0 panggilan server per ketikan).
+/* v2.0.45 (turbo2): cari wali di perangkat dari daftar ringkas yang di-cache (0 panggilan server per ketikan).
    Cari per nomor HP tetap ke server (nomor utuh tidak dikirim ke perangkat). Server lama tanpa waliDompet.daftar → cari ke server. */
 var _waliLama = false;
 function cariWali(q) {
@@ -559,7 +559,7 @@ function cariWali(q) {
   }, function () { _waliLama = true; return keServer(); });
 }
 function isiDompetWali(preset) {
-  var pilih = preset && preset.id ? preset : null, cariKe = 0, tarik = Loket.kp();   // v2.0.44: event klik bukan wali   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
+  var pilih = preset && preset.id ? preset : null, cariKe = 0, tarik = Loket.kp();   // v2.0.45: event klik bukan wali   // v2.0.41: di Loket Kopontren = tarik tunai dompet wali (PIN wali)
   var m = UI.modal({ judul: tarik ? 'Tarik tunai dompet wali' : 'Isi dompet wali (tunai)', sub: tarik ? 'Wali mengetik PIN dompetnya di perangkat ini' : 'Saldo milik wali untuk belanja di koperasi & kirim ke anak', ok: tarik ? 'Tarik & serahkan uang' : 'Terima uang & isi saldo', lebar: 560,
     isi: '<div class="f"><label>Cari wali</label><div class="input-ik">' + ikon('cari') + '<input class="in" id="dwQ" placeholder="Nama wali, nama anak, atau 4 angka terakhir HP" autocomplete="off"></div></div><div id="dwHasil" class="dw-hasil"></div>' +
       '<div id="dwForm" hidden><div class="f"><label>' + (tarik ? 'Uang yang ditarik' : 'Uang yang diterima') + ' <span class="wajib">*</span></label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' + Guru.chipNominal() +
@@ -568,14 +568,14 @@ function isiDompetWali(preset) {
     siap: function (el) {
       Guru.pasangCepat(el);
       var q = $('#dwQ', el), hasil = $('#dwHasil', el);
-      if (pilih) { q.closest('.f').hidden = true; hasil.innerHTML = '<div class="alert info">' + ikon('pengguna') + '<div><b>' + esc(pilih.nama || 'Wali') + '</b> · saldo dompet ' + rp(pilih.saldo || 0) + '</div></div>'; $('#dwForm', el).hidden = false; setTimeout(function () { $('[name=nominal]', el).focus(); }, 60); return; }
+      if (pilih) { q.closest('.f').hidden = true; hasil.innerHTML = '<div class="alert info">' + ikon('pengguna') + '<div><b>' + esc(pilih.nama || 'Wali') + '</b>' + (pilih.wa ? ' · HP ' + esc(pilih.wa) : '') + '</div></div>'; $('#dwForm', el).hidden = false; setTimeout(function () { $('[name=nominal]', el).focus(); }, 60); return; }
       var cari = debounce(function () {
         var v = q.value.trim(), no = ++cariKe;
         if (v.length < 3) { hasil.innerHTML = '<p class="sub">Ketik minimal 3 huruf.</p>'; return; }
         cariWali(v).then(function (r) {
           if (no !== cariKe) return;
           if (!r.aktif) { hasil.innerHTML = '<div class="alert tunggu">' + ikon('peringatan') + '<div>Dompet wali belum dibuka. Admin dapat mengaktifkannya di Pengaturan.</div></div>'; return; }
-          hasil.innerHTML = r.rows.length ? r.rows.map(function (w) { return '<button type="button" class="dw-w' + (pilih && pilih.id === w.id ? ' aktif' : '') + '" data-dw="' + esc(w.id) + '"><span><b>' + esc(w.nama || 'Wali') + '</b><small>' + esc((w.anak ? 'Wali dari ' + w.anak : '') + (w.wa ? ' · HP ' + w.wa : '')) + '</small></span><span class="n">' + rp(w.saldo) + '</span></button>'; }).join('') : UI.kosong('Wali tidak ditemukan', 'Coba nama anak atau nomor HP.', 'cari');
+          hasil.innerHTML = r.rows.length ? r.rows.map(function (w) { return '<button type="button" class="dw-w' + (pilih && pilih.id === w.id ? ' aktif' : '') + '" data-dw="' + esc(w.id) + '"><span><b>' + esc(w.nama || 'Wali') + '</b><small>' + esc((w.anak ? 'Wali dari ' + w.anak : '') + (w.wa ? ' · HP ' + w.wa : '')) + '</small></span></button>'; }).join('') : UI.kosong('Wali tidak ditemukan', 'Coba nama anak atau nomor HP.', 'cari');
           hasil._rows = r.rows;
         }).catch(UI.galat);
       }, 250);
