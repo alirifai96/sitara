@@ -73,6 +73,14 @@ var KartuMahram = (function () {
     '.km-kosong{visibility:hidden}',
     /* layar (Portal Wali / pratinjau) */
     '.km-layar{width:100%;display:flex;justify-content:center}',
+    /* v2.0.47: kartu guru (QR berisi NIY) */
+    '.kg-isi{grid-template-columns:17mm minmax(0,1fr) 24mm}',
+    '.kg-av{width:17mm;height:17mm;border-radius:50%;background:linear-gradient(160deg,#E7F2EC,#C9E3D5);border:.55mm solid #fff;box-shadow:0 0 0 .3mm var(--emas);display:grid;place-items:center;color:var(--h1);font-weight:800;font-size:5.6mm;margin-top:1mm}',
+    '.kg-niy{display:flex;flex-direction:column;gap:.2mm;margin-top:.6mm}',
+    '.kg-niy span{font-size:1.6mm;font-weight:700;color:#5B6B62;letter-spacing:.2mm}',
+    '.kg-niy b{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:3mm;letter-spacing:.2mm;color:var(--h2)}',
+    '.kg-unit{font-size:2mm;color:#3F5148;line-height:1.2}',
+    '.kg-isi .km-qr-k{width:24mm;height:24mm}',
     '.km-skala{transform-origin:top center;flex:none}'
   ].join('');
 
@@ -114,6 +122,30 @@ var KartuMahram = (function () {
     '</div>';
   }
 
+  /** v2.0.47: kartu guru. k: { nama, niy, unit, qr } — QR berisi NIY; pembayaran tetap wajib PIN guru. */
+  function depanGuru(k, ctx) {
+    var lb = lembaga(ctx), qr = k.qr && window.Struk && Struk.qrSvg ? Struk.qrSvg(k.qr, 200) : '';
+    return '<div class="km-kartu km-dp">' +
+      '<div class="km-kp"><img src="' + logo() + '" alt=""><div class="km-kp-t"><b>KARTU GURU</b><small>' + e(lb.nama) + (lb.sub ? ' · ' + e(lb.sub) : '') + '</small></div><span class="km-kp-l">DOMPET<br>GURU</span></div>' +
+      '<div class="km-isi kg-isi"><div class="kg-av">' + e(inisialK(k.nama)) + '</div>' +
+        '<div class="km-data"><div class="km-nama">' + e(k.nama) + '</div><div class="kg-niy"><span>NIY</span><b>' + e(k.niy) + '</b></div>' + (k.unit ? '<div class="kg-unit">' + e(k.unit) + '</div>' : '') + '</div>' +
+        '<div class="km-qr"><div class="km-qr-k">' + qr + '</div><small>Pindai di kasir · wajib PIN</small></div></div>' +
+      '<div class="km-kaki"><span>Belanja koperasi &amp; kantin</span><span class="km-kode">NIY ' + e(k.niy) + '</span></div>' +
+    '</div>';
+  }
+  function belakangGuru(ctx) {
+    var lb = lembaga(ctx), kontak = ctx && ctx.kontak;
+    return '<div class="km-kartu km-bl">' +
+      '<div class="km-bl-j"><img src="' + logo() + '" alt="">KETENTUAN KARTU GURU</div>' +
+      '<ol><li>Untuk belanja di kasir koperasi dan kantin pondok dengan saldo Dompet Guru.</li>' +
+        '<li>Kasir memindai QR, lalu Anda mengetik PIN 6 angka sendiri. Jangan beri tahu PIN kepada siapa pun.</li>' +
+        '<li>Salah PIN 3 kali: pembayaran terkunci sementara. Lupa PIN: minta Admin mengatur ulang.</li>' +
+        '<li>Kartu hilang: segera ganti PIN di aplikasi SITARA (Dompet) atau lapor Admin.</li></ol>' +
+      '<div class="km-bl-b"><div class="km-bl-info">' + (kontak ? 'Admin: <b>' + e(kontak) + '</b><br>' : '') + 'Milik ' + e(lb.nama) + '. Bila menemukan kartu ini, mohon kembalikan ke pondok.</div>' +
+        '<div class="km-ttd"><i></i>Admin SITARA</div></div>' +
+    '</div>';
+  }
+
   /** Tampilkan kartu di layar (diskalakan agar pas lebar wadah). */
   function tampil(el, k, ctx, sisi) {
     pasangCss();
@@ -127,28 +159,29 @@ var KartuMahram = (function () {
   }
 
   /** Cetak di jendela baru: 10 kartu per A4, halaman belakang tertukar kolomnya untuk cetak bolak-balik. */
-  function cetak(data, bolakBalik) {
+  function cetak(data, bolakBalik, jenis) {
+    var guru = jenis === 'guru', fDp = guru ? depanGuru : depan, fBl = guru ? belakangGuru : belakang, sebut = guru ? 'kartu guru' : 'kartu mahram', judulC = guru ? 'Kartu Guru' : 'Kartu Mahram';
     var w = window.open('', '_blank');
     if (!w) { if (window.UI) UI.toast('Izinkan pop-up untuk mencetak kartu.', 'tunggu'); return Promise.resolve(false); }
-    w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Menyiapkan kartu…</title></head><body style="font-family:system-ui;padding:24px">Menyiapkan kartu mahram…</body></html>');
+    w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Menyiapkan kartu…</title></head><body style="font-family:system-ui;padding:24px">Menyiapkan ' + sebut + '…</body></html>');
     var siap = Promise.all([window.Struk && Struk.muatQr ? Struk.muatQr().catch(function () { }) : null, siapLogo()]);
     return siap.catch(function () { }).then(function () {
       var ctx = { lembaga: data.lembaga, jadwal: data.jadwal, kontak: data.kontak }, kartu = data.kartu || [], lembar = [];
       for (var i = 0; i < kartu.length; i += 10) lembar.push(kartu.slice(i, i + 10));
       var base = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
       var html = lembar.map(function (grp) {
-        var dp = '<div class="km-lembar">' + grp.map(function (k) { return '<div class="km-sel">' + depan(k, ctx) + '</div>'; }).join('') + '</div>';
+        var dp = '<div class="km-lembar">' + grp.map(function (k) { return '<div class="km-sel">' + fDp(k, ctx) + '</div>'; }).join('') + '</div>';
         if (!bolakBalik) return dp;
         var bl = [];                                   // baris yang sama, kolom ditukar (kiri ↔ kanan)
         for (var r = 0; r < Math.ceil(grp.length / 2); r++) {
           var kiri = grp[r * 2], kanan = grp[r * 2 + 1];
-          bl.push(kanan ? '<div class="km-sel">' + belakang(ctx) + '</div>' : '<div class="km-sel km-kosong"></div>');
-          bl.push(kiri ? '<div class="km-sel">' + belakang(ctx) + '</div>' : '<div class="km-sel km-kosong"></div>');
+          bl.push(kanan ? '<div class="km-sel">' + fBl(ctx) + '</div>' : '<div class="km-sel km-kosong"></div>');
+          bl.push(kiri ? '<div class="km-sel">' + fBl(ctx) + '</div>' : '<div class="km-sel km-kosong"></div>');
         }
         return dp + '<div class="km-lembar">' + bl.join('') + '</div>';
       }).join('');
       w.document.open();
-      w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><base href="' + base + '"><title>Kartu Mahram — ' + kartu.length + ' kartu</title>' +
+      w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><base href="' + base + '"><title>' + judulC + ' — ' + kartu.length + ' kartu</title>' +
         '<style>@page{size:A4 portrait;margin:0}html,body{margin:0;background:#fff}' + CSS + '@media screen{body{background:#E5E9E7}.km-lembar{background:#fff;margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.15)}}</style></head><body>' + html +
         '<script>(function(){var im=[].slice.call(document.images),n=im.length,c=function(){if(--n<=0)setTimeout(function(){window.print()},250)};if(!n){setTimeout(function(){window.print()},250);return}im.forEach(function(i){if(i.complete)c();else{i.onload=c;i.onerror=c}})})()<\/script></body></html>');
       w.document.close();
@@ -175,5 +208,5 @@ var KartuMahram = (function () {
       rd.readAsDataURL(file);
     });
   }
-  return { css: CSS, pasangCss: pasangCss, kompresFoto: kompresFoto, depan: depan, belakang: belakang, tampil: tampil, cetak: cetak, tglPendek: tglPendek };
+  return { css: CSS, pasangCss: pasangCss, kompresFoto: kompresFoto, depan: depan, belakang: belakang, depanGuru: depanGuru, belakangGuru: belakangGuru, tampil: tampil, cetak: cetak, tglPendek: tglPendek };
 })();

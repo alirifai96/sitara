@@ -31,13 +31,15 @@ var Simpan = {
   kosongkan: function () { return Promise.all([this._tx('kv', 'readwrite', function (s) { s.clear(); }), this._tx('antre', 'readwrite', function (s) { s.clear(); })]); }
 };
 
+/** NIY guru dinormalkan (huruf besar, tanpa spasi), sama dengan normNiy_ di server. */
+function normNiy(v) { return String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, ''); }
 /** QR Dompet guru: SITARA-G1.<id>.<kedaluwarsa menit>.<tanda>. Tanda diperiksa server; di sini hanya bentuk & masa berlaku. */
 /** v2.0.25: QR kartu mahram (kartu bayar keluarga): MH<kode>v<versi>.<tanda>. */
 function qrKartu(t) { return /^MH[\d-]+v\d+\.[\w-]+$/.test(String(t || '').trim()); }
 function qrWali(t) { return /^SITARA-W1\.[A-Za-z0-9_-]+\.\d{6,10}\.[A-Za-z0-9_-]{22}$/.test(String(t || '').trim()); }
 function qrGuru(t) { var m = String(t || '').trim().match(/^SITARA-G1\.([A-Za-z0-9_-]+)\.(\d{6,10})\.([A-Za-z0-9_-]{22})$/); return m ? { id: m[1], basi: Number(m[2]) * 60000 < Date.now() - 60000 } : null; }
 var Kasir = {
-  sal: null, uid: {}, nisn: {}, byId: {}, antre: [], gagal: [],
+  sal: null, uid: {}, nisn: {}, niy: {}, byId: {}, antre: [], gagal: [],
   st: { cara: 'rfid', santri: null, kat: '', nominal: 0 },
   online: navigator.onLine, sinkronJalan: false, kunciPin: {},
   DV: 'sitara_kasir_dv' + (window.SITARA_AKHIRAN || ''),
@@ -98,8 +100,8 @@ var Kasir = {
   },
   pasangSalinan: function (s) {
     var self = this;
-    this.sal = s; this.uid = {}; this.nisn = {}; this.byId = {};
-    s.santri.forEach(function (x) { self.byId[x.id] = x; if (x.uid) self.uid[x.uid] = x; if (x.nisn) self.nisn[x.nisn] = x; });
+    this.sal = s; this.uid = {}; this.nisn = {}; this.niy = {}; this.byId = {};
+    s.santri.forEach(function (x) { self.byId[x.id] = x; if (x.uid) self.uid[x.uid] = x; if (x.nisn) self.nisn[x.nisn] = x; if (x.niy) self.niy[x.niy] = x; });
     // terapkan belanja antrean yang belum tersinkron ke saldo salinan
     this.antre.forEach(function (it) { var x = self.cari(it); if (x) { x.sd -= it.nominal; if (String(it.waktu).slice(0, 10) === s.waktu.slice(0, 10)) x.bl += it.nominal; } });
     $('#kUsaha').textContent = s.usaha.nama;
@@ -111,7 +113,7 @@ var Kasir = {
     if (it.qrw) return this.waliX && this.waliX.qrw === it.qrw ? this.waliX : null;
     if (it.qrm) return this.waliX && this.waliX.qrm === it.qrm ? this.waliX : null;
     if (it.qrg) { var q = qrGuru(it.qrg); return q && !q.basi && this.byId[q.id] && this.byId[q.id].guru ? this.byId[q.id] : null; }
-    return it.uid ? this.uid[String(it.uid).toUpperCase()] : it.nisn ? this.nisn[String(it.nisn)] : this.byId[it.id_orang];
+    return it.uid ? this.uid[String(it.uid).toUpperCase()] : it.niy ? this.niy[normNiy(it.niy)] : it.nisn ? this.nisn[String(it.nisn)] : this.byId[it.id_orang];
   },
   status: function () {
     var el = $('#kStatus'); if (!el) return;
@@ -141,9 +143,9 @@ var Kasir = {
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); self.kenali({ uid: inp.value.trim().toUpperCase() }); inp.value = ''; } });
       this.fokus();
     } else {
-      el.innerHTML = '<div class="pindai-area" style="flex-direction:column;align-items:stretch"><video class="video-qr" id="kVid" playsinline muted hidden></video><div style="display:flex;gap:8px"><input class="in" id="kNisn" placeholder="Ketik NISN bila kamera tidak bisa" inputmode="numeric" autocomplete="off"><button class="btn" id="kCariNisn">Cari</button></div>' +
-        '<button class="btn dua" id="kKamera">' + ikon('kamera', 'k') + ' Buka kamera</button><small class="ket-kamera">Arahkan QR NISN kartu santri, QR Dompet guru/wali, atau QR kartu keluarga (kartu mahram) ke kamera.</small></div>';
-      var n = $('#kNisn', el), cari = function () { var v = n.value.trim(); if (!v) return; n.value = ''; if (qrWali(v)) return self.kenaliWali(v); if (qrKartu(v)) return self.kenaliKartu(v); if (/^SITARA-G1\./.test(v)) return self.kenali({ qrg: v }); self.kenali({ nisn: v }); };
+      el.innerHTML = '<div class="pindai-area" style="flex-direction:column;align-items:stretch"><video class="video-qr" id="kVid" playsinline muted hidden></video><div style="display:flex;gap:8px"><input class="in" id="kNisn" placeholder="Ketik NISN atau NIY bila kamera tidak bisa" autocomplete="off"><button class="btn" id="kCariNisn">Cari</button></div>' +
+        '<button class="btn dua" id="kKamera">' + ikon('kamera', 'k') + ' Buka kamera</button><small class="ket-kamera">Arahkan QR NISN kartu santri, QR kartu guru (NIY), QR Dompet guru/wali, atau QR kartu keluarga (kartu mahram) ke kamera.</small></div>';
+      var n = $('#kNisn', el), cari = function () { var v = n.value.trim(); if (!v) return; n.value = ''; if (qrWali(v)) return self.kenaliWali(v); if (qrKartu(v)) return self.kenaliKartu(v); if (/^SITARA-G1\./.test(v)) return self.kenali({ qrg: v }); if (self.niy[normNiy(v)]) return self.kenali({ niy: normNiy(v) }); self.kenali({ nisn: v }); };
       n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); cari(); } });
       $('#kCariNisn', el).addEventListener('click', cari);
       $('#kKamera', el).addEventListener('click', function () { self.kameraDitolak = false; self.kamera(); });
@@ -221,7 +223,7 @@ var Kasir = {
     this.st.modeQr = false;
     if (!this.sal) return UI.toast('Data santri belum termuat. Periksa internet.', 'gagal');
     var x = this.cari(it);
-    if (!x) { var qg = it.qrg && qrGuru(it.qrg); return UI.toast(qg && qg.basi ? 'QR sudah kedaluwarsa. Minta guru membuka ulang QR di Dompet.' : it.qrg ? 'QR guru tidak dikenal atau akun nonaktif.' : it.nisn ? 'NISN ' + it.nisn + ' tidak dikenal.' : 'Kartu tidak dikenal atau nonaktif.', 'gagal'); }
+    if (!x) { var qg = it.qrg && qrGuru(it.qrg); return UI.toast(qg && qg.basi ? 'QR sudah kedaluwarsa. Minta guru membuka ulang QR di Dompet.' : it.qrg ? 'QR guru tidak dikenal atau akun nonaktif.' : it.niy ? 'NIY ' + it.niy + ' tidak dikenal.' : it.nisn ? 'NISN ' + it.nisn + ' tidak dikenal.' : 'Kartu tidak dikenal atau nonaktif.', 'gagal'); }
     this.st.santri = x; this.st.id = it; this.st.kat = this.st.kat && x.kb.indexOf(this.st.kat) === -1 ? this.st.kat : '';
     this.hentikanKamera(); this.gambarSantri(); this.gambarBayar(); this.langkah(2);
   },
@@ -274,6 +276,7 @@ var Kasir = {
             if (teks && qrWali(teks)) { if (navigator.vibrate) navigator.vibrate(60); self.kenaliWali(String(teks).trim()); return; }
             if (teks && qrKartu(teks)) { if (navigator.vibrate) navigator.vibrate(60); self.kenaliKartu(String(teks).trim()); return; }
             if (teks && /^SITARA-G1\./.test(String(teks).trim())) { if (navigator.vibrate) navigator.vibrate(60); self.kenali({ qrg: String(teks).trim() }); return; }
+            if (teks && self.niy[normNiy(teks)]) { if (navigator.vibrate) navigator.vibrate(60); self.kenali({ niy: normNiy(teks) }); return; }   // v2.0.47: QR kartu guru berisi NIY
             var nisn = teks && String(teks).replace(/\D/g, '');
             if (nisn && nisn.length >= 8) { if (navigator.vibrate) navigator.vibrate(60); self.kenali({ nisn: nisn }); }
             else setTimeout(loop, 180);
@@ -387,11 +390,11 @@ var Kasir = {
       if (a.offlineHarian && hariIniBelanja + n > a.offlineHarian) return { ok: false, kode: 'BATAS_OFFLINE', pesan: 'Mode offline: batas ' + rp(a.offlineHarian) + ' per santri per hari tercapai.' };
       if (x.sd < n) return { ok: false, kode: 'SALDO', pesan: 'Saldo tidak cukup (' + rp(x.sd) + ').' };
       var sisa = self.sisaJajan(x); if (sisa != null && n > sisa) return { ok: false, kode: 'BATAS', pesan: 'Melebihi batas jajan. Sisa hari ini ' + rp(sisa) + '.' };
-      var simpan = { id: it.id, uid: it.uid || '', nisn: it.nisn || '', qrg: it.qrg || '', id_orang: x.id, nominal: n, kategori: it.kategori, waktu: it.waktu };
+      var simpan = { id: it.id, uid: it.uid || '', nisn: it.nisn || '', niy: it.niy || '', qrg: it.qrg || '', id_orang: x.id, nominal: n, kategori: it.kategori, waktu: it.waktu };
       return Simpan.antreTambah(simpan).then(function () {
         self.antre.push(simpan); x.sd -= n; x.bl += n; self.status();
         return { ok: true, offline: true, id: it.id, saldo: x.sd, santri: x.n,
-          struk: { no: it.id, waktu: it.waktu, usaha: self.sal.usaha.nama, santri: x.n, unit: x.u, kelas: x.k, rincian: [{ jenis: it.kategori, nominal: n }], total: n, metode: it.qrg ? 'QR Dompet Guru' : it.nisn ? 'QR NISN' : 'Kartu RFID', saldo: x.sd, petugas: Sesi.me.nama, footer: 'OFFLINE - menunggu sinkron', qr: '' } };
+          struk: { no: it.id, waktu: it.waktu, usaha: self.sal.usaha.nama, santri: x.n, unit: x.u, kelas: x.k, rincian: [{ jenis: it.kategori, nominal: n }], total: n, metode: it.qrg ? 'QR Dompet Guru' : it.niy ? 'QR Kartu Guru (NIY)' : it.nisn ? 'QR NISN' : 'Kartu RFID', saldo: x.sd, petugas: Sesi.me.nama, footer: 'OFFLINE - menunggu sinkron', qr: '' } };
       });
     });
   },
@@ -432,7 +435,7 @@ var Kasir = {
     } catch (e) { }
     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
   },
-  /* ---------- v2.0.46.2: pengumuman suara "Pembayaran QR diterima, lima belas ribu rupiah" (seperti soundbox QRIS) ---------- */
+  /* ---------- v2.0.47: pengumuman suara "Pembayaran QR diterima, lima belas ribu rupiah" (seperti soundbox QRIS) ---------- */
   suaraAktif: function () { try { return localStorage.getItem('sitara_kasir_suara') !== 'mati'; } catch (e) { return true; } },
   htmlSuara: function () { var on = this.suaraAktif(); return '<button class="btn ikon" id="kSuara" aria-pressed="' + on + '" title="' + (on ? 'Suara pengumuman aktif' : 'Suara pengumuman mati') + '" aria-label="Suara pengumuman pembayaran">' + ikon(on ? 'suara' : 'senyap', 'k') + '</button>'; },
   gantiSuara: function () {
@@ -471,7 +474,7 @@ var Kasir = {
     if (this.sinkronJalan || !this.antre.length || !navigator.onLine) return Promise.resolve();
     this.sinkronJalan = true;
     var paket = this.antre.slice(0, 60);
-    return API.panggil('kasir.sinkron', { items: paket.map(function (q) { return { id: q.id, uid: q.uid, nisn: q.nisn, nominal: q.nominal, kategori: q.kategori, waktu: q.waktu }; }), sisa: Math.max(0, this.antre.length - paket.length) }, { diam: true })
+    return API.panggil('kasir.sinkron', { items: paket.map(function (q) { return { id: q.id, uid: q.uid, nisn: q.nisn, niy: q.niy || '', nominal: q.nominal, kategori: q.kategori, waktu: q.waktu }; }), sisa: Math.max(0, this.antre.length - paket.length) }, { diam: true })
       .then(function (d) {
         self.online = true;
         var selesai = d.hasil.map(function (h) { return h.id; });

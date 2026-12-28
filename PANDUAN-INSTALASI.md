@@ -1167,6 +1167,15 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.47 — Kartu Guru cetak dengan QR berisi NIY
+
+Backend **dan** frontend berubah. Data tidak berubah, tidak perlu menjalankan fungsi apa pun.
+
+- Kolom "NIP" di Data Guru sekarang bernama **NIY (Nomor Induk Yayasan)**. Isinya tetap; impor Excel menerima kolom `niy` (kolom `nip` juga masih diterima).
+- **Data Guru → Cetak kartu guru**: pilih semua guru aktif atau per unit, lalu cetak 10 kartu per A4 (bolak-balik). Satu guru: **Kelola → Cetak kartu guru**. Guru tanpa NIY dilewati dan disebutkan jumlahnya.
+- QR di kartu berisi **NIY**. Di kasir pilih **QR NISN**, pindai kartu (atau ketik NIY), lalu guru mengetik **PIN** seperti biasa. Struk menulis "QR Kartu Guru (NIY)". Juga berjalan saat kasir offline.
+- Karena NIY bukan rahasia, keamanan kartu ada pada **PIN**: salah 3 kali terkunci sementara. Kartu hilang: guru mengganti PIN, atau Admin mengatur ulang PIN.
+
 ## Pembaruan v2.0.46.2 — Kasir mengumumkan pembayaran QR dengan suara
 
 Hanya **frontend** yang berubah. Backend tetap v2.0.46.
