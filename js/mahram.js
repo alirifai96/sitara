@@ -73,7 +73,7 @@ var KartuMahram = (function () {
     '.km-kosong{visibility:hidden}',
     /* layar (Portal Wali / pratinjau) */
     '.km-layar{width:100%;display:flex;justify-content:center}',
-    /* v2.0.47.2: kartu guru (QR berisi NIY) */
+    /* v2.0.47.3: kartu guru (QR berisi NIY) */
     '.kg-isi{grid-template-columns:17mm minmax(0,1fr) 24mm}',
     '.kg-av{width:17mm;height:17mm;border-radius:50%;background:linear-gradient(160deg,#E7F2EC,#C9E3D5);border:.55mm solid #fff;box-shadow:0 0 0 .3mm var(--emas);display:grid;place-items:center;color:var(--h1);font-weight:800;font-size:5.6mm;margin-top:1mm}',
     '.kg-niy{display:flex;flex-direction:column;gap:.2mm;margin-top:.6mm}',
@@ -122,7 +122,7 @@ var KartuMahram = (function () {
     '</div>';
   }
 
-  /** v2.0.47.2: kartu guru. k: { nama, niy, unit, qr } — QR berisi NIY; pembayaran tetap wajib PIN guru. */
+  /** v2.0.47.3: kartu guru. k: { nama, niy, unit, qr } — QR berisi NIY; pembayaran tetap wajib PIN guru. */
   function depanGuru(k, ctx) {
     var lb = lembaga(ctx), qr = k.qr && window.Struk && Struk.qrSvg ? Struk.qrSvg(k.qr, 200) : '';
     return '<div class="km-kartu km-dp">' +

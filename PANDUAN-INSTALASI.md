@@ -1167,6 +1167,10 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.47.3 — Tab "QR NISN" di kasir menjadi "QR Scan"
+
+Hanya **frontend** yang berubah. Tab kedua di layar kasir sekarang bernama **QR Scan**, karena dipakai untuk semua QR: NISN santri, kartu guru (NIY), QR Dompet guru/wali, dan kartu keluarga.
+
 ## Pembaruan v2.0.47.2 — Perbaikan kamera kasir untuk QR kartu guru
 
 Hanya **frontend** yang berubah (backend tetap v2.0.47).
