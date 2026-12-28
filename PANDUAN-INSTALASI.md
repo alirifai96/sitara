@@ -1167,6 +1167,22 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.46.1 — Layar Pos lebih jelas, Beranda Musyrif lebih ringkas
+
+Hanya **frontend** yang berubah. Backend tetap v2.0.46, tidak perlu `clasp push`.
+
+**Layar Pos gerbang**
+- Di atas tab Pindai ada tiga angka yang bisa diketuk: santri di luar, terlambat kembali (merah bila ada), dan sambangan hari ini.
+- Hasil pindai tampil sebagai pita warna besar yang terbaca dari jauh: hijau = boleh, merah = ditolak, jingga = perlu perhatian, lengkap dengan batas jam kembali.
+- Setelah Catat KELUAR/KEMBALI/sambangan, layar menampilkan tanda centang besar lalu otomatis kembali siap memindai dalam 5 detik.
+- Daftar "Baru dicatat di perangkat ini" (laptop/tablet) menampilkan 8 catatan terakhir sejak layar dibuka.
+- Tab Di luar dikelompokkan: Terlambat kembali di atas, lalu Masih dalam waktu izin, masing-masing dengan sisa waktu atau lama keterlambatan.
+
+**Musyrif**
+- Beranda baru berisi **Tugas hari ini**: absensi malam, izin yang perlu diperiksa, santri di luar, dan uang titipan yang belum disetor. Tugas yang beres ditandai centang hijau.
+- Empat pintasan: Absensi malam, Catat izin, Titip saku & tabungan, Tutup kas. Grafik dan angka ganda dihapus.
+- Bilah bawah HP: Beranda · Absensi · Izin · Titipan · Akun.
+
 ## Pembaruan v2.0.46 — Musyrif menerima titip uang saku & tabungan
 
 Backend **dan** frontend berubah. Data tidak berubah, tidak perlu menjalankan fungsi apa pun.

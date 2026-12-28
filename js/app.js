@@ -74,7 +74,7 @@ function menuPeran() {
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
-  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['absensi', 'izin', 'loket'],
+  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.46.1: Beranda tugas harian + 3 pintasan
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
@@ -304,7 +304,7 @@ var App = {
     var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' }, STAF: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, PETUGAS_UNIT: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, MANAJER_KOPONTREN: { loket: 'Tarik tunai', kopontren: 'Kas', tindakan: 'Tindakan' }, MUSYRIF: { loket: 'Titipan' } }[Sesi.me.peran] || {};
     var LBL = { pengguna: 'Pengguna', kasusaha: 'Kas usaha', kopontren: 'Kopontren', rekening: 'Rekening', laporan: 'Laporan', izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
     var IK = { dashboard: 'rumah' }, urut = NAV_HP[Sesi.me.peran] || ['dashboard', 'loket', 'pembayaran', 'santri', 'tindakan'];
-    var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 3);
+    var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 4);
     $('#navbawah').innerHTML = pilih.map(function (id) { var m = MENU_DEF.filter(function (x) { return x.id === id; })[0]; var bd = m.badge && b.badge[m.badge];
         return '<a href="#/' + id + '" data-menu="' + id + '">' + ikon(IK[id] || m.ikon) + (bd ? '<span class="bd-nav">' + bd + '</span>' : '') + '<span>' + esc(LBL_PERAN[id] || LBL[id] || m.label) + '</span></a>'; }).join('') +
       '<a href="#" id="akunHp">' + ikon('pengguna1') + '<span>Akun</span></a>';

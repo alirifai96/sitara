@@ -5,7 +5,32 @@
  * Catatan: layar pos membutuhkan internet (mode offline pos belum tersedia).
  */
 var Pos = {
-  DV: 'sitara_pos_dv' + (window.SITARA_AKHIRAN || ''), tab: 'pindai', hasil: null, boot: null,
+  DV: 'sitara_pos_dv' + (window.SITARA_AKHIRAN || ''), RIW: 'sitara_pos_riw' + (window.SITARA_AKHIRAN || ''), tab: 'pindai', hasil: null, boot: null, tunda: null,
+  /* v2.0.46.1: riwayat pindai di perangkat ini (sesi tab), agar petugas bisa memeriksa ulang siapa yang baru dicatat */
+  riw: function () { try { return JSON.parse(sessionStorage.getItem(this.RIW) || '[]'); } catch (e) { return []; } },
+  catatRiw: function (nama, aksi, tanda) {
+    var d = this.riw(); d.unshift({ jam: jamSaja(sekarangPos()), nama: nama || '-', aksi: aksi, tanda: tanda || '' });
+    try { sessionStorage.setItem(this.RIW, JSON.stringify(d.slice(0, 12))); } catch (e) { } this.gambarRiw();
+  },
+  gambarRiw: function () {
+    var el = $('#pRiw'); if (!el) return; var d = this.riw(), lbl = { keluar: 'Keluar', kembali: 'Kembali', sambangan: 'Sambangan' }, ik = { keluar: 'keluar', kembali: 'rumah', sambangan: 'sambangan' };
+    el.innerHTML = '<div class="kartu-kepala"><h3>Baru dicatat di perangkat ini</h3></div>' + (d.length ? '<div class="pos-riw">' + d.slice(0, 8).map(function (x) {
+      return '<div class="pos-riw-i ' + esc(x.aksi) + (x.tanda ? ' telat' : '') + '"><span class="ik-r">' + ikon(ik[x.aksi] || 'centang', 'k') + '</span><b>' + esc(x.nama) + '</b><small>' + esc(lbl[x.aksi] || x.aksi) + (x.tanda ? ' · ' + esc(x.tanda) : '') + '</small><time>' + esc(x.jam) + '</time></div>';
+    }).join('') + '</div>' : '<p class="pos-riw-kosong">Belum ada catatan sejak layar ini dibuka.</p>');
+  },
+  htmlRingkas: function () {
+    var h = (this.boot && this.boot.hitung) || {}, ub = function (t, lbl, n, kelas, ik) { return '<button type="button" class="pos-ub ' + kelas + '" data-t="' + t + '"><span class="pos-ub-ik">' + ikon(ik) + '</span><span><small>' + lbl + '</small><b>' + (n == null ? '–' : n) + '</b></span></button>'; };
+    return ub('luar', 'Santri di luar', h.luar, '', 'perizinan') + ub('luar', 'Terlambat kembali', h.terlambat, h.terlambat ? 'merah' : '', 'jam') + ub('sambang', 'Sambangan hari ini', h.sambangan, 'emas', 'sambangan');
+  },
+  /* Selesai mencatat: kartu hijau besar, lalu kembali siap memindai otomatis dalam 5 detik */
+  selesaiCatat: function (pesan, tunggu) {
+    var el = $('#pHasil'), self = this; if (!el) return; clearInterval(this.tunda);
+    var n = 5; el.innerHTML = '<div class="kartu pos-selesai ' + (tunggu ? 'tunggu' : 'ok') + '"><div class="pos-ikon">' + ikon(tunggu ? 'jam' : 'centang') + '</div><b>' + esc(pesan) + '</b><span>Siap memindai berikutnya dalam <i id="pHitung">' + n + '</i> detik</span><button class="btn hantu" type="button" data-aksi="ulang">Pindai sekarang</button></div>';
+    el.onclick = function (e) { if (e.target.closest('[data-aksi="ulang"]')) { clearInterval(self.tunda); self.siap(); } };
+    this.tunda = setInterval(function () { n--; var h = $('#pHitung'); if (!h) return clearInterval(self.tunda); if (n <= 0) { clearInterval(self.tunda); self.siap(); } else h.textContent = n; }, 1000);
+    var i = $('#pKode'); if (i) i.focus();
+  },
+  siap: function () { this.hasil = null; var el = $('#pHasil'); if (el) { el.onclick = null; el.innerHTML = this.htmlKosong(); } var i = $('#pKode'); if (i) i.focus(); },
   dv: function () { try { return JSON.parse(localStorage.getItem(this.DV) || '{}'); } catch (e) { return {}; } },
   mulai: function () {
     window.addEventListener('online', function () { Pos.status(); });
@@ -56,10 +81,11 @@ var Pos = {
       var l = $('#bLuar'), s = $('#bSb');
       if (l) { l.textContent = b.hitung.luar || ''; l.className = b.hitung.terlambat ? 'merah' : ''; }
       if (s) s.textContent = b.hitung.sambangan || '';
+      var rk = $('#pRingkas'); if (rk) rk.innerHTML = self.htmlRingkas();
     }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') return; self.status(); });
   },
   ke: function (t) {
-    this.tab = t; Pindai.henti();
+    this.tab = t; Pindai.henti(); clearInterval(this.tunda);
     $$('#pTab [data-t]').forEach(function (b) { b.classList.toggle('aktif', b.dataset.t === t); b.setAttribute('aria-current', b.dataset.t === t ? 'page' : 'false'); });
     if (t === 'pindai') this.gambarPindai(); else if (t === 'luar') this.gambarLuar(); else this.gambarSambang();
   },
@@ -67,10 +93,12 @@ var Pos = {
   /* ---------- Tab Pindai ---------- */
   gambarPindai: function () {
     var isi = $('#pIsi'), self = this;
-    isi.innerHTML = '<div class="pos-grid"><section class="kartu p pos-pindai"><h2>Kenali santri</h2><p class="sub">Tempel kartu RFID santri atau pindai QR NISN-nya. Ketik nama hanya bila kartu tertinggal.</p>' +
+    isi.innerHTML = '<div class="pos-ringkas" id="pRingkas">' + this.htmlRingkas() + '</div><div class="pos-grid"><div class="pos-kiri"><section class="kartu p pos-pindai"><h2>Kenali santri</h2><p class="sub">Tempel kartu RFID atau pindai QR NISN. Kartu tertinggal? Ketik namanya.</p>' +
       '<form id="fKode" class="pos-cari"><div class="input-ik">' + ikon('cari') + '<input class="in" id="pKode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kartu RFID santri"></div><button class="btn">Cari</button></form>' +
-      '<button class="btn dua penuh pos-kam-b" id="pKam" type="button">' + ikon('kamera', 'k') + ' Pindai QR NISN santri</button><div class="pos-kam" id="pKamBox" hidden><video id="pVid" playsinline muted></video><button class="btn dua kecil" type="button" id="pKamTutup">Tutup kamera</button></div></section>' +
+      '<button class="btn dua penuh pos-kam-b" id="pKam" type="button">' + ikon('kamera', 'k') + ' Pindai QR NISN santri</button><div class="pos-kam" id="pKamBox" hidden><video id="pVid" playsinline muted></video><button class="btn dua kecil" type="button" id="pKamTutup">Tutup kamera</button></div></section><section class="kartu pos-riw-k" id="pRiw"></section></div>' +
       '<section id="pHasil" class="pos-hasil">' + this.htmlKosong() + '</section></div>';
+    this.gambarRiw();
+    $('#pRingkas').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) self.ke(b.dataset.t); });
     var inp = $('#pKode');
     if (UI.hp()) { inp.setAttribute('inputmode', 'none'); inp.addEventListener('pointerdown', function () { if (inp.getAttribute('inputmode') === 'none') { inp.setAttribute('inputmode', 'search'); inp.blur(); setTimeout(function () { inp.focus(); }, 0); } }); }
     setTimeout(function () { inp.focus({ preventScroll: true }); }, 60);
@@ -82,7 +110,7 @@ var Pos = {
     $('#pKamTutup').addEventListener('click', function () { Pindai.henti(); $('#pKamBox').hidden = true; $('#pKam').hidden = false; inp.focus(); });
     if (this.hasil) this.tampilHasil(this.hasil);
   },
-  htmlKosong: function () { return '<div class="kartu p pos-tunggu">' + ikon('rfid') + '<b>Siap memindai</b><span>Hasil pemeriksaan izin tampil di sini.</span></div>'; },
+  htmlKosong: function () { return '<div class="kartu pos-tunggu"><div class="pos-siap">' + ikon('rfid') + '</div><b>Siap memindai</b><span>Tempel kartu santri di pembaca, atau pindai QR NISN dengan kamera. Hasil pemeriksaan izin tampil di sini.</span></div>'; },
   cari: function (kode) {
     var self = this, el = $('#pHasil'), inp = $('#pKode');
     if (el) el.innerHTML = '<div class="kartu p">' + UI.sk(28, '60%') + UI.sk(16, '40%') + UI.sk(90) + '</div>';
@@ -91,6 +119,7 @@ var Pos = {
       if (r.pilihan) return self.tampilPilihan(r.pilihan, kode);
       self.hasil = r;
       if (r.dari === 'mahram') self.tampilMahram(r); else self.tampilHasil(r);
+      if (UI.hp() && el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (navigator.vibrate) navigator.vibrate(r.nada === 'ok' ? 40 : [80, 60, 80]);
     }).catch(function (er) {
       if (inp) { inp.value = ''; inp.focus(); }
@@ -111,8 +140,10 @@ var Pos = {
     var el = $('#pHasil'), self = this; if (!el) return;
     var s = r.santri, iz = r.izin, ik = { ok: 'centang', gagal: 'blokir', tunggu: 'jam', info: 'info' }[r.nada] || 'info';
     var baris = function (l, v) { return v ? '<div><span>' + esc(l) + '</span><b>' + esc(v) + '</b></div>' : ''; };
-    el.innerHTML = '<div class="kartu pos-kartu"><div class="pos-santri"><div class="avatar besar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b><span>' + esc([s.kelas, s.unit, s.kamar].filter(Boolean).join(' · ')) + '</span></div></div>' +
-      '<div class="pos-status ' + esc(r.nada) + '"><div class="pos-ikon">' + ikon(ik) + '</div><b>' + esc(r.pesan) + '</b></div>' +
+    clearInterval(this.tunda);
+    var sub = iz ? (r.aksi === 'keluar' ? 'Kembali paling lambat ' + waktuIzin(iz.rencana_kembali) : r.aksi === 'kembali' ? (iz.status === 'terlambat' ? 'Lewat batas ' + waktuIzin(iz.rencana_kembali) : 'Batas kembali ' + waktuIzin(iz.rencana_kembali)) : '') : '';
+    el.innerHTML = '<div class="kartu pos-kartu"><div class="pos-status besar ' + esc(r.nada) + '"><div class="pos-ikon">' + ikon(ik) + '</div><div><b>' + esc(r.pesan) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>' +
+      '<div class="pos-santri"><div class="avatar besar">' + esc(inisial(s.nama)) + '</div><div><b>' + esc(s.nama) + '</b><span>' + esc([s.kelas, s.unit, s.kamar].filter(Boolean).join(' · ')) + '</span></div></div>' +
       (iz ? '<div class="pos-izin">' + baris('Jenis', iz.jenis === 'pulang' ? 'Izin pulang' : 'Izin keluar') + baris('Keluar', iz.jenis === 'keluar' ? 'Hari ini' : tgl(iz.tgl_keluar)) +
         baris('Kembali paling lambat', waktuIzin(iz.rencana_kembali)) + baris('Penjemput', iz.penjemput) + baris('Tujuan', iz.tujuan) + baris('Alasan', iz.alasan) + (iz.keluar_pos ? baris('Keluar pos', waktuIzin(iz.keluar_pos)) : '') + '</div>' : '') +
       (r.mahram && r.mahram.length ? '<div class="pos-mh-daftar"><span>' + ikon('kartu', 'k') + ' Mahram terdaftar:</span> ' + r.mahram.map(function (m) { return '<b>' + esc(m.nama) + '</b> <small>(' + esc(m.hubungan) + ')</small>'; }).join(', ') + '</div>' : '') +
@@ -120,12 +151,12 @@ var Pos = {
       '<button class="btn dua" data-aksi="sambang">' + ikon('sambangan', 'k') + ' Catat sambangan</button><button class="btn hantu" data-aksi="ulang">Pindai santri lain</button></div></div>';
     el.onclick = function (e) {
       var b = e.target.closest('[data-aksi]'); if (!b) return; var a = b.dataset.aksi;
-      if (a === 'ulang') { self.hasil = null; el.innerHTML = self.htmlKosong(); var i = $('#pKode'); if (i) i.focus(); return; }
+      if (a === 'ulang') { self.siap(); return; }
       if (a === 'sambang') { self.sambangUntuk = s; self.ke('sambang'); return; }
       UI.tombolSibuk(b, API.panggil(a === 'keluar' ? 'pos.keluar' : 'pos.kembali', { id: iz.id }).then(function (x) {
-        UI.toast(x.pesan, x.terlambat ? 'tunggu' : 'ok'); self.hasil = null; self.segarkan();
-        el.innerHTML = '<div class="kartu p pos-status ok selesai"><div class="pos-ikon">' + ikon('centang') + '</div><b>' + esc(x.pesan) + '</b><span>Siap memindai santri berikutnya.</span></div>';
-        var i = $('#pKode'); if (i) i.focus();
+        self.hasil = null; self.segarkan(); if (!x.dup) self.catatRiw(s.nama, a, x.terlambat ? 'terlambat' : '');
+        if (navigator.vibrate) navigator.vibrate(x.terlambat ? [80, 60, 80] : 40);
+        self.selesaiCatat(x.pesan, x.terlambat);
       })).catch(UI.galat);
     };
   },
@@ -146,16 +177,17 @@ var Pos = {
           '<button class="btn dua" data-mh-sambang="' + esc(s.id) + '">' + ikon('sambangan', 'k') + ' Catat sambangan</button></div></div>';
       }).join('') + '</div>' : '') +
       '<div class="pos-aksi"><button class="btn hantu" data-aksi="ulang">Pindai lagi</button></div></div>';
-    var selesai = function (x) {
-      UI.toast(x.pesan, x.terlambat || x.di_luar_jadwal ? 'tunggu' : 'ok'); self.hasil = null; self.segarkan();
-      el.innerHTML = '<div class="kartu p pos-status ok selesai"><div class="pos-ikon">' + ikon('centang') + '</div><b>' + esc(x.pesan) + '</b><span>Siap memindai berikutnya.</span></div>';
-      var i = $('#pKode'); if (i) i.focus();
+    var selesai = function (x, nama, aksi) {
+      self.hasil = null; self.segarkan(); if (!x.dup) self.catatRiw(nama, aksi, x.di_luar_jadwal ? 'di luar jadwal' : '');
+      self.selesaiCatat(x.pesan, x.terlambat || x.di_luar_jadwal);
     };
+    var namaS = function (id) { var x = (r.santri || []).filter(function (s) { return s.id === id; })[0]; return x ? x.nama : ''; };
+    var namaIz = function (idIz) { var x = (r.santri || []).filter(function (s) { return s.izin && s.izin.id === idIz; })[0]; return x ? x.nama : ''; };
     el.onclick = function (e) {
       var b;
-      if ((b = e.target.closest('[data-aksi="ulang"]'))) { self.hasil = null; el.innerHTML = self.htmlKosong(); var i = $('#pKode'); if (i) i.focus(); return; }
-      if ((b = e.target.closest('[data-mh-keluar]'))) return UI.tombolSibuk(b, API.panggil('pos.keluar', { id: b.dataset.mhKeluar, id_mahram: m.id }).then(selesai)).catch(UI.galat);
-      if ((b = e.target.closest('[data-mh-sambang]'))) return UI.tombolSibuk(b, API.panggil('pos.sambangan.catat', { id_orang: b.dataset.mhSambang, id_mahram: m.id }).then(selesai)).catch(UI.galat);
+      if ((b = e.target.closest('[data-aksi="ulang"]'))) { self.siap(); return; }
+      if ((b = e.target.closest('[data-mh-keluar]'))) { var iz1 = b.dataset.mhKeluar; return UI.tombolSibuk(b, API.panggil('pos.keluar', { id: iz1, id_mahram: m.id }).then(function (x) { selesai(x, namaIz(iz1), 'keluar'); })).catch(UI.galat); }
+      if ((b = e.target.closest('[data-mh-sambang]'))) { var id1 = b.dataset.mhSambang; return UI.tombolSibuk(b, API.panggil('pos.sambangan.catat', { id_orang: id1, id_mahram: m.id }).then(function (x) { selesai(x, namaS(id1), 'sambangan'); })).catch(UI.galat); }
     };
   },
 
@@ -168,10 +200,15 @@ var Pos = {
       var telat = rows.filter(function (r) { return r.status === 'terlambat'; }).length;
       var bl = $('#bLuar'); if (bl) { bl.textContent = rows.length || ''; bl.className = telat ? 'merah' : ''; }
       isi.innerHTML = '<div class="kepala-pos"><h2>Santri di luar <span class="pil info">' + rows.length + '</span>' + (telat ? ' <span class="pil gagal">' + telat + ' terlambat</span>' : '') + '</h2><button class="btn dua kecil" id="pSegar">' + ikon('segar', 'k') + ' Segarkan</button></div>' +
-        '<div class="kartu">' + (rows.length ? '<div class="daftar-hp">' + rows.map(function (r) {
-          return '<button class="item-hp" data-id="' + esc(r.id_orang) + '">' + UI.itemHp({ ikon: r.jenis === 'pulang' ? 'rumah' : 'perizinan', ikonWarna: r.status === 'terlambat' ? 'merah' : '', judul: r.santri, pil: r.status === 'terlambat' ? '<span class="pil gagal">Terlambat</span>' : '',
-            sub: (r.jenis === 'pulang' ? 'Pulang' : 'Keluar') + ' · ' + r.kamar + ' · kembali ' + waktuIzin(r.rencana_kembali), panah: true }) + '</button>';
-        }).join('') + '</div>' : UI.kosong('Semua santri di dalam pondok', '', 'centang')) + '</div>';
+        (rows.length ? [['Terlambat kembali', rows.filter(function (r) { return r.status === 'terlambat'; }), 'merah'], ['Masih dalam waktu izin', rows.filter(function (r) { return r.status !== 'terlambat'; }), '']].map(function (g) {
+          if (!g[1].length) return '';
+          return '<div class="kartu mb pos-luar' + (g[2] ? ' telat' : '') + '"><div class="kartu-kepala"><h3>' + g[0] + ' <span class="pil ' + (g[2] ? 'gagal' : 'abu') + '">' + g[1].length + '</span></h3></div><div class="daftar-hp">' + g[1].map(function (r) {
+            var d = sisaIzin(r.rencana_kembali);
+            return '<button class="item-hp" data-id="' + esc(r.id_orang) + '">' + UI.itemHp({ ikon: r.jenis === 'pulang' ? 'rumah' : 'perizinan', ikonWarna: r.status === 'terlambat' ? 'merah' : '', judul: r.santri,
+              pil: d ? '<span class="pil ' + (d.lewat ? 'gagal' : d.menit < 60 ? 'tunggu' : 'abu') + '">' + esc(d.teks) + '</span>' : '',
+              sub: (r.jenis === 'pulang' ? 'Pulang' : 'Keluar') + ' · ' + r.kamar + ' · batas ' + waktuIzin(r.rencana_kembali), panah: true }) + '</button>';
+          }).join('') + '</div></div>';
+        }).join('') : '<div class="kartu">' + UI.kosong('Semua santri di dalam pondok', '', 'centang') + '</div>');
       $('#pSegar').addEventListener('click', function () { self.gambarLuar(); self.segarkan(); });
       isi.onclick = function (e) { var b = e.target.closest('[data-id]'); if (!b) return; API.panggil('pos.santri', { id: b.dataset.id }).then(function (r) { self.hasil = r; self.ke('pindai'); }).catch(UI.galat); };
     }).catch(UI.galat);
@@ -205,7 +242,7 @@ var Pos = {
       if (!self.sambangUntuk) return UI.toast('Pilih santri yang dikunjungi.', 'gagal');
       if (!String(f.nama_pengunjung || '').trim()) return UI.toast('Isi nama pengunjung.', 'gagal');
       UI.tombolSibuk($('#sbSimpan'), API.panggil('pos.sambangan.catat', { id_orang: self.sambangUntuk.id, nama_pengunjung: f.nama_pengunjung, hubungan: f.hubungan, no_hp: f.no_hp, catatan: f.catatan }).then(function (r) {
-        UI.toast(r.pesan, r.di_luar_jadwal ? 'tunggu' : 'ok'); self.sambangUntuk = null; self.segarkan(); self.gambarSambang();
+        UI.toast(r.pesan, r.di_luar_jadwal ? 'tunggu' : 'ok'); self.catatRiw(self.sambangUntuk.nama, 'sambangan', r.di_luar_jadwal ? 'di luar jadwal' : ''); self.sambangUntuk = null; self.segarkan(); self.gambarSambang();
       })).catch(UI.galat);
     });
     $('#sbSegar').addEventListener('click', function () { self.daftarSambang(); });
@@ -225,6 +262,14 @@ var Pos = {
     }).catch(UI.galat);
   }
 };
+/** Sisa waktu / keterlambatan terhadap batas kembali ('YYYY-MM-DD HH:MM' atau dengan T). */
+function sisaIzin(rk) {
+  rk = String(rk || ''); if (rk.length < 16) return null;
+  var t = new Date(rk.slice(0, 10) + 'T' + rk.slice(11, 16) + ':00'); if (isNaN(t)) return null;
+  var m = Math.round((t - new Date()) / 60000), a = Math.abs(m), j = Math.floor(a / 60), d = Math.floor(j / 24);
+  var teks = d >= 1 ? d + ' hari' + (j % 24 ? ' ' + (j % 24) + ' j' : '') : j ? j + ' j' + (a % 60 ? ' ' + (a % 60) + ' m' : '') : a + ' m';
+  return { lewat: m < 0, menit: m, teks: (m < 0 ? 'Terlambat ' : 'Sisa ') + teks };
+}
 function sekarangPos() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 
 Pos.mulai();

@@ -1,12 +1,14 @@
 /* Halaman: Dashboard (F1) — tampilan mengikuti peran aktif. */
 Router.daftar('dashboard', {
   judul: 'Dashboard',
-  muat: function () { return Sesi.is('PERIZINAN', 'PENGASUH', 'MUSYRIF') ? [['dash.data', {}], ['izin.ringkas', {}]] : [['dash.data', {}]]; },
+  muat: function () { return Sesi.is('MUSYRIF') ? [['dash.data', {}], ['izin.ringkas', {}], ['kas.saya', {}]] : Sesi.is('PERIZINAN', 'PENGASUH') ? [['dash.data', {}], ['izin.ringkas', {}]] : [['dash.data', {}]]; },
   render: function (ctx) {
     var kes = Sesi.is('PERIZINAN', 'PENGASUH', 'MUSYRIF');
-    return Promise.all([Q('dash.data', {}), kes ? Q('izin.ringkas', {}) : null]).then(function (hs) {
+    var ms = Sesi.is('MUSYRIF');
+    return Promise.all([Q('dash.data', {}), kes ? Q('izin.ringkas', {}) : null, ms ? Q('kas.saya', {}).catch(function () { return null; }) : null]).then(function (hs) {
       var d = hs[0], z = hs[1];
       if (ctx.basi()) return;
+      if (ms && z) { ctx.el.innerHTML = berandaMusyrif(d, z, hs[2], Sesi.boot.me); return; }   // v2.0.46.1: beranda musyrif yang ringkas (HP & laptop)
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
@@ -262,3 +264,36 @@ function dashKopontren(d, me) {
     kpiKartu('Pencairan usaha menunggu', String(k.cair || 0), 'Belanja saldo di unit usaha', 'pencairan', k.cair ? 'emas' : '') +
     kpiKartu('Belum dibayar ke unit usaha', rp(w.usaha || 0), 'Penjualan dengan saldo yang belum dicairkan', 'usaha') + '</div>';
 }
+
+/* ---------- v2.0.46.1: Beranda Musyrif — daftar tugas hari ini + 4 pintasan, tanpa grafik dan angka ganda ---------- */
+function berandaMusyrif(d, z, kas, me) {
+  var h = z.hitung || {}, ab = z.absen || [], sudah = ab.filter(function (k) { return k.terkirim; }), alpa = sudah.reduce(function (a, k) { return a + ((k.info && k.info.alpa) || 0); }, 0);
+  var periksa = (Sesi.boot.badge && Sesi.boot.badge.tindakan) || 0, uang = kas ? kas.total || 0 : 0, trx = kas && kas.item ? kas.item.length : 0;
+  var kamar = ab.map(function (k) { return k.nama; }).join(', ');
+  var tugas = function (o) {
+    return '<a class="ms-tugas-i' + (o.selesai ? ' selesai' : '') + (o.awas ? ' awas' : '') + '" href="' + o.href + '"' + (o.tab ? ' data-ms-tab="' + o.tab + '"' : '') + '><span class="ms-tg-ik">' + ikon(o.selesai ? 'centang' : o.ikon) + '</span>' +
+      '<span class="ms-tg-teks"><b>' + esc(o.judul) + '</b><small>' + o.ket + '</small></span>' + (o.tombol && !o.selesai ? '<span class="btn kecil ms-tb">' + esc(o.tombol) + '</span>' : '') + ikon('kanan', 'k') + '</a>';
+  };
+  var absenBeres = ab.length && sudah.length === ab.length;
+  var daftar = [
+    tugas({ href: '#/absensi', ikon: 'absensi', judul: 'Absensi malam', selesai: absenBeres, tombol: 'Absen sekarang',
+      ket: absenBeres ? 'Sudah dikirim' + (alpa ? ' · ' + alpa + ' alpa' : ' · semua hadir') : ab.length > 1 ? sudah.length + ' dari ' + ab.length + ' kamar sudah mengirim' : 'Belum dikirim malam ini' }),
+    tugas({ href: '#/tindakan', ikon: 'tindakan', judul: 'Izin perlu diperiksa', selesai: !periksa, awas: periksa > 0, tombol: 'Periksa',
+      ket: periksa ? periksa + ' pengajuan menunggu pemeriksaan Anda' : 'Tidak ada pengajuan yang menunggu' }),
+    tugas({ href: '#/izin', tab: 'luar', ikon: 'perizinan', judul: 'Santri di luar pondok', selesai: !h.luar, awas: h.terlambat > 0,
+      ket: !h.luar ? 'Semua santri ada di pondok' : h.luar + ' santri di luar' + (h.terlambat ? ' · <b class="merah">' + h.terlambat + ' terlambat kembali</b>' : '') }),
+    tugas({ href: '#/kas', ikon: 'kas', judul: 'Uang titipan di tangan', selesai: !uang, tombol: 'Tutup kas',
+      ket: uang ? rp(uang) + ' dari ' + trx + ' transaksi · setor ke Kopontren' : 'Tidak ada uang titipan yang belum disetor' })
+  ].join('');
+  var pintas = [['#/absensi', 'absensi', 'Absensi malam', 'b'], ['', 'tambah', 'Catat izin', 'g'], ['#/loket', 'loket', 'Titip saku & tabungan', 'p'], ['#/kas', 'kas', 'Tutup kas', 'a']].map(function (x) {
+    var isi = '<span class="ik-hp ' + x[3] + '">' + ikon(x[1]) + '</span><span class="lb-hp">' + esc(x[2]) + '</span>';
+    return x[0] ? '<a class="it-hp" href="' + x[0] + '">' + isi + '</a>' : '<button type="button" class="it-hp" data-izin-baru>' + isi + '</button>';
+  }).join('');
+  var lain = [['izin', 'Perizinan', 'perizinan'], ['sambangan', 'Sambangan', 'sambangan'], ['santri', 'Data santri', 'santri']].filter(function (x) { return App.boleh(x[0]); }).map(function (x) {
+    return '<a class="chip" href="#/' + x[0] + '">' + ikon(x[2], 'k') + ' ' + esc(x[1]) + '</a>';
+  }).join('');
+  return '<section class="ms-beranda"><div class="ms-hero"><div><small>Assalamu\'alaikum,</small><b>' + esc(namaSapa(me.nama)) + '</b><span>' + esc(kamar ? 'Musyrif kamar ' + kamar : me.labelPeran) + ' · ' + (z.santri || 0) + ' santri</span></div><div class="avatar">' + esc(inisial(me.nama)) + '</div></div>' +
+    '<div class="ms-kolom"><div><h3 class="ms-judul">Tugas hari ini</h3><div class="ms-tugas">' + daftar + '</div></div>' +
+    '<div><h3 class="ms-judul">Pintasan</h3><div class="grid-ikon ms-pintas">' + pintas + '</div>' + (lain ? '<div class="ms-lain"><small>Lainnya</small>' + lain + '</div>' : '') + '</div></div></section>';
+}
+document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-ms-tab]'); if (a) HST.izin = Object.assign(HST.izin || {}, { tab: a.dataset.msTab }); }, true);
