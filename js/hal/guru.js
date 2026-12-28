@@ -77,7 +77,7 @@ var Guru = {
         '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di SINAYA' : 'Nama, email, NIY, unit, status') + '</small></span></button></div>' });
     m.el.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; m.tutup(); var k = b.dataset.k; if (k === 'mutasi') Guru.mutasi(g); else if (k === 'cetak') Guru.cetakKartu([g]); else if (k === 'kartu') Guru.kartu(g); else if (k === 'pin') Guru.pin(g); else Guru.form(g, unit); });
   },
-  /* ---------- v2.0.47.1: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
+  /* ---------- v2.0.47.2: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
   pilihCetak: function (list) {
     var aktif = list.filter(function (g) { return g.aktif; }), punya = aktif.filter(function (g) { return g.nip; }), units = {};
     punya.forEach(function (g) { (g.units || String(g.unit || '').split(/\s*,\s*/)).filter(Boolean).forEach(function (u) { units[u] = (units[u] || 0) + 1; }); });
@@ -99,12 +99,12 @@ var Guru = {
         '<div class="bantu info mt">' + ikon('info', 'k') + '<span>Di dialog cetak pilih kertas <b>A4</b>, skala <b>100% / ukuran sebenarnya</b>, dan <b>tanpa margin</b>. Untuk bolak-balik pilih <b>balik pada sisi panjang</b>. Potong mengikuti tanda sudut, lalu laminasi.</span></div>',
       saatOk: function (el) {
         var lb = (Sesi.boot && Sesi.boot.lembaga) || null;
-        return KartuMahram.cetak({ lembaga: lb, kontak: (Sesi.boot && Sesi.boot.kontakAdmin) || '', kartu: list.map(function (g) { return { nama: g.nama, niy: g.nip, unit: g.unit, qr: g.nip }; }) }, $('#kgBb', el).checked, 'guru');
+        return KartuMahram.cetak({ lembaga: lb, kontak: (Sesi.boot && Sesi.boot.kontakAdmin) || '', kartu: list.map(function (g) { return { nama: g.nama, niy: String(g.nip).trim(), unit: g.unit, qr: String(g.nip).trim() }; }) }, $('#kgBb', el).checked, 'guru');
       } });
     KartuMahram.pasangCss();
     var g0 = list[0], pra = $('#kgPra', m.el);
     if (window.Struk && Struk.muatQr) Struk.muatQr().catch(function () { }).then(function () {
-      pra.innerHTML = '<div class="kg-pra"><div class="km-skala" style="transform:scale(1);">' + KartuMahram.depanGuru({ nama: g0.nama, niy: g0.nip, unit: g0.unit, qr: g0.nip }) + '</div></div>';
+      pra.innerHTML = '<div class="kg-pra"><div class="km-skala" style="transform:scale(1);">' + KartuMahram.depanGuru({ nama: g0.nama, niy: String(g0.nip).trim(), unit: g0.unit, qr: String(g0.nip).trim() }) + '</div></div>';
       var k = $('.km-kartu', pra), w = (pra.clientWidth || 340) - 20, f = Math.min(1.4, w / (k.offsetWidth || 323)), sk = $('.km-skala', pra);
       sk.style.transformOrigin = 'top left'; sk.style.transform = 'scale(' + f + ')'; sk.style.marginLeft = Math.max(0, (w - k.offsetWidth * f) / 2) + 'px'; pra.style.height = Math.ceil(k.offsetHeight * f) + 20 + 'px';
     });

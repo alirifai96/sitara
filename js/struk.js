@@ -49,7 +49,7 @@ var Struk = (function () {
     qrLib = new Promise(function (ok, gagal) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = ok; s.onerror = gagal; document.head.appendChild(s); });
     return qrLib;
   }
-  function qrSvg(teks, ukuran) { if (!window.qrcode || !teks) return ''; var q = qrcode(0, 'M'); q.addData(teks); q.make(); return q.createSvgTag({ cellSize: Math.max(2, Math.floor((ukuran || 120) / q.getModuleCount())), margin: 0 }); }
+  function qrSvg(teks, ukuran) { if (!window.qrcode || teks == null || teks === '') return ''; var q = qrcode(0, 'M'); q.addData(String(teks)); q.make(); return q.createSvgTag({ cellSize: Math.max(2, Math.floor((ukuran || 120) / q.getModuleCount())), margin: 0 }); }
   function html(r, lebar) {
     return '<div class="struk ' + (lebar === '80' ? 'w80' : '') + '">' + r.baris.map(function (b) {
       if (b.potong) return '<div style="border-top:1px dotted #999;margin:8px -14px 0;text-align:center;font-size:9px;color:#999">✂</div>';

@@ -1167,6 +1167,14 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.47.2 — Perbaikan kamera kasir untuk QR kartu guru
+
+Hanya **frontend** yang berubah (backend tetap v2.0.47).
+
+- Kamera kasir yang membaca NIY panjang (mis. 12 angka) tidak lagi menganggapnya NISN: NIY dicocokkan lebih dulu, dan bila belum ada di salinan data, kasir mengambil data terbaru otomatis lalu mencoba lagi.
+- NIY yang memakai titik/strip tetap dikenali walau terbaca tanpa tanda.
+- Perbaikan cetak: NIY yang tersimpan sebagai angka di Google Sheets sebelumnya menghasilkan QR kosong. **Cetak ulang kartu guru** yang sudah dicetak dengan versi v2.0.47.
+
 ## Pembaruan v2.0.47.1 — Kasir lebih andal membaca QR kartu guru (NIY)
 
 Hanya **frontend** yang berubah (backend tetap v2.0.47 — pastikan backend v2.0.47 sudah terpasang).
