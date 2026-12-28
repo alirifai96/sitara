@@ -68,11 +68,12 @@ var Kasir = {
   layarUtama: function () {
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
-      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
+      '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '' + this.htmlSuara() + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
       '<ol class="langkah-kasir" id="kLangkah" aria-label="Langkah transaksi"><li data-l="1">Santri</li><li data-l="2">Belanja</li><li data-l="3">PIN</li></ol>' +
       '<div class="kasir-isi"><div class="grid"><div class="kartu p" id="kKartuId"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR NISN</button></div><div id="kId"></div></div>' +
       '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
     $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });
+    $('#kSuara').addEventListener('click', function () { Kasir.gantiSuara(); });
     $('#kRiwayat').addEventListener('click', function () { Kasir.riwayat(); });
     document.body.insertAdjacentHTML('beforeend', '<div class="k-masuk" id="kMasuk" aria-live="assertive"></div>');
     $$('[data-cara]').forEach(function (b) { b.addEventListener('click', function () { Kasir.gantiCara(b.dataset.cara); }); });
@@ -404,6 +405,7 @@ var Kasir = {
       siap: function (el) { if (r.struk) $('#sCetak', el).addEventListener('click', function () { var s = Object.assign({ lembaga: self.sal.aturan.lembaga, header: self.sal.aturan.strukHeader }, r.struk); s.footer = s.footer || self.sal.aturan.strukFooter; Struk.pratinjau(s, 'STRUK BELANJA'); }); },
       saatTutup: function () { self.reset(); } });
     if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+    if (r.qr) this.umumkan(n);
   },
 
   /* ---------- v2.0.27: pembayaran masuk lewat QR toko (dipindai wali/guru, tanpa kasir menyiapkan apa pun) ---------- */
@@ -430,12 +432,31 @@ var Kasir = {
     } catch (e) { }
     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
   },
+  /* ---------- v2.0.46.2: pengumuman suara "Pembayaran QR diterima, lima belas ribu rupiah" (seperti soundbox QRIS) ---------- */
+  suaraAktif: function () { try { return localStorage.getItem('sitara_kasir_suara') !== 'mati'; } catch (e) { return true; } },
+  htmlSuara: function () { var on = this.suaraAktif(); return '<button class="btn ikon" id="kSuara" aria-pressed="' + on + '" title="' + (on ? 'Suara pengumuman aktif' : 'Suara pengumuman mati') + '" aria-label="Suara pengumuman pembayaran">' + ikon(on ? 'suara' : 'senyap', 'k') + '</button>'; },
+  gantiSuara: function () {
+    var on = !this.suaraAktif(); try { localStorage.setItem('sitara_kasir_suara', on ? 'nyala' : 'mati'); } catch (e) { }
+    var b = $('#kSuara'); if (b) b.outerHTML = this.htmlSuara(); $('#kSuara').addEventListener('click', function () { Kasir.gantiSuara(); });
+    UI.toast(on ? 'Suara pengumuman pembayaran aktif' : 'Suara pengumuman dimatikan');
+    if (on) this.ucap('Suara pengumuman aktif.');
+  },
+  ucap: function (teks) {
+    var ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return false;
+    var u = new SpeechSynthesisUtterance(teks), v = (ss.getVoices() || []).filter(function (x) { return /^id([-_]|$)/i.test(x.lang); });
+    u.lang = 'id-ID'; u.rate = 0.95; u.volume = 1; if (v.length) u.voice = v.filter(function (x) { return x.localService; })[0] || v[0];
+    ss.speak(u); return true;
+  },
+  umumkan: function (nominal, dari) {
+    if (!this.suaraAktif() || !(nominal > 0)) return;
+    var self = this; setTimeout(function () { var t = terbilang(nominal); self.ucap('Pembayaran ' + (dari || 'QR') + ' diterima. ' + t.charAt(0).toUpperCase() + t.slice(1) + ' rupiah.'); }, 450);
+  },
   tampilMasuk: function (x) {
     var box = $('#kMasuk'), self = this; if (!box) return;
     var el = document.createElement('div'); el.className = 'k-masuk-k';
     el.innerHTML = '<div class="k-masuk-atas">' + ikon('qr', 'k') + ' Pembayaran masuk · QR toko<span>' + esc(String(x.waktu).slice(11, 16)) + '</span></div><b class="angka">' + rp(x.nominal) + '</b><div class="k-masuk-nama">' + esc(x.nama || 'Pembeli') + (x.jenis ? ' <small>' + esc(x.jenis) + '</small>' : '') + '</div><div class="k-masuk-kat">' + esc(x.kategori) + ' · ' + esc(x.id) + '</div>' +
       '<div class="k-masuk-aksi"><button class="btn hantu kecil" data-mb>Batalkan</button><button class="btn kecil" data-mo>' + ikon('centang', 'k') + ' Oke, sesuai</button></div>';
-    box.prepend(el); this.bunyi();
+    box.prepend(el); this.bunyi(); this.umumkan(x.nominal);
     el.querySelector('[data-mo]').addEventListener('click', function () { el.remove(); });
     el.querySelector('[data-mb]').addEventListener('click', function () {
       UI.konfirmasi('Batalkan pembayaran ' + rp(x.nominal) + '?', 'Saldo dikembalikan ke ' + (x.nama || 'pembeli') + '. Minta pembeli membayar ulang dengan nominal yang benar.', 'Batalkan', true).then(function (y) {
@@ -498,3 +519,17 @@ function muatSkrip(src) { return new Promise(function (ok, gagal) { var s = docu
 
 Kasir.mulai();
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () { }); });
+
+/** Angka ke kata Indonesia untuk pengumuman suara: 15000 -> "lima belas ribu". */
+function terbilang(n) {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  var s = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  var f = function (x) {
+    if (x < 12) return s[x]; if (x < 20) return s[x - 10] + ' belas'; if (x < 100) return s[Math.floor(x / 10)] + ' puluh ' + s[x % 10];
+    if (x < 200) return 'seratus ' + f(x - 100); if (x < 1000) return s[Math.floor(x / 100)] + ' ratus ' + f(x % 100);
+    if (x < 2000) return 'seribu ' + f(x - 1000); if (x < 1e6) return f(Math.floor(x / 1000)) + ' ribu ' + f(x % 1000);
+    if (x < 1e9) return f(Math.floor(x / 1e6)) + ' juta ' + f(x % 1e6); return f(Math.floor(x / 1e9)) + ' miliar ' + f(x % 1e9);
+  };
+  return n ? f(n).replace(/\s+/g, ' ').trim() : 'nol';
+}
+if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { speechSynthesis.getVoices(); }; } catch (e) { } }

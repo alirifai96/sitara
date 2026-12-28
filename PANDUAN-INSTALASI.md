@@ -1167,6 +1167,14 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.46.2 — Kasir mengumumkan pembayaran QR dengan suara
+
+Hanya **frontend** yang berubah. Backend tetap v2.0.46.
+
+- Saat pembayaran lewat QR toko masuk (atau wali/guru membayar QR tagihan kasir), HP kasir mengucapkan, misalnya: *"Pembayaran QR diterima. Lima belas ribu rupiah."*
+- Tombol speaker di kanan atas layar kasir menyalakan atau mematikan suara; pilihannya tersimpan per perangkat. Saat dinyalakan, HP mengucapkan "Suara pengumuman aktif" sebagai tes.
+- Suara memakai mesin suara bahasa Indonesia bawaan HP/laptop. Bila belum ada: Android → Setelan → Sistem → Bahasa → Output text-to-speech → Bahasa Indonesia. Naikkan volume media, bukan volume dering.
+
 ## Pembaruan v2.0.46.1 — Layar Pos lebih jelas, Beranda Musyrif lebih ringkas
 
 Hanya **frontend** yang berubah. Backend tetap v2.0.46, tidak perlu `clasp push`.
