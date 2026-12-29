@@ -3,5 +3,8 @@
  * URL ini BUKAN rahasia. Semua token, kunci, dan sandi disimpan di Script Properties (server). */
 window.CONFIG = {
   GAS_API_URL: 'https://script.google.com/macros/s/AKfycbxBcgPpik8aR8gR01MWhZLMgu6cN-F7gzoSKOKBsXVKyRNDPKbnHCUqAX2o2le2Qh4d/exec',
-  APP: 'panel'
+  APP: 'panel',
+    // Opsional (SaaS, v2.0.62): URL /exec SITARA Vendor. Bila diisi, frontend ini juga melayani pondok lain lewat tautan ?p=kode-pondok.
+  // Tanpa ?p= tetap membuka pondok pada GAS_API_URL di atas.
+  VENDOR_URL: ''
 };
