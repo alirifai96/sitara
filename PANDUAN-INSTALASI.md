@@ -1167,6 +1167,24 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.58 — Mode soundbox di layar kasir
+
+Hanya frontend yang berubah (backend cukup dinaikkan versinya).
+
+Berlaku untuk unit usaha yang **QR toko**-nya dibuka dan tombol suara (🔊) di layar kasir aktif:
+- **Layar HP ditahan tetap menyala** selama layar kasir terbuka (tombol suara bertanda titik hijau). HP bisa dijadikan "soundbox" di meja kasir; sebaiknya sambil dicas.
+- Pembayaran QR **tetap diperiksa walau kasir membuka aplikasi lain** (mis. WhatsApp), dan muncul **notifikasi HP** "Pembayaran masuk Rp …". Ketuk notifikasi untuk kembali ke layar kasir. Izin notifikasi diminta saat layar kasir pertama kali disentuh: pilih **Izinkan**.
+- Matikan tombol suara bila tidak ingin layar ditahan menyala.
+- Batas browser: bila halaman kasir **ditutup** (diusap dari daftar aplikasi) atau HP dikunci lama, pemeriksaan berhenti. Biarkan SITARA Kasir terbuka.
+
+## Pembaruan v2.0.57 — Ganti peran ke Kasir/Pos tidak lagi layar kosong
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+- Akun yang punya peran Kasir atau Petugas Pos selain peran lain (mis. Guru) kini bisa memilih **Kasir · nama usaha** di **Ganti Peran Aktif**. SITARA langsung membuka layar kasir (tanpa login Google ulang). Pertama kali di HP itu diminta nama perangkat.
+- Sebelumnya pilihan ini membuka panel kosong karena peran Kasir/Pos tidak punya menu di panel pengurus.
+- Sesi Guru tetap tersimpan: membuka halaman utama SITARA lagi akan kembali ke peran Guru.
+
 ## Pembaruan v2.0.56 — Masuk kasir lebih cepat
 
 Hanya frontend yang berubah (backend cukup dinaikkan versinya bila ingin seragam).

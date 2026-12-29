@@ -248,14 +248,14 @@ function pembayaranHp(ctx, data, boleh) {
   hitung();
 }
 
-/* v2.0.56: dari mana saldo Buku Kas berasal — uang pondok vs dana titipan (gaji guru, titipan, unit usaha) */
+/* v2.0.58: dari mana saldo Buku Kas berasal — uang pondok vs dana titipan (gaji guru, titipan, unit usaha) */
 function kartuKomposisiKas(d) {
   var k = d.komposisi; if (!k) return '';
   var baris = function (l, n, sub) { return '<tr><td>' + l + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</td><td class="kanan"><b' + (n < 0 ? ' style="color:#DC2626"' : '') + '>' + rp(n) + '</b></td></tr>'; };
   var bisa = k.bisa_serah || 0, tanpaUang = Math.max(0, (k.di_pondok || 0) - bisa);
   return '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Asal saldo kas</h3><small>Dihitung dari seluruh baris Buku Kas</small></div></div><div style="padding:4px 16px 14px"><table class="tbl-ringkas" style="width:100%"><tbody>' +
     baris('Uang pondok', k.pondok, 'Masuk ' + rp(k.pondok_masuk) + ' (tagihan/kos makan, setoran usaha, tarik bank) − keluar ' + rp(k.pondok_keluar) + ' (pengeluaran, setor bank)') +
-    (k.gaji ? baris('Dana gaji guru (cara lama)', k.gaji, 'Masuk Buku Kas sebelum v2.0.56') : '') +
+    (k.gaji ? baris('Dana gaji guru (cara lama)', k.gaji, 'Masuk Buku Kas sebelum v2.0.58') : '') +
     (k.titipan ? baris('Titipan dari loket (cara lama)', k.titipan, 'Isi saldo guru, uang saku, tabungan, Dompet Wali, dikurangi tarik tunai & yang sudah dialihkan untuk tagihan') : '') +
     (k.usaha ? baris('Pencairan unit usaha (cara lama)', k.usaha, 'Beban Kopontren: diperhitungkan saat menyerahkan titipan, atau dikembalikan Kopontren ke kas pondok') : '') +
     (k.kopontren ? baris('Serah terima dengan Kopontren', k.kopontren) : '') +
@@ -265,7 +265,7 @@ function kartuKomposisiKas(d) {
     '</div></div>';
 }
 
-/* v2.0.56: cetak rincian transaksi tutup kas (diserahkan staf ke Kabag bersama uangnya) */
+/* v2.0.58: cetak rincian transaksi tutup kas (diserahkan staf ke Kabag bersama uangnya) */
 var KasCetak = {
   cetak: function (id) {
     var w = window.open('', '_blank'); if (!w) { UI.toast('Izinkan pop-up untuk mencetak.', 'tunggu'); return; }
