@@ -74,7 +74,7 @@ function menuPeran() {
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
-  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.47.3: Beranda tugas harian + 3 pintasan
+  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.47.4: Beranda tugas harian + 3 pintasan
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */

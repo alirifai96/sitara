@@ -71,8 +71,8 @@ Router.daftar('tagihan', {
             if (Sesi.is('ADMIN_UNIT') && (b.status === 'draf' || b.status === 'dikembalikan')) return '<button class="btn kecil" data-ajukan="' + esc(b.batch) + '">Ajukan</button><button class="btn ikon" data-hapus="' + esc(b.batch) + '" title="Batalkan draf" aria-label="Batalkan draf">' + ikon('hapus', 'k') + '</button>';
             return '';
           };
-          var info = Sesi.is('ADMIN_UNIT') ? 'Draf → ajukan → disetujui Kabag Keuangan → tampil di portal wali.' : Sesi.is('KABAG') ? 'Tinjau tagihan yang diajukan Admin Unit.' : 'Admin dapat menerbitkan langsung.';
-          return '<div class="kartu"><div class="kartu-kepala"><div><h3>Tagihan insidental</h3><small>' + info + '</small></div><div class="kanan">' + (Sesi.is('ADMIN', 'ADMIN_UNIT') ? '<button class="btn kecil" id="insBaru">' + ikon('tambah', 'k') + ' Buat tagihan</button>' : '') + '</div></div>' +
+          var info = Sesi.is('ADMIN_UNIT') ? 'Draf → ajukan → disetujui Kabag Keuangan → tampil di portal wali.' : Sesi.is('KABAG') ? 'Tinjau tagihan yang diajukan Admin Unit.' : 'Bendahara menerbitkan langsung; Admin Unit mengajukan ke Kabag.';
+          return '<div class="kartu"><div class="kartu-kepala"><div><h3>Tagihan insidental</h3><small>' + info + '</small></div><div class="kanan">' + (Sesi.is('BENDAHARA', 'ADMIN_UNIT') ? '<button class="btn kecil" id="insBaru">' + ikon('tambah', 'k') + ' Buat tagihan</button>' : '') + '</div></div>' +
             (!(batch && batch.length) ? UI.kosong('Belum ada tagihan insidental', 'Contoh: ujian semester, seragam, study tour.', 'tagihan')
               : hp ? '<div class="daftar-hp">' + batch.map(function (b) { var a = aksiDari(b);
                   return '<div class="ins-item' + (fokus === b.batch ? ' pilih' : '') + '"><div class="ins-atas"><div><b>' + esc(b.jenis) + '</b><small>' + esc(b.unit) + ' · jatuh tempo ' + tgl(b.jatuh_tempo) + '</small></div>' + UI.pilStatus(b.status) + '</div>' +
@@ -183,20 +183,39 @@ function formTarif(d, id, untuk) {
 }
 function formInsidental(d) {
   var jenis = d.jenis.filter(function (j) { return j.aktif; });
-  UI.modal({ judul: 'Tagihan Insidental' + (Sesi.is('ADMIN_UNIT') ? ' – ' + Sesi.boot.me.unit : ''), lebar: true, ok: Sesi.is('ADMIN') ? 'Terbitkan' : 'Simpan Draf',
+  UI.modal({ judul: 'Tagihan Insidental' + (Sesi.is('ADMIN_UNIT') ? ' – ' + Sesi.boot.me.unit : ''), lebar: true, ok: Sesi.is('BENDAHARA') ? 'Terbitkan' : 'Simpan Draf',
     isi: '<div class="grid g3"><div class="f"><label>Jenis tagihan <span class="wajib">*</span></label><select class="in" name="id_jenis">' + UI.pilihan(jenis.map(function (j) { return { v: j.id, l: j.unit + ' · ' + j.nama }; }), '') + '</select></div><div class="f"><label>Nominal <span class="wajib">*</span></label><div class="rp-in"><input class="in" name="nominal" inputmode="numeric"></div></div><div class="f"><label>Jatuh tempo <span class="wajib">*</span></label><input class="in" type="date" name="jatuh_tempo"></div></div>' +
       '<div class="f"><label>Keterangan</label><input class="in" name="keterangan" placeholder="mis. Ujian Akhir Semester Ganjil"></div>' +
-      '<div class="f"><label>Sasaran</label><div class="seg"><button type="button" class="aktif" data-mode="semua">Semua santri aktif unit</button><button type="button" data-mode="kelas">Kelas tertentu</button></div></div><div id="pilKelas" hidden class="f"><label>Kelas (pisahkan koma)</label><input class="in" name="kelas" placeholder="mis. IX-A, IX-B"></div>' +
+      '<div class="f"><label>Sasaran</label><div class="seg"><button type="button" class="aktif" data-mode="semua">Semua santri aktif unit</button><button type="button" data-mode="kelas">Kelas tertentu</button><button type="button" data-mode="pilih">Pilih santri</button></div></div><div id="pilKelas" hidden class="f"><label>Kelas (pisahkan koma)</label><input class="in" name="kelas" placeholder="mis. IX-A, IX-B"></div>' +
+      '<div id="pilSantri" hidden class="f ins-pil"><label>Pilih santri <span class="abu" id="insJml">· 0 dipilih</span></label><div class="row"><input class="in" id="insCari" placeholder="Cari nama, NIS, atau kelas…" autocomplete="off"><button type="button" class="btn dua kecil" data-pil="semua">Pilih yang tampil</button><button type="button" class="btn dua kecil" data-pil="kosong">Kosongkan</button></div><div class="ins-daftar" id="insDaftar"><div class="abu">Pilih jenis tagihan dulu.</div></div><small class="abu">Tip: centang santri yang nominalnya sama, terbitkan, lalu ulangi untuk nominal berikutnya.</small></div>' +
       '<div class="alert info" id="insRingkas">' + ikon('info') + '<div>Pilih jenis dan nominal untuk melihat jumlah santri sasaran.</div></div>' +
       (Sesi.is('ADMIN_UNIT') ? '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="ajukan" checked> Langsung ajukan ke Kabag Keuangan</label>' : ''),
     siap: function (el) {
       var mode = 'semua'; UI.rpInput($('[name=nominal]', el));
-      var hitung = debounce(function () { var f = UI.form(el); if (!f.id_jenis || !angka(f.nominal) || !f.jatuh_tempo) return; T('tagihan.hitung', { id_jenis: f.id_jenis, nominal: angka(f.nominal), jatuh_tempo: f.jatuh_tempo, sasaran: { mode: mode, kelas: (f.kelas || '').split(',').map(function (s) { return s.trim(); }).filter(String) } }).then(function (r) { $('#insRingkas', el).innerHTML = ikon('santri') + '<div>Sasaran: <b>' + r.jumlah + ' santri</b> · Total <b>' + rp(r.total) + '</b></div>'; }).catch(function (er) { $('#insRingkas', el).innerHTML = ikon('peringatan') + '<div>' + esc(er.message) + '</div>'; }); }, 500);
+      var dipilih = {}, semuaSantri = null, tampil = [];
+      var jenisIni = function () { var id = $('[name=id_jenis]', el).value; return jenis.filter(function (j) { return j.id === id; })[0]; };
+      var sasaranCocok = function (j, s) { if (j.unit === 'PONDOK') return s.kategori === 'MUKIM'; return j.unit === s.unit || (j.unit === 'MADIN' && s.madin); };
+      var gambarDaftar = function () {
+        var box = $('#insDaftar', el), j = jenisIni();
+        $('#insJml', el).textContent = '· ' + Object.keys(dipilih).length + ' dipilih';
+        if (!j) { box.innerHTML = '<div class="abu">Pilih jenis tagihan dulu.</div>'; tampil = []; return; }
+        if (!semuaSantri) { box.innerHTML = '<div class="abu">Memuat daftar santri…</div>'; return; }
+        var q = ($('#insCari', el).value || '').trim().toLowerCase();
+        tampil = semuaSantri.filter(function (s) { return s.status === 'aktif' && sasaranCocok(j, s) && (!q || (s.nama + ' ' + (s.nis || '') + ' ' + (s.kelas || '')).toLowerCase().indexOf(q) > -1); });
+        box.innerHTML = tampil.length ? tampil.slice(0, 300).map(function (s) { return '<label class="ins-s"><input type="checkbox" data-sid="' + esc(s.id) + '"' + (dipilih[s.id] ? ' checked' : '') + '><span><b>' + esc(s.nama) + '</b><small>' + esc([s.nis, s.kelas, s.kamar].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('') + (tampil.length > 300 ? '<div class="abu">+' + (tampil.length - 300) + ' santri lagi, persempit pencarian.</div>' : '') : '<div class="abu">Tidak ada santri yang cocok di unit ' + esc(j.unit) + '.</div>';
+      };
+      var muatSantri = function () { gambarDaftar(); if (semuaSantri) return; Q('santri.list', {}).then(function (rows) { semuaSantri = rows || []; gambarDaftar(); }).catch(UI.galat); };
+      $('#insCari', el).addEventListener('input', function (e) { e.stopPropagation(); gambarDaftar(); });
+      $('[name=id_jenis]', el).addEventListener('change', function () { dipilih = {}; if (mode === 'pilih') gambarDaftar(); });
+      $('#insDaftar', el).addEventListener('change', function (e) { var c = e.target.closest('[data-sid]'); if (!c) return; if (c.checked) dipilih[c.dataset.sid] = 1; else delete dipilih[c.dataset.sid]; $('#insJml', el).textContent = '· ' + Object.keys(dipilih).length + ' dipilih'; });
+      el._dipilih = function () { return Object.keys(dipilih); };
+      var hitung = debounce(function () { var f = UI.form(el); if (!f.id_jenis || !angka(f.nominal) || !f.jatuh_tempo) return; if (mode === 'pilih' && !Object.keys(dipilih).length) { $('#insRingkas div', el).textContent = 'Centang santri yang akan ditagih.'; return; } T('tagihan.hitung', { id_jenis: f.id_jenis, nominal: angka(f.nominal), jatuh_tempo: f.jatuh_tempo, sasaran: { mode: mode, ids: Object.keys(dipilih), kelas: (f.kelas || '').split(',').map(function (s) { return s.trim(); }).filter(String) } }).then(function (r) { $('#insRingkas', el).innerHTML = ikon('santri') + '<div>Sasaran: <b>' + r.jumlah + ' santri</b> · Total <b>' + rp(r.total) + '</b></div>'; }).catch(function (er) { $('#insRingkas', el).innerHTML = ikon('peringatan') + '<div>' + esc(er.message) + '</div>'; }); }, 500);
       el.addEventListener('input', hitung); el.addEventListener('change', hitung);
-      el.addEventListener('click', function (e) { var m = e.target.closest('[data-mode]'); if (m) { mode = m.dataset.mode; $$('[data-mode]', el).forEach(function (x) { x.classList.toggle('aktif', x === m); }); $('#pilKelas', el).hidden = mode !== 'kelas'; hitung(); } });
+      el.addEventListener('click', function (e) { var m = e.target.closest('[data-mode]'); if (m) { mode = m.dataset.mode; $$('[data-mode]', el).forEach(function (x) { x.classList.toggle('aktif', x === m); }); $('#pilKelas', el).hidden = mode !== 'kelas'; $('#pilSantri', el).hidden = mode !== 'pilih'; if (mode === 'pilih') muatSantri(); hitung(); }
+        var pb = e.target.closest('[data-pil]'); if (pb) { if (pb.dataset.pil === 'kosong') dipilih = {}; else tampil.slice(0, 300).forEach(function (s) { dipilih[s.id] = 1; }); gambarDaftar(); hitung(); } });
       el._mode = function () { return mode; };
     },
-    saatOk: function (el) { var f = UI.form(el); return T('tagihan.insidental', { id_jenis: f.id_jenis, nominal: angka(f.nominal), jatuh_tempo: f.jatuh_tempo, keterangan: f.keterangan, ajukan: !!f.ajukan, sasaran: { mode: el._mode(), kelas: (f.kelas || '').split(',').map(function (s) { return s.trim(); }).filter(String) } }).then(function (r) { UI.toast(r.pesan); HST.tagihan = HST.tagihan || {}; HST.tagihan.tab = 'unit'; Router.muatUlang(); }); } });
+    saatOk: function (el) { var f = UI.form(el); if (el._mode() === 'pilih' && !el._dipilih().length) { UI.toast('Centang minimal satu santri.', 'tunggu'); return false; } return T('tagihan.insidental', { id_jenis: f.id_jenis, nominal: angka(f.nominal), jatuh_tempo: f.jatuh_tempo, keterangan: f.keterangan, ajukan: !!f.ajukan, sasaran: { mode: el._mode(), ids: el._dipilih(), kelas: (f.kelas || '').split(',').map(function (s) { return s.trim(); }).filter(String) } }).then(function (r) { UI.toast(r.pesan); HST.tagihan = HST.tagihan || {}; HST.tagihan.tab = 'unit'; Router.muatUlang(); }); } });
 }
 function putuskan(batch, setuju) {
   UI.modal({ judul: setuju ? 'Setujui tagihan unit' : 'Kembalikan ke Admin Unit', ok: setuju ? 'Setujui & Terbitkan' : 'Kembalikan',

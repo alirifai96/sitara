@@ -77,7 +77,7 @@ var Guru = {
         '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di SINAYA' : 'Nama, email, NIY, unit, status') + '</small></span></button></div>' });
     m.el.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; m.tutup(); var k = b.dataset.k; if (k === 'mutasi') Guru.mutasi(g); else if (k === 'cetak') Guru.cetakKartu([g]); else if (k === 'kartu') Guru.kartu(g); else if (k === 'pin') Guru.pin(g); else Guru.form(g, unit); });
   },
-  /* ---------- v2.0.47.3: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
+  /* ---------- v2.0.47.4: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
   pilihCetak: function (list) {
     var aktif = list.filter(function (g) { return g.aktif; }), punya = aktif.filter(function (g) { return g.nip; }), units = {};
     punya.forEach(function (g) { (g.units || String(g.unit || '').split(/\s*,\s*/)).filter(Boolean).forEach(function (u) { units[u] = (units[u] || 0) + 1; }); });

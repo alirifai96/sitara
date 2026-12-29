@@ -1167,6 +1167,20 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.47.4 — Tagihan insidental untuk santri pilihan (tunggakan lama)
+
+Hanya **frontend** yang berubah (backend tetap v2.0.47).
+
+- Form **Tarif & Tagihan → Insidental** punya pilihan sasaran baru: **Pilih santri**. Cari nama/NIS/kelas, centang santri, isi nominal, lalu terbitkan. Tombol **Pilih yang tampil** dan **Kosongkan** membantu memilih banyak santri sekaligus.
+- Daftar hanya menampilkan santri aktif yang sesuai unit jenis tagihan (jenis unit Pondok = santri mukim).
+- Perbaikan: tombol **Buat tagihan** insidental kini tampil untuk **Bendahara** (sebelumnya tersembunyi).
+- Tombol simpan untuk Bendahara kini tertulis **Terbitkan** (sebelumnya "Simpan Draf", padahal tagihan langsung terbit). Admin Unit tetap menyimpan draf/mengajukan ke Kabag.
+
+**Memasukkan tunggakan sebelum SITARA:**
+1. Buat jenis tagihan baru, mis. "Tunggakan sebelum SITARA", unit **Pondok**, tipe **insidental** (jangan rutin), dan **matikan** potongan yatim/dhuafa/beasiswa.
+2. Kelompokkan santri yang sisa tunggakannya sama. Untuk tiap kelompok: Insidental → pilih jenis tadi → isi nominal sisa, jatuh tempo ke depan, keterangan (mis. "Syahriah Jul–Des 2026") → **Pilih santri** → centang → **Terbitkan**.
+3. Wali menerima notifikasi WA tagihan baru, jadi lakukan setelah Portal Wali diumumkan. Coba dulu di SITARA Latihan.
+
 ## Pembaruan v2.0.47.3 — Tab "QR NISN" di kasir menjadi "QR Scan"
 
 Hanya **frontend** yang berubah. Tab kedua di layar kasir sekarang bernama **QR Scan**, karena dipakai untuk semua QR: NISN santri, kartu guru (NIY), QR Dompet guru/wali, dan kartu keluarga.
