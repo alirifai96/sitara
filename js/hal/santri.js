@@ -1,7 +1,7 @@
 /* Halaman: Data Santri (salinan SINAYA) + Detail Santri. */
 Router.daftar('santri', {
   judul: 'Data Santri', judulAnak: 'Detail Santri',
-  muat: function (q, arg) { return arg && arg[0] ? [['santri.detail', { id: arg[0] }]] : [['santri.list', {}]]; },
+  muat: function (q, arg) { return arg && arg[0] ? [['santri.detail', { id: arg[0], ringkas: true }]] : [['santri.list', {}]]; },
   render: function (ctx) { return ctx.arg[0] ? detailSantri(ctx, ctx.arg[0]) : daftarSantri(ctx); }
 });
 
@@ -92,7 +92,12 @@ function kirimTagihanWa(s) {
   muat();
 }
 function detailSantri(ctx, id) {
-  return Q('santri.detail', { id: id }).then(function (d) {
+  // v2.0.59: detail dimuat ringkas (tanpa riwayat). Riwayat bayar/uang saku/belanja diambil hanya saat tabnya dibuka.
+  return Q('santri.detail', { id: id, ringkas: true }).then(function (d) {
+    if (d && d.riwayat_terpisah && ['bayar', 'uangsaku', 'belanja'].indexOf(ctx.st.tab) === -1) { Data.prefetch([['santri.riwayat', { id: id }]]); return d; }   // diambil diam-diam saat senggang
+    if (!d || !d.riwayat_terpisah) return d;
+    return Q('santri.riwayat', { id: id }).then(function (r) { return Object.assign({}, d, r); });
+  }).then(function (d) {
     if (ctx.basi()) return;
     if (d.keu === false) return detailSantriKesantrian(ctx, d);
     var s = d.santri, st = ctx.st, hp = UI.hp();

@@ -1167,6 +1167,15 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.59 — Membuka tagihan santri lebih cepat
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+- **Data Santri → detail** dan **Loket → pilih santri** kini hanya mengambil yang dibutuhkan untuk tagihan (profil, tagihan, saldo, tunggakan). Riwayat bayar, uang saku, dan belanja diambil terpisah saat tabnya dibuka (di Data Santri diambil diam-diam di belakang layar, jadi tabnya tetap langsung tampil).
+- Saldo uang saku dan jajan hari ini semua santri disimpan sebagai **ringkasan** yang ikut diperbarui setiap ada transaksi. Server tidak lagi membaca seluruh catatan uang saku/belanja (yang terus bertambah setiap hari) setiap kali membuka santri.
+- Top-up uang saku tidak lagi memuat seluruh catatan uang saku sebelum menulis.
+- Data tetap sama; bila ringkasan hilang (mis. setelah `bersihkanCache`), dibangun ulang otomatis.
+
 ## Pembaruan v2.0.58 — Mode soundbox di layar kasir
 
 Hanya frontend yang berubah (backend cukup dinaikkan versinya).

@@ -8,7 +8,7 @@ Router.daftar('dashboard', {
     return Promise.all([Q('dash.data', {}), kes ? Q('izin.ringkas', {}) : null, ms ? Q('kas.saya', {}).catch(function () { return null; }) : null]).then(function (hs) {
       var d = hs[0], z = hs[1];
       if (ctx.basi()) return;
-      if (ms && z) { ctx.el.innerHTML = berandaMusyrif(d, z, hs[2], Sesi.boot.me); return; }   // v2.0.58: beranda musyrif yang ringkas (HP & laptop)
+      if (ms && z) { ctx.el.innerHTML = berandaMusyrif(d, z, hs[2], Sesi.boot.me); return; }   // v2.0.59: beranda musyrif yang ringkas (HP & laptop)
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
@@ -265,7 +265,7 @@ function dashKopontren(d, me) {
     kpiKartu('Belum dibayar ke unit usaha', rp(w.usaha || 0), 'Penjualan dengan saldo yang belum dicairkan', 'usaha') + '</div>';
 }
 
-/* ---------- v2.0.58: Beranda Musyrif — daftar tugas hari ini + 4 pintasan, tanpa grafik dan angka ganda ---------- */
+/* ---------- v2.0.59: Beranda Musyrif — daftar tugas hari ini + 4 pintasan, tanpa grafik dan angka ganda ---------- */
 function berandaMusyrif(d, z, kas, me) {
   var h = z.hitung || {}, ab = z.absen || [], sudah = ab.filter(function (k) { return k.terkirim; }), alpa = sudah.reduce(function (a, k) { return a + ((k.info && k.info.alpa) || 0); }, 0);
   var periksa = (Sesi.boot.badge && Sesi.boot.badge.tindakan) || 0, uang = kas ? kas.total || 0 : 0, trx = kas && kas.item ? kas.item.length : 0;
@@ -298,7 +298,7 @@ function berandaMusyrif(d, z, kas, me) {
 }
 document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-ms-tab]'); if (a) HST.izin = Object.assign(HST.izin || {}, { tab: a.dataset.msTab }); }, true);
 
-/* ---------- v2.0.58: Kas tunai & kas bank berdampingan. fokus: 'pondok' (Kabag), 'titipan' (Manajer Kopontren), 'semua' (Bendahara/Admin) */
+/* ---------- v2.0.59: Kas tunai & kas bank berdampingan. fokus: 'pondok' (Kabag), 'titipan' (Manajer Kopontren), 'semua' (Bendahara/Admin) */
 function kartuPosisiKas(p, fokus) {
   if (!p) return '';
   var nmKp = p.titipan.nama || 'Kopontren', utama = fokus === 'titipan' ? p.titipan : fokus === 'semua' ? { tunai: p.total.tunai, bank: p.total.bank, total: p.total.tunai + p.total.bank } : p.pondok;
