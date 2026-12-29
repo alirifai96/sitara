@@ -77,7 +77,7 @@ var Guru = {
         '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di SINAYA' : 'Nama, email, NIY, unit, status') + '</small></span></button></div>' });
     m.el.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; m.tutup(); var k = b.dataset.k; if (k === 'mutasi') Guru.mutasi(g); else if (k === 'cetak') Guru.cetakKartu([g]); else if (k === 'kartu') Guru.kartu(g); else if (k === 'pin') Guru.pin(g); else Guru.form(g, unit); });
   },
-  /* ---------- v2.0.47.4: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
+  /* ---------- v2.0.48: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
   pilihCetak: function (list) {
     var aktif = list.filter(function (g) { return g.aktif; }), punya = aktif.filter(function (g) { return g.nip; }), units = {};
     punya.forEach(function (g) { (g.units || String(g.unit || '').split(/\s*,\s*/)).filter(Boolean).forEach(function (u) { units[u] = (units[u] || 0) + 1; }); });
@@ -234,7 +234,7 @@ Router.daftar('gaji', {
         kpiKartu('Status', b.status === 'diajukan' ? 'Menunggu' : b.status === 'disetujui' ? 'Masuk saldo' : b.status === 'ditolak' ? 'Ditolak' : 'Dibatalkan', b.penyetuju ? 'oleh ' + b.penyetuju : '', 'centang') + '</div>' +
         (b.catatan ? '<div class="alert ' + (b.status === 'ditolak' ? 'gagal' : 'info') + ' mb">' + ikon('info') + '<div>Catatan: ' + esc(b.catatan) + '</div></div>' : '') +
         (bisa ? '<div class="kartu p mb gj-putus"><b>Setujui daftar gaji ini?</b><p>Saldo ' + b.jumlah + ' guru langsung bertambah dan bisa dipakai belanja atau ditarik tunai di loket.</p>' +
-          '<label class="cek-baris"><input type="checkbox" id="gjDana"> Dana gaji ' + rp(b.total) + ' sudah masuk kas pondok (dicatat di Buku Kas sebagai titipan guru)</label>' +
+          '<label class="cek-baris"><input type="checkbox" id="gjDana"> Dana gaji ' + rp(b.total) + ' sudah diserahkan ke kas Kopontren (dicatat di kas Kopontren sebagai titipan guru, tidak masuk Buku Kas)</label>' +
           '<div class="aksi mt"><button class="btn bahaya dua" data-gjtolak>Tolak</button><button class="btn" data-gjsetuju>' + ikon('centang', 'k') + ' Setujui & kirim ke saldo</button></div></div>' : '') +
         (milik ? '<div class="alert tunggu mb">' + ikon('jam') + '<div>Menunggu persetujuan Kabag Keuangan. <button class="btn hantu kecil" data-gjbatal>Batalkan pengajuan</button></div></div>' : '') +
         '<div class="kartu"><div class="kartu-kepala"><h3>Rincian per guru</h3></div><div id="gjRinci"></div></div>';
@@ -243,7 +243,7 @@ Router.daftar('gaji', {
       t.isi(d.item);
       ctx.el.addEventListener('click', function (e) {
         if (e.target.closest('[data-gjsetuju]')) {
-          if (!$('#gjDana', ctx.el).checked) return UI.toast('Centang dulu bahwa dana gaji sudah masuk kas.', 'tunggu');
+          if (!$('#gjDana', ctx.el).checked) return UI.toast('Centang dulu bahwa dana gaji sudah diserahkan ke kas Kopontren.', 'tunggu');
           return UI.konfirmasi('Kirim gaji ke saldo', 'Saldo ' + b.jumlah + ' guru bertambah total ' + rp(b.total) + '. Lanjutkan?', 'Setujui').then(function (y) { if (y) T('gaji.putuskan', { id: b.id, setuju: true, danaMasuk: true }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
         }
         if (e.target.closest('[data-gjtolak]')) return UI.modal({ judul: 'Tolak daftar gaji', ok: 'Tolak', isi: '<div class="f"><label>Alasan <span class="wajib">*</span></label><textarea class="in" name="catatan" maxlength="200"></textarea></div>',

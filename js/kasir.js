@@ -142,7 +142,7 @@ var Kasir = {
       var inp = $('#kUid', el);
       inp.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter') return; e.preventDefault(); var v = inp.value.trim(); inp.value = ''; if (!v) return;
-        // v2.0.47.4: pemindai QR USB juga mengetik ke kolom ini; QR NIY/NISN/wali/guru tetap dikenali di tab Kartu RFID
+        // v2.0.48: pemindai QR USB juga mengetik ke kolom ini; QR NIY/NISN/wali/guru tetap dikenali di tab Kartu RFID
         if (self.uid[v.toUpperCase()]) return self.kenali({ uid: v.toUpperCase() });
         if (qrWali(v)) return self.kenaliWali(v); if (qrKartu(v)) return self.kenaliKartu(v); if (/^SITARA-G1\./.test(v)) return self.kenali({ qrg: v });
         self.kenaliTeks(v, false, { uid: v.toUpperCase() });
@@ -225,7 +225,7 @@ var Kasir = {
       self.kenali({ qrm: qrm });
     }, function (er) { UI.toast(er.message, 'gagal'); self.kameraOtomatis(); });
   },
-  /** v2.0.47.4: kenali teks hasil pindai/ketik: NIY guru atau NISN santri. Bila tidak ada di salinan, ambil data terbaru sekali lalu coba lagi. */
+  /** v2.0.48: kenali teks hasil pindai/ketik: NIY guru atau NISN santri. Bila tidak ada di salinan, ambil data terbaru sekali lalu coba lagi. */
   kenaliTeks: function (teks, sudahSegar, cadangan) {
     var self = this, t = String(teks || '').trim(), ny = normNiy(t), dg = t.replace(/\D/g, ''), polos = t.replace(/[\s.\-]/g, '');
     if (!t) return;
@@ -239,7 +239,7 @@ var Kasir = {
     }
     if (cadangan && this.uid[cadangan.uid]) return this.kenali(cadangan);
     var adaNiy = (this.sal.santri || []).some(function (x) { return x.guru && 'niy' in x; });
-    if (!adaNiy && (this.sal.santri || []).some(function (x) { return x.guru; }) && !(dg.length >= 8 && dg === polos)) return UI.toast('Server SITARA belum mendukung QR kartu guru (NIY). Perbarui backend ke v2.0.47.4, lalu muat ulang layar kasir.', 'gagal');
+    if (!adaNiy && (this.sal.santri || []).some(function (x) { return x.guru; }) && !(dg.length >= 8 && dg === polos)) return UI.toast('Server SITARA belum mendukung QR kartu guru (NIY). Perbarui backend ke v2.0.48, lalu muat ulang layar kasir.', 'gagal');
     if (cadangan) return UI.toast('Kartu atau QR "' + t + '" tidak dikenal (bukan UID kartu, NIY guru, maupun NISN santri).', 'gagal');
     if (dg.length >= 8 && dg === polos) return UI.toast('QR terbaca "' + t + '": bukan NISN santri maupun NIY guru yang terdaftar. Periksa NIY di Data Guru, lalu cetak ulang kartunya.', 'gagal');
     return this.kenali(dg.length >= 8 && dg === polos ? { nisn: dg } : { niy: ny || t });
@@ -301,7 +301,7 @@ var Kasir = {
             if (teks && qrWali(teks)) { if (navigator.vibrate) navigator.vibrate(60); self.kenaliWali(String(teks).trim()); return; }
             if (teks && qrKartu(teks)) { if (navigator.vibrate) navigator.vibrate(60); self.kenaliKartu(String(teks).trim()); return; }
             if (teks && /^SITARA-G1\./.test(String(teks).trim())) { if (navigator.vibrate) navigator.vibrate(60); self.kenali({ qrg: String(teks).trim() }); return; }
-            if (teks && String(teks).trim()) {   // v2.0.47.4: QR NISN santri atau QR NIY kartu guru; yang tak dikenal diberi tahu, kamera lanjut
+            if (teks && String(teks).trim()) {   // v2.0.48: QR NISN santri atau QR NIY kartu guru; yang tak dikenal diberi tahu, kamera lanjut
               if (navigator.vibrate) navigator.vibrate(60);
               Promise.resolve(self.kenaliTeks(teks)).then(function () { if (self.stream) setTimeout(loop, 1800); });
             } else setTimeout(loop, 180);
@@ -460,7 +460,7 @@ var Kasir = {
     } catch (e) { }
     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
   },
-  /* ---------- v2.0.47.4: pengumuman suara "Pembayaran QR diterima, lima belas ribu rupiah" (seperti soundbox QRIS) ---------- */
+  /* ---------- v2.0.48: pengumuman suara "Pembayaran QR diterima, lima belas ribu rupiah" (seperti soundbox QRIS) ---------- */
   suaraAktif: function () { try { return localStorage.getItem('sitara_kasir_suara') !== 'mati'; } catch (e) { return true; } },
   htmlSuara: function () { var on = this.suaraAktif(); return '<button class="btn ikon" id="kSuara" aria-pressed="' + on + '" title="' + (on ? 'Suara pengumuman aktif' : 'Suara pengumuman mati') + '" aria-label="Suara pengumuman pembayaran">' + ikon(on ? 'suara' : 'senyap', 'k') + '</button>'; },
   gantiSuara: function () {

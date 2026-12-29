@@ -8,7 +8,7 @@ Router.daftar('dashboard', {
     return Promise.all([Q('dash.data', {}), kes ? Q('izin.ringkas', {}) : null, ms ? Q('kas.saya', {}).catch(function () { return null; }) : null]).then(function (hs) {
       var d = hs[0], z = hs[1];
       if (ctx.basi()) return;
-      if (ms && z) { ctx.el.innerHTML = berandaMusyrif(d, z, hs[2], Sesi.boot.me); return; }   // v2.0.47.4: beranda musyrif yang ringkas (HP & laptop)
+      if (ms && z) { ctx.el.innerHTML = berandaMusyrif(d, z, hs[2], Sesi.boot.me); return; }   // v2.0.48: beranda musyrif yang ringkas (HP & laptop)
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
@@ -142,7 +142,7 @@ function dashKeuangan(d) {
   return '<div class="grid g4 mb">' +
     kpiKartu('Penerimaan Bulan Ini', rp(k.penerimaanBulan), tren || 'Hari ini ' + rp(k.penerimaanHari), 'naik', '', 'desk') +
     kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah', 'desk') +
-    kpiKartu('Saldo Buku Kas', rp(k.saldoKas), 'Kas tunai & brankas utama', 'bank') +
+    kpiKartu('Saldo Buku Kas', rp(k.saldoKas), k.titipanDiKas > 0 ? '<a href="#/kopontren">Termasuk titipan ' + rp(k.titipanDiKas) + ', serahkan ke Kopontren</a>' : k.titipanDiKas < 0 ? 'Menalangi titipan ' + rp(-k.titipanDiKas) + ', menunggu Kopontren' : 'Uang pondok, tanpa dana titipan', 'bank', k.titipanDiKas ? 'emas' : '') +
     kpiKartu('Setoran Menunggu', k.setoranMenunggu + ' setoran', rp(k.setoranNominal) + (k.setoranMenunggu ? ' <span class="pil tunggu">Perlu diterima</span>' : ''), 'jam', 'emas') + '</div>' +
     (d.dana ? kartuDana(d.dana) : '') +
     '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan 12 Bulan Terakhir</h3><small>Seluruh unit, semua metode bayar</small></div></div><div style="padding:8px 16px 12px">' +
@@ -265,7 +265,7 @@ function dashKopontren(d, me) {
     kpiKartu('Belum dibayar ke unit usaha', rp(w.usaha || 0), 'Penjualan dengan saldo yang belum dicairkan', 'usaha') + '</div>';
 }
 
-/* ---------- v2.0.47.4: Beranda Musyrif — daftar tugas hari ini + 4 pintasan, tanpa grafik dan angka ganda ---------- */
+/* ---------- v2.0.48: Beranda Musyrif — daftar tugas hari ini + 4 pintasan, tanpa grafik dan angka ganda ---------- */
 function berandaMusyrif(d, z, kas, me) {
   var h = z.hitung || {}, ab = z.absen || [], sudah = ab.filter(function (k) { return k.terkirim; }), alpa = sudah.reduce(function (a, k) { return a + ((k.info && k.info.alpa) || 0); }, 0);
   var periksa = (Sesi.boot.badge && Sesi.boot.badge.tindakan) || 0, uang = kas ? kas.total || 0 : 0, trx = kas && kas.item ? kas.item.length : 0;

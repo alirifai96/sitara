@@ -1167,6 +1167,19 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.48 — Dana titipan tidak lagi masuk Buku Kas Kabag
+
+Backend **dan** frontend berubah. Data tidak berubah, tidak perlu menjalankan fungsi apa pun.
+
+Dana titipan = uang saku & tabungan santri, saldo guru, Dompet Wali, dan penjualan unit usaha yang belum dicairkan. Semuanya dikelola **kas Kopontren**, sehingga **Saldo Buku Kas** Kabag hanya berisi uang pondok.
+
+- **Dana gaji guru** yang disetujui Kabag kini tercatat masuk **kas Kopontren** (bukan Buku Kas). Uang fisiknya diserahkan ke Manajer Kopontren.
+- **Pencairan unit usaha** tidak bisa lagi dibayar dari Buku Kas. Pilih "Diserahkan nanti (Manajer Kopontren)"; Manajer menyerahkan dari kas Kopontren.
+- **Kembalikan ke kas pondok** (Manajer Kopontren) hanya untuk mengganti **talangan**, yaitu saat kas pondok membayar tarik tunai titipan di loket pusat melebihi setoran titipan. Manajer mendapat pengingat di Perlu Tindakan.
+- **Dashboard Kabag**: kartu Saldo Buku Kas menyebut bila masih ada dana titipan di dalamnya, dengan tautan ke menu Kopontren.
+
+**Setelah memasang, sekali saja:** Kabag membuka menu **Kopontren → Serahkan ke KOPONTREN**. Nominal yang disarankan adalah dana titipan yang masih tercampur di Buku Kas. Serahkan uangnya ke Manajer Kopontren, lalu Manajer mengonfirmasi setelah menghitung. Setelah itu Saldo Buku Kas = uang pondok saja.
+
 ## Pembaruan v2.0.47.4 — Tagihan insidental untuk santri pilihan (tunggakan lama)
 
 Hanya **frontend** yang berubah (backend tetap v2.0.47).
