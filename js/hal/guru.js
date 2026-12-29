@@ -1,4 +1,4 @@
-/* SITARA — guru.js (v1.8.0): Data Guru (admin & loket) dan Dompet (peran Guru). Fitur gaji guru dihapus di v2.0.52. */
+/* SITARA — guru.js (v1.8.0): Data Guru (admin & loket) dan Dompet (peran Guru). Fitur gaji guru dihapus di v2.0.52.1. */
 var Guru = {
   nominalCepat: [50000, 100000, 200000, 500000],
   chipNominal: function () { return '<div class="chips mt">' + Guru.nominalCepat.map(function (n) { return '<button type="button" class="chip" data-cepat="' + n + '">' + rp(n) + '</button>'; }).join('') + '</div>'; },
@@ -77,7 +77,7 @@ var Guru = {
         '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di SINAYA' : 'Nama, email, NIY, unit, status') + '</small></span></button></div>' });
     m.el.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; m.tutup(); var k = b.dataset.k; if (k === 'mutasi') Guru.mutasi(g); else if (k === 'cetak') Guru.cetakKartu([g]); else if (k === 'kartu') Guru.kartu(g); else if (k === 'pin') Guru.pin(g); else Guru.form(g, unit); });
   },
-  /* ---------- v2.0.52: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
+  /* ---------- v2.0.52.1: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
   pilihCetak: function (list) {
     var aktif = list.filter(function (g) { return g.aktif; }), punya = aktif.filter(function (g) { return g.nip; }), units = {};
     punya.forEach(function (g) { (g.units || String(g.unit || '').split(/\s*,\s*/)).filter(Boolean).forEach(function (u) { units[u] = (units[u] || 0) + 1; }); });
@@ -388,7 +388,7 @@ Router.daftar('dompet', {
           '<div class="dgr keluar"><small>Keluar</small><b>' + rp(d.bulan.keluar) + '</b><i style="width:' + Math.round(d.bulan.keluar / maks * 100) + '%"></i></div>' +
           '<div class="dgr belanja"><small>Belanja</small><b>' + rp(d.bulan.belanja) + '</b><i style="width:' + Math.round(d.bulan.belanja / maks * 100) + '%"></i></div></div></div>' +
         '<div class="kartu dg-riwayat"><div class="dgr-kepala"><b>Riwayat</b><div class="dg-saring" role="tablist">' + ['semua', 'masuk', 'keluar'].map(function (k) { return '<button role="tab" data-saring="' + k + '" class="' + (k === saring ? 'aktif' : '') + '" aria-selected="' + (k === saring) + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div><div id="dgRiwayat">' + dgRiwayat(d.mutasi, saring) + '</div></div>' +
-        '<div class="dg-tips">' + [['kamera', 'Pindai kasir', 'Pindai QR di layar kasir, lalu ketik PIN di HP Anda sendiri.'], ['qr', 'Belanja', 'Tempel kartu atau tunjukkan QR, lalu ketik PIN di kasir.'], ['loket', 'Tunai', 'Isi saldo atau tarik tunai di loket Staf Keuangan.'], ['gaji', 'Gaji', 'Gaji yang disetujui Kabag langsung masuk ke saldo ini.']].map(function (t) { return '<div>' + ikon(t[0], 'k') + '<span><b>' + t[1] + '</b>' + t[2] + '</span></div>'; }).join('') + '</div>' +
+        '<div class="dg-tips">' + [['kamera', 'Pindai kasir', 'Pindai QR di layar kasir, lalu ketik PIN di HP Anda sendiri.'], ['qr', 'Belanja', 'Tempel kartu atau tunjukkan QR, lalu ketik PIN di kasir.'], ['loket', 'Tunai', 'Isi saldo atau tarik tunai di loket Staf Keuangan.'], ['tambah', 'Isi saldo', 'Isi tunai di loket keuangan, atau online lewat tombol Isi saldo di halaman ini.']].map(function (t) { return '<div>' + ikon(t[0], 'k') + '<span><b>' + t[1] + '</b>' + t[2] + '</span></div>'; }).join('') + '</div>' +
         '</div>';
       ctx.el.addEventListener('click', function (e) {
         var a = e.target.closest('[data-dga]');

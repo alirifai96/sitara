@@ -1167,6 +1167,13 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.52.1 — Sisa teks gaji di Dompet guru
+
+Hanya **frontend** yang berubah (backend tetap v2.0.52).
+
+- Petunjuk "Gaji yang disetujui Kabag langsung masuk ke saldo ini" di halaman Dompet peran Guru diganti petunjuk **Isi saldo** (tunai di loket atau online).
+- Keterangan di Kopontren tidak lagi menyebut dana gaji guru.
+
 ## Pembaruan v2.0.52 — Fitur gaji guru dihapus
 
 Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
