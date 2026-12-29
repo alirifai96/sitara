@@ -1167,6 +1167,14 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.60 — Loket mengenali QR guru
+
+Hanya frontend yang berubah (backend cukup dinaikkan versinya).
+
+- Di **Loket**, tombol **Pindai QR** kini mengenali **kartu NIY guru** dan **QR dompet guru**: langsung membuka jendela **Isi saldo guru (tunai)** untuk guru itu. Sebelumnya muncul pesan "NISN … tidak ditemukan di wewenang Anda".
+- QR dompet wali yang terpindai diberi petunjuk memakai tab **Saldo wali**.
+- Kode yang tidak cocok dengan santri maupun guru aktif menampilkan pesan yang jelas.
+
 ## Pembaruan v2.0.59 — Membuka tagihan santri lebih cepat
 
 Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
