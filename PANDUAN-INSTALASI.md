@@ -1167,6 +1167,16 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.52 — Fitur gaji guru dihapus
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+- Pemberian & penerimaan gaji guru dihapus seluruhnya dari SITARA: menu Gaji Guru, pengajuan oleh Admin/Bendahara, persetujuan Kabag, pengingat di Perlu Tindakan, dan baris gaji di Laporan. Gaji guru ditransfer yayasan langsung ke rekening guru; pengajuannya dari unit ke yayasan lewat SIDAYA.
+- Saldo guru tetap untuk isi saldo, belanja di koperasi, kirim saldo, dan tarik tunai.
+- Riwayat lama tetap tersimpan dan tetap dihitung: sheet Gaji_Batch/Gaji_Item, mutasi saldo guru berjenis gaji, dan baris "Dana gaji guru" di Buku Kas (Asal saldo kas).
+- Berkas `Gaji.gs` di paket kini kosong (hanya komentar) supaya versi lama tertimpa saat `clasp push`. Boleh juga dihapus dari folder backend: `Remove-Item Gaji.gs`.
+- Petunjuk gaji di bagian v1.8 dan v2.0.46 panduan ini tidak berlaku lagi.
+
 ## Pembaruan v2.0.51 — Kas tunai & kas bank berdampingan
 
 Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.

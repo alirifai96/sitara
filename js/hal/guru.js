@@ -1,4 +1,4 @@
-/* SITARA — guru.js (v1.8.0): Data Guru (admin & loket), Gaji Guru (admin & kabag), Dompet (peran Guru). */
+/* SITARA — guru.js (v1.8.0): Data Guru (admin & loket) dan Dompet (peran Guru). Fitur gaji guru dihapus di v2.0.52. */
 var Guru = {
   nominalCepat: [50000, 100000, 200000, 500000],
   chipNominal: function () { return '<div class="chips mt">' + Guru.nominalCepat.map(function (n) { return '<button type="button" class="chip" data-cepat="' + n + '">' + rp(n) + '</button>'; }).join('') + '</div>'; },
@@ -77,7 +77,7 @@ var Guru = {
         '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di SINAYA' : 'Nama, email, NIY, unit, status') + '</small></span></button></div>' });
     m.el.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; m.tutup(); var k = b.dataset.k; if (k === 'mutasi') Guru.mutasi(g); else if (k === 'cetak') Guru.cetakKartu([g]); else if (k === 'kartu') Guru.kartu(g); else if (k === 'pin') Guru.pin(g); else Guru.form(g, unit); });
   },
-  /* ---------- v2.0.51: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
+  /* ---------- v2.0.52: kartu guru cetak, QR berisi NIY (pengenal) — pembayaran tetap wajib PIN ---------- */
   pilihCetak: function (list) {
     var aktif = list.filter(function (g) { return g.aktif; }), punya = aktif.filter(function (g) { return g.nip; }), units = {};
     punya.forEach(function (g) { (g.units || String(g.unit || '').split(/\s*,\s*/)).filter(Boolean).forEach(function (u) { units[u] = (units[u] || 0) + 1; }); });
@@ -147,7 +147,7 @@ Router.daftar('guru', {
     return Q('guru.list', {}).then(function (d) {
       if (ctx.basi()) return;
       var k = d.ringkas, b = d.boleh;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Data Guru</h1><p>Guru masuk dengan akun Google, belanja di koperasi dengan kartu RFID, kartu QR (NIY), atau QR di HP + PIN. Gaji guru ditransfer yayasan ke rekening guru (lewat SIDAYA).</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Data Guru</h1><p>Guru masuk dengan akun Google, belanja di koperasi dengan kartu RFID, kartu QR (NIY), atau QR di HP + PIN.</p></div>' +
         (b.ubah ? '<div class="aksi"><button class="btn dua" data-cetak-kartu>' + ikon('cetak', 'k') + ' Cetak kartu guru</button><button class="btn dua" data-impor>' + ikon('unduh', 'k') + ' Impor</button><button class="btn" data-tambah>' + ikon('tambah', 'k') + ' Tambah guru</button></div>' : '') + '</div>' +
         '<div class="grid g4 mb">' + kpiKartu('Guru aktif', String(k.jumlah), 'punya akun SITARA', 'guru') + kpiKartu('Total saldo guru', rp(k.saldo), 'titipan di pondok', 'uangsaku', 'emas') +
         kpiKartu('Belum punya kartu', String(k.tanpaKartu), k.tanpaKartu ? 'Belum bisa belanja di kasir' : 'Semua sudah', 'kartu', k.tanpaKartu ? 'merah' : '') + kpiKartu('Belum membuat PIN', String(k.tanpaPin), k.tanpaPin ? 'Minta buat di menu Dompet' : 'Semua sudah', 'gembok', k.tanpaPin ? 'merah' : '') + '</div>' +
@@ -180,92 +180,6 @@ Router.daftar('guru', {
         if (e.target.closest('[data-impor]')) return Guru.impor();
         if (e.target.closest('[data-cetak-kartu]')) return Guru.pilihCetak(d.guru);
       }, true);
-    });
-  }
-});
-
-/* ================= Gaji guru ================= */
-var Gaji = {
-  pil: function (s) { return s === 'diajukan' ? '<span class="pil tunggu">Menunggu Kabag</span>' : UI.pilStatus(s); },
-  buat: function (d) {
-    var guru = d.guru, kini = bulanIniTeks();
-    UI.modal({ judul: 'Ajukan daftar gaji', sub: guru.length + ' guru aktif', lebar: true, ok: 'Ajukan ke Kabag',
-      isi: '<div class="grid g2"><div class="f"><label>Bulan <span class="wajib">*</span></label><input class="in" type="month" name="periode" value="' + kini + '"></div>' +
-        '<div class="f"><label>Keterangan</label><input class="in" name="keterangan" value="Gaji" maxlength="80" placeholder="Gaji, THR, Insentif…"></div></div>' +
-        '<details class="gj-tempel"><summary>' + ikon('unduh', 'k') + ' Tempel dari Excel (email atau NIP + nominal)</summary><textarea class="in mono" id="gjTeks" rows="5" placeholder="email\tnominal\nhasan@gmail.com\t2500000"></textarea><button type="button" class="btn dua kecil mt" id="gjPakai">Isikan ke tabel</button><div id="gjTempelInfo" class="bantu"></div></details>' +
-        '<div class="gj-alat"><button type="button" class="btn hantu kecil" id="gjSama">Isi nominal terakhir</button><button type="button" class="btn hantu kecil" id="gjKosong">Kosongkan</button></div>' +
-        '<div class="gj-tabel">' + guru.map(function (g) { return '<label class="gj-baris"><span><b>' + esc(g.nama) + '</b><small>' + esc([g.nip, g.unit].filter(String).join(' · ')) + (g.terakhir ? ' · terakhir ' + rp(g.terakhir) : '') + '</small></span><span class="rp-in"><input class="in" data-gj="' + esc(g.id) + '" inputmode="numeric" placeholder="0"></span></label>'; }).join('') + '</div>' +
-        '<div class="gj-total" id="gjTotal"></div>',
-      siap: function (el) {
-        var inputs = $$('[data-gj]', el), hitung = function () { var n = 0, t = 0; inputs.forEach(function (i) { var v = angka(i.value); if (v) { n++; t += v; } }); $('#gjTotal', el).innerHTML = '<span>' + n + ' guru</span><b>' + rp(t) + '</b>'; };
-        inputs.forEach(function (i) { UI.rpInput(i); }); el.addEventListener('input', hitung); hitung();
-        $('#gjSama', el).addEventListener('click', function () { inputs.forEach(function (i) { var g = guru.filter(function (x) { return x.id === i.dataset.gj; })[0]; if (g && g.terakhir) i.value = g.terakhir.toLocaleString('id-ID'); }); hitung(); });
-        $('#gjKosong', el).addEventListener('click', function () { inputs.forEach(function (i) { i.value = ''; }); hitung(); });
-        $('#gjPakai', el).addEventListener('click', function () {
-          var rows = Guru.urai($('#gjTeks', el).value), cocok = 0, gagal = [];
-          rows.forEach(function (r) {
-            var kunci = String(r.email || r.nip || '').trim().toLowerCase(), g = guru.filter(function (x) { return x.email.toLowerCase() === kunci || (x.nip && x.nip.toLowerCase() === kunci); })[0];
-            if (!g) return gagal.push(kunci || '(kosong)');
-            var i = $('[data-gj="' + g.id + '"]', el); i.value = angka(r.nominal).toLocaleString('id-ID'); cocok++;
-          });
-          $('#gjTempelInfo', el).innerHTML = cocok + ' guru terisi.' + (gagal.length ? ' <span style="color:var(--gagal)">Tidak dikenali: ' + esc(gagal.slice(0, 5).join(', ')) + (gagal.length > 5 ? ', …' : '') + '</span>' : '');
-          hitung();
-        });
-      },
-      saatOk: function (el) {
-        var f = UI.form(el), items = $$('[data-gj]', el).map(function (i) { return { id_guru: i.dataset.gj, nominal: angka(i.value) }; }).filter(function (x) { return x.nominal; });
-        if (!items.length) { UI.toast('Isi nominal minimal untuk satu guru.', 'tunggu'); return false; }
-        return T('gaji.ajukan', { periode: f.periode, keterangan: f.keterangan, items: items }).then(function (r) { UI.toast(r.pesan); Router.ke('#/gaji/' + r.id); });
-      } });
-  }
-};
-
-Router.daftar('gaji', {
-  judul: 'Gaji Guru', judulAnak: 'Detail',
-  muat: function (q, arg) { return arg && arg[0] ? [['gaji.detail', { id: arg[0] }], ['gaji.list', {}]] : [['gaji.list', {}]]; },
-  render: function (ctx) {
-    var id = ctx.arg && ctx.arg[0];
-    if (id) return Promise.all([Q('gaji.detail', { id: id }), Q('gaji.list', {})]).then(function (h) {
-      if (ctx.basi()) return;
-      var d = h[0], b = d.batch, L = h[1], bisa = b.status === 'diajukan' && L.boleh.putuskan && b.id_pengaju !== L.me, milik = b.status === 'diajukan' && b.id_pengaju === L.me;
-      ctx.el.innerHTML = '<a class="kembali" href="#/gaji">' + ikon('kiri', 'k') + ' Semua daftar gaji</a>' +
-        '<div class="kepala"><div><h1>' + esc(b.keterangan) + ' ' + periodeTeks(b.periode) + '</h1><p>' + esc(b.id) + ' · diajukan ' + esc(b.oleh) + ' ' + tgl(b.waktu, true) + '</p></div><div class="aksi">' + Gaji.pil(b.status) + '</div></div>' +
-        '<div class="grid g3 mb">' + kpiKartu('Total', rp(b.total), b.jumlah + ' guru', 'gaji', 'emas') + kpiKartu('Rata-rata', rp(b.jumlah ? Math.round(b.total / b.jumlah) : 0), 'per guru', 'laporan', 'biru') +
-        kpiKartu('Status', b.status === 'diajukan' ? 'Menunggu' : b.status === 'disetujui' ? 'Masuk saldo' : b.status === 'ditolak' ? 'Ditolak' : 'Dibatalkan', b.penyetuju ? 'oleh ' + b.penyetuju : '', 'centang') + '</div>' +
-        (b.catatan ? '<div class="alert ' + (b.status === 'ditolak' ? 'gagal' : 'info') + ' mb">' + ikon('info') + '<div>Catatan: ' + esc(b.catatan) + '</div></div>' : '') +
-        (bisa ? '<div class="kartu p mb gj-putus"><b>Setujui daftar gaji ini?</b><p>Saldo ' + b.jumlah + ' guru langsung bertambah dan bisa dipakai belanja atau ditarik tunai di loket.</p>' +
-          '<label class="cek-baris"><input type="checkbox" id="gjDana"> Dana gaji ' + rp(b.total) + ' sudah diserahkan ke kas Kopontren (dicatat di kas Kopontren sebagai titipan guru, tidak masuk Buku Kas)</label>' +
-          '<div class="aksi mt"><button class="btn bahaya dua" data-gjtolak>Tolak</button><button class="btn" data-gjsetuju>' + ikon('centang', 'k') + ' Setujui & kirim ke saldo</button></div></div>' : '') +
-        (milik ? '<div class="alert tunggu mb">' + ikon('jam') + '<div>Menunggu persetujuan Kabag Keuangan. <button class="btn hantu kecil" data-gjbatal>Batalkan pengajuan</button></div></div>' : '') +
-        '<div class="kartu"><div class="kartu-kepala"><h3>Rincian per guru</h3></div><div id="gjRinci"></div></div>';
-      var t = new Tabel({ el: $('#gjRinci', ctx.el), urut: 'nama', kartu: function (r) { return UI.itemHp({ av: inisial(r.nama), judul: r.nama, sub: [r.nip, r.unit].filter(String).join(' · '), kanan: rp(r.nominal) }); },
-        kolom: [{ judul: 'Guru', isi: function (r) { return '<b>' + esc(r.nama) + '</b>'; } }, { judul: 'NIP', isi: function (r) { return esc(r.nip || '-'); } }, { judul: 'Unit', isi: function (r) { return esc(r.unit || '-'); } }, { judul: 'Nominal', n: 1, isi: function (r) { return '<b>' + rp(r.nominal) + '</b>'; } }] });
-      t.isi(d.item);
-      ctx.el.addEventListener('click', function (e) {
-        if (e.target.closest('[data-gjsetuju]')) {
-          if (!$('#gjDana', ctx.el).checked) return UI.toast('Centang dulu bahwa dana gaji sudah diserahkan ke kas Kopontren.', 'tunggu');
-          return UI.konfirmasi('Kirim gaji ke saldo', 'Saldo ' + b.jumlah + ' guru bertambah total ' + rp(b.total) + '. Lanjutkan?', 'Setujui').then(function (y) { if (y) T('gaji.putuskan', { id: b.id, setuju: true, danaMasuk: true }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
-        }
-        if (e.target.closest('[data-gjtolak]')) return UI.modal({ judul: 'Tolak daftar gaji', ok: 'Tolak', isi: '<div class="f"><label>Alasan <span class="wajib">*</span></label><textarea class="in" name="catatan" maxlength="200"></textarea></div>',
-          saatOk: function (el) { var c = UI.form(el).catatan; if (!c.trim()) { UI.toast('Isi alasan penolakan.', 'tunggu'); return false; } return T('gaji.putuskan', { id: b.id, setuju: false, catatan: c }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
-        if (e.target.closest('[data-gjbatal]')) return UI.konfirmasi('Batalkan pengajuan', 'Daftar gaji ini dibatalkan dan tidak bisa disetujui lagi.', 'Batalkan', true).then(function (y) { if (y) T('gaji.batal', { id: b.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
-      });
-    });
-    return Q('gaji.list', {}).then(function (d) {
-      if (ctx.basi()) return;
-      var tunggu = d.batch.filter(function (b) { return b.status === 'diajukan'; }), bulan = bulanIniTeks();
-      var bulanIni = d.batch.filter(function (b) { return b.status === 'disetujui' && b.periode === bulan; }).reduce(function (a, b) { return a + b.total; }, 0);
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Gaji Guru</h1><p>Gaji dikirim ke saldo guru setelah disetujui Kabag Keuangan. Guru bisa memakainya di koperasi, mengirim ke guru lain, atau menarik tunai di loket.</p></div>' +
-        (d.boleh.ajukan ? '<div class="aksi"><button class="btn" data-gjbaru' + (d.guru.length ? '' : ' disabled') + '>' + ikon('tambah', 'k') + ' Ajukan daftar gaji</button></div>' : '') + '</div>' +
-        '<div class="grid g3 mb">' + kpiKartu('Menunggu persetujuan', String(tunggu.length), rp(tunggu.reduce(function (a, b) { return a + b.total; }, 0)), 'jam', tunggu.length ? 'emas' : '') +
-        kpiKartu('Dikirim bulan ini', rp(bulanIni), periodeTeks(bulan), 'gaji', 'biru') + kpiKartu('Guru aktif', String(d.guru.length), d.guru.length ? 'Siap menerima gaji' : 'Tambahkan di menu Data Guru', 'guru') + '</div>' +
-        '<div class="kartu"><div class="kartu-kepala"><h3>Daftar gaji</h3></div><div id="gjTbl"></div></div>';
-      var t = new Tabel({ el: $('#gjTbl', ctx.el), kosong: 'Belum ada daftar gaji.', klik: function (b) { Router.ke('#/gaji/' + b.id); },
-        kartu: function (b) { return UI.itemHp({ ikon: 'gaji', ikonWarna: b.status === 'diajukan' ? 'emas' : '', judul: esc(b.keterangan + ' ' + periodeTeks(b.periode)), pil: Gaji.pil(b.status), sub: b.jumlah + ' guru · ' + esc(b.oleh), kanan: rp(b.total), panah: true }); },
-        kolom: [{ judul: 'Daftar', isi: function (b) { return '<b>' + esc(b.keterangan) + ' ' + periodeTeks(b.periode) + '</b><div class="sub">' + esc(b.id) + '</div>'; } }, { judul: 'Guru', n: 1, isi: function (b) { return String(b.jumlah); } },
-          { judul: 'Total', n: 1, isi: function (b) { return '<b>' + rp(b.total) + '</b>'; } }, { judul: 'Diajukan', isi: function (b) { return esc(b.oleh) + '<div class="sub">' + tgl(b.waktu, true) + '</div>'; } }, { judul: 'Status', isi: function (b) { return Gaji.pil(b.status) + (b.penyetuju && b.status !== 'diajukan' ? '<div class="sub">' + esc(b.penyetuju) + '</div>' : ''); } }] });
-      t.isi(d.batch);
-      var nb = $('[data-gjbaru]', ctx.el); if (nb) nb.addEventListener('click', function () { Gaji.buat(d); });
     });
   }
 });
