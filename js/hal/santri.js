@@ -92,7 +92,7 @@ function kirimTagihanWa(s) {
   muat();
 }
 function detailSantri(ctx, id) {
-  // v2.0.61: detail dimuat ringkas (tanpa riwayat). Riwayat bayar/uang saku/belanja diambil hanya saat tabnya dibuka.
+  // v2.0.62: detail dimuat ringkas (tanpa riwayat). Riwayat bayar/uang saku/belanja diambil hanya saat tabnya dibuka.
   return Q('santri.detail', { id: id, ringkas: true }).then(function (d) {
     if (d && d.riwayat_terpisah && ['bayar', 'uangsaku', 'belanja'].indexOf(ctx.st.tab) === -1) { Data.prefetch([['santri.riwayat', { id: id }]]); return d; }   // diambil diam-diam saat senggang
     if (!d || !d.riwayat_terpisah) return d;

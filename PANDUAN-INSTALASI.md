@@ -1167,6 +1167,15 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.62 — Satu frontend untuk An-Nur dan pondok lain (SaaS)
+
+Hanya frontend yang berubah (backend cukup dinaikkan versinya). Ada berkas baru `js/pondok.js`.
+
+- Frontend An-Nur yang sudah berjalan (mis. `sitara-id.vercel.app`) bisa sekaligus menjadi **frontend bersama** untuk pondok pelanggan lain.
+- `js/config.js` milik Anda **tetap** berisi `GAS_API_URL` An-Nur. Tambahkan satu baris `VENDOR_URL: 'https://script.google.com/macros/s/…SITARA Vendor…/exec'` (contohnya ada di `js/config.js` dalam zip).
+- Dibuka **tanpa kode** → tetap An-Nur seperti sekarang. Dibuka lewat `…/?p=kode-pondok` → SITARA pondok itu; alamat backend-nya ditanyakan sekali ke SITARA Vendor lalu diingat di perangkat. Sesi login, salinan data kasir, dan pengaturan lokal terpisah per pondok.
+- `…/?p=` (kosong) mengembalikan perangkat ke An-Nur.
+
 ## Pembaruan v2.0.61 — Tombol bayar langganan (QRIS)
 
 Backend **dan** frontend berubah. Butuh SITARA Vendor v1.2.0.

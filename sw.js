@@ -1,6 +1,6 @@
 /* SITARA — service worker: aset statis saja. API Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'sitara-2.0.61';
-var ASET = ["./", "./manifest.json", "./css/style.css?v=2.0.61", "./js/config.js?v=2.0.61", "./daftar-wali.html", "./js/lisensi.js?v=2.0.61", "./index.html", "./js/index.min.js?v=2.0.61", "./kasir.html", "./manifest-kasir.json", "./js/kasir.min.js?v=2.0.61", "./pos.html", "./manifest-pos.json", "./js/pos.min.js?v=2.0.61", "./verifikasi.html", "./js/pindai.js?v=2.0.61", "./wali.html", "./manifest-wali.json", "./js/wali.min.js?v=2.0.61", "./img/icon-192.png", "./img/icon-512.png", "./img/logo-ikon.png", "./img/logo-putih.png", "./img/favicon.png", "./font/inter.woff2"];
+var VERSI = 'sitara-2.0.62';
+var ASET = ["./", "./manifest.json", "./css/style.css?v=2.0.62", "./js/config.js?v=2.0.62", "./daftar-wali.html", "./js/pondok.js?v=2.0.62", "./js/lisensi.js?v=2.0.62", "./index.html", "./js/index.min.js?v=2.0.62", "./kasir.html", "./manifest-kasir.json", "./js/kasir.min.js?v=2.0.62", "./pos.html", "./manifest-pos.json", "./js/pos.min.js?v=2.0.62", "./verifikasi.html", "./js/pindai.js?v=2.0.62", "./wali.html", "./manifest-wali.json", "./js/wali.min.js?v=2.0.62", "./img/icon-192.png", "./img/icon-512.png", "./img/logo-ikon.png", "./img/logo-putih.png", "./img/favicon.png", "./font/inter.woff2"];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
@@ -29,7 +29,7 @@ self.addEventListener('fetch', function (e) {
     return h || jaringan;
   }));
 });
-/* v2.0.61: ketuk notifikasi pembayaran (mode soundbox) → buka/aktifkan layar kasir */
+/* v2.0.62: ketuk notifikasi pembayaran (mode soundbox) → buka/aktifkan layar kasir */
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || './';
