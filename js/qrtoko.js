@@ -28,7 +28,7 @@ var QrToko = (function () {
       '<div class="lb-isi"><div class="lb-nama">' + esc(d.nama) + '</div><div class="lb-sub">' + esc([d.jenis, d.lokasi].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="lb-qr">' + qr + '</div>' +
       '<ol class="lb-langkah"><li><i>1</i><span><b>Wali:</b> Portal Wali → Dompet → <b>Pindai kasir</b>. <b>Guru:</b> SITARA → Dompet → <b>Pindai kasir</b>. Arahkan kamera ke QR ini.</span></li>' +
-        '<li><i>2</i><span>Ketik <b>nominal sesuai harga</b> dari kasir, lalu pilih kategori belanja.</span></li>' +
+        '<li><i>2</i><span>Ketik <b>nominal sesuai harga</b> dari kasir, lalu ketik PIN.</span></li>' +
         '<li><i>3</i><span>Ketik <b>PIN dompet di HP Anda</b>, lalu <b>tunjukkan layar "Berhasil"</b> ke kasir.</span></li></ol></div>' +
       '<div class="lb-kaki"><span>QR ini hanya untuk <b>' + esc(d.nama) + '</b>. Jangan bayar ke QR lain yang ditempel di sini.</span><span class="lb-v">' + esc(d.id) + ' · V' + esc(d.versi) + '</span></div></div>';
   }

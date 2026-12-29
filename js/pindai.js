@@ -108,7 +108,7 @@ Pindai.bayarKasir = function (o) {
   };
   var tampil = function (d) {
     sub('Periksa rincian, lalu ketik PIN');
-    isi('<div class="wp-tagih"><small>' + esc(d.usaha) + (d.kasir ? ' · kasir ' + esc(d.kasir) : '') + '</small><b class="angka">' + rp(d.nominal) + '</b><span>' + esc(d.kategori) + '</span></div>' +
+    isi('<div class="wp-tagih"><small>' + esc(d.usaha) + (d.kasir ? ' · kasir ' + esc(d.kasir) : '') + '</small><b class="angka">' + rp(d.nominal) + '</b></div>' +
       '<div class="wp-saldo"><span>Saldo ' + esc(o.dompet) + '</span><b>' + rp(d.saldo) + '</b></div>' +
       (!d.punyaPin ? '<div class="alert tunggu">' + ikon('peringatan') + '<div>Buat PIN dompet dulu di menu Dompet, lalu pindai ulang.</div></div>' :
         d.cukup ? pinIn() + '<div class="wp-pesan" id="wpPesan"></div><button class="btn penuh" id="wpBayar">' + ikon('gembok', 'k') + ' Bayar ' + rp(d.nominal) + '</button>'
@@ -132,22 +132,22 @@ Pindai.bayarKasir = function (o) {
   var berhasil = function (x) {
     if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
     sub('Pembayaran berhasil');
-    isi('<div class="hasil-ok wp-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><b class="angka">' + rp(x.nominal) + '</b><span>' + esc(x.usaha) + ' · ' + esc(x.kategori) + '</span><small>' + esc(x.no) + ' · dibayar ' + esc(String(x.waktu || '').slice(11, 16)) + '</small>' +
+    isi('<div class="hasil-ok wp-ok"><div class="bulat">' + ikon('centang', 'b') + '</div><b class="angka">' + rp(x.nominal) + '</b><span>' + esc(x.usaha) + '</span><small>' + esc(x.no) + ' · dibayar ' + esc(String(x.waktu || '').slice(11, 16)) + '</small>' +
       '<div class="wp-jam" id="wpJam"></div><div class="wp-saldo"><span>Sisa saldo</span><b>' + rp(x.saldo) + '</b></div></div>' +
       (x.toko ? '<p class="wp-tunjuk">' + ikon('info', 'k') + ' Tunjukkan layar ini ke kasir.</p>' : '') + '<button class="btn penuh" id="wpSelesai">Selesai</button>');
     var jam = function () { var j = $('#wpJam', el); if (!j) return clearInterval(jamHidup); var d = new Date(); j.textContent = 'Sekarang ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); };
     jam(); jamHidup = setInterval(jam, 1000);
     $('#wpSelesai', el).addEventListener('click', function () { m.tutup(); });
   };
-  /** v2.0.27: QR toko — pembeli mengetik nominal & memilih kategori sendiri. */
+  /** v2.0.27: QR toko — pembeli mengetik nominal sendiri (v2.0.53: tanpa kategori). */
   var tampilToko = function (d) {
-    var id = 'TX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(), n = 0, kat = d.kategori.length === 1 ? d.kategori[0] : '';
+    var id = 'TX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(), n = 0, kat = 'Belanja';   // v2.0.53: tanpa kategori
     sub('Ketik nominal sesuai harga dari kasir');
     isi('<div class="wp-tagih"><small>QR toko</small><b>' + esc(d.usaha) + '</b><span>' + esc([d.jenis, d.lokasi].filter(Boolean).join(' · ')) + '</span></div>' +
       (!d.punyaPin ? '<div class="alert tunggu">' + ikon('peringatan') + '<div>Buat PIN dompet dulu di menu Dompet, lalu pindai ulang.</div></div><button class="btn hantu penuh" id="wpBatal">Tutup</button>' :
       '<div class="f"><label for="wpNom">Nominal</label><div class="wp-nom"><span>Rp</span><input id="wpNom" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
         '<div class="chip-hp wl-chip-nom">' + [2000, 5000, 10000, 20000, 50000].map(function (v) { return '<button type="button" class="chip" data-nom="' + v + '">' + rpSingkat(v) + '</button>'; }).join('') + '</div></div>' +
-      '<div class="f"><label>Kategori</label><div class="chip-hp">' + d.kategori.map(function (k) { return '<button type="button" class="chip' + (k === kat ? ' aktif' : '') + '" data-kat="' + esc(k) + '">' + esc(k) + '</button>'; }).join('') + '</div></div>' +
+      '' +
       '<div class="wp-saldo"><span>Saldo ' + esc(o.dompet) + '</span><b>' + rp(d.saldo) + '</b></div>' +
       pinIn() + '<div class="wp-pesan" id="wpPesan"></div><button class="btn penuh" id="wpBayar" disabled>' + ikon('gembok', 'k') + ' Bayar</button>' +
       '<p class="wp-tunjuk">' + ikon('info', 'k') + ' Pastikan nominal sama dengan yang disebut kasir.</p><button class="btn hantu penuh" id="wpBatal">Batal</button>'));
@@ -156,14 +156,12 @@ Pindai.bayarKasir = function (o) {
     var nom = $('#wpNom', el), pin = $('[name=pin]', el), bb = $('#wpBayar', el), pesan = $('#wpPesan', el);
     var segar = function () {
       $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
-      $$('[data-kat]', el).forEach(function (c) { c.classList.toggle('aktif', c.dataset.kat === kat); });
       var ok = n >= d.min && n <= d.maks && kat && n <= d.saldo;
       bb.disabled = !ok; bb.innerHTML = ikon('gembok', 'k') + ' Bayar' + (n ? ' ' + rp(n) : '');
       pesan.textContent = n > d.maks ? 'Maksimal ' + rp(d.maks) + ' per pembayaran.' : n > d.saldo ? 'Saldo tidak cukup.' : '';
     };
     nom.addEventListener('input', function () { n = angka(nom.value); nom.value = n ? n.toLocaleString('id-ID') : ''; segar(); });
     $$('[data-nom]', el).forEach(function (c) { c.addEventListener('click', function () { n = Number(c.dataset.nom); nom.value = n.toLocaleString('id-ID'); segar(); }); });
-    $$('[data-kat]', el).forEach(function (c) { c.addEventListener('click', function () { kat = c.dataset.kat; segar(); }); });
     pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
     setTimeout(function () { nom.focus(); }, 80);
     var bayar = function () {

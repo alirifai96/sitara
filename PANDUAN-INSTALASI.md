@@ -1167,6 +1167,15 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.53 — Belanja tanpa kategori
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+- **Kasir**: setelah santri/guru/wali dikenali, kasir langsung mengetik nominal lalu PIN; pilihan kategori dihapus.
+- **QR toko & Bayar dari HP**: wali dan guru cukup mengetik nominal dan PIN.
+- Transaksi baru tercatat dengan kategori **Belanja**. Transaksi lama tetap dengan kategorinya.
+- Pengaturan yang tidak lagi dipakai disembunyikan: **Blokir kategori** di Portal Wali (blokir per unit usaha dan batas jajan tetap ada), serta **Kategori Belanja** dan **Kategori belanja dipakai** di pengaturan unit usaha.
+
 ## Pembaruan v2.0.52.1 — Sisa teks gaji di Dompet guru
 
 Hanya **frontend** yang berubah (backend tetap v2.0.52).
