@@ -73,7 +73,7 @@ function menuPeran() {
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
-  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.53: Beranda tugas harian + 3 pintasan
+  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.55: Beranda tugas harian + 3 pintasan
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
@@ -174,16 +174,14 @@ var App = {
   layarLogin: function (darurat) {
     API.hangatkan('panel');
     App.gantiBody('<div id="progres"></div><div class="login"><div class="login-kiri"><div class="logo-blok"><div class="logo"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><div><b id="lgNama">Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px" id="lgSub">Tebing Suluh · Terintegrasi</div></div></div>' +
-      '<div><span class="chip-emas">Pengurus, Staf & Guru</span><img class="logo-besar" src="./img/logo-putih.png" alt=""><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
+      '<div><span class="chip-emas">Pengurus, Staf, Guru & Petugas</span><img class="logo-besar" src="./img/logo-putih.png" alt=""><h1>SITARA</h1><p>Administrasi keuangan & kesantrian dalam satu sistem</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">© ' + new Date().getFullYear() + ' SITARA · Pondok Pesantren An-Nur</div>' +
       '<div class="hero-login-hp"><div class="logo-hp"><img src="./img/logo-putih.png" alt="Logo SITARA"></div><b>SITARA</b><small id="lgSubHp">Pondok Pesantren An-Nur · Tebing Suluh</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login">' + (darurat ?
         '<h2>Akses Darurat</h2><p class="sub">Hanya untuk keadaan darurat. Setiap percobaan tercatat.</p><form id="fDar" class="grid"><div class="f"><label>Nama pengguna</label><input class="in" name="username" autocomplete="off" required></div><div class="f"><label>Kata sandi</label><input class="in" name="sandi" type="password" autocomplete="off" required></div><button class="btn penuh">Masuk</button></form>'
-        : '<h2>Masuk ke SITARA</h2><p class="sub">Pengurus, staf, dan guru masuk dengan akun Google yang terdaftar di Pondok Pesantren An-Nur.</p><div id="lgLatihan"></div><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
+        : '<h2>Masuk ke SITARA</h2><p class="sub">Pengurus, staf, guru, kasir, dan petugas pos masuk dengan akun Google yang terdaftar di Pondok Pesantren An-Nur.</p><div id="lgLatihan"></div><div id="gbtn">' + UI.sk(44) + '</div><p style="text-align:center;color:var(--teks-2);font-size:13px;margin-top:12px">Hanya akun Google yang terdaftar</p><div id="lgPesan"></div>' +
           '<div class="portal-judul"><span>Portal lain</span></div>' +
           '<a class="portal-wali" href="wali.html"><span class="pw-ik">' + ikon('akunwali') + '</span><span class="pw-teks"><small>Untuk orang tua</small><b>Portal Wali Santri</b><span>Tagihan, uang saku, tabungan & surat bebas</span></span><span class="pw-panah">' + ikon('kanan', 'k') + '</span></a>' +
           '<div class="portal-grid">' +
-          '<a class="portal-ubin emas" href="kasir.html"><span class="pu-ik">' + ikon('usaha') + '</span><b>Kasir</b><small>Kantin & koperasi</small></a>' +
-          '<a class="portal-ubin biru" href="pos.html"><span class="pu-ik">' + ikon('perizinan') + '</span><b>Pos gerbang</b><small>Izin & sambangan</small></a>' +
           '<a class="portal-ubin abu" href="verifikasi.html"><span class="pu-ik">' + ikon('qr') + '</span><b>Cek kuitansi</b><small>Pindai QR asli</small></a>' +
           '</div>' +
           Instal.tombol('SITARA', 'hantu penuh pasang-app')) +
@@ -216,7 +214,8 @@ var App = {
   },
   saatGoogle: function (resp) {
     var p = $('#lgPesan'); if (p) p.innerHTML = '<div class="alert info mt">' + ikon('segar', 'putar') + '<div>Memeriksa akun…</div></div>';
-    T('auth.google', { idToken: resp.credential }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin).catch(function (er) {
+    App._idt = resp.credential;
+    T('auth.google', { idToken: resp.credential, dv: App.dvPerangkat() }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin).catch(function (er) {
       if (p) p.innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
     });
   },
@@ -225,8 +224,40 @@ var App = {
     Data.hapusSemua();
     return T('auth.latihan', { peran: a.peran }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin);
   },
+  /* v2.0.55: kasir & petugas pos masuk dari halaman login yang sama, lalu dibawa ke layarnya */
+  HAL_ALAT: { KASIR: { url: 'kasir.html', app: 'kasir', label: 'Kasir (kantin & koperasi)' }, POS: { url: 'pos.html', app: 'pos', label: 'Petugas pos gerbang' } },
+  dvPerangkat: function () {
+    var o = {}, ak = window.SITARA_AKHIRAN || '';
+    ['KASIR', 'POS'].forEach(function (p) { try { var d = JSON.parse(localStorage.getItem('sitara_' + App.HAL_ALAT[p].app + '_dv' + ak) || '{}'); if (d.id) o[p] = d.id; } catch (e) { } });
+    return o;
+  },
+  masukPerangkat: function (peran, nama) {
+    var pesan = $('#lgPesan'); if (pesan) pesan.innerHTML = '<div class="alert info mt">' + ikon('segar', 'putar') + '<div>Menyiapkan layar ' + (peran === 'POS' ? 'pos' : 'kasir') + '…</div></div>';
+    return T('auth.google', { idToken: App._idt, perangkat: peran, dv: App.dvPerangkat(), nama_perangkat: nama || '' }, { lengkap: true }).then(App.terimaLogin).catch(function (er) {
+      if (/dicabut/i.test(er.message)) try { localStorage.removeItem('sitara_' + App.HAL_ALAT[peran].app + '_dv' + (window.SITARA_AKHIRAN || '')); } catch (e) { }
+      if (pesan) pesan.innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
+    });
+  },
+  mintaNamaPerangkat: function (peran) {
+    UI.modal({ judul: 'Daftarkan perangkat ini', sub: 'Perangkat ' + (peran === 'POS' ? 'pos gerbang' : 'kasir') + ' baru. Cukup sekali; Admin dapat mencabutnya kapan saja.', ok: 'Lanjutkan',
+      isi: '<div class="f"><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" maxlength="60" placeholder="' + (peran === 'POS' ? 'mis. Tablet Pos Gerbang Putra' : 'mis. HP Kasir Kantin Putra 1') + '"></div>',
+      saatOk: function (el) { var n = ($('[name=nama_perangkat]', el).value || '').trim(); if (!n) { UI.toast('Isi nama perangkat dulu.', 'tunggu'); return false; } App.masukPerangkat(peran, n); } });
+  },
+  bukaPerangkat: function (d) {
+    var h = App.HAL_ALAT[d.arah], ak = window.SITARA_AKHIRAN || '';
+    try {
+      localStorage.setItem('sitara_' + h.app + '_dv' + ak, JSON.stringify({ id: d.id_perangkat, nama: d.nama_perangkat }));
+      localStorage.setItem('sitara_' + h.app + ak, JSON.stringify({ token: d.token, me: d.me }));
+    } catch (e) { }
+    location.href = './' + h.url;
+  },
   terimaLogin: function (res) {
       var d = res.data;
+      if (d.pilihPerangkat) return UI.modal({ judul: 'Masuk Sebagai', sub: 'Akun Anda dipakai untuk lebih dari satu layar.', ok: 'Lanjutkan',
+        isi: d.pilihPerangkat.map(function (p, i) { return '<label class="kartu" style="display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer"><input type="radio" name="pa" value="' + p + '"' + (i === 0 ? ' checked' : '') + '><div><b>' + esc(App.HAL_ALAT[p].label) + '</b></div></label>'; }).join(''),
+        saatOk: function (el) { App.masukPerangkat($('input[name=pa]:checked', el).value); } });
+      if (d.perluPerangkat) return App.mintaNamaPerangkat(d.peran);
+      if (d.arah) return App.bukaPerangkat(d);
       Sesi.simpan(d.token, d.me);
       if (d.pilihPeran) return App.pilihPeranAwal(d);
       var boot = res.sesudah && res.sesudah[0];
@@ -234,9 +265,14 @@ var App = {
       else return App.setelahLogin();
   },
   pilihPeranAwal: function (d) {
+    var alat = d.perangkat || [], baris = function (v, lbl, i, sub) { return '<label class="kartu" style="display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer"><input type="radio" name="pr" value="' + v + '"' + (i === 0 ? ' checked' : '') + '><div><b>' + esc(lbl) + '</b>' + (sub ? '<div style="font-size:13px;color:var(--teks-2)">' + esc(sub) + '</div>' : '') + '</div></label>'; };
     UI.modal({ judul: 'Masuk Sebagai', sub: 'Akun Anda memiliki lebih dari satu akses peran.', ok: 'Lanjutkan',
-      isi: d.peranList.map(function (r, i) { return '<label class="kartu" style="display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer"><input type="radio" name="pr" value="' + i + '"' + (i === 0 ? ' checked' : '') + '><div><b>' + esc(r.label) + '</b></div></label>'; }).join(''),
-      saatOk: function (el) { var r = d.peranList[Number($('input[name=pr]:checked', el).value)]; return App.gantiPeran(r, true); } });
+      isi: d.peranList.map(function (r, i) { return baris(String(i), r.label, i); }).join('') + alat.map(function (p) { return baris('alat:' + p, App.HAL_ALAT[p].label, 1, 'Buka layar ' + (p === 'POS' ? 'pos gerbang' : 'kasir') + ' di perangkat ini'); }).join(''),
+      saatOk: function (el) {
+        var v = $('input[name=pr]:checked', el).value;
+        if (v.indexOf('alat:') === 0) { Sesi.hapus(); App.masukPerangkat(v.slice(5)); return; }
+        return App.gantiPeran(d.peranList[Number(v)], true);
+      } });
   },
   gantiPeran: function (r, awal) {
     return T('auth.pilihPeran', { peran: r.peran, konteks: r.konteks }).then(function (x) {

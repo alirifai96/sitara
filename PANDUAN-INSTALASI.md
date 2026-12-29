@@ -1167,6 +1167,22 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.55 — Satu halaman login untuk semua petugas
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+- Kasir dan petugas pos kini bisa masuk dari **halaman login utama** (sama dengan pengurus, staf, dan guru) memakai akun Google masing-masing. Setelah masuk, SITARA langsung membuka layar Kasir atau Pos.
+- Pertama kali di sebuah HP/tablet, SITARA meminta **nama perangkat** (sekali saja, tetap bisa dicabut Admin).
+- Akun yang punya dua layar (kasir dan pos) memilih layar dulu. Akun pengurus yang juga kasir (mis. Pengelola Usaha) melihat pilihan **Kasir (kantin & koperasi)** di jendela *Masuk Sebagai*.
+- Ubin **Kasir** dan **Pos gerbang** di halaman login dihapus agar ringkas. Alamat `kasir.html` dan `pos.html` serta aplikasi yang sudah terpasang di HP tetap bisa dipakai seperti biasa.
+
+## Pembaruan v2.0.54 — Riwayat pembayaran & kirim tagihan di detail santri
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+- **Data Santri → detail santri → tab Riwayat bayar** (di HP: **Riwayat**): semua kuitansi santri itu, terbaru dulu (maks. 80): waktu, nomor kuitansi, tagihan & periode, unit, metode (Tunai, QRIS/VA/e-wallet, Dompet Wali), petugas (atau "Online"), nominal, dan status bila dibatalkan. Ketuk baris untuk membuka kuitansi (cetak ulang/kirim). Petugas Unit hanya melihat pembayaran unitnya.
+- **Kirim tagihan ke wali**: tombol di tab Tagihan kini tampil setiap kali ada tagihan belum lunas, juga untuk **Bendahara**. Bila nomor WhatsApp wali belum tercatat, jendela kirim menampilkan pesannya dengan tombol **Salin pesan**.
+
 ## Pembaruan v2.0.53 — Belanja tanpa kategori
 
 Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.

@@ -48,8 +48,8 @@
   @keyframes laMelayang { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(6vmax, 4vmax) scale(1.15); } }
   @media (prefers-reduced-motion: reduce) { .layar-awal *, .layar-awal { animation: none !important; transition: opacity .2s !important; } .la-sub { opacity: .8; } .la-busur { stroke-dasharray: 120 226; } }
   </style>
-  <link rel="preload" as="style" href="./css/style.css?v=2.0.53" id="gayaUtama" onload="this.onload=null;this.rel='stylesheet';window.__gayaSiap=1">
-  <noscript><link rel="stylesheet" href="./css/style.css?v=2.0.53"></noscript>
+  <link rel="preload" as="style" href="./css/style.css?v=2.0.55" id="gayaUtama" onload="this.onload=null;this.rel='stylesheet';window.__gayaSiap=1">
+  <noscript><link rel="stylesheet" href="./css/style.css?v=2.0.55"></noscript>
   <link rel="preload" href="./font/inter.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
@@ -69,7 +69,7 @@
     </div>
   </div>
   <noscript>SITARA membutuhkan JavaScript.</noscript>
-  <script src="./js/config.js?v=2.0.53"></script>
+  <script src="./js/config.js?v=2.0.55"></script>
   <script>
   /* turbo2: boot dini — auth.boot (+ data beranda) dikirim selagi JS aplikasi diunduh, jadi waktu tunggu server tidak ditambahkan ke waktu unduh. */
   (function () {
@@ -81,7 +81,7 @@
       if (!s || !s.token || !s.me || !/^https:\/\/script\.google\.com\/|^http:\/\/localhost/.test(String((window.CONFIG || {}).GAS_API_URL || ''))) return;
       if (sessionStorage.getItem('boot_' + s.me.id + '_' + s.me.peran)) return;
       var h = location.hash.replace(/^#\/?/, '').split(/[?\/]/)[0], kasir = /^(STAF|PETUGAS_UNIT|MANAJER_KOPONTREN)$/.test(s.me.peran), calls = [{ action: 'auth.boot', payload: {} }];
-      if (!h) h = kasir ? 'loket' : 'dashboard';   // v2.0.53: halaman awal kasir = loket → datanya ikut di panggilan pertama
+      if (!h) h = kasir ? 'loket' : 'dashboard';   // v2.0.55: halaman awal kasir = loket → datanya ikut di panggilan pertama
       var ikut = h === 'dashboard' ? [['dash.data', {}]] : h === 'loket' && kasir ? [['loket.data', {}]] : [];
       ikut.forEach(function (x) { calls.push({ action: x[0], payload: x[1] }); });
       window.__bootDini = { beranda: ikut.length > 0, ikut: ikut, janji: fetch(window.CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
@@ -89,6 +89,6 @@
     } catch (e) { }
   })();
   </script>
-  <script defer src="./js/index.min.js?v=2.0.53"></script>
+  <script defer src="./js/index.min.js?v=2.0.55"></script>
 </body>
 </html>
