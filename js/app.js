@@ -73,7 +73,7 @@ function menuPeran() {
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
-  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.60: Beranda tugas harian + 3 pintasan
+  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.61: Beranda tugas harian + 3 pintasan
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
@@ -215,7 +215,7 @@ var App = {
   saatGoogle: function (resp) {
     var p = $('#lgPesan'); if (p) p.innerHTML = '<div class="alert info mt">' + ikon('segar', 'putar') + '<div>Memeriksa akun…</div></div>';
     App._idt = resp.credential; App._dariSesi = false;
-    var dv = App.dvPerangkat(); App._ses = [['auth.boot', {}], ['dash.data', {}]].concat(dv.KASIR ? [['kasir.boot', {}]] : []);   // v2.0.60: HP kasir terdaftar → data kasir ikut di panggilan login yang sama
+    var dv = App.dvPerangkat(); App._ses = [['auth.boot', {}], ['dash.data', {}]].concat(dv.KASIR ? [['kasir.boot', {}]] : []);   // v2.0.61: HP kasir terdaftar → data kasir ikut di panggilan login yang sama
     T('auth.google', { idToken: resp.credential, dv: dv }, { lengkap: true, sesudah: App._ses }).then(App.terimaLogin).catch(function (er) {
       if (p) p.innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
     });
@@ -225,7 +225,7 @@ var App = {
     Data.hapusSemua();
     return T('auth.latihan', { peran: a.peran }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin);
   },
-  /* v2.0.60: kasir & petugas pos masuk dari halaman login yang sama, lalu dibawa ke layarnya */
+  /* v2.0.61: kasir & petugas pos masuk dari halaman login yang sama, lalu dibawa ke layarnya */
   HAL_ALAT: { KASIR: { url: 'kasir.html', app: 'kasir', label: 'Kasir (kantin & koperasi)' }, POS: { url: 'pos.html', app: 'pos', label: 'Petugas pos gerbang' } },
   dvPerangkat: function () {
     var o = {}, ak = window.SITARA_AKHIRAN || '';
@@ -237,7 +237,7 @@ var App = {
     if (pesan) pesan.innerHTML = '<div class="alert info mt">' + ikon('segar', 'putar') + '<div>' + teks + '</div></div>'; else UI.toast(teks, 'info');
     App._ses = peran === 'KASIR' ? [['kasir.boot', {}]] : [];
     var dv = App.dvPerangkat(), o = { lengkap: true, sesudah: App._ses.length ? App._ses : undefined };
-    // v2.0.60: dari panel yang sudah masuk (ganti peran) memakai sesi; dari halaman login memakai token Google
+    // v2.0.61: dari panel yang sudah masuk (ganti peran) memakai sesi; dari halaman login memakai token Google
     var jalan = App._dariSesi ? T('auth.kePerangkat', { peran: peran, id_perangkat: dv[peran] || '', nama_perangkat: nama || '' }, o)
       : T('auth.google', { idToken: App._idt, perangkat: peran, dv: dv, nama_perangkat: nama || '' }, o);
     return jalan.then(App.terimaLogin).catch(function (er) {
@@ -308,8 +308,9 @@ var App = {
     if (!l || l.s !== 'peringatan' || !Sesi.is('ADMIN', 'KABAG')) { el.innerHTML = ''; return; }
     var kunci = 'sitara_lis_tutup_' + hariIni(); try { if (localStorage.getItem(kunci)) return; } catch (e) { }
     var wa = String((l.v || {}).wa || '').replace(/\D/g, ''), teks = 'Assalamu\'alaikum, kami dari ' + (l.p || 'pondok') + (l.k ? ' (kode ' + l.k + ')' : '') + '. Kami ingin memperpanjang langganan SITARA yang berakhir ' + tgl(l.d) + '.';
-    el.innerHTML = '<div class="lis-banner" role="status">' + ikon('peringatan', 'k') + '<span><b>' + (l.n === 0 ? 'Langganan SITARA berakhir hari ini.' : 'Langganan SITARA berakhir dalam ' + l.n + ' hari (' + tgl(l.d) + ').') + '</b> Setelah itu semua pengguna tidak dapat memakai aplikasi. Segera hubungi vendor untuk perpanjangan.</span>' +
-      (wa ? '<a class="btn kecil" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(teks) + '" target="_blank" rel="noopener">Hubungi vendor</a>' : '') + '<button class="btn ikon kecil dua" id="lisTutup" aria-label="Tutup pengingat hari ini">' + ikon('tutup', 'k') + '</button></div>';
+    el.innerHTML = '<div class="lis-banner" role="status">' + ikon('peringatan', 'k') + '<span><b>' + (l.n === 0 ? 'Langganan SITARA berakhir hari ini.' : 'Langganan SITARA berakhir dalam ' + l.n + ' hari (' + tgl(l.d) + ').') + '</b> Setelah itu semua pengguna tidak dapat memakai aplikasi. ' + (l.b ? 'Bayar lewat QRIS atau transfer, lalu kirim bukti ke vendor.' : 'Segera hubungi vendor untuk perpanjangan.') + '</span>' +
+      (/^https:\/\//.test(l.b || '') ? '<a class="btn kecil" href="' + esc(l.b) + '" target="_blank" rel="noopener">' + ikon('qr', 'k') + ' Bayar sekarang</a>' : '') +
+      (wa ? '<a class="btn kecil' + (l.b ? ' dua' : '') + '" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(teks) + '" target="_blank" rel="noopener">Hubungi vendor</a>' : '') + '<button class="btn ikon kecil dua" id="lisTutup" aria-label="Tutup pengingat hari ini">' + ikon('tutup', 'k') + '</button></div>';
     $('#lisTutup').addEventListener('click', function () { try { localStorage.setItem(kunci, '1'); } catch (e) { } el.innerHTML = ''; });
   },
   shell: function () {

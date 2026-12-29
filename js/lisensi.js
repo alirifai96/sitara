@@ -35,7 +35,7 @@ var Lisensi = window.Lisensi = {
     el.innerHTML = '<div class="lis-kartu"><div class="lis-ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>' +
       '<h1 id="lisJudul">Gagal!</h1><p class="lis-pesan">Maaf, Aplikasi tidak dapat digunakan atau memasuki masa expired.<br>Silahkan hubungi vendor.</p>' +
       (ket || l.p ? '<div class="lis-info">' + (l.p ? '<b>' + esc(l.p) + '</b>' : '') + (l.k ? '<span>Kode pelanggan ' + esc(l.k) + '</span>' : '') + (ket ? '<span>' + esc(ket) + '</span>' : '') + '</div>' : '') +
-      '<div class="lis-aksi">' + (wa ? '<a class="lis-btn utama" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(teks) + '" target="_blank" rel="noopener">Hubungi vendor via WhatsApp</a>' : '') +
+      '<div class="lis-aksi">' + (/^https:\/\//.test(l.b || '') ? '<a class="lis-btn utama" href="' + esc(l.b) + '" target="_blank" rel="noopener">Bayar langganan (QRIS / transfer)</a>' : '') + (wa ? '<a class="lis-btn' + (/^https:\/\//.test(l.b || '') ? '' : ' utama') + '" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(teks) + '" target="_blank" rel="noopener">Hubungi vendor via WhatsApp</a>' : '') +
       (v.email ? '<a class="lis-btn" href="mailto:' + esc(v.email) + '?subject=' + encodeURIComponent('Perpanjangan langganan SITARA ' + (l.k || '')) + '">' + esc(v.email) + '</a>' : '') +
       '<button class="lis-btn" id="lisCek" type="button">Periksa lagi</button></div>' +
       '<small class="lis-kaki">' + (v.nama ? esc(v.nama) + ' · ' : '') + 'SITARA</small></div>';

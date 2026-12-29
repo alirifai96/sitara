@@ -1167,6 +1167,13 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.61 — Tombol bayar langganan (QRIS)
+
+Backend **dan** frontend berubah. Butuh SITARA Vendor v1.2.0.
+
+- Bila vendor sudah mengunggah QRIS, pengingat langganan di layar Admin/Kabag (H-7) memiliki tombol **Bayar sekarang**, dan layar **"Gagal!"** memiliki tombol **Bayar langganan (QRIS / transfer)**. Keduanya membuka halaman tagihan pondok ini: pilih 1/3/6/12 bulan, pindai QRIS atau salin rekening, lalu kirim bukti lewat WhatsApp.
+- Tautan diterima otomatis dari server vendor saat pengecekan lisensi (paling lambat ±1 jam setelah dipasang).
+
 ## Pembaruan v2.0.60 — Loket mengenali QR guru
 
 Hanya frontend yang berubah (backend cukup dinaikkan versinya).

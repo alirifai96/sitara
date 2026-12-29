@@ -139,9 +139,9 @@ Pindai.bayarKasir = function (o) {
     jam(); jamHidup = setInterval(jam, 1000);
     $('#wpSelesai', el).addEventListener('click', function () { m.tutup(); });
   };
-  /** v2.0.27: QR toko — pembeli mengetik nominal sendiri (v2.0.60: tanpa kategori). */
+  /** v2.0.27: QR toko — pembeli mengetik nominal sendiri (v2.0.61: tanpa kategori). */
   var tampilToko = function (d) {
-    var id = 'TX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(), n = 0, kat = 'Belanja';   // v2.0.60: tanpa kategori
+    var id = 'TX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(), n = 0, kat = 'Belanja';   // v2.0.61: tanpa kategori
     sub('Ketik nominal sesuai harga dari kasir');
     isi('<div class="wp-tagih"><small>QR toko</small><b>' + esc(d.usaha) + '</b><span>' + esc([d.jenis, d.lokasi].filter(Boolean).join(' · ')) + '</span></div>' +
       (!d.punyaPin ? '<div class="alert tunggu">' + ikon('peringatan') + '<div>Buat PIN dompet dulu di menu Dompet, lalu pindai ulang.</div></div><button class="btn hantu penuh" id="wpBatal">Tutup</button>' :
