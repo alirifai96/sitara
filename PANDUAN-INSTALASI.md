@@ -1167,6 +1167,21 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.49 — Tagihan dibayar dari Dompet Wali disetor Kopontren ke pondok
+
+Backend **dan** frontend berubah. **Jalankan setupAppEnvironment sekali** (membuat tabel `Setor_Dompet`).
+
+Saat wali membayar tagihan dari saldo Dompet Wali, tagihan langsung lunas, tetapi uangnya masih berada di dana titipan (kas Kopontren atau pos "Dompet wali" di rekening). Sekarang Kopontren wajib menyetorkannya ke pondok:
+
+1. Menu **Kopontren** (Manajer) menampilkan kartu **Tagihan dibayar dari Dompet Wali**: total belum disetor, dirinci per unit & jenis tagihan. Manajer mendapat pengingat di Perlu Tindakan.
+2. Manajer menekan **Setor ke pondok** dan memilih caranya:
+   - **Setor tunai ke Kabag Keuangan** — uang dari kas Kopontren. Kabag menghitung lalu menekan terima. Buku Kas mencatat **Setoran Dompet Wali (tagihan)** sebagai uang pondok.
+   - **Pindah di rekening** — pos titipan "Dompet wali" dipindah ke pos pendapatan unit di Rekening Yayasan. Bendahara mengonfirmasi. Tidak ada uang tunai berpindah.
+3. Keduanya dikirim ke **SIDAYA** per unit (tunai sebagai setoran tunai, pindah rekening sebagai settlement tanpa biaya). Unit yang tidak dikirim (bawaan PONDOK) tetap tidak dikirim.
+4. Ditolak → pembayaran kembali tercatat "belum disetor". Kuitansi dompet yang dibatalkan setelah disetor diperhitungkan pada setoran berikutnya.
+
+Posisi dana titipan Kopontren kini memuat "Tagihan via Dompet Wali belum disetor", sehingga tidak lagi terbaca sebagai talangan kas pondok.
+
 ## Pembaruan v2.0.48 — Dana titipan tidak lagi masuk Buku Kas Kabag
 
 Backend **dan** frontend berubah. Data tidak berubah, tidak perlu menjalankan fungsi apa pun.
@@ -1175,7 +1190,7 @@ Dana titipan = uang saku & tabungan santri, saldo guru, Dompet Wali, dan penjual
 
 - **Fitur Gaji Guru dihapus** dari menu (Bendahara, Kabag, Admin). Gaji guru ditransfer yayasan langsung ke rekening guru; pengajuan dari unit ke yayasan lewat SIDAYA. Riwayat gaji lama tetap tercatat.
 - **Isi saldo guru di loket** (dan uang saku, tabungan, Dompet Wali) disetor staf langsung ke Manajer Kopontren saat tutup kas — syaratnya tabel Kopontren sudah dibuat (jalankan setupAppEnvironment).
-- **Pencairan unit usaha** tidak bisa lagi dibayar dari Buku Kas. Pilih "Diserahkan nanti (Manajer Kopontren)"; Manajer menyerahkan dari kas Kopontren.
+- **Pencairan unit usaha** sepenuhnya beban **kas Kopontren**: tidak bisa lagi dibayar dari Buku Kas (Bendahara memilih "Diserahkan nanti", Manajer Kopontren menyerahkan dari kas Kopontren). Pencairan lama yang terlanjur dibayar dari Buku Kas diperhitungkan: titipan yang diserahkan Kabag berkurang sebesar itu, atau bila kas pondok menalangi, Kopontren mengembalikannya.
 - **Kembalikan ke kas pondok** (Manajer Kopontren) hanya untuk mengganti **talangan**, yaitu saat kas pondok membayar tarik tunai titipan di loket pusat melebihi setoran titipan. Manajer mendapat pengingat di Perlu Tindakan.
 - **Buku Kas → Asal saldo kas**: rincian saldo dari seluruh baris Buku Kas — uang pondok (tagihan/kos makan, setoran usaha, tarik bank, dikurangi pengeluaran & setor bank) dan dana titipan cara lama (dana gaji guru, titipan loket, pencairan unit usaha). Di bawahnya: berapa titipan yang masih harus diserahkan ke Kopontren.
 - **Dashboard Kabag**: kartu Saldo Buku Kas menyebut bila masih ada dana titipan di dalamnya, dengan tautan ke menu Kopontren.

@@ -271,8 +271,9 @@ Router.daftar('kopontren', {
           kpiKartu('Di kas ' + d.nama, rp(p.di_kopontren), 'Uang tunai yang dipegang Manajer', 'bukukas', 'hijau') +
           kpiKartu('Di rekening yayasan', rp(p.di_bank), 'Pos titipan (dari isi saldo online)', 'bank', 'biru') +
           kpiKartu('Masih di kas pondok', rp(p.di_pondok), p.di_pondok > 0 ? 'Perlu diserahkan ke ' + esc(d.nama) : p.di_pondok < 0 ? 'Kas pondok menalangi; kembalikan dari ' + esc(d.nama) : 'Sudah seimbang', 'kas', p.di_pondok ? 'emas' : '') + '</div>' +
-        '<div class="kartu p mb"><h3>Rincian dana yang dikelola</h3><div class="op-rinci mt"><span>Uang saku santri ' + rp(w.saku) + '</span><span>Tabungan santri ' + rp(w.tabungan) + '</span><span>Saldo guru ' + rp(w.guru) + '</span><span>Dompet Wali ' + rp(w.wali) + '</span><span>Belum dibayar ke unit usaha ' + rp(w.usaha) + '</span><span>Dana milik Kopontren (bagi hasil) ' + rp(w.kopontren || 0) + '</span></div>' +
+        '<div class="kartu p mb"><h3>Rincian dana yang dikelola</h3><div class="op-rinci mt"><span>Uang saku santri ' + rp(w.saku) + '</span><span>Tabungan santri ' + rp(w.tabungan) + '</span><span>Saldo guru ' + rp(w.guru) + '</span><span>Dompet Wali ' + rp(w.wali) + '</span><span>Belum dibayar ke unit usaha ' + rp(w.usaha) + '</span><span>Dana milik Kopontren (bagi hasil) ' + rp(w.kopontren || 0) + '</span>' + (w.setor_dompet ? '<span>Tagihan via Dompet Wali belum disetor ' + rp(w.setor_dompet) + '</span>' : '') + '</div>' +
           '<p class="sub mt">Masih di kas pondok = total dana titipan − di rekening − di kas ' + esc(d.nama) + '. Angka ini bertambah saat Kabag menerima dana gaji guru atau setoran titipan lama, dan berkurang saat Kabag menyerahkannya ke ' + esc(d.nama) + '.</p></div>' +
+        '<div id="kpDw"></div>' +
         '<div class="kartu mb"><div class="kartu-kepala"><h3>Serah terima</h3></div><div id="kpSerahTbl"></div></div>' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Mutasi kas ' + esc(d.nama) + '</h3></div><div id="kpKasTbl"></div></div>';
       new Tabel({ el: $('#kpSerahTbl', ctx.el), kosong: 'Belum ada serah terima', klik: Kopontren.buka,
@@ -287,6 +288,7 @@ Router.daftar('kopontren', {
           { judul: 'Masuk', n: 1, isi: function (m) { return m.masuk ? rp(m.masuk) : ''; } }, { judul: 'Keluar', n: 1, isi: function (m) { return m.keluar ? rp(m.keluar) : ''; } },
           { judul: 'Saldo', n: 1, isi: function (m) { return '<b>' + rp(m.saldo) + '</b>'; } }] }).isi(d.kas);
       pasangAksi();
+      SetorDompet.pasang($('#kpDw', ctx.el), ctx);
       $$('[data-sl]', ctx.el).forEach(function (b) { b.addEventListener('click', function () {
         var r = slTunggu.filter(function (x) { return x.id === b.dataset.sl; })[0]; if (!r) return;
         UI.modal({ judul: 'Terima setoran titipan', sub: r.staf + ' · ' + r.id, ok: 'Terima & catat ke kas Kopontren',
@@ -300,3 +302,46 @@ Router.daftar('kopontren', {
     });
   }
 });
+
+/* v2.0.49: pembayaran tagihan dari Dompet Wali → Kopontren menyetor ke pondok (tunai ke Kabag atau pindah pos di rekening) */
+var SetorDompet = {
+  pasang: function (box, ctx) {
+    if (!box) return;
+    Q('setorDompet.data', {}).then(function (d) {
+      if (ctx.basi() || !d.siap) return;
+      var tunggu = d.riwayat.filter(function (r) { return r.status === 'menunggu'; });
+      if (!d.total && !tunggu.length && !d.riwayat.length) return;
+      var rinci = d.belum.map(function (x) { return '<span>' + esc(x.unit || '-') + ' · ' + esc(x.pos) + ' ' + rp(x.nominal) + '</span>'; }).join('');
+      box.innerHTML = '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Tagihan dibayar dari Dompet Wali</h3><small>Uangnya masih di dana titipan; wajib disetor ke pondok</small></div>' +
+        (d.boleh.ajukan ? '<div class="kanan"><button class="btn kecil" id="sdAju">' + ikon('kirim', 'k') + ' Setor ke pondok</button></div>' : '') + '</div><div style="padding:4px 16px 14px">' +
+        '<div class="op-rinci"><span><b>Belum disetor ' + rp(d.total) + '</b></span>' + rinci + '</div>' +
+        (d.lebih.length ? '<p class="sub mt">Ada pembayaran yang dibatalkan setelah disetor (' + d.lebih.map(function (x) { return esc(x.unit) + ' ' + rp(-x.nominal); }).join(', ') + '); diperhitungkan pada setoran berikutnya.</p>' : '') +
+        tunggu.map(function (r) {
+          return '<div class="alert tunggu mt">' + ikon('jam') + '<div><b>' + esc(r.id) + '</b> · ' + esc(r.label) + ' · ' + rp(r.nominal) + '<div class="sub">Menunggu ' + esc(r.penerima) + ' · diajukan ' + esc(r.pengaju) + ', ' + tgl(r.waktu, true) + '</div>' +
+            (r.boleh_putus ? '<div class="row mt" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn kecil" data-sd-terima="' + esc(r.id) + '">' + (r.cara === 'tunai' ? 'Uang sudah dihitung, terima' : 'Pos sudah dicek, konfirmasi') + '</button><button class="btn dua kecil" data-sd-tolak="' + esc(r.id) + '">Tolak</button></div>' : '') +
+            (r.boleh_batal ? '<div class="mt"><button class="btn dua kecil" data-sd-batal="' + esc(r.id) + '">Batalkan</button></div>' : '') + '</div></div>';
+        }).join('') +
+        (d.riwayat.some(function (r) { return r.status !== 'menunggu'; }) ? '<details class="mt"><summary class="sub">Riwayat setoran Dompet Wali</summary><div class="daftar-hp">' + d.riwayat.filter(function (r) { return r.status !== 'menunggu'; }).slice(0, 20).map(function (r) {
+          return '<div class="item-hp">' + UI.itemHp({ ikon: r.cara === 'tunai' ? 'kas' : 'bank', judul: r.id + ' · ' + (r.cara === 'tunai' ? 'Tunai ke Kabag' : 'Pindah di rekening'), sub: tgl(r.waktu_putus || r.waktu, true) + ' · ' + r.status + (r.catatan ? ' · ' + esc(r.catatan) : ''), kanan: rp(r.nominal) }) + '</div>';
+        }).join('') + '</div></details>' : '') + '</div></div>';
+      var aju = $('#sdAju', box); if (aju) aju.addEventListener('click', function () { SetorDompet.ajukan(d); });
+      box.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-sd-terima]'), x = e.target.closest('[data-sd-tolak]'), b = e.target.closest('[data-sd-batal]');
+        if (t) UI.konfirmasi('Konfirmasi setoran ' + t.dataset.sdTerima, 'Pastikan uang/pos sudah sesuai. Lanjutkan?', 'Konfirmasi').then(function (y) { if (y) T('setorDompet.putus', { id: t.dataset.sdTerima, terima: true }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat); });
+        if (x) UI.modal({ judul: 'Tolak setoran ' + x.dataset.sdTolak, isi: '<div class="f"><label>Alasan <span class="wajib">*</span></label><input class="in" name="catatan" placeholder="mis. uang fisik kurang"></div>', ok: 'Tolak',
+          saatOk: function (el) { var c = UI.form(el).catatan || ''; if (c.trim().length < 5) { UI.toast('Tulis alasan penolakan.', 'tunggu'); return false; } return T('setorDompet.putus', { id: x.dataset.sdTolak, terima: false, catatan: c }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+        if (b) T('setorDompet.batal', { id: b.dataset.sdBatal }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat);
+      });
+    }).catch(function () { });
+  },
+  ajukan: function (d) {
+    var cukupKas = d.kas_kp >= d.total, cukupPos = d.pos_dw >= d.total;
+    UI.modal({ judul: 'Setor pembayaran Dompet Wali', sub: 'Total ' + rp(d.total), ok: 'Ajukan',
+      isi: '<div class="f"><label>Cara menyetor</label><div class="rk-radio">' +
+        '<label><input type="radio" name="cara" value="tunai"' + (cukupKas || !cukupPos ? ' checked' : '') + '> Setor tunai ke Kabag Keuangan <span class="sub">(kas ' + esc(d.nama) + ' ' + rp(d.kas_kp) + ')</span></label>' +
+        '<label><input type="radio" name="cara" value="rekening"' + (!cukupKas && cukupPos ? ' checked' : '') + '> Pindah di rekening: pos Dompet wali → pendapatan unit <span class="sub">(saldo pos ' + rp(d.pos_dw) + ')</span></label></div></div>' +
+        '<div class="f"><label>Keterangan</label><input class="in" name="keterangan" placeholder="mis. Pembayaran dompet 23–29 Des"></div>' +
+        '<div class="alert info">' + ikon('info') + '<div>Tunai: Kabag menghitung uang lalu menekan terima; masuk Buku Kas sebagai pembayaran tagihan. Rekening: Bendahara mengonfirmasi; tidak ada uang tunai berpindah. Keduanya dikirim ke SIDAYA per unit.</div></div>',
+      saatOk: function (el) { var f = UI.form(el); return T('setorDompet.ajukan', { cara: f.cara, keterangan: f.keterangan }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+  }
+};

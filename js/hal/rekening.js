@@ -4,7 +4,7 @@
  * Tab: Ringkasan · Tarik tunai · Mutasi rekening · (Pembayaran lama & Pencairan lama bila masih ada data sebelum v2.0.12). */
 var Rekening = (function () {
   var ST = { menunggu: ['Menunggu', 'tunggu'], disetujui: ['Disetujui', 'ok'], dicairkan: ['Dicairkan', 'ok'], ditolak: ['Ditolak', 'gagal'], batal: ['Dibatalkan', 'abu'] };
-  var JENIS = { pencairan_online: 'Pembayaran online masuk', potongan_midtrans: 'Potongan Midtrans', selisih_pencairan: 'Selisih pencairan', pemakaian: 'Pemakaian dana', tarik_tunai: 'Tarik tunai ke kas', pembalik: 'Pembatalan kuitansi' };
+  var JENIS = { pencairan_online: 'Pembayaran online masuk', potongan_midtrans: 'Potongan Midtrans', selisih_pencairan: 'Selisih pencairan', pemakaian: 'Pemakaian dana', tarik_tunai: 'Tarik tunai ke kas', pembalik: 'Pembatalan kuitansi', pindah_dompet: 'Pindah pos: bayar tagihan via Dompet Wali' };
   var WARNA = { pendapatan: 'ok', layanan: 'info', titipan: 'tunggu', beban: 'gagal', selisih: 'abu' };
   function pil(s) { var l = ST[s] || [s, 'abu']; return '<span class="pil ' + l[1] + '">' + l[0] + '</span>'; }
   function pilKat(k, label) { return '<span class="pil ' + (WARNA[k] || 'abu') + '">' + esc(label || k) + '</span>'; }
@@ -298,7 +298,7 @@ var Rekening = (function () {
     var tPos = '<div><h3>C. Saldo per pos per ' + tgl(d.sampai) + '</h3>' + T([['Pos', 'pos'], ['Unit', function (x) { return x.unit || '-'; }], ['Saldo awal rek.', 'awal', 'jumlah'], ['Masuk rek.', 'masuk', 'jumlah'], ['Keluar rek.', 'keluar', 'jumlah'], ['Saldo rekening', 'akhir', 'jumlah'], ['Di Midtrans', 'midtrans', 'jumlah'], ['Jumlah', 'total', 'jumlah']], d.pos, { grup: function (x) { return x.label_kategori; } }) + '</div>';
     var tCair = '<h3>D. Pencairan dana Midtrans ke rekening (disetujui dalam periode)</h3>' + T([['Nomor', 'id'], ['Dana masuk', function (r) { return tgl(r.tanggal_cair); }], ['Trx', 'jumlah', 1], ['Kotor', 'kotor', 'jumlah'], ['Potongan', 'potongan', 'jumlah'], ['Masuk bank', 'bank', 'jumlah'], ['Selisih', 'selisih', 'jumlah'], ['Disiapkan / disetujui', function (r) { return r.pengaju + ' / ' + r.penyetuju; }]], d.pencairan) +
       (d.pencairan.some(function (r) { return r.selisih; }) ? '<p class="cat">Penjelasan selisih: ' + d.pencairan.filter(function (r) { return r.selisih; }).map(function (r) { return esc(r.id) + ' — ' + esc(r.ket_selisih); }).join('; ') + '</p>' : '');
-    var JN = { pemakaian: 'Pemakaian', tarik_tunai: 'Tarik tunai ke kas', pembalik: 'Pembatalan kuitansi' };
+    var JN = { pemakaian: 'Pemakaian', tarik_tunai: 'Tarik tunai ke kas', pembalik: 'Pembatalan kuitansi', pindah_dompet: 'Pindah pos: bayar tagihan via Dompet Wali' };
     var tMut = '<h3>E. Pemakaian dana rekening & koreksi</h3>' + T([['Tanggal', function (r) { return tgl(r.waktu); }], ['Jenis', function (r) { return JN[r.jenis] || r.jenis; }], ['Pos', function (r) { return r.pos + (r.unit ? ' · ' + r.unit : ''); }], ['Keterangan', 'keterangan'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Oleh', 'oleh']], d.mutasi);
     var tLain = '<div class="bag"><h3>F. Catatan pengawasan</h3><table><tbody>' +
       '<tr><td>Pembayaran online belum diajukan pencairannya (posisi saat dicetak)</td><td class="n">' + d.belum.jumlah + ' trx · Rp' + R(d.belum.total) + (d.belum.jumlah ? ' · tertua ' + d.belum.tertua + ' hari' : '') + '</td></tr>' +

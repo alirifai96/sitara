@@ -6,7 +6,7 @@
  */
 var Pos = {
   DV: 'sitara_pos_dv' + (window.SITARA_AKHIRAN || ''), RIW: 'sitara_pos_riw' + (window.SITARA_AKHIRAN || ''), tab: 'pindai', hasil: null, boot: null, tunda: null,
-  /* v2.0.48: riwayat pindai di perangkat ini (sesi tab), agar petugas bisa memeriksa ulang siapa yang baru dicatat */
+  /* v2.0.49: riwayat pindai di perangkat ini (sesi tab), agar petugas bisa memeriksa ulang siapa yang baru dicatat */
   riw: function () { try { return JSON.parse(sessionStorage.getItem(this.RIW) || '[]'); } catch (e) { return []; } },
   catatRiw: function (nama, aksi, tanda) {
     var d = this.riw(); d.unshift({ jam: jamSaja(sekarangPos()), nama: nama || '-', aksi: aksi, tanda: tanda || '' });

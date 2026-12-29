@@ -164,7 +164,7 @@ Router.daftar('bukukas', {
   render: function (ctx) {
     return Q('bukukas.list', {}).then(function (d) {
       if (ctx.basi()) return;
-      var label = { setoran_staf: 'Setoran staf', setor_bank: 'Setor bank', pengeluaran: 'Pengeluaran', koreksi: 'Koreksi', koreksi_batal: 'Pengembalian (kuitansi batal)', dana_gaji: 'Dana gaji guru', pencairan_usaha: 'Pencairan usaha', setoran_titipan: 'Setoran titipan (uang saku/tabungan)', bagi_hasil_usaha: 'Bagi hasil unit usaha', alih_titipan: 'Alih titipan ke bagi hasil', koreksi_opname: 'Koreksi opname', tarik_bank: 'Tarik tunai dari rekening', setoran_usaha: 'Setoran hasil unit usaha', kembali_usaha: 'Pengembalian kas unit usaha' };
+      var label = { setoran_staf: 'Setoran staf', setor_bank: 'Setor bank', pengeluaran: 'Pengeluaran', koreksi: 'Koreksi', koreksi_batal: 'Pengembalian (kuitansi batal)', dana_gaji: 'Dana gaji guru', setoran_dompet: 'Setoran Dompet Wali (tagihan)', pencairan_usaha: 'Pencairan usaha', setoran_titipan: 'Setoran titipan (uang saku/tabungan)', bagi_hasil_usaha: 'Bagi hasil unit usaha', alih_titipan: 'Alih titipan ke bagi hasil', koreksi_opname: 'Koreksi opname', tarik_bank: 'Tarik tunai dari rekening', setoran_usaha: 'Setoran hasil unit usaha', kembali_usaha: 'Pengembalian kas unit usaha' };
       ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:10px;align-items:center"><h1>Buku Kas Umum</h1><span class="pil info desk">Hanya tambah baris</span></div><div class="aksi"><button class="btn dua desk" id="bkEks">' + ikon('unduh', 'k') + ' Unduh Excel</button>' + (Sesi.is('KABAG') ? '<button class="btn" id="bkCatat">' + ikon('tambah', 'k') + ' Catat Pengeluaran / Setor Bank</button>' : '') + '</div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Saldo kas', rp(d.saldo), 'Tidak boleh minus', 'bank') + kpiKartu('Masuk bulan ini', rp(d.masukBulan), '', 'naik', 'biru') + kpiKartu('Keluar bulan ini', rp(d.keluarBulan), '', 'pencairan', 'merah') + '</div>' +
         kartuKomposisiKas(d) +
@@ -241,16 +241,16 @@ function pembayaranHp(ctx, data, boleh) {
   hitung();
 }
 
-/* v2.0.48: dari mana saldo Buku Kas berasal — uang pondok vs dana titipan (gaji guru, titipan, unit usaha) */
+/* v2.0.49: dari mana saldo Buku Kas berasal — uang pondok vs dana titipan (gaji guru, titipan, unit usaha) */
 function kartuKomposisiKas(d) {
   var k = d.komposisi; if (!k) return '';
   var baris = function (l, n, sub) { return '<tr><td>' + l + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</td><td class="kanan"><b' + (n < 0 ? ' style="color:#DC2626"' : '') + '>' + rp(n) + '</b></td></tr>'; };
   var bisa = k.bisa_serah || 0, tanpaUang = Math.max(0, (k.di_pondok || 0) - bisa);
   return '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Asal saldo kas</h3><small>Dihitung dari seluruh baris Buku Kas</small></div></div><div style="padding:4px 16px 14px"><table class="tbl-ringkas" style="width:100%"><tbody>' +
     baris('Uang pondok', k.pondok, 'Masuk ' + rp(k.pondok_masuk) + ' (tagihan/kos makan, setoran usaha, tarik bank) − keluar ' + rp(k.pondok_keluar) + ' (pengeluaran, setor bank)') +
-    (k.gaji ? baris('Dana gaji guru (cara lama)', k.gaji, 'Masuk Buku Kas sebelum v2.0.48') : '') +
+    (k.gaji ? baris('Dana gaji guru (cara lama)', k.gaji, 'Masuk Buku Kas sebelum v2.0.49') : '') +
     (k.titipan ? baris('Titipan dari loket (cara lama)', k.titipan, 'Isi saldo guru, uang saku, tabungan, Dompet Wali, dikurangi tarik tunai') : '') +
-    (k.usaha ? baris('Dibayar untuk unit usaha', k.usaha, 'Pencairan & alih bagi hasil (cara lama)') : '') +
+    (k.usaha ? baris('Pencairan unit usaha (cara lama)', k.usaha, 'Beban Kopontren: diperhitungkan saat menyerahkan titipan, atau dikembalikan Kopontren ke kas pondok') : '') +
     (k.kopontren ? baris('Serah terima dengan Kopontren', k.kopontren) : '') +
     '<tr><td><b>Saldo kas</b></td><td class="kanan"><b>' + rp(d.saldo) + '</b></td></tr></tbody></table>' +
     (k.kewajiban !== undefined ? '<div class="alert ' + (bisa ? 'tunggu' : 'info') + ' mt">' + ikon('info') + '<div>Dana titipan yang masih harus dipegang sekarang ' + rp(k.kewajiban) + ' (saldo guru ' + rp(k.saldo_guru) + '). ' +
