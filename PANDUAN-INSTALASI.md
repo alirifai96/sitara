@@ -1167,6 +1167,36 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.51 — Kas tunai & kas bank berdampingan
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+Kartu baru **"Kas tunai & kas bank"** menampilkan dua saldo bersebelahan, sesuai peran:
+
+| Peran | Kas tunai | Kas bank | Tampil di |
+|---|---|---|---|
+| Kabag Keuangan | Buku Kas (brankas) | Rekening yayasan: pos pendapatan & biaya layanan (uang pondok) | Dashboard, Buku Kas, Kopontren |
+| Manajer Kopontren | Kas Kopontren | Rekening yayasan: pos titipan | Kas Kopontren, Dashboard |
+| Bendahara / Admin | Buku Kas + kas Kopontren | Seluruh saldo rekening (buku) | Dashboard, Buku Kas, Kopontren |
+
+- Ketuk kotak **Kas tunai** untuk membuka Buku Kas / Kas Kopontren, kotak **Kas bank** untuk membuka Rekening Online.
+- **Rincian semua kas** memuat tabel uang pondok, dana titipan, dan total (tunai, bank, jumlah), kewajiban titipan, serta tanggal cek saldo bank terakhir.
+
+## Pembaruan v2.0.50 — Pemberitahuan pembayaran online di Loket & cetak rincian setoran kas
+
+Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
+
+**Pemberitahuan pembayaran online (Staf Keuangan / Petugas Unit):**
+- Selama halaman **Loket** terbuka, SITARA memeriksa setiap 1 menit. Bila ada wali yang membayar online (QRIS, VA, e-wallet), muncul kotak **"Pembayaran online baru"**: nama santri, kelas, jenis tagihan, nominal, metode, jam, dan nomor kuitansi. Kotak hilang sendiri setelah 30 detik atau ditutup dengan ×.
+- Tombol kecil **"Online hari ini: n"** di pojok bawah membuka daftar pembayaran online hari ini (tagihan itu sudah lunas, tidak perlu diterima di loket).
+- Data tagihan di Loket ikut diperbarui. Petugas Unit hanya melihat santri unitnya.
+
+**Cetak rincian transaksi saat menyetor ke Kabag:**
+- Setelah **Tutup Kas & Serahkan**, muncul tawaran **Cetak** rincian setoran (A4): daftar semua transaksi tunai dalam periode itu (waktu, jenis, jenis tagihan & unit, santri, nomor kuitansi, nominal), ringkasan per jenis dan per unit, total sistem, uang fisik, selisih, pembagian **ke Kabag (tagihan)** dan **ke Manajer Kopontren (titipan)**, serta kolom tanda tangan.
+- Lembar rincian juga memuat **pembayaran non-tunai hari itu** (online QRIS/VA/e-wallet & Dompet Wali): santri, tagihan, metode, nomor kuitansi, nominal, plus **total penerimaan tagihan** (tunai + non-tunai). Bagian ini hanya informasi — uangnya tidak melalui laci kas dan tidak termasuk uang yang diserahkan. Petugas Unit hanya melihat santri unitnya.
+- Cetak ulang kapan saja dari **Riwayat tutup kas** (ikon printer). Sebelum tutup kas tersedia **Cetak rincian sementara**.
+- Kabag dapat mencetak rincian setiap setoran dari halaman **Terima Setoran** (ikon printer); setelah diterima, nama Kabag tercantum sebagai penerima.
+
 ## Pembaruan v2.0.49 — Tagihan dibayar dari Dompet Wali disetor Kopontren ke pondok
 
 Backend **dan** frontend berubah. **Jalankan setupAppEnvironment sekali** (membuat tabel `Setor_Dompet`).

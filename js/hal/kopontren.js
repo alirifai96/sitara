@@ -267,6 +267,7 @@ Router.daftar('kopontren', {
         (slTunggu.length ? '<div class="kartu mb sl-kp"><div class="kartu-kepala"><div><h3>Setoran titipan dari loket</h3><small>Hitung uangnya dulu, lalu terima.</small></div></div><div class="daftar-hp">' + slTunggu.map(function (r) {
           return '<div class="item-hp">' + UI.itemHp({ ikon: 'kas', ikonWarna: 'emas', judul: r.staf + (r.unit && r.unit !== 'PUSAT' ? ' (' + r.unit + ')' : ''), sub: 'Tutup kas ' + r.id + ' · ' + tgl(r.waktu, true), kanan: rp(r.nominal) }) + (r.boleh_terima ? '<button type="button" class="btn kecil" data-sl="' + esc(r.id) + '">Terima</button>' : '') + '</div>'; }).join('') + '</div></div>' : '') +
         (menunggu.length ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + menunggu.map(function (s) { return esc(s.label) + ' ' + rp(s.nominal) + (s.boleh_putus ? ' — <a href="#" data-buka="' + esc(s.id) + '">hitung lalu terima</a>' : ' — menunggu konfirmasi'); }).join('<br>') + '</div></div>' : '') +
+        kartuPosisiKas(d.posisiKas, Sesi.is('MANAJER_KOPONTREN') ? 'titipan' : Sesi.is('KABAG') ? 'pondok' : 'semua') +
         '<div class="grid g4 mb">' + kpiKartu('Total dana dikelola', rp(w.total), 'Kewajiban kepada santri, guru, wali & unit usaha', 'uangsaku') +
           kpiKartu('Di kas ' + d.nama, rp(p.di_kopontren), 'Uang tunai yang dipegang Manajer', 'bukukas', 'hijau') +
           kpiKartu('Di rekening yayasan', rp(p.di_bank), 'Pos titipan (dari isi saldo online)', 'bank', 'biru') +
@@ -303,18 +304,20 @@ Router.daftar('kopontren', {
   }
 });
 
-/* v2.0.49: pembayaran tagihan dari Dompet Wali → Kopontren menyetor ke pondok (tunai ke Kabag atau pindah pos di rekening) */
+/* v2.0.51: pembayaran tagihan dari Dompet Wali → Kopontren menyetor ke pondok (tunai ke Kabag atau pindah pos di rekening) */
 var SetorDompet = {
   pasang: function (box, ctx) {
     if (!box) return;
     Q('setorDompet.data', {}).then(function (d) {
-      if (ctx.basi() || !d.siap) return;
+      if (ctx.basi()) return;
+      if (!d.siap) { box.innerHTML = '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Setoran Dompet Wali belum aktif.</b> Tabel Setor_Dompet belum dibuat: Admin menjalankan <b>setupAppEnvironment</b> sekali di Apps Script (backend v2.0.51).</div></div>'; return; }
       var tunggu = d.riwayat.filter(function (r) { return r.status === 'menunggu'; });
-      if (!d.total && !tunggu.length && !d.riwayat.length) return;
+      if (!d.total && !tunggu.length && !d.riwayat.length) { box.innerHTML = '<div class="kartu p mb"><h3>Tagihan dibayar dari Dompet Wali</h3><p class="sub">Belum ada pembayaran tagihan dari Dompet Wali yang perlu disetor.</p></div>'; return; }
       var rinci = d.belum.map(function (x) { return '<span>' + esc(x.unit || '-') + ' · ' + esc(x.pos) + ' ' + rp(x.nominal) + '</span>'; }).join('');
       box.innerHTML = '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Tagihan dibayar dari Dompet Wali</h3><small>Uangnya masih di dana titipan; wajib disetor ke pondok</small></div>' +
         (d.boleh.ajukan ? '<div class="kanan"><button class="btn kecil" id="sdAju">' + ikon('kirim', 'k') + ' Setor ke pondok</button></div>' : '') + '</div><div style="padding:4px 16px 14px">' +
         '<div class="op-rinci"><span><b>Belum disetor ' + rp(d.total) + '</b></span>' + rinci + '</div>' +
+        (d.total && !d.boleh.ajukan && !tunggu.length && !Sesi.is('MANAJER_KOPONTREN') ? '<p class="sub mt">Yang menekan <b>Setor ke pondok</b> (tunai / pindah di rekening / sudah di kas pondok) adalah <b>Manajer Kopontren</b>. Anda mengonfirmasi setelah diajukan.</p>' : '') +
         (d.lebih.length ? '<p class="sub mt">Ada pembayaran yang dibatalkan setelah disetor (' + d.lebih.map(function (x) { return esc(x.unit) + ' ' + rp(-x.nominal); }).join(', ') + '); diperhitungkan pada setoran berikutnya.</p>' : '') +
         tunggu.map(function (r) {
           return '<div class="alert tunggu mt">' + ikon('jam') + '<div><b>' + esc(r.id) + '</b> · ' + esc(r.label) + ' · ' + rp(r.nominal) + '<div class="sub">Menunggu ' + esc(r.penerima) + ' · diajukan ' + esc(r.pengaju) + ', ' + tgl(r.waktu, true) + '</div>' +
@@ -332,7 +335,7 @@ var SetorDompet = {
           saatOk: function (el) { var c = UI.form(el).catatan || ''; if (c.trim().length < 5) { UI.toast('Tulis alasan penolakan.', 'tunggu'); return false; } return T('setorDompet.putus', { id: x.dataset.sdTolak, terima: false, catatan: c }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
         if (b) T('setorDompet.batal', { id: b.dataset.sdBatal }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat);
       });
-    }).catch(function () { });
+    }).catch(function (er) { if (ctx.basi()) return; box.innerHTML = '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Setoran Dompet Wali belum bisa dimuat.</b> ' + esc((er && er.message) || '') + ' Pastikan backend sudah v2.0.51 (clasp push + deploy) dan setupAppEnvironment sudah dijalankan.</div></div>'; });
   },
   ajukan: function (d) {
     var cukupKas = d.kas_kp >= d.total, cukupPos = d.pos_dw >= d.total, bk = d.bisa_bk || 0;

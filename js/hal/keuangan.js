@@ -97,10 +97,12 @@ function kasStaf(ctx) {
       '<details class="pecahan" id="kPecW"' + (UI.hp() ? '' : ' open') + '><summary>' + ikon('kas', 'k') + ' Hitung per pecahan</summary><div class="pecahan-isi">' + PECAHAN.map(function (p) { return '<div class="pch"><span>' + (p.koin ? 'Koin' : rp(p.v)) + '</span><div class="pch-alat"><button type="button" data-pk="' + p.v + '" data-d="-1" aria-label="Kurangi">−</button><input inputmode="numeric" data-pc="' + p.v + '" value="" placeholder="0" aria-label="Jumlah lembar ' + (p.koin ? 'koin (rupiah)' : rp(p.v)) + '"><button type="button" data-pk="' + p.v + '" data-d="1" aria-label="Tambah">+</button></div><b data-pt="' + p.v + '">Rp 0</b></div>'; }).join('') + '</div><small class="pecahan-ket">Koin diisi total rupiahnya. Total otomatis masuk ke jumlah uang fisik.</small></details>' +
       '<div class="f"><label>Jumlah uang fisik <span class="wajib">*</span></label><div class="rp-in"><input class="in" id="kFisik" inputmode="numeric"></div></div><div id="kSelisih" style="margin:10px 0"></div>' +
       '<div class="f" id="kKetW" hidden><label>Keterangan selisih <span class="wajib">*</span></label><textarea class="in" id="kKet"></textarea></div>' +
-      '<button class="btn penuh mt" id="kTutup"' + (k.item.length ? '' : ' disabled') + '>' + ikon('kas', 'k') + ' Tutup Kas & Serahkan</button></div></div>' +
-      '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat tutup kas</h3></div>' + (k.riwayat.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>No</th><th>Periode</th><th class="n">Sistem</th><th class="n">Fisik</th><th class="n">Selisih</th><th>Status</th><th class="n">Diterima</th></tr></thead><tbody>' +
-        k.riwayat.map(function (r) { return '<tr><td><span class="tbl">' + esc(r.id) + '</span></td><td>' + (r.dari ? tgl(r.dari, true) : 'awal') + ' – ' + tgl(r.sampai, true) + '</td><td class="n">' + rp(r.sistem) + '</td><td class="n">' + rp(r.fisik) + '</td><td class="n" style="color:' + (r.selisih ? '#DC2626' : 'inherit') + '">' + rp(r.selisih) + '</td><td>' + UI.pilStatus(r.status) + '</td><td class="n">' + (r.status === 'diterima' ? rp(r.diterima) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada riwayat', '', 'log')) + '</div>';
+      '<button class="btn penuh mt" id="kTutup"' + (k.item.length ? '' : ' disabled') + '>' + ikon('kas', 'k') + ' Tutup Kas & Serahkan</button>' +
+      (k.item.length ? '<button class="btn dua penuh mt" data-ckas="">' + ikon('cetak', 'k') + ' Cetak rincian sementara</button>' : '') + '</div></div>' +
+      '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat tutup kas</h3></div>' + (k.riwayat.length ? '<div class="tabel-bungkus"><table class="t"><thead><tr><th>No</th><th>Periode</th><th class="n">Sistem</th><th class="n">Fisik</th><th class="n">Selisih</th><th>Status</th><th class="n">Diterima</th><th></th></tr></thead><tbody>' +
+        k.riwayat.map(function (r) { return '<tr><td><span class="tbl">' + esc(r.id) + '</span></td><td>' + (r.dari ? tgl(r.dari, true) : 'awal') + ' – ' + tgl(r.sampai, true) + '</td><td class="n">' + rp(r.sistem) + '</td><td class="n">' + rp(r.fisik) + '</td><td class="n" style="color:' + (r.selisih ? '#DC2626' : 'inherit') + '">' + rp(r.selisih) + '</td><td>' + UI.pilStatus(r.status) + '</td><td class="n">' + (r.status === 'diterima' ? rp(r.diterima) : '–') + '</td><td class="n"><button class="btn ikon" data-ckas="' + esc(r.id) + '" title="Cetak rincian" aria-label="Cetak rincian ' + esc(r.id) + '">' + ikon('cetak') + '</button></td></tr>'; }).join('') + '</tbody></table></div>' : UI.kosong('Belum ada riwayat', '', 'log')) + '</div>';
     var fis = $('#kFisik', ctx.el); UI.rpInput(fis);
+    ctx.el.addEventListener('click', function (e) { var c = e.target.closest('[data-ckas]'); if (c) KasCetak.cetak(c.dataset.ckas); });
     var cekSelisih = function () { var s = angka(fis.value) - k.total; $('#kSelisih', ctx.el).innerHTML = fis.value ? '<span class="pil ' + (s ? 'gagal' : 'ok') + '">' + (s ? 'Selisih ' + rp(s) : 'Pas, sesuai sistem') + '</span>' : ''; $('#kKetW', ctx.el).hidden = !s; };
     fis.addEventListener('input', cekSelisih);
     var pecW = $('#kPecW', ctx.el), hitungPecahan = function () {
@@ -119,7 +121,10 @@ function kasStaf(ctx) {
       var b = this, f = angka(fis.value);
       if (!fis.value) return UI.toast('Isi jumlah uang fisik.', 'tunggu');
       UI.konfirmasi('Tutup kas', 'Tutup kas dengan uang fisik <b>' + rp(f) + '</b>? Transaksi sebelumnya tidak bisa diubah lagi.', 'Tutup kas').then(function (y) {
-        if (y) UI.tombolSibuk(b, T('kas.tutup', { total_fisik: f, keterangan: $('#kKet', ctx.el).value, pecahan: teksPecahan() }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); })).catch(UI.galat);
+        if (y) UI.tombolSibuk(b, T('kas.tutup', { total_fisik: f, keterangan: $('#kKet', ctx.el).value, pecahan: teksPecahan() }).then(function (r) {
+          UI.toast(r.pesan); Router.muatUlang();
+          if (r.id) UI.konfirmasi('Cetak rincian setoran', esc(r.pesan) + '<br><br>Cetak rincian transaksi untuk diserahkan bersama uangnya?', 'Cetak').then(function (c) { if (c) KasCetak.cetak(r.id); });
+        })).catch(UI.galat);
       });
     });
   });
@@ -143,9 +148,10 @@ function kasKabag(ctx) {
       { judul: 'Total Sistem', n: 1, isi: function (s) { return rp(s.sistem); } }, { judul: 'Untuk Kabag', n: 1, isi: function (s) { return '<b>' + rp(kabagDari(s)) + '</b>' + (s.ke_kopontren ? '<div class="sub">+ titipan ' + rp(s.ke_kopontren) + ' ke Kopontren</div>' : ''); } },
       { judul: 'Selisih', n: 1, isi: function (s) { return s.selisih ? '<span class="pil gagal" title="' + esc(s.keterangan) + '">' + rp(s.selisih) + '</span>' : rp(0); } },
       { judul: 'Status', isi: function (s) { return UI.pilStatus(s.status) + (s.lewat ? ' <span class="pil gagal">> 1 hari</span>' : ''); } },
-      { judul: 'Aksi', n: 1, isi: function (s) { return s.status === 'menunggu' ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima Setoran</button>' : '<span style="color:var(--teks-2)">' + rp(s.diterima) + '</span>'; } }] });
+      { judul: 'Aksi', n: 1, isi: function (s) { return '<button class="btn ikon" data-ckas="' + esc(s.id) + '" title="Cetak rincian" aria-label="Cetak rincian">' + ikon('cetak') + '</button> ' + (s.status === 'menunggu' ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima Setoran</button>' : '<span style="color:var(--teks-2)">' + rp(s.diterima) + '</span>'); } }] });
     var u = $('#ksUnit', ctx.el); t.saring.unit = u.value; u.addEventListener('change', function () { ctx.st.unit = u.value; }); t.pasangSaring(u, 'unit'); t.isi(setor);
     ctx.el.addEventListener('click', function (e) {
+      var ck = e.target.closest('[data-ckas]'); if (ck) return KasCetak.cetak(ck.dataset.ckas);
       var b = e.target.closest('[data-terima]'); if (!b) return;
       var s = setor.filter(function (x) { return x.id === b.dataset.terima; })[0];
       UI.modal({ judul: 'Terima Setoran', sub: s.staf + ' · ' + s.id, ok: 'Terima & Catat ke Buku Kas',
@@ -167,6 +173,7 @@ Router.daftar('bukukas', {
       var label = { setoran_staf: 'Setoran staf', setor_bank: 'Setor bank', pengeluaran: 'Pengeluaran', koreksi: 'Koreksi', koreksi_batal: 'Pengembalian (kuitansi batal)', dana_gaji: 'Dana gaji guru', setoran_dompet: 'Setoran Dompet Wali (tagihan)', alih_dompet: 'Alih titipan Dompet Wali', pencairan_usaha: 'Pencairan usaha', setoran_titipan: 'Setoran titipan (uang saku/tabungan)', bagi_hasil_usaha: 'Bagi hasil unit usaha', alih_titipan: 'Alih titipan ke bagi hasil', koreksi_opname: 'Koreksi opname', tarik_bank: 'Tarik tunai dari rekening', setoran_usaha: 'Setoran hasil unit usaha', kembali_usaha: 'Pengembalian kas unit usaha' };
       ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:10px;align-items:center"><h1>Buku Kas Umum</h1><span class="pil info desk">Hanya tambah baris</span></div><div class="aksi"><button class="btn dua desk" id="bkEks">' + ikon('unduh', 'k') + ' Unduh Excel</button>' + (Sesi.is('KABAG') ? '<button class="btn" id="bkCatat">' + ikon('tambah', 'k') + ' Catat Pengeluaran / Setor Bank</button>' : '') + '</div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Saldo kas', rp(d.saldo), 'Tidak boleh minus', 'bank') + kpiKartu('Masuk bulan ini', rp(d.masukBulan), '', 'naik', 'biru') + kpiKartu('Keluar bulan ini', rp(d.keluarBulan), '', 'pencairan', 'merah') + '</div>' +
+        kartuPosisiKas(d.posisiKas, Sesi.is('KABAG') ? 'pondok' : 'semua') +
         kartuKomposisiKas(d) +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="bkCari" placeholder="Cari ref atau keterangan…"></div><select class="in" id="bkJenis">' + UI.pilihan(Object.keys(label).map(function (k) { return { v: k, l: label[k] }; }), '', 'Semua jenis') + '</select></div><div id="tblBk"></div></div>';
       var t = new Tabel({ el: $('#tblBk', ctx.el), cari: ['id', 'keterangan', 'ref'],
@@ -241,14 +248,14 @@ function pembayaranHp(ctx, data, boleh) {
   hitung();
 }
 
-/* v2.0.49: dari mana saldo Buku Kas berasal — uang pondok vs dana titipan (gaji guru, titipan, unit usaha) */
+/* v2.0.51: dari mana saldo Buku Kas berasal — uang pondok vs dana titipan (gaji guru, titipan, unit usaha) */
 function kartuKomposisiKas(d) {
   var k = d.komposisi; if (!k) return '';
   var baris = function (l, n, sub) { return '<tr><td>' + l + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</td><td class="kanan"><b' + (n < 0 ? ' style="color:#DC2626"' : '') + '>' + rp(n) + '</b></td></tr>'; };
   var bisa = k.bisa_serah || 0, tanpaUang = Math.max(0, (k.di_pondok || 0) - bisa);
   return '<div class="kartu mb"><div class="kartu-kepala"><div><h3>Asal saldo kas</h3><small>Dihitung dari seluruh baris Buku Kas</small></div></div><div style="padding:4px 16px 14px"><table class="tbl-ringkas" style="width:100%"><tbody>' +
     baris('Uang pondok', k.pondok, 'Masuk ' + rp(k.pondok_masuk) + ' (tagihan/kos makan, setoran usaha, tarik bank) − keluar ' + rp(k.pondok_keluar) + ' (pengeluaran, setor bank)') +
-    (k.gaji ? baris('Dana gaji guru (cara lama)', k.gaji, 'Masuk Buku Kas sebelum v2.0.49') : '') +
+    (k.gaji ? baris('Dana gaji guru (cara lama)', k.gaji, 'Masuk Buku Kas sebelum v2.0.51') : '') +
     (k.titipan ? baris('Titipan dari loket (cara lama)', k.titipan, 'Isi saldo guru, uang saku, tabungan, Dompet Wali, dikurangi tarik tunai & yang sudah dialihkan untuk tagihan') : '') +
     (k.usaha ? baris('Pencairan unit usaha (cara lama)', k.usaha, 'Beban Kopontren: diperhitungkan saat menyerahkan titipan, atau dikembalikan Kopontren ke kas pondok') : '') +
     (k.kopontren ? baris('Serah terima dengan Kopontren', k.kopontren) : '') +
@@ -257,3 +264,46 @@ function kartuKomposisiKas(d) {
       (bisa ? 'Sebesar <b>' + rp(bisa) + '</b> masih ada di Buku Kas: <a href="#/kopontren">serahkan ke Kopontren</a>.' : 'Tidak ada dana titipan yang perlu diserahkan dari Buku Kas; sisa saldo kas adalah uang pondok.') + (tanpaUang ? ' <b>Perhatian:</b> ' + rp(tanpaUang) + ' saldo titipan tidak tercatat uangnya di kas mana pun (mis. saldo awal yang diimpor). Cocokkan lewat Kopontren → Rekonsiliasi.' : '') + '</div></div>' : '') +
     '</div></div>';
 }
+
+/* v2.0.51: cetak rincian transaksi tutup kas (diserahkan staf ke Kabag bersama uangnya) */
+var KasCetak = {
+  cetak: function (id) {
+    var w = window.open('', '_blank'); if (!w) { UI.toast('Izinkan pop-up untuk mencetak.', 'tunggu'); return; }
+    w.document.write('<p style="font:14px system-ui;padding:20px">Menyiapkan rincian…</p>');
+    T('kas.rincian', id ? { id: id } : {}).then(function (d) {
+      var R = function (n) { return (n < 0 ? '−' : '') + 'Rp' + Math.abs(n).toLocaleString('id-ID'); };
+      var baris = d.rows.map(function (r, i) {
+        return '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(tgl(r.waktu, true)) + '</td><td>' + esc(r.jenis) + (r.ket ? '<div class="s">' + esc(r.ket) + (r.unit ? ' · ' + esc(r.unit) : '') + '</div>' : '') + '</td><td>' + esc(r.nama) + (r.kelas ? '<div class="s">' + esc(r.kelas) + '</div>' : '') + '</td><td class="ref">' + esc(r.ref) + '</td><td class="n">' + R(r.nominal) + '</td></tr>';
+      }).join('');
+      var g = d.ringkas, perUnit = Object.keys(g.perUnit).sort().map(function (u) { return '<tr><td>&nbsp;&nbsp;Tagihan ' + esc(u) + '</td><td class="n">' + R(g.perUnit[u]) + '</td></tr>'; }).join('');
+      var perJenis = Object.keys(g.perJenis).map(function (j) { return '<tr><td>' + esc(j) + ' (' + g.perJenis[j].n + ' trx)</td><td class="n">' + R(g.perJenis[j].total) + '</td></tr>'; }).join('');
+      var sementara = !d.id;
+      w.document.open();
+      w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rincian Setoran Kas ' + esc(d.id || 'sementara') + '</title><style>@page{size:A4;margin:14mm}body{font:11.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0}' +
+        'h1{font-size:15px;text-align:center;margin:8px 0 2px;letter-spacing:.04em}.c{text-align:center;color:#444}.kop{text-align:center;border-bottom:2px solid #1B4332;padding-bottom:6px}.info{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:10px 0}' +
+        'table{width:100%;border-collapse:collapse;margin-top:6px}td,th{border:1px solid #ccc;padding:4px 6px;vertical-align:top}th{background:#F1F5F2;text-align:left}.n{text-align:right;white-space:nowrap}.s{color:#555;font-size:10.5px}.ref{font-family:ui-monospace,Consolas,monospace;font-size:10.5px}' +
+        '.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}.tot td{font-weight:700}.cap{display:inline-block;border:2px solid #B45309;color:#B45309;padding:1px 8px;border-radius:6px;font-weight:700}' +
+        '.ttd{display:grid;grid-template-columns:repeat(' + (d.ke_kopontren > 0 ? 3 : 2) + ',1fr);gap:16px;margin-top:26px;text-align:center}.ttd div{min-height:86px}.kaki{margin-top:14px;color:#666;font-size:10px}thead{display:table-header-group}tr{page-break-inside:avoid}</style></head><body>' +
+        '<div class="kop"><b style="font-size:14px">' + esc(d.lembaga.nama) + '</b><br>' + esc(d.lembaga.sub) + '</div>' +
+        '<h1>RINCIAN TRANSAKSI SETORAN KAS</h1><div class="c">' + (sementara ? '<span class="cap">SEMENTARA · KAS BELUM DITUTUP</span>' : 'Nomor ' + esc(d.id)) + '</div>' +
+        '<div class="info"><div>Petugas: <b>' + esc(d.staf) + '</b>' + (d.unit && d.unit !== 'PUSAT' ? ' (' + esc(d.unit) + ')' : '') + '</div><div>Periode: ' + (d.dari ? esc(tgl(d.dari, true)) : 'awal') + ' s.d. ' + esc(tgl(d.sampai, true)) + '</div>' +
+        '<div>Jumlah transaksi: <b>' + d.rows.length + '</b></div><div>Status: ' + esc(sementara ? 'belum ditutup' : d.status) + (d.penerima ? ' · diterima ' + esc(d.penerima) + ' ' + esc(tgl(d.waktu_terima, true)) : '') + '</div></div>' +
+        '<table><thead><tr><th class="n">No</th><th>Waktu</th><th>Jenis</th><th>Santri / Pemilik</th><th>Ref</th><th class="n">Nominal</th></tr></thead><tbody>' + (baris || '<tr><td colspan="6">Tidak ada transaksi</td></tr>') + '</tbody>' +
+        '<tfoot><tr class="tot"><td colspan="5">Total menurut sistem</td><td class="n">' + R(d.sistem) + '</td></tr></tfoot></table>' +
+        ((d.non_tunai || []).length ? '<h3 style="font-size:12.5px;margin:14px 0 0">Pembayaran non-tunai ' + (d.non_tunai_dari === String(d.sampai).slice(0, 10) ? 'hari ini' : 'periode ini') + ' (online & Dompet Wali)</h3><div class="s">Sebagai informasi: uangnya tidak melalui laci kas, tidak termasuk uang yang diserahkan.</div>' +
+          '<table><thead><tr><th class="n">No</th><th>Waktu</th><th>Tagihan</th><th>Santri</th><th>Metode / Ref</th><th class="n">Nominal</th></tr></thead><tbody>' + d.non_tunai.map(function (x, i) {
+            return '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(tgl(x.waktu, true)) + '</td><td>' + esc(x.ket.join(', ')) + (x.unit ? '<div class="s">' + esc(x.unit) + '</div>' : '') + '</td><td>' + esc(x.nama) + (x.kelas ? '<div class="s">' + esc(x.kelas) + '</div>' : '') + '</td><td>' + esc(x.metode || '') + '<div class="ref">' + esc(x.no) + '</div></td><td class="n">' + R(x.nominal) + '</td></tr>';
+          }).join('') + '</tbody><tfoot><tr class="tot"><td colspan="5">Total non-tunai</td><td class="n">' + R(d.non_tunai_total) + '</td></tr></tfoot></table>' : '') +
+        '<div class="grid2"><table><thead><tr><th>Ringkasan per jenis</th><th class="n">Jumlah</th></tr></thead><tbody>' + perJenis + '<tr><td><b>Pembayaran tagihan tunai</b></td><td class="n"><b>' + R(g.tagihan) + '</b></td></tr>' + perUnit + ((d.non_tunai || []).length ? '<tr><td>Pembayaran non-tunai (' + d.non_tunai.length + ' kuitansi)</td><td class="n">' + R(d.non_tunai_total) + '</td></tr><tr><td><b>Total penerimaan tagihan</b></td><td class="n"><b>' + R(g.tagihan + d.non_tunai_total) + '</b></td></tr>' : '') + '</tbody></table>' +
+        '<table><thead><tr><th>Uang diserahkan</th><th class="n">Jumlah</th></tr></thead><tbody>' +
+        '<tr><td>Total sistem</td><td class="n">' + R(d.sistem) + '</td></tr>' + (d.fisik !== null ? '<tr><td>Uang fisik</td><td class="n">' + R(d.fisik) + '</td></tr><tr><td>Selisih (fisik − sistem)</td><td class="n">' + R(d.selisih) + '</td></tr>' : '') +
+        '<tr class="tot"><td>Ke Kabag Keuangan (tagihan)</td><td class="n">' + R(d.ke_kabag) + '</td></tr>' + (d.ke_kopontren > 0 ? '<tr class="tot"><td>Ke Manajer ' + esc(d.kopontren) + ' (titipan)</td><td class="n">' + R(d.ke_kopontren) + '</td></tr>' : '') +
+        (d.keterangan ? '<tr><td colspan="2">Keterangan: ' + esc(d.keterangan) + '</td></tr>' : '') + '</tbody></table></div>' +
+        '<div class="ttd"><div>Yang menyerahkan,<br>Petugas loket<br><br><br><br><b>' + esc(d.staf) + '</b></div><div>Yang menerima,<br>Kabag Keuangan<br><br><br><br><b>' + esc(d.penerima || '..............................') + '</b></div>' +
+        (d.ke_kopontren > 0 ? '<div>Yang menerima titipan,<br>Manajer ' + esc(d.kopontren) + '<br><br><br><br><b>..............................</b></div>' : '') + '</div>' +
+        '<div class="kaki">Dicetak dari SITARA ' + esc(tgl(d.dicetak, true)) + (d.pencetak ? ' oleh ' + esc(d.pencetak) : '') + '.</div>' +
+        '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+      w.document.close();
+    }).catch(function (er) { w.close(); UI.galat(er); });
+  }
+};

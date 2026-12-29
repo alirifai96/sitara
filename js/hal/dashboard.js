@@ -8,7 +8,7 @@ Router.daftar('dashboard', {
     return Promise.all([Q('dash.data', {}), kes ? Q('izin.ringkas', {}) : null, ms ? Q('kas.saya', {}).catch(function () { return null; }) : null]).then(function (hs) {
       var d = hs[0], z = hs[1];
       if (ctx.basi()) return;
-      if (ms && z) { ctx.el.innerHTML = berandaMusyrif(d, z, hs[2], Sesi.boot.me); return; }   // v2.0.49: beranda musyrif yang ringkas (HP & laptop)
+      if (ms && z) { ctx.el.innerHTML = berandaMusyrif(d, z, hs[2], Sesi.boot.me); return; }   // v2.0.51: beranda musyrif yang ringkas (HP & laptop)
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
@@ -139,7 +139,7 @@ function dashKeuangan(d) {
   var stack = totalMet ? '<div class="stack">' + Object.keys(met).map(function (x, i) { return '<i style="width:' + (met[x] / totalMet * 100) + '%;background:' + WARNA[i % WARNA.length] + '" title="' + esc(nm[x] || x) + '"></i>'; }).join('') + '</div>' +
     '<div class="batang-h mt">' + Object.keys(met).map(function (x, i) { return '<div class="baris"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + WARNA[i % WARNA.length] + ';margin-right:10px"></i>' + esc(nm[x] || x) + '</span><b>' + rp(met[x]) + ' <span style="color:var(--teks-2);font-weight:500;margin-left:10px">' + Math.round(met[x] / totalMet * 100) + '%</span></b></div>'; }).join('') + '</div>'
     : UI.kosong('Belum ada penerimaan bulan ini', '', 'pembayaran');
-  return '<div class="grid g4 mb">' +
+  return kartuPosisiKas(d.posisiKas, Sesi.is('KABAG') ? 'pondok' : 'semua') + '<div class="grid g4 mb">' +
     kpiKartu('Penerimaan Bulan Ini', rp(k.penerimaanBulan), tren || 'Hari ini ' + rp(k.penerimaanHari), 'naik', '', 'desk') +
     kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah', 'desk') +
     kpiKartu('Saldo Buku Kas', rp(k.saldoKas), k.kpSiap === false ? '<b>Tabel Kopontren belum dibuat:</b> titipan masih masuk Buku Kas. Jalankan setupAppEnvironment sekali.' : k.titipanDiKas > 0 ? '<a href="#/kopontren">Termasuk titipan ' + rp(k.titipanDiKas) + ', serahkan ke Kopontren</a>' : k.titipanDiKas < 0 ? 'Menalangi titipan ' + rp(-k.titipanDiKas) + ', menunggu Kopontren' : 'Uang pondok, tanpa dana titipan', 'bank', k.titipanDiKas || k.kpSiap === false ? 'emas' : '') +
@@ -255,6 +255,7 @@ Router.daftar('tindakan', {
 function dashKopontren(d, me) {
   var k = d.kopontren || { posisi: { kewajiban: {} } }, p = k.posisi, w = p.kewajiban;
   return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>' + esc(k.nama || 'Kopontren') + ' · pengelola dana titipan santri, guru & wali</p></div><div class="aksi"><a class="btn" href="#/kopontren">' + ikon('uangsaku', 'k') + ' Buka Kopontren</a></div></div>' +
+    kartuPosisiKas(d.posisiKas, 'titipan') +
     (k.tunai ? '<div class="alert ' + (k.tunai.status === 'aman' ? 'ok' : 'tunggu') + ' mb">' + ikon(k.tunai.status === 'aman' ? 'centang' : 'peringatan') + '<div>' + (k.tunai.status === 'aman' ? 'Uang tunai titipan aman: tersedia ' + rp(k.tunai.tersedia) + ', batas bawah ' + rp(k.tunai.batas_bawah) + ', perkiraan kebutuhan 7 hari ' + rp(k.tunai.butuh_7) + '.' : esc(k.tunai.saran)) + ' <a href="#/kopontren?tab=kas">Kas & batas</a></div></div>' : '') +
     '<div class="grid g4 mb">' + kpiKartu('Total dana dikelola', rp(w.total || 0), 'Saku ' + rp(w.saku || 0, true) + ' · tabungan ' + rp(w.tabungan || 0, true) + ' · guru ' + rp(w.guru || 0, true) + ' · wali ' + rp(w.wali || 0, true), 'uangsaku') +
     kpiKartu('Kas ' + esc(k.nama || 'Kopontren'), rp(p.di_kopontren || 0), 'Uang tunai yang Anda pegang', 'bukukas', 'hijau') +
@@ -265,7 +266,7 @@ function dashKopontren(d, me) {
     kpiKartu('Belum dibayar ke unit usaha', rp(w.usaha || 0), 'Penjualan dengan saldo yang belum dicairkan', 'usaha') + '</div>';
 }
 
-/* ---------- v2.0.49: Beranda Musyrif — daftar tugas hari ini + 4 pintasan, tanpa grafik dan angka ganda ---------- */
+/* ---------- v2.0.51: Beranda Musyrif — daftar tugas hari ini + 4 pintasan, tanpa grafik dan angka ganda ---------- */
 function berandaMusyrif(d, z, kas, me) {
   var h = z.hitung || {}, ab = z.absen || [], sudah = ab.filter(function (k) { return k.terkirim; }), alpa = sudah.reduce(function (a, k) { return a + ((k.info && k.info.alpa) || 0); }, 0);
   var periksa = (Sesi.boot.badge && Sesi.boot.badge.tindakan) || 0, uang = kas ? kas.total || 0 : 0, trx = kas && kas.item ? kas.item.length : 0;
@@ -297,3 +298,22 @@ function berandaMusyrif(d, z, kas, me) {
     '<div><h3 class="ms-judul">Pintasan</h3><div class="grid-ikon ms-pintas">' + pintas + '</div>' + (lain ? '<div class="ms-lain"><small>Lainnya</small>' + lain + '</div>' : '') + '</div></div></section>';
 }
 document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-ms-tab]'); if (a) HST.izin = Object.assign(HST.izin || {}, { tab: a.dataset.msTab }); }, true);
+
+/* ---------- v2.0.51: Kas tunai & kas bank berdampingan. fokus: 'pondok' (Kabag), 'titipan' (Manajer Kopontren), 'semua' (Bendahara/Admin) */
+function kartuPosisiKas(p, fokus) {
+  if (!p) return '';
+  var nmKp = p.titipan.nama || 'Kopontren', utama = fokus === 'titipan' ? p.titipan : fokus === 'semua' ? { tunai: p.total.tunai, bank: p.total.bank, total: p.total.tunai + p.total.bank } : p.pondok;
+  var ketTunai = fokus === 'titipan' ? 'Kas ' + nmKp + ' (dipegang Manajer)' : fokus === 'semua' ? 'Buku Kas Kabag + kas ' + nmKp : 'Buku Kas Kabag (brankas)';
+  var ketBank = fokus === 'titipan' ? 'Rekening yayasan · pos titipan' : fokus === 'semua' ? 'Saldo rekening yayasan (buku)' : 'Rekening yayasan · pos pendapatan & layanan';
+  var linkT = fokus === 'titipan' ? '#/kopontren?tab=kas' : '#/bukukas', boleh = function (m) { return App.boleh(m); };
+  var tile = function (lbl, nil, ket, ik, href) { return '<' + (href ? 'a href="' + href + '"' : 'div') + ' class="pk-tile"><span class="pk-ik">' + ikon(ik) + '</span><div><div class="pk-lbl">' + lbl + '</div><div class="pk-nil angka">' + rp(nil) + '</div><div class="pk-ket">' + esc(ket) + '</div></div></' + (href ? 'a' : 'div') + '>'; };
+  var baris = function (l, x, cls) { return '<tr class="' + (cls || '') + '"><td>' + l + '</td><td class="n">' + rp(x.tunai) + '</td><td class="n">' + rp(x.bank) + '</td><td class="n"><b>' + rp(x.tunai + x.bank) + '</b></td></tr>'; };
+  var cek = p.cek_bank ? 'Cek saldo bank terakhir ' + tgl(p.cek_bank.tanggal) + (p.cek_bank.selisih ? ' · selisih ' + rp(p.cek_bank.selisih) : ' · cocok') : 'Saldo bank belum pernah dicocokkan';
+  return '<div class="kartu mb pk"><div class="kartu-kepala"><div><h3>Kas tunai & kas bank</h3><small>' + (fokus === 'titipan' ? 'Dana titipan santri, guru & wali' : fokus === 'semua' ? 'Seluruh uang pondok & dana titipan' : 'Uang pondok (tanpa dana titipan)') + '</small></div></div>' +
+    '<div class="pk-utama">' + tile('Kas tunai', utama.tunai, ketTunai, 'kas', boleh(fokus === 'titipan' ? 'kopontren' : 'bukukas') ? linkT : '') + tile('Kas bank', utama.bank, ketBank, 'bank', boleh('rekening') ? '#/rekening' : '') + '</div>' +
+    '<div class="pk-total"><span>Jumlah</span><b class="angka">' + rp(utama.tunai + utama.bank) + '</b></div>' +
+    '<details class="pk-rinci"' + (fokus === 'semua' ? ' open' : '') + '><summary>Rincian semua kas</summary><div class="tabel-bungkus"><table class="t"><thead><tr><th></th><th class="n">Tunai</th><th class="n">Bank</th><th class="n">Jumlah</th></tr></thead><tbody>' +
+      baris('Uang pondok', p.pondok, fokus === 'pondok' ? 'pk-aktif' : '') + baris('Dana titipan (' + esc(nmKp) + ')', p.titipan, fokus === 'titipan' ? 'pk-aktif' : '') + baris('<b>Total</b>', { tunai: p.total.tunai, bank: p.total.bank }) + '</tbody></table></div>' +
+      (p.titipan.kewajiban !== null ? '<p class="sub">Kewajiban titipan ' + rp(p.titipan.kewajiban) + (p.titipan.di_pondok > 0 ? ' · ' + rp(p.titipan.di_pondok) + ' masih tercatat di kas pondok' : p.titipan.di_pondok < 0 ? ' · kas pondok menalangi ' + rp(-p.titipan.di_pondok) : '') + '.</p>' : '') +
+      '<p class="sub">' + esc(cek) + '.</p></details></div>';
+}
