@@ -73,7 +73,7 @@ function menuPeran() {
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
-  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.55: Beranda tugas harian + 3 pintasan
+  PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.56: Beranda tugas harian + 3 pintasan
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
@@ -215,7 +215,8 @@ var App = {
   saatGoogle: function (resp) {
     var p = $('#lgPesan'); if (p) p.innerHTML = '<div class="alert info mt">' + ikon('segar', 'putar') + '<div>Memeriksa akun…</div></div>';
     App._idt = resp.credential;
-    T('auth.google', { idToken: resp.credential, dv: App.dvPerangkat() }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin).catch(function (er) {
+    var dv = App.dvPerangkat(); App._ses = [['auth.boot', {}], ['dash.data', {}]].concat(dv.KASIR ? [['kasir.boot', {}]] : []);   // v2.0.56: HP kasir terdaftar → data kasir ikut di panggilan login yang sama
+    T('auth.google', { idToken: resp.credential, dv: dv }, { lengkap: true, sesudah: App._ses }).then(App.terimaLogin).catch(function (er) {
       if (p) p.innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
     });
   },
@@ -224,7 +225,7 @@ var App = {
     Data.hapusSemua();
     return T('auth.latihan', { peran: a.peran }, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.data', {}]] }).then(App.terimaLogin);
   },
-  /* v2.0.55: kasir & petugas pos masuk dari halaman login yang sama, lalu dibawa ke layarnya */
+  /* v2.0.56: kasir & petugas pos masuk dari halaman login yang sama, lalu dibawa ke layarnya */
   HAL_ALAT: { KASIR: { url: 'kasir.html', app: 'kasir', label: 'Kasir (kantin & koperasi)' }, POS: { url: 'pos.html', app: 'pos', label: 'Petugas pos gerbang' } },
   dvPerangkat: function () {
     var o = {}, ak = window.SITARA_AKHIRAN || '';
@@ -233,7 +234,8 @@ var App = {
   },
   masukPerangkat: function (peran, nama) {
     var pesan = $('#lgPesan'); if (pesan) pesan.innerHTML = '<div class="alert info mt">' + ikon('segar', 'putar') + '<div>Menyiapkan layar ' + (peran === 'POS' ? 'pos' : 'kasir') + '…</div></div>';
-    return T('auth.google', { idToken: App._idt, perangkat: peran, dv: App.dvPerangkat(), nama_perangkat: nama || '' }, { lengkap: true }).then(App.terimaLogin).catch(function (er) {
+    App._ses = peran === 'KASIR' ? [['kasir.boot', {}]] : [];
+    return T('auth.google', { idToken: App._idt, perangkat: peran, dv: App.dvPerangkat(), nama_perangkat: nama || '' }, { lengkap: true, sesudah: App._ses.length ? App._ses : undefined }).then(App.terimaLogin).catch(function (er) {
       if (/dicabut/i.test(er.message)) try { localStorage.removeItem('sitara_' + App.HAL_ALAT[peran].app + '_dv' + (window.SITARA_AKHIRAN || '')); } catch (e) { }
       if (pesan) pesan.innerHTML = '<div class="alert gagal mt">' + ikon('peringatan') + '<div><b>' + esc(er.message) + '</b></div></div>';
     });
@@ -243,13 +245,20 @@ var App = {
       isi: '<div class="f"><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" maxlength="60" placeholder="' + (peran === 'POS' ? 'mis. Tablet Pos Gerbang Putra' : 'mis. HP Kasir Kantin Putra 1') + '"></div>',
       saatOk: function (el) { var n = ($('[name=nama_perangkat]', el).value || '').trim(); if (!n) { UI.toast('Isi nama perangkat dulu.', 'tunggu'); return false; } App.masukPerangkat(peran, n); } });
   },
-  bukaPerangkat: function (d) {
+  bukaPerangkat: function (d, res) {
     var h = App.HAL_ALAT[d.arah], ak = window.SITARA_AKHIRAN || '';
+    try {
+      (App._ses || []).forEach(function (q, i) {                       // salinan data kasir dibawa ke kasir.html (tanpa panggilan ulang)
+        var r = res && res.sesudah && res.sesudah[i];
+        if (q[0] === 'kasir.boot' && d.arah === 'KASIR' && r && r.ok) sessionStorage.setItem('sitara_kasir_awal' + ak, JSON.stringify(r.data));
+      });
+    } catch (e) { }
     try {
       localStorage.setItem('sitara_' + h.app + '_dv' + ak, JSON.stringify({ id: d.id_perangkat, nama: d.nama_perangkat }));
       localStorage.setItem('sitara_' + h.app + ak, JSON.stringify({ token: d.token, me: d.me }));
     } catch (e) { }
-    location.href = './' + h.url;
+    var pesan = $('#lgPesan'); if (pesan) pesan.innerHTML = '<div class="alert ok mt">' + ikon('centang', 'k') + '<div>Membuka layar ' + (d.arah === 'POS' ? 'pos gerbang' : 'kasir') + '…</div></div>';
+    location.replace('./' + h.url);
   },
   terimaLogin: function (res) {
       var d = res.data;
@@ -257,7 +266,7 @@ var App = {
         isi: d.pilihPerangkat.map(function (p, i) { return '<label class="kartu" style="display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer"><input type="radio" name="pa" value="' + p + '"' + (i === 0 ? ' checked' : '') + '><div><b>' + esc(App.HAL_ALAT[p].label) + '</b></div></label>'; }).join(''),
         saatOk: function (el) { App.masukPerangkat($('input[name=pa]:checked', el).value); } });
       if (d.perluPerangkat) return App.mintaNamaPerangkat(d.peran);
-      if (d.arah) return App.bukaPerangkat(d);
+      if (d.arah) return App.bukaPerangkat(d, res);
       Sesi.simpan(d.token, d.me);
       if (d.pilihPeran) return App.pilihPeranAwal(d);
       var boot = res.sesudah && res.sesudah[0];

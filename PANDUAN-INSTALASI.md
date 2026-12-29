@@ -1167,6 +1167,13 @@ clasp deployments
 - **Tarik tunai Dompet Wali:** di Loket Kopontren, tombol **Tarik dompet wali**; wali mengetik PIN dompetnya.
 - Pasang lewat PowerShell (versi `v2.0.41`), lalu perbarui frontend.
 
+## Pembaruan v2.0.56 — Masuk kasir lebih cepat
+
+Hanya frontend yang berubah (backend cukup dinaikkan versinya bila ingin seragam).
+
+- Saat kasir masuk dari halaman login utama, data kasir (daftar santri, saldo, batas jajan) **ikut diambil di panggilan login yang sama**, lalu dibawa ke layar kasir. Layar kasir langsung siap tanpa menunggu panggilan kedua ke server.
+- Saat berpindah, halaman login menampilkan "Membuka layar kasir…". Tombol Kembali di HP tidak lagi kembali ke halaman login.
+
 ## Pembaruan v2.0.55 — Satu halaman login untuk semua petugas
 
 Backend **dan** frontend berubah. Tidak perlu menjalankan fungsi apa pun.
