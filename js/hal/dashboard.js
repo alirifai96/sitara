@@ -70,12 +70,12 @@ var GRUP_HP = {
   STAF:         [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan'] }],
   PETUGAS_UNIT: [{ isi: ['loket', 'tutupkas', 'riwayat', 'tindakan', 'guru'] }],
   ADMIN: [{ isi: ['tindakan', 'santri', 'sinkron', 'laporan'] },
-          { judul: 'Lainnya', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'rekening', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] },
+          { judul: 'Lainnya', isi: ['pembayaran', 'tagihan', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'rekening', 'kopontren', 'guru', 'usaha', 'pencairan', 'kasusaha', 'izin', 'absensi', 'sambangan', 'mahram', 'kartu'] },
           { judul: 'Sistem', isi: ['pengguna', 'akunwali', 'daftarwali', 'notifikasi', 'pengaturan', 'log'] }],
   BENDAHARA: [{ isi: ['tagihan', 'rekening', 'tindakan', 'laporan'] },
-          { judul: 'Lainnya', isi: ['pembayaran', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'kopontren', 'guru', 'gaji', 'usaha', 'pencairan', 'kasusaha', 'santri', 'notifikasi', 'log'] }],
+          { judul: 'Lainnya', isi: ['pembayaran', 'uangsaku', 'kas', 'bukukas', 'penarikan', 'opname', 'online', 'kopontren', 'guru', 'usaha', 'pencairan', 'kasusaha', 'santri', 'notifikasi', 'log'] }],
   KABAG: [{ isi: ['kas', 'bukukas', 'tindakan', 'laporan'] },
-          { judul: 'Keuangan', isi: ['tagihan', 'santri', 'penarikan', 'opname', 'rekening', 'kopontren', 'gaji', 'pencairan', 'kasusaha', 'notifikasi'] }],
+          { judul: 'Keuangan', isi: ['tagihan', 'santri', 'penarikan', 'opname', 'rekening', 'kopontren', 'pencairan', 'kasusaha', 'notifikasi'] }],
   ADMIN_UNIT: [{ isi: ['tagihan', 'santri', 'tindakan', 'laporan', 'pembayaran', 'kartu'] }],
   MUSYRIF: [{ isi: ['absensi', 'izinbaru', 'izin', 'tindakan', 'loket', 'tutupkas'] }, { judul: 'Lainnya', isi: ['sambangan', 'santri'] }],
   PERIZINAN: [{ isi: ['izin', 'sambangan', 'mahram', 'tindakan'] }, { judul: 'Lainnya', isi: ['absensi', 'santri'] }],
@@ -142,7 +142,7 @@ function dashKeuangan(d) {
   return '<div class="grid g4 mb">' +
     kpiKartu('Penerimaan Bulan Ini', rp(k.penerimaanBulan), tren || 'Hari ini ' + rp(k.penerimaanHari), 'naik', '', 'desk') +
     kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah', 'desk') +
-    kpiKartu('Saldo Buku Kas', rp(k.saldoKas), k.titipanDiKas > 0 ? '<a href="#/kopontren">Termasuk titipan ' + rp(k.titipanDiKas) + ', serahkan ke Kopontren</a>' : k.titipanDiKas < 0 ? 'Menalangi titipan ' + rp(-k.titipanDiKas) + ', menunggu Kopontren' : 'Uang pondok, tanpa dana titipan', 'bank', k.titipanDiKas ? 'emas' : '') +
+    kpiKartu('Saldo Buku Kas', rp(k.saldoKas), k.kpSiap === false ? '<b>Tabel Kopontren belum dibuat:</b> titipan masih masuk Buku Kas. Jalankan setupAppEnvironment sekali.' : k.titipanDiKas > 0 ? '<a href="#/kopontren">Termasuk titipan ' + rp(k.titipanDiKas) + ', serahkan ke Kopontren</a>' : k.titipanDiKas < 0 ? 'Menalangi titipan ' + rp(-k.titipanDiKas) + ', menunggu Kopontren' : 'Uang pondok, tanpa dana titipan', 'bank', k.titipanDiKas || k.kpSiap === false ? 'emas' : '') +
     kpiKartu('Setoran Menunggu', k.setoranMenunggu + ' setoran', rp(k.setoranNominal) + (k.setoranMenunggu ? ' <span class="pil tunggu">Perlu diterima</span>' : ''), 'jam', 'emas') + '</div>' +
     (d.dana ? kartuDana(d.dana) : '') +
     '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Penerimaan 12 Bulan Terakhir</h3><small>Seluruh unit, semua metode bayar</small></div></div><div style="padding:8px 16px 12px">' +

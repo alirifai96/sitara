@@ -8,11 +8,11 @@ var Kopontren = (function () {
   function selesai(x) { UI.toast(x.pesan); Router.muatUlang(); }
 
   function ajukan(d, keKp) {
-    var pos = d.posisi, saran = keKp ? Math.max(0, Math.min(pos.di_pondok, d.kas_pondok)) : 0;
+    var pos = d.posisi, saran = keKp ? (d.bisa_serah !== undefined ? d.bisa_serah : Math.max(0, Math.min(pos.di_pondok, d.kas_pondok))) : 0;
     UI.modal({ judul: keKp ? 'Serahkan dana titipan ke ' + d.nama : 'Kembalikan dana ke kas pondok', sub: keKp ? 'Dari kas pondok (Buku Kas)' : 'Dari kas ' + d.nama, ok: 'Ajukan',
       isi: '<div class="f"><label for="kpN">Nominal <span class="wajib">*</span></label><input class="in" id="kpN" inputmode="numeric" value="' + (saran > 0 ? saran : '') + '"></div>' +
         '<div class="f"><label for="kpK">Keterangan</label><input class="in" id="kpK" maxlength="200" placeholder="' + (keKp ? 'mis. Setoran titipan loket 23–25 Des' : 'mis. Kas loket menipis karena tarik tunai') + '"></div>' +
-        '<div class="bantu info mt">' + ikon('info', 'k') + '<span>' + (keKp ? 'Dana titipan yang masih di kas pondok: <b>' + rp(Math.max(0, pos.di_pondok)) + '</b>. Uang dicatat pindah setelah Manajer ' + esc(d.nama) + ' menghitung dan menekan <b>Terima</b>.'
+        '<div class="bantu info mt">' + ikon('info', 'k') + '<span>' + (keKp ? 'Dana titipan yang masih di kas pondok: <b>' + rp(saran) + '</b>. Uang dicatat pindah setelah Manajer ' + esc(d.nama) + ' menghitung dan menekan <b>Terima</b>.'
           : 'Saldo kas ' + esc(d.nama) + ': <b>' + rp(pos.di_kopontren) + '</b>. Uang dicatat pindah setelah Kabag Keuangan menghitung dan menekan <b>Terima</b>.') + '</span></div>',
       siap: function (el) { UI.rpInput($('#kpN', el)); },
       saatOk: function (el) { return T('kopontren.serahAjukan', { nominal: angka($('#kpN', el).value), keterangan: $('#kpK', el).value.trim() }).then(selesai); } });

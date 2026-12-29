@@ -130,7 +130,7 @@ var Guru = {
     Q('guru.mutasi', { id: g.id }).then(function (d) { $('.modal-isi', m.el).innerHTML = '<div class="saldo-ringkas">Saldo sekarang <b>' + rp(d.saldo) + '</b></div>' + Guru.daftarMutasi(d.mutasi); }).catch(UI.galat);
   },
   daftarMutasi: function (rows) {
-    if (!rows.length) return UI.kosong('Belum ada transaksi', 'Isi saldo, gaji, dan belanja akan tampil di sini.', 'uangsaku');
+    if (!rows.length) return UI.kosong('Belum ada transaksi', 'Isi saldo dan belanja akan tampil di sini.', 'uangsaku');
     return '<div class="mutasi-guru">' + rows.map(function (r) {
       var masuk = r.masuk > 0;
       return '<div class="mg-baris"><span class="mg-ik ' + (masuk ? 'masuk' : 'keluar') + '">' + ikon(r.jenis === 'gaji' ? 'gaji' : /kirim/.test(r.jenis) ? 'tukar' : r.jenis === 'belanja' ? 'usaha' : masuk ? 'tambah' : 'penarikan', 'k') + '</span>' +
@@ -147,7 +147,7 @@ Router.daftar('guru', {
     return Q('guru.list', {}).then(function (d) {
       if (ctx.basi()) return;
       var k = d.ringkas, b = d.boleh;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Data Guru</h1><p>Guru masuk dengan akun Google, belanja di koperasi dengan kartu RFID, kartu QR (NIY), atau QR di HP + PIN, dan menerima gaji ke saldo.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Data Guru</h1><p>Guru masuk dengan akun Google, belanja di koperasi dengan kartu RFID, kartu QR (NIY), atau QR di HP + PIN. Gaji guru ditransfer yayasan ke rekening guru (lewat SIDAYA).</p></div>' +
         (b.ubah ? '<div class="aksi"><button class="btn dua" data-cetak-kartu>' + ikon('cetak', 'k') + ' Cetak kartu guru</button><button class="btn dua" data-impor>' + ikon('unduh', 'k') + ' Impor</button><button class="btn" data-tambah>' + ikon('tambah', 'k') + ' Tambah guru</button></div>' : '') + '</div>' +
         '<div class="grid g4 mb">' + kpiKartu('Guru aktif', String(k.jumlah), 'punya akun SITARA', 'guru') + kpiKartu('Total saldo guru', rp(k.saldo), 'titipan di pondok', 'uangsaku', 'emas') +
         kpiKartu('Belum punya kartu', String(k.tanpaKartu), k.tanpaKartu ? 'Belum bisa belanja di kasir' : 'Semua sudah', 'kartu', k.tanpaKartu ? 'merah' : '') + kpiKartu('Belum membuat PIN', String(k.tanpaPin), k.tanpaPin ? 'Minta buat di menu Dompet' : 'Semua sudah', 'gembok', k.tanpaPin ? 'merah' : '') + '</div>' +
@@ -409,7 +409,7 @@ function dgTanggal(w) {
 }
 function dgRiwayat(rows, saring) {
   var x = rows.filter(function (r) { return saring === 'masuk' ? r.masuk > 0 : saring === 'keluar' ? r.keluar > 0 : true; });
-  if (!x.length) return UI.kosong(saring === 'semua' ? 'Belum ada transaksi' : 'Tidak ada transaksi ' + saring, 'Isi saldo, gaji, dan belanja akan tampil di sini.', 'uangsaku');
+  if (!x.length) return UI.kosong(saring === 'semua' ? 'Belum ada transaksi' : 'Tidak ada transaksi ' + saring, 'Isi saldo dan belanja akan tampil di sini.', 'uangsaku');
   var grup = '', h = '';
   x.forEach(function (r) {
     var g = dgTanggal(r.waktu); if (g !== grup) { grup = g; h += '<div class="dg-tgl">' + esc(g) + '</div>'; }
