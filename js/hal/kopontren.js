@@ -318,11 +318,11 @@ var SetorDompet = {
         (d.lebih.length ? '<p class="sub mt">Ada pembayaran yang dibatalkan setelah disetor (' + d.lebih.map(function (x) { return esc(x.unit) + ' ' + rp(-x.nominal); }).join(', ') + '); diperhitungkan pada setoran berikutnya.</p>' : '') +
         tunggu.map(function (r) {
           return '<div class="alert tunggu mt">' + ikon('jam') + '<div><b>' + esc(r.id) + '</b> · ' + esc(r.label) + ' · ' + rp(r.nominal) + '<div class="sub">Menunggu ' + esc(r.penerima) + ' · diajukan ' + esc(r.pengaju) + ', ' + tgl(r.waktu, true) + '</div>' +
-            (r.boleh_putus ? '<div class="row mt" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn kecil" data-sd-terima="' + esc(r.id) + '">' + (r.cara === 'tunai' ? 'Uang sudah dihitung, terima' : 'Pos sudah dicek, konfirmasi') + '</button><button class="btn dua kecil" data-sd-tolak="' + esc(r.id) + '">Tolak</button></div>' : '') +
+            (r.boleh_putus ? '<div class="row mt" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn kecil" data-sd-terima="' + esc(r.id) + '">' + (r.cara === 'tunai' ? 'Uang sudah dihitung, terima' : r.cara === 'bukukas' ? 'Sudah di Buku Kas, konfirmasi' : 'Pos sudah dicek, konfirmasi') + '</button><button class="btn dua kecil" data-sd-tolak="' + esc(r.id) + '">Tolak</button></div>' : '') +
             (r.boleh_batal ? '<div class="mt"><button class="btn dua kecil" data-sd-batal="' + esc(r.id) + '">Batalkan</button></div>' : '') + '</div></div>';
         }).join('') +
         (d.riwayat.some(function (r) { return r.status !== 'menunggu'; }) ? '<details class="mt"><summary class="sub">Riwayat setoran Dompet Wali</summary><div class="daftar-hp">' + d.riwayat.filter(function (r) { return r.status !== 'menunggu'; }).slice(0, 20).map(function (r) {
-          return '<div class="item-hp">' + UI.itemHp({ ikon: r.cara === 'tunai' ? 'kas' : 'bank', judul: r.id + ' · ' + (r.cara === 'tunai' ? 'Tunai ke Kabag' : 'Pindah di rekening'), sub: tgl(r.waktu_putus || r.waktu, true) + ' · ' + r.status + (r.catatan ? ' · ' + esc(r.catatan) : ''), kanan: rp(r.nominal) }) + '</div>';
+          return '<div class="item-hp">' + UI.itemHp({ ikon: r.cara === 'rekening' ? 'bank' : 'kas', judul: r.id + ' · ' + (r.cara === 'tunai' ? 'Tunai ke Kabag' : r.cara === 'bukukas' ? 'Dari kas pondok' : 'Pindah di rekening'), sub: tgl(r.waktu_putus || r.waktu, true) + ' · ' + r.status + (r.catatan ? ' · ' + esc(r.catatan) : ''), kanan: rp(r.nominal) }) + '</div>';
         }).join('') + '</div></details>' : '') + '</div></div>';
       var aju = $('#sdAju', box); if (aju) aju.addEventListener('click', function () { SetorDompet.ajukan(d); });
       box.addEventListener('click', function (e) {
@@ -335,13 +335,16 @@ var SetorDompet = {
     }).catch(function () { });
   },
   ajukan: function (d) {
-    var cukupKas = d.kas_kp >= d.total, cukupPos = d.pos_dw >= d.total;
+    var cukupKas = d.kas_kp >= d.total, cukupPos = d.pos_dw >= d.total, bk = d.bisa_bk || 0;
     UI.modal({ judul: 'Setor pembayaran Dompet Wali', sub: 'Total ' + rp(d.total), ok: 'Ajukan',
       isi: '<div class="f"><label>Cara menyetor</label><div class="rk-radio">' +
         '<label><input type="radio" name="cara" value="tunai"' + (cukupKas || !cukupPos ? ' checked' : '') + '> Setor tunai ke Kabag Keuangan <span class="sub">(kas ' + esc(d.nama) + ' ' + rp(d.kas_kp) + ')</span></label>' +
-        '<label><input type="radio" name="cara" value="rekening"' + (!cukupKas && cukupPos ? ' checked' : '') + '> Pindah di rekening: pos Dompet wali → pendapatan unit <span class="sub">(saldo pos ' + rp(d.pos_dw) + ')</span></label></div></div>' +
+        '<label><input type="radio" name="cara" value="rekening"' + (!cukupKas && cukupPos ? ' checked' : '') + '> Pindah di rekening: pos Dompet wali → pendapatan unit <span class="sub">(saldo pos ' + rp(d.pos_dw) + ')</span></label>' +
+        (bk > 0 ? '<label><input type="radio" name="cara" value="bukukas"> Uangnya sudah di kas pondok (isi dompet lama yang dulu disetor ke Kabag) <span class="sub">(titipan lama di Buku Kas ' + rp(bk) + ')</span></label>' : '') + '</div></div>' +
+        '<div class="f"><label>Nominal</label><div class="rp-in"><input class="in" name="nominal" inputmode="numeric" value="' + d.total + '"></div><small class="abu">Boleh sebagian, mis. sebagian dari kas pondok dan sisanya tunai.</small></div>' +
         '<div class="f"><label>Keterangan</label><input class="in" name="keterangan" placeholder="mis. Pembayaran dompet 23–29 Des"></div>' +
-        '<div class="alert info">' + ikon('info') + '<div>Tunai: Kabag menghitung uang lalu menekan terima; masuk Buku Kas sebagai pembayaran tagihan. Rekening: Bendahara mengonfirmasi; tidak ada uang tunai berpindah. Keduanya dikirim ke SIDAYA per unit.</div></div>',
-      saatOk: function (el) { var f = UI.form(el); return T('setorDompet.ajukan', { cara: f.cara, keterangan: f.keterangan }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+        '<div class="alert info">' + ikon('info') + '<div>Tunai: Kabag menghitung uang lalu menekan terima; masuk Buku Kas sebagai pembayaran tagihan. Rekening: Bendahara mengonfirmasi; tidak ada uang tunai berpindah. Kas pondok: Kabag mengonfirmasi; saldo Buku Kas tetap, hanya dialihkan dari titipan menjadi pembayaran tagihan. Semua dikirim ke SIDAYA per unit.</div></div>',
+      siap: function (el) { UI.rpInput($('[name=nominal]', el)); },
+      saatOk: function (el) { var f = UI.form(el); return T('setorDompet.ajukan', { cara: f.cara, nominal: angka(f.nominal), keterangan: f.keterangan }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
   }
 };

@@ -2,7 +2,7 @@
  * Kartu jenis laporan, preset periode, filter lengkap, kartu KPI, grafik per jenis, tabel,
  * matriks tunggakan per kelas, dan laporan bulanan pimpinan. Unduhan resmi ada di lap-ekspor.js.
  */
-var LBL_KAS = { setoran_dompet: 'Setoran Dompet Wali (tagihan)', setoran_staf: 'Setoran staf', setor_bank: 'Setor bank', pengeluaran: 'Pengeluaran', koreksi: 'Koreksi', koreksi_batal: 'Pengembalian (kuitansi batal)', dana_gaji: 'Dana gaji guru', pencairan_usaha: 'Pencairan usaha', setoran_titipan: 'Setoran titipan', bagi_hasil_usaha: 'Bagi hasil unit usaha', alih_titipan: 'Alih titipan ke bagi hasil', koreksi_opname: 'Koreksi opname' };
+var LBL_KAS = { setoran_dompet: 'Setoran Dompet Wali (tagihan)', alih_dompet: 'Alih titipan Dompet Wali', setoran_staf: 'Setoran staf', setor_bank: 'Setor bank', pengeluaran: 'Pengeluaran', koreksi: 'Koreksi', koreksi_batal: 'Pengembalian (kuitansi batal)', dana_gaji: 'Dana gaji guru', pencairan_usaha: 'Pencairan usaha', setoran_titipan: 'Setoran titipan', bagi_hasil_usaha: 'Bagi hasil unit usaha', alih_titipan: 'Alih titipan ke bagi hasil', koreksi_opname: 'Koreksi opname' };
 var LP_INFO = {
   bulanan: ['laporan', 'Ringkasan satu bulan untuk Pengasuh & Yayasan, siap cetak'],
   ringkasan: ['dashboard', 'Ditagih, diterima & tunggakan per bulan dan unit'],

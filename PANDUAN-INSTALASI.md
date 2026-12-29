@@ -1177,7 +1177,11 @@ Saat wali membayar tagihan dari saldo Dompet Wali, tagihan langsung lunas, tetap
 2. Manajer menekan **Setor ke pondok** dan memilih caranya:
    - **Setor tunai ke Kabag Keuangan** — uang dari kas Kopontren. Kabag menghitung lalu menekan terima. Buku Kas mencatat **Setoran Dompet Wali (tagihan)** sebagai uang pondok.
    - **Pindah di rekening** — pos titipan "Dompet wali" dipindah ke pos pendapatan unit di Rekening Yayasan. Bendahara mengonfirmasi. Tidak ada uang tunai berpindah.
+   - **Sudah di kas pondok** — untuk **transaksi lama**: isi dompet tunai yang dulu disetor staf ke Kabag (masuk Buku Kas sebagai titipan), lalu dipakai bayar tagihan. Kabag mengonfirmasi; saldo Buku Kas tetap, barisnya dialihkan dari titipan menjadi pembayaran tagihan. Hanya muncul bila masih ada titipan lama di Buku Kas.
+   - Nominal boleh sebagian, mis. sebagian "sudah di kas pondok" dan sisanya setor tunai.
 3. Keduanya dikirim ke **SIDAYA** per unit (tunai sebagai setoran tunai, pindah rekening sebagai settlement tanpa biaya). Unit yang tidak dikirim (bawaan PONDOK) tetap tidak dikirim.
+**Transaksi sebelum v2.0.49** (mis. wali isi dompet Rp500.000 lalu bayar kos makan) otomatis ikut terhitung "belum disetor". Pilih cara sesuai tempat uang isi dompetnya dulu: tunai di loket sebelum tabel Kopontren dibuat → **Sudah di kas pondok**; tunai di loket setelah itu → **Setor tunai**; online → **Pindah di rekening**.
+
 4. Ditolak → pembayaran kembali tercatat "belum disetor". Kuitansi dompet yang dibatalkan setelah disetor diperhitungkan pada setoran berikutnya.
 
 Posisi dana titipan Kopontren kini memuat "Tagihan via Dompet Wali belum disetor", sehingga tidak lagi terbaca sebagai talangan kas pondok.
