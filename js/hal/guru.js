@@ -277,7 +277,11 @@ var Dompet = {
         var f = UI.form(el);
         if (!/^\d{6}$/.test(f.baru)) { UI.toast('PIN harus 6 angka.', 'tunggu'); return false; }
         if (f.baru !== f.ulang) { UI.toast('Ulangi PIN belum sama.', 'tunggu'); return false; }
-        return T('dompet.buatPin', { lama: f.lama || '', baru: f.baru }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); });
+        return T('dompet.buatPin', { lama: f.lama || '', baru: f.baru }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }, function (er) {
+          if (er.code !== 'PIN_ADA') throw er;   // v2.0.63: PIN ternyata sudah ada → minta PIN lama di jendela yang sama
+          if (!$('[name=lama]', el)) { var k = $('.grid.g2', el); k.insertAdjacentHTML('beforebegin', '<div class="f"><label>PIN lama</label><input class="in pin-in" name="lama" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>'); $('.modal-kepala h3', el).textContent = 'Ganti PIN'; }
+          UI.toast(er.message, 'tunggu'); setTimeout(function () { var i = $('[name=lama]', el); if (i) i.focus(); }, 60); Data.setelahTulis(); return false;
+        });
       } });
   },
   kirim: function (d) {

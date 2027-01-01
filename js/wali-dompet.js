@@ -81,7 +81,11 @@
         var f = UI.form(el);
         if (!/^\d{6}$/.test(f.baru || '')) { UI.toast('PIN harus 6 angka.', 'tunggu'); return false; }
         if (f.baru !== f.ulang) { UI.toast('Ulangi PIN belum sama.', 'tunggu'); return false; }
-        return T('waliDompet.buatPin', { lama: f.lama, baru: f.baru }).then(function (r) { UI.toast(r.pesan); self.wdSegarkan(); });
+        return T('waliDompet.buatPin', { lama: f.lama || '', baru: f.baru }).then(function (r) { UI.toast(r.pesan); self.wdSegarkan(); }, function (er) {
+          if (er.code !== 'PIN_ADA') throw er;   // v2.0.63: PIN ternyata sudah ada → minta PIN lama di jendela yang sama
+          if (!$('[name=lama]', el)) { var b = $('[name=baru]', el).closest('.f'); b.insertAdjacentHTML('beforebegin', pinInput('lama', 'PIN lama')); rapikanPin(el); $('.modal-kepala h3', el).textContent = 'Ganti PIN dompet'; }
+          self.dw.punyaPin = true; UI.toast(er.message, 'tunggu'); setTimeout(function () { var i = $('[name=lama]', el); if (i) i.focus(); }, 60); Data.setelahTulis(); return false;
+        });
       } });
   };
   Wali.wdTopup = function () {

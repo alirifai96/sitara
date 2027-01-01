@@ -1473,3 +1473,10 @@ Saldo dompet wali di daftar cari boleh tertinggal paling lama 30 detik dari tran
 - Menu Manajer Kopontren: Loket Tarik Tunai, Kas Kopontren, Perlu Tindakan; **Riwayat & persetujuan**: Tarik Tunai Santri, Tarik Tunai Unit Usaha; Opname Kas, Rekening Online.
 - Pasang lewat PowerShell (versi `v2.0.42`), lalu perbarui frontend.
 
+
+## Pembaruan v2.0.63 — Buat PIN tidak lagi ditolak "PIN lama salah"
+
+- **Masalah:** guru atau wali menekan **Buat PIN**, mengisi PIN baru dan mengulanginya, lalu muncul "PIN lama: PIN salah". Ini terjadi bila simpan pertama sebenarnya sudah berhasil tetapi jawabannya tidak sampai ke HP (sinyal lambat), atau layar masih memakai data lama, sehingga tombol Simpan ditekan lagi.
+- **Sekarang:** bila PIN yang sama disimpan ulang, SITARA menganggapnya berhasil. Bila PIN di server ternyata sudah ada dan berbeda, jendela yang sama berubah menjadi **Ganti PIN**: kolom **PIN lama** muncul, PIN baru yang sudah diketik tidak hilang.
+- Keamanan: percobaan lewat jalur ini ikut dihitung, jadi 3 kali salah tetap mengunci PIN 15 menit.
+- Berlaku untuk Dompet Guru dan Dompet Wali. Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.63`), lalu perbarui frontend.
