@@ -8,10 +8,11 @@ Router.daftar('santri', {
 function daftarSantri(ctx) {
   return Q('santri.list', {}).then(function (data) {
     if (ctx.basi()) return;
-    var st = ctx.st, unit = {}, kelas = {}, kamar = {}, keu = !data.length || data[0].keu !== false;
+    var st = ctx.st, unit = {}, kelas = {}, kamar = {}, keu = !data.length || data[0].keu !== false, excel = !!(Sesi.boot && Sesi.boot.imporExcel);   // v2.0.73
     data.forEach(function (s) { unit[s.unit] = 1; kelas[s.kelas] = 1; if (s.kamar) kamar[s.kamar] = 1; });
-    ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1>Data Santri</h1><span class="pil info">' + ikon('info', 'k') + ' Data dari SINAYA — ubah di SINAYA</span></div>' +
-      '<div class="aksi">' + (Sesi.is('ADMIN') ? '<button class="btn dua" id="sinkBtn">' + ikon('segar', 'k') + ' Sinkron sekarang</button>' : '') + '</div></div>' +
+    ctx.el.innerHTML = '<div class="kepala"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1>Data Santri</h1>' + (excel ? '<span class="pil info">' + ikon('info', 'k') + ' Data dari impor Excel</span>' : '<span class="pil info">' + ikon('info', 'k') + ' Data dari SINAYA — ubah di SINAYA</span>') + '</div>' +
+      '<div class="aksi">' + (Sesi.is('ADMIN') ? (excel ? '<button class="btn" id="imporBtn">' + ikon('unduh', 'k') + ' Impor Excel</button>' : '<button class="btn dua" id="sinkBtn">' + ikon('segar', 'k') + ' Sinkron sekarang</button>') : '') + '</div></div>' +
+      (excel && !data.length && Sesi.is('ADMIN') ? '<div class="alert info mb">' + ikon('info', 'k') + '<div><b>Belum ada data santri.</b> Tekan <b>Impor Excel</b>, unduh templatnya, isi data santri beserta wali dan kamarnya, lalu unggah kembali.</div></div>' : '') +
       '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="sCari" placeholder="Cari nama, NIS, atau NISN…" value="' + esc(st.cari || '') + '"></div>' +
       '<select class="in" id="sUnit">' + UI.pilihan(Object.keys(unit).sort(), st.unit || '', 'Unit: Semua') + '</select>' +
       '<select class="in" id="sKelas">' + UI.pilihan(Object.keys(kelas).sort(), st.kelas || '', 'Kelas: Semua') + '</select>' +
@@ -38,6 +39,7 @@ function daftarSantri(ctx) {
     tg.addEventListener('change', fTung);
     var ci = $('#sCari', ctx.el); t.pasangCari(ci); ci.addEventListener('input', function () { st.cari = ci.value; });
     t.isi(data); if (st.tung) fTung();
+    var ib = $('#imporBtn', ctx.el); if (ib) ib.addEventListener('click', function () { Impor.buka(); });
     var sb = $('#sinkBtn', ctx.el);
     if (sb) sb.addEventListener('click', function () { UI.tombolSibuk(sb, T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan, h.ok ? 'ok' : 'gagal'); Router.muatUlang(); })).catch(UI.galat); });
   });

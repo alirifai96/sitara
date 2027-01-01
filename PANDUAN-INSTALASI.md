@@ -1566,3 +1566,24 @@ Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.69`), jal
 - Untuk pondok yang dibuat lewat konsol vendor (mode pustaka), **email pondok** di konsol vendor otomatis menjadi **Admin** SITARA pondok itu saat `setupAppEnvironment` dijalankan. Akun vendor tetap menjadi Admin pertama.
 - Berkas yang berubah: `Lisensi.gs`, `Setup.gs`, dan nomor versi di `Kode.gs`. Untuk mode pustaka: jalankan lagi `pasang-sitarainti.ps1` dengan zip backend v2.0.72 (menghasilkan versi pustaka baru), isi nomornya di konsol → **Rilis SITARA**.
 
+## Pembaruan v2.0.73 — Impor santri, wali & kamar dari Excel
+
+Untuk pondok yang **tidak** memakai SINAYA (Pengaturan sumber data Excel, atau alamat SINAYA belum diisi). An-Nur tetap memakai SINAYA dan tidak melihat tombol ini.
+
+1. **Pengaturan → Umum → Daftar unit**: isi unit pondok, pisahkan koma (mis. `MTS, MA, MADIN`). Kosong = RA, SMP, MA, SMK, STIQ, MADIN.
+2. **Data Santri → Impor Excel → Unduh templat Excel**. Isi satu baris per santri: NIS, NISN, Nama, L/P, Unit, Kelas, Kamar, Asrama, Status tinggal, Ikut Madin, Status, Nama Wali, No WA Wali, Email Wali. Kolom wajib: NIS, Nama, L/P, Unit. Hapus 3 baris contoh.
+3. Pilih berkas (.xlsx atau .csv, atau tempel dari Excel/Google Sheets) → **Periksa berkas**. Pratinjau menampilkan jumlah santri baru/diperbarui, wali & kamar baru, dan baris yang salah beserta alasannya. Belum ada yang disimpan.
+4. **Simpan N santri**. Baris yang salah dilewati; perbaiki lalu impor ulang.
+
+Aturan: santri dikenali dari **NIS** (impor ulang memperbarui, tidak dobel; saldo, tagihan, PIN, kartu tidak berubah). Kakak-beradik dengan **No WA Wali** yang sama memakai satu akun wali; wali masuk Portal Wali dengan nomor itu + PIN awal 4 angka terakhir. Kamar dikenali dari asrama + nama kamar; musyrif yang sudah diatur tidak terhapus. Centang **"Berkas ini berisi seluruh santri aktif"** untuk menandai santri yang tidak ada di berkas sebagai keluar (kartu RFID ikut nonaktif).
+
+Berkas yang berubah: `Impor.gs` (baru), `Admin.gs`, `Auth.gs`, `Kode.gs`; frontend `js/impor.js` (baru), `js/hal/santri.js`, `js/hal/admin.js`, `css/style.css`, `index.html`, `sw.js`. Mode pustaka: jalankan `pasang-sitarainti.ps1` dengan zip backend v2.0.73 → isi versi pustaka baru di **Rilis SITARA** → **Perbarui semua**.
+
+## Pembaruan v2.0.74 — Templat impor santri lebih jelas
+
+- Judul kolom **wajib** berwarna hijau tua dan bertanda `*` (NIS, Nama, L/P, Unit). Judul kolom **boleh kosong** berwarna hijau muda. Keterangan warna ada di baris 2.
+- Baris contoh berwarna kuning (hapus sebelum impor). Data diisi mulai baris 4; judul tetap terlihat saat menggulir.
+- Kolom L/P, Unit, Status tinggal, Ikut Madin, dan Status berupa pilihan (drop-down) sehingga tidak salah ketik. Pilihan Unit mengikuti Pengaturan → Daftar unit.
+- Lembar **Petunjuk** berisi tabel tiap kolom: wajib/tidak, cara mengisi, dan contoh. Saat dicetak, lembar otomatis mendatar dan pas satu halaman lebar.
+- Hanya frontend yang berubah (`js/impor.js`); backend cukup nomor versi di `Kode.gs`.
+
