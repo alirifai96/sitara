@@ -27,22 +27,24 @@ var Lisensi = window.Lisensi = {
     var el = document.createElement('div'); el.id = 'lisBlokir'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'lisJudul');
     document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
     this.isi(l);
+    // v2.0.63: halaman login/kasir/pos/wali mengganti seluruh isi body → pasang lagi layar ini selama masih terblokir
+    var self = this;
+    if (window.MutationObserver && !this._jaga) { this._jaga = new MutationObserver(function () { if (self.aktifLayar && !document.getElementById('lisBlokir')) { document.body.appendChild(el); document.documentElement.style.overflow = 'hidden'; } }); this._jaga.observe(document.body, { childList: true }); }
   },
   isi: function (l) {
     var el = document.getElementById('lisBlokir'); if (!el) return;
-    var v = l.v || {}, wa = String(v.wa || '').replace(/\D/g, ''), teks = 'Assalamu\'alaikum, saya dari ' + (l.p || 'pondok') + (l.k ? ' (kode ' + l.k + ')' : '') + '. Aplikasi SITARA kami tidak dapat digunakan (masa aktif berakhir). Mohon info perpanjangan langganan.';
+    var v = l.v || {}, bayar = /^https:\/\//.test(l.b || '');   // v2.0.63: tanpa tombol WhatsApp/email vendor
     var ket = l.s === 'ditangguhkan' ? 'Layanan ditangguhkan oleh vendor.' : l.s === 'berhenti' ? 'Langganan sudah dihentikan.' : l.s === 'belum' ? 'Lisensi aplikasi belum aktif.' : l.d ? 'Masa aktif berakhir ' + tgl(l.d) + '.' : '';
     el.innerHTML = '<div class="lis-kartu"><div class="lis-ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>' +
-      '<h1 id="lisJudul">Gagal!</h1><p class="lis-pesan">Maaf, Aplikasi tidak dapat digunakan atau memasuki masa expired.<br>Silahkan hubungi vendor.</p>' +
+      '<h1 id="lisJudul">Gagal!</h1><p class="lis-pesan">Maaf, Aplikasi tidak dapat digunakan atau memasuki masa expired.<br>' + (bayar ? 'Silakan bayar langganan untuk membukanya kembali.' : 'Silahkan hubungi vendor.') + '</p>' +
       (ket || l.p ? '<div class="lis-info">' + (l.p ? '<b>' + esc(l.p) + '</b>' : '') + (l.k ? '<span>Kode pelanggan ' + esc(l.k) + '</span>' : '') + (ket ? '<span>' + esc(ket) + '</span>' : '') + '</div>' : '') +
-      '<div class="lis-aksi">' + (/^https:\/\//.test(l.b || '') ? '<a class="lis-btn utama" href="' + esc(l.b) + '" target="_blank" rel="noopener">Bayar langganan (QRIS / transfer)</a>' : '') + (wa ? '<a class="lis-btn' + (/^https:\/\//.test(l.b || '') ? '' : ' utama') + '" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(teks) + '" target="_blank" rel="noopener">Hubungi vendor via WhatsApp</a>' : '') +
-      (v.email ? '<a class="lis-btn" href="mailto:' + esc(v.email) + '?subject=' + encodeURIComponent('Perpanjangan langganan SITARA ' + (l.k || '')) + '">' + esc(v.email) + '</a>' : '') +
+      '<div class="lis-aksi">' + (bayar ? '<a class="lis-btn utama" href="' + esc(l.b) + '" target="_blank" rel="noopener">Bayar langganan (QRIS / transfer)</a>' : '') +
       '<button class="lis-btn" id="lisCek" type="button">Periksa lagi</button></div>' +
       '<small class="lis-kaki">' + (v.nama ? esc(v.nama) + ' · ' : '') + 'SITARA</small></div>';
     var self = this, b = document.getElementById('lisCek');
     b.addEventListener('click', function () { b.disabled = true; b.textContent = 'Memeriksa…'; self.periksa(true).then(function (ok) { if (!ok) { b.disabled = false; b.textContent = 'Masih belum aktif · Periksa lagi'; } }); });
   },
-  buka: function () { var el = document.getElementById('lisBlokir'); if (el) el.remove(); document.documentElement.style.overflow = ''; this.aktifLayar = false; },
+  buka: function () { if (this._jaga) { this._jaga.disconnect(); this._jaga = null; } var el = document.getElementById('lisBlokir'); if (el) el.remove(); document.documentElement.style.overflow = ''; this.aktifLayar = false; },
   /** Tanya server; bila aktif kembali, buka layar & muat ulang halaman. */
   periksa: function (paksa) {
     var self = this;

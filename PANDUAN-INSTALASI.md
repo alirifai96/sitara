@@ -1480,3 +1480,6 @@ Saldo dompet wali di daftar cari boleh tertinggal paling lama 30 detik dari tran
 - **Sekarang:** bila PIN yang sama disimpan ulang, SITARA menganggapnya berhasil. Bila PIN di server ternyata sudah ada dan berbeda, jendela yang sama berubah menjadi **Ganti PIN**: kolom **PIN lama** muncul, PIN baru yang sudah diketik tidak hilang.
 - Keamanan: percobaan lewat jalur ini ikut dihitung, jadi 3 kali salah tetap mengunci PIN 15 menit.
 - Berlaku untuk Dompet Guru dan Dompet Wali. Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.63`), lalu perbarui frontend.
+- **Pengingat langganan (Admin & Kabag):** teks banner kini "Bayar lewat QRIS di halaman bayar, lalu tekan Saya sudah bayar. Tidak perlu mengirim bukti." (sesuai konsol vendor v1.4.0).
+- **Layar "Gagal!" saat langganan habis** sekarang selalu tampil dengan tombol **Bayar langganan**. Sebelumnya, pengguna yang membuka aplikasi dengan sesi lama bisa hanya melihat halaman login dengan pesan merah.
+- **Tanpa kontak vendor:** tombol **Hubungi vendor** (WhatsApp) dan alamat email vendor dihapus dari pengingat langganan dan layar "Gagal!". Pondok diarahkan ke **Bayar sekarang** / **Bayar langganan**.

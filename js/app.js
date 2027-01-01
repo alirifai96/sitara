@@ -307,10 +307,9 @@ var App = {
     var el = $('#lisBanner'), l = Sesi.boot && Sesi.boot.lisensi; if (!el) return;
     if (!l || l.s !== 'peringatan' || !Sesi.is('ADMIN', 'KABAG')) { el.innerHTML = ''; return; }
     var kunci = 'sitara_lis_tutup_' + hariIni(); try { if (localStorage.getItem(kunci)) return; } catch (e) { }
-    var wa = String((l.v || {}).wa || '').replace(/\D/g, ''), teks = 'Assalamu\'alaikum, kami dari ' + (l.p || 'pondok') + (l.k ? ' (kode ' + l.k + ')' : '') + '. Kami ingin memperpanjang langganan SITARA yang berakhir ' + tgl(l.d) + '.';
-    el.innerHTML = '<div class="lis-banner" role="status">' + ikon('peringatan', 'k') + '<span><b>' + (l.n === 0 ? 'Langganan SITARA berakhir hari ini.' : 'Langganan SITARA berakhir dalam ' + l.n + ' hari (' + tgl(l.d) + ').') + '</b> Setelah itu semua pengguna tidak dapat memakai aplikasi. ' + (l.b ? 'Bayar lewat QRIS atau transfer, lalu kirim bukti ke vendor.' : 'Segera hubungi vendor untuk perpanjangan.') + '</span>' +
+    el.innerHTML = '<div class="lis-banner" role="status">' + ikon('peringatan', 'k') + '<span><b>' + (l.n === 0 ? 'Langganan SITARA berakhir hari ini.' : 'Langganan SITARA berakhir dalam ' + l.n + ' hari (' + tgl(l.d) + ').') + '</b> Setelah itu semua pengguna tidak dapat memakai aplikasi. ' + (l.b ? 'Bayar lewat QRIS di halaman bayar, lalu tekan Saya sudah bayar. Tidak perlu mengirim bukti.' : 'Segera hubungi vendor untuk perpanjangan.') + '</span>' +
       (/^https:\/\//.test(l.b || '') ? '<a class="btn kecil" href="' + esc(l.b) + '" target="_blank" rel="noopener">' + ikon('qr', 'k') + ' Bayar sekarang</a>' : '') +
-      (wa ? '<a class="btn kecil' + (l.b ? ' dua' : '') + '" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(teks) + '" target="_blank" rel="noopener">Hubungi vendor</a>' : '') + '<button class="btn ikon kecil dua" id="lisTutup" aria-label="Tutup pengingat hari ini">' + ikon('tutup', 'k') + '</button></div>';
+      '<button class="btn ikon kecil dua" id="lisTutup" aria-label="Tutup pengingat hari ini">' + ikon('tutup', 'k') + '</button></div>';
     $('#lisTutup').addEventListener('click', function () { try { localStorage.setItem(kunci, '1'); } catch (e) { } el.innerHTML = ''; });
   },
   shell: function () {
