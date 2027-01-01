@@ -1492,3 +1492,10 @@ Saldo dompet wali di daftar cari boleh tertinggal paling lama 30 detik dari tran
 - Pesan PIN dompet di Portal Wali kini menyebut "Lupa PIN? Minta Admin pondok mengatur ulang."
 - Pastikan yang meminta benar-benar wali tersebut (misalnya lewat nomor HP yang tercatat) sebelum mengatur ulang.
 - Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.64`), lalu perbarui frontend.
+
+## Pembaruan v2.0.65 — Admin Pusat tidak lagi diminta tutup kas
+
+- **Masalah:** Admin Pusat membuka menu **Kas Harian** dan diminta menghitung uang, **tutup kas**, lalu **serahkan**. Padahal Admin tidak menerima maupun membayarkan uang tunai.
+- **Sekarang:** menu itu bernama **Setoran Kas** untuk Admin (dan Bendahara), berisi pantauan setoran tutup kas staf, tanpa tombol tutup kas. Tombol **Terima Setoran** hanya untuk Kabag Keuangan.
+- **Tarik tunai saldo guru** tetap dilayani **Manajer Kopontren** di Loket Kopontren (tab Guru, guru mengetik PIN sendiri). Isi saldo guru tunai dilayani Staf Keuangan di Loket. Halaman Data Guru untuk Admin kini menjelaskan hal ini.
+- Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.65`), lalu perbarui frontend.

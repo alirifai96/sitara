@@ -81,8 +81,8 @@ Router.daftar('uangsaku', {
 /* ---------- Kas Harian (F14) ---------- */
 Router.daftar('kas', {
   judul: 'Kas Harian',
-  muat: function () { return Sesi.is('KABAG', 'BENDAHARA') ? [['kas.setoran', {}], ['bukukas.list', {}]] : [['kas.saya', {}]]; },
-  render: function (ctx) { return Sesi.is('KABAG', 'BENDAHARA') ? kasKabag(ctx) : kasStaf(ctx); }   // v2.0.22: Bendahara tidak memegang laci kas → tampilan setoran (lihat saja)
+  muat: function () { return Sesi.is('KABAG', 'BENDAHARA', 'ADMIN') ? [['kas.setoran', {}], ['bukukas.list', {}]] : [['kas.saya', {}]]; },
+  render: function (ctx) { return Sesi.is('KABAG', 'BENDAHARA', 'ADMIN') ? kasKabag(ctx) : kasStaf(ctx); }   // v2.0.64: Admin Pusat tidak memegang uang → pantau setoran, bukan tutup kas   // v2.0.22: Bendahara tidak memegang laci kas → tampilan setoran (lihat saja)
 });
 var PECAHAN = [{ v: 100000 }, { v: 50000 }, { v: 20000 }, { v: 10000 }, { v: 5000 }, { v: 2000 }, { v: 1000 }, { v: 1, koin: true }];
 function kasStaf(ctx) {
@@ -138,7 +138,7 @@ function kasKabag(ctx) {
     ctx.el.innerHTML = '<div class="grid g3 mb">' + kpiKartu('Saldo Buku Kas Saat Ini', rp(bk.saldo), 'Saldo kas tunai & brankas utama', 'bank') +
       kpiKartu('Setoran Staf Menunggu', rp(tunggu.reduce(function (a, s) { return a + kabagDari(s); }, 0)), '<span class="pil tunggu">' + tunggu.length + ' menunggu</span> Bagian tagihan · titipan ke Kopontren', 'jam', 'emas') +
       kpiKartu('Kirim ke SIDAYA', bk.kirimAdaya ? 'Terakhir ' + jamSaja(bk.kirimAdaya) : 'Belum pernah', 'Setoran tagihan per unit, tiap malam 23.00', 'kirim', 'biru') + '</div>' +
-      '<div class="chips mb"><a class="btn" href="#/bukukas">' + ikon('bukukas', 'k') + ' Catat Pengeluaran / Setor Bank</a></div>' +
+      (Sesi.is('KABAG') ? '<div class="chips mb"><a class="btn" href="#/bukukas">' + ikon('bukukas', 'k') + ' Catat Pengeluaran / Setor Bank</a></div>' : '<div class="alert info mb">' + ikon('info') + '<div>Tampilan pantau. Setoran tutup kas diterima <b>Kabag Keuangan</b>; tarik tunai (santri, saldo guru, dompet wali, unit usaha) dilayani <b>Manajer Kopontren</b> di Loket Kopontren.</div></div>') +
       '<div class="kartu"><div class="kartu-kepala"><div><h3>Setoran Tutup Kas Staf</h3><small>Hitung ulang uang fisik, lalu terima dengan jumlah yang benar-benar diterima.</small></div><div class="kanan"><select class="in" id="ksUnit" style="width:160px">' + UI.pilihan(['PUSAT'].concat(Sesi.boot.unit), ctx.st.unit || '', 'Semua unit') + '</select></div></div><div id="tblSetor"></div></div>';
     var t = new Tabel({ el: $('#tblSetor', ctx.el), cari: ['staf'],
       kartu: function (s) { return UI.itemHp({ av: inisial(s.staf), judul: s.staf, pil: s.lewat ? '<span class="pil gagal">> 1 hari</span>' : '', sub: s.trx + ' trx · ' + (s.dari ? tgl(s.dari, true) : 'awal') + ' – ' + tgl(s.sampai, true) + (s.selisih ? ' · selisih ' + rp(s.selisih) : ''), kanan: rp(kabagDari(s)), kananSub: s.status === 'menunggu' ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima</button>' : UI.pilStatus(s.status) }); },
@@ -148,7 +148,7 @@ function kasKabag(ctx) {
       { judul: 'Total Sistem', n: 1, isi: function (s) { return rp(s.sistem); } }, { judul: 'Untuk Kabag', n: 1, isi: function (s) { return '<b>' + rp(kabagDari(s)) + '</b>' + (s.ke_kopontren ? '<div class="sub">+ titipan ' + rp(s.ke_kopontren) + ' ke Kopontren</div>' : ''); } },
       { judul: 'Selisih', n: 1, isi: function (s) { return s.selisih ? '<span class="pil gagal" title="' + esc(s.keterangan) + '">' + rp(s.selisih) + '</span>' : rp(0); } },
       { judul: 'Status', isi: function (s) { return UI.pilStatus(s.status) + (s.lewat ? ' <span class="pil gagal">> 1 hari</span>' : ''); } },
-      { judul: 'Aksi', n: 1, isi: function (s) { return '<button class="btn ikon" data-ckas="' + esc(s.id) + '" title="Cetak rincian" aria-label="Cetak rincian">' + ikon('cetak') + '</button> ' + (s.status === 'menunggu' ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima Setoran</button>' : '<span style="color:var(--teks-2)">' + rp(s.diterima) + '</span>'); } }] });
+      { judul: 'Aksi', n: 1, isi: function (s) { return '<button class="btn ikon" data-ckas="' + esc(s.id) + '" title="Cetak rincian" aria-label="Cetak rincian">' + ikon('cetak') + '</button> ' + (s.status === 'menunggu' && Sesi.is('KABAG') ? '<button class="btn kecil" data-terima="' + esc(s.id) + '">Terima Setoran</button>' : '<span style="color:var(--teks-2)">' + rp(s.diterima) + '</span>'); } }] });
     var u = $('#ksUnit', ctx.el); t.saring.unit = u.value; u.addEventListener('change', function () { ctx.st.unit = u.value; }); t.pasangSaring(u, 'unit'); t.isi(setor);
     ctx.el.addEventListener('click', function (e) {
       var ck = e.target.closest('[data-ckas]'); if (ck) return KasCetak.cetak(ck.dataset.ckas);
