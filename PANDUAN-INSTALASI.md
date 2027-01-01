@@ -1561,3 +1561,8 @@ Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.69`), jal
 - Aturan pembayaran tidak berubah: **tanpa akumulasi**. Pembayaran setelah tanggal habis (termasuk saat masa tenggang) dihitung dari hari pembayaran dicatat.
 - Pasang backend v2.0.71 (berkas yang berubah: `Lisensi.gs` dan nomor versi di `Kode.gs`) dan frontend v2.0.71. Masa tenggang baru berlaku setelah konsol vendor diperbarui ke v1.5.0; sebelum itu perilakunya sama seperti lama (langsung terkunci).
 
+## Pembaruan v2.0.72 — Admin pondok otomatis dari pendaftaran
+
+- Untuk pondok yang dibuat lewat konsol vendor (mode pustaka), **email pondok** di konsol vendor otomatis menjadi **Admin** SITARA pondok itu saat `setupAppEnvironment` dijalankan. Akun vendor tetap menjadi Admin pertama.
+- Berkas yang berubah: `Lisensi.gs`, `Setup.gs`, dan nomor versi di `Kode.gs`. Untuk mode pustaka: jalankan lagi `pasang-sitarainti.ps1` dengan zip backend v2.0.72 (menghasilkan versi pustaka baru), isi nomornya di konsol → **Rilis SITARA**.
+
