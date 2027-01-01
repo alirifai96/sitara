@@ -6,23 +6,24 @@ function salamWaktu() { var j = new Date().getHours(); return j < 11 ? 'Selamat 
 var Wali = {
   tab: 'beranda', anak: '', d: null, subSaku: 'mutasi', subTagihan: 'belum',
   KUNCI_ANAK: 'sitara_wali_anak' + (window.SITARA_AKHIRAN || ''),
-  KUNCI_MODE: 'sitara_portal_mode' + (window.SITARA_AKHIRAN || ''),
-  /** v2.0.69: Portal Mahasiswa memakai halaman ini (peran MAHASISWA, satu "anak" = dirinya sendiri). */
-  mhs: function () { return !!(Sesi.me && Sesi.me.peran === 'MAHASISWA'); },
+  /** v2.0.69–70: Portal Mahasiswa (mahasiswa.html, CONFIG.APP = 'mhs') memakai kode ini dengan peran MAHASISWA (satu "anak" = dirinya sendiri). Sesi terpisah dari Portal Wali. */
+  PORTAL_MHS: (window.CONFIG || {}).APP === 'mhs',
+  PERAN: (window.CONFIG || {}).APP === 'mhs' ? 'MAHASISWA' : 'WALI',
+  mhs: function () { return this.PORTAL_MHS; },
   nmPortal: function () { return this.mhs() ? 'Portal Mahasiswa' : 'Portal Wali'; },
 
   mulai: function () {
     var q = location.search.match(/[?&](?:bayar|order_id)=([^&]+)/);
     if (q) { this._cekBayar = decodeURIComponent(q[1]); history.replaceState(null, '', location.pathname + '#/' + (/[?&]bayar=/.test(location.search) ? 'tagihan' : 'tagihan')); }
-    if (Sesi.muat() && Sesi.me && (Sesi.me.peran === 'WALI' || Sesi.me.peran === 'MAHASISWA')) return Sesi.me.wajibGanti ? this.layarGanti() : this.layarUtama();
+    if (!this.PORTAL_MHS && (/[?&]m=mhs/.test(location.search) || location.hash === '#mahasiswa')) return location.replace('./mahasiswa.html');   // tautan lama v2.0.69
+    if (Sesi.muat() && Sesi.me && Sesi.me.peran === this.PERAN) return Sesi.me.wajibGanti ? this.layarGanti() : this.layarUtama();
     this.layarLogin();
   },
 
   /* ---------- Masuk: nomor HP + PIN ---------- */
   KUNCI_HP: 'sitara_wali_hp' + (window.SITARA_AKHIRAN || ''),
-  layarLogin: function (pesan, mode) {
-    var self0 = this; if (!mode) { mode = /[?&]m=mhs/.test(location.search) || location.hash === '#mahasiswa' ? 'mhs' : ''; if (!mode) try { mode = localStorage.getItem(this.KUNCI_MODE) || 'wali'; } catch (e) { mode = 'wali'; } }
-    if (mode === 'mhs') return this.layarLoginMhs(pesan);
+  layarLogin: function (pesan) {
+    if (this.PORTAL_MHS) return this.layarLoginMhs(pesan);
     document.title = 'Portal Wali · SITARA';
     API.hangatkan('wali');
     var hpLalu = ''; try { hpLalu = localStorage.getItem(this.KUNCI_HP) || ''; } catch (e) { }
@@ -30,16 +31,15 @@ var Wali = {
     try { baru = sessionStorage.getItem(kPesan) || ''; sessionStorage.removeItem(kPesan); } catch (e) { }
     if (baru && !pesan) pesan = baru;
     document.body.innerHTML = '<div id="progres"></div><div class="wl-login"><div class="wl-hero"><img src="./img/logo-putih.png" alt=""><b>Portal Wali</b><small>SITARA · Pondok Pesantren An-Nur</small></div>' +
-      '<div class="kartu wl-form">' + this.segMode('wali') + '<h2>Masuk</h2><p class="sub">Gunakan nomor HP (WhatsApp) yang terdaftar di pondok.</p>' +
+      '<div class="kartu wl-form"><h2>Masuk</h2><p class="sub">Gunakan nomor HP (WhatsApp) yang terdaftar di pondok.</p>' +
       (pesan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(pesan) + '</div></div>' : '') +
       '<form id="wlMasuk" class="grid"><div class="f"><label for="wlHp">Nomor HP</label><div class="input-ik">' + ikon('pesan') + '<input class="in" id="wlHp" name="hp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx" value="' + esc(hpLalu) + '" required></div></div>' +
       '<div class="f"><label for="wlPin">PIN</label><input class="in pin-masuk" id="wlPin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••" required></div>' +
       '<div class="wl-pin-awal">' + ikon('info', 'k') + '<span><b>Pertama kali masuk?</b> PIN awal Anda adalah <b>4 angka terakhir nomor HP</b>. Setelah masuk, Anda diminta membuat PIN baru 6 angka.</span></div>' +
       '<button class="btn penuh besar">Masuk</button></form>' +
       '<p class="wl-bantu">' + ikon('info', 'k') + ' Lupa PIN, nomor HP berganti, atau tidak bisa masuk? Hubungi bagian keuangan pondok untuk reset PIN.</p>' + Instal.tombol('Portal Wali', 'dua penuh') + '</div>' +
-      '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a></div>';
+      '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a><a class="wl-tautan" href="./mahasiswa.html">' + ikon('santri', 'k') + ' Mahasiswa STIQ? Buka Portal Mahasiswa</a></div>';
     var pin = $('#wlPin'); pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
-    this.pasangMode();
     Q('auth.config', {}, { ttl: 600000 }).then(function (c) {         // v2.0.30: masuk cepat di mode latihan
       if (!c.latihan) return; Latihan.tampil();
       var lt = document.createElement('div'); $('#wlMasuk').parentNode.insertBefore(lt, $('#wlMasuk'));
@@ -58,33 +58,27 @@ var Wali = {
     });
   },
 
-  /* ---------- v2.0.69: pilihan Wali / Mahasiswa di halaman masuk ---------- */
-  segMode: function (m) { return '<div class="seg penuh mb" role="tablist" aria-label="Masuk sebagai"><button type="button" data-mode="wali" class="' + (m === 'wali' ? 'aktif' : '') + '" aria-selected="' + (m === 'wali') + '">Wali santri</button><button type="button" data-mode="mhs" class="' + (m === 'mhs' ? 'aktif' : '') + '" aria-selected="' + (m === 'mhs') + '">Mahasiswa</button></div>'; },
-  pasangMode: function () {
-    var self = this;
-    $$('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { try { localStorage.setItem(self.KUNCI_MODE, b.dataset.mode); } catch (e) { } self.layarLogin('', b.dataset.mode); }); });
-  },
+  /* ---------- v2.0.70: Portal Mahasiswa — halaman sendiri (mahasiswa.html) ---------- */
   KUNCI_NIS: 'sitara_mhs_nis' + (window.SITARA_AKHIRAN || ''),
   layarLoginMhs: function (pesan) {
     document.title = 'Portal Mahasiswa · SITARA';
     API.hangatkan('wali');
     var nisLalu = ''; try { nisLalu = localStorage.getItem(this.KUNCI_NIS) || ''; } catch (e) { }
     document.body.innerHTML = '<div id="progres"></div><div class="wl-login"><div class="wl-hero"><img src="./img/logo-putih.png" alt=""><b>Portal Mahasiswa</b><small>SITARA · Pondok Pesantren An-Nur</small></div>' +
-      '<div class="kartu wl-form">' + this.segMode('mhs') + '<h2>Masuk</h2><p class="sub">Untuk mahasiswa STIQ. Gunakan NIS/NIM yang tercatat di pondok.</p>' +
+      '<div class="kartu wl-form"><h2>Masuk</h2><p class="sub">Untuk mahasiswa STIQ. Gunakan NIS/NIM yang tercatat di pondok.</p>' +
       (pesan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(pesan) + '</div></div>' : '') +
       '<form id="mhMasuk" class="grid"><div class="f"><label for="mhNis">NIS / NIM</label><div class="input-ik">' + ikon('santri') + '<input class="in" id="mhNis" name="nis" autocomplete="username" autocapitalize="characters" placeholder="Nomor induk" value="' + esc(nisLalu) + '" required></div></div>' +
       '<div class="f"><label for="mhPin">PIN</label><input class="in pin-masuk" id="mhPin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••" required></div>' +
       '<div class="wl-pin-awal">' + ikon('info', 'k') + '<span><b>Pertama kali masuk?</b> PIN awal Anda adalah <b>4 angka terakhir NIS/NIM</b>. Setelah masuk, Anda diminta membuat PIN baru 6 angka.</span></div>' +
       '<button class="btn penuh besar">Masuk</button></form>' +
       '<p class="wl-bantu">' + ikon('info', 'k') + ' Lupa PIN atau tidak bisa masuk? Hubungi bagian keuangan pondok untuk reset PIN.</p>' + Instal.tombol('Portal Mahasiswa', 'dua penuh') + '</div>' +
-      '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a></div>';
+      '<a class="wl-tautan" href="./verifikasi.html">' + ikon('qr', 'k') + ' Cek keaslian kuitansi / surat</a><a class="wl-tautan" href="./wali.html">' + ikon('akunwali', 'k') + ' Orang tua/wali? Buka Portal Wali</a></div>';
     var pin = $('#mhPin'); pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
-    this.pasangMode();
     if (nisLalu) setTimeout(function () { pin.focus(); }, 60);
     $('#mhMasuk').addEventListener('submit', function (e) {
       e.preventDefault(); var nis = $('#mhNis').value.trim(), b = $('button.btn', this);
       UI.tombolSibuk(b, T('auth.mahasiswa', { nis: nis, pin: pin.value }).then(function (r) {
-        try { localStorage.setItem(Wali.KUNCI_NIS, nis); localStorage.setItem(Wali.KUNCI_MODE, 'mhs'); } catch (x) { }
+        try { localStorage.setItem(Wali.KUNCI_NIS, nis); } catch (x) { }
         Data.hapusSemua(); Sesi.simpan(r.token, Object.assign({}, r.me, { wajibGanti: !!r.wajibGanti }));
         if (r.wajibGanti) Wali.layarGanti(); else Wali.layarUtama();
       })).catch(function (er) { pin.value = ''; UI.galat(er); });
@@ -279,7 +273,7 @@ var Wali = {
     var belum = d.tagihan.filter(function (t) { return t.status !== 'lunas'; });
     var tempo = belum.filter(function (t) { return t.jatuh_tempo && String(t.jatuh_tempo) <= hariIniLokal(); }).length;
     var M = this.mhs(), anakMhs = !M && d.santri.mahasiswa;   // v2.0.69
-    return this.kepalaAnak(d) + (UI.hp() ? Instal.ajakan(this.nmPortal(), 'wali') : '') +
+    return this.kepalaAnak(d) + (UI.hp() ? Instal.ajakan(this.nmPortal(), this.PORTAL_MHS ? 'mhs' : 'wali') : '') +
       '<section class="wl-dompet"><div class="wl-dompet-atas"><span>' + ikon('uangsaku', 'k') + (M ? ' Dompet saya' : anakMhs ? ' Dompet mahasiswa' : ' Dompet santri') + '</span><span class="wl-dompet-aksi">' + (this.b.online ? '<button type="button" data-aksi="topup">' + ikon('tambah', 'k') + ' Isi</button>' : '') + '<button type="button" data-ke="saku">Riwayat ' + ikon('kanan', 'k') + '</button></span></div>' +
         '<div class="wl-dompet-isi"><button type="button" data-ke="saku"><small>' + (M || anakMhs ? 'Saldo dompet' : 'Uang saku') + '</small><b>' + rp(d.saldo) + '</b><span>' + (M ? 'Untuk belanja di koperasi' : 'Untuk jajan di kantin') + '</span></button>' +
         '<button type="button" data-ke="saku" data-sub="tabungan"><small>Tabungan</small><b>' + rp(d.tabungan) + '</b><span>Simpanan, tidak untuk jajan</span></button></div></section>' +

@@ -183,6 +183,7 @@ var App = {
           '<div class="portal-judul"><span>Portal lain</span></div>' +
           '<a class="portal-wali" href="wali.html"><span class="pw-ik">' + ikon('akunwali') + '</span><span class="pw-teks"><small>Untuk orang tua</small><b>Portal Wali Santri</b><span>Tagihan, uang saku, tabungan & surat bebas</span></span><span class="pw-panah">' + ikon('kanan', 'k') + '</span></a>' +
           '<div class="portal-grid">' +
+          '<a class="portal-ubin abu" href="mahasiswa.html"><span class="pu-ik">' + ikon('santri') + '</span><b>Portal Mahasiswa</b><small>Mahasiswa STIQ</small></a>' +
           '<a class="portal-ubin abu" href="verifikasi.html"><span class="pu-ik">' + ikon('qr') + '</span><b>Cek kuitansi</b><small>Pindai QR asli</small></a>' +
           '</div>' +
           Instal.tombol('SITARA', 'hantu penuh pasang-app')) +

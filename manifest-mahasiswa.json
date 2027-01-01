@@ -1,0 +1,32 @@
+{
+  "name": "Portal Mahasiswa SITARA — Pondok Pesantren An-Nur",
+  "short_name": "Mahasiswa SITARA",
+  "description": "Tagihan kuliah, dompet belanja, tabungan, dan surat bebas administrasi mahasiswa STIQ Pondok Pesantren An-Nur",
+  "id": "./mahasiswa.html",
+  "start_url": "./mahasiswa.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#075C3B",
+  "theme_color": "#1B4332",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./img/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

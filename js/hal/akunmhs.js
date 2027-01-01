@@ -4,7 +4,7 @@
 var AkunMhs = {
   STATUS: { belum: ['tunggu', 'Belum pernah masuk'], aktif: ['ok', 'Aktif'], terkunci: ['gagal', 'Terkunci'], nonaktif: ['abu', 'Nonaktif'] },
   pil: function (s) { var m = this.STATUS[s] || ['abu', s]; return '<span class="pil ' + m[0] + '">' + m[1] + '</span>'; },
-  urlPortal: function () { return (CFG.PORTAL_WALI_URL || (location.origin + location.pathname.replace(/[^\/]*$/, '') + 'wali.html')).replace(/[?#].*$/, '') + '?m=mhs'; },
+  urlPortal: function () { return CFG.PORTAL_MHS_URL || (location.origin + location.pathname.replace(/[^\/]*$/, '') + 'mahasiswa.html'); },
   samar: function (n) { n = String(n || ''); return n.length > 4 ? n.slice(0, n.length - 4).replace(/./g, '•') + n.slice(-4) : n; },
   /** Lembar A4 cara masuk (tanpa rahasia): nama, NIS tersamar, PIN awal = 4 angka terakhir NIS, QR alamat portal. */
   cetakKartu: function (list) {
@@ -67,7 +67,7 @@ Router.daftar('akunmhs', {
         (!d.siap ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div><b>Kolom akun mahasiswa belum ada di sheet Santri.</b> Jalankan <code>setupAppEnvironment</code> sekali lagi di Apps Script SITARA.</div></div>' : '') +
         (!d.aktif ? '<div class="alert tunggu mb">' + ikon('info') + '<div>Portal Mahasiswa sedang <b>dimatikan</b>. Nyalakan di Pengaturan → <code>PORTAL_MAHASISWA_AKTIF</code> = ya.</div></div>' : '') +
         (kurang ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + kurang + ' mahasiswa belum punya NIS lengkap di SINAYA, sehingga belum bisa masuk dengan PIN awal.</div></div>' : '') +
-        '<div class="alert info mb">' + ikon('info') + '<div>Alamat Portal Mahasiswa: <b>' + esc(AkunMhs.urlPortal()) + '</b> (halaman yang sama dengan Portal Wali, tab Mahasiswa).</div></div>' +
+        '<div class="alert info mb">' + ikon('info') + '<div>Alamat Portal Mahasiswa: <b>' + esc(AkunMhs.urlPortal()) + '</b>.</div></div>' +
         '<div class="chips mb">' + Object.keys(F).map(function (k) { return '<button type="button" class="chip' + (st.f === k ? ' aktif' : '') + '" data-f="' + k + '">' + F[k] + ' <b>' + hit[k] + '</b></button>'; }).join('') + '</div>' +
         '<div class="kartu"><div class="kartu-kepala"><div class="input-ik cari" style="flex:1">' + ikon('cari') + '<input class="in" id="amCari" placeholder="Cari nama, NIS, kelas…" value="' + esc(st.q || '') + '"></div></div>' +
           (list.length ? '<div class="daftar-hp">' + list.map(function (m) {

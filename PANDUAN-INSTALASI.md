@@ -1542,3 +1542,13 @@ Mahasiswa STIQ (mukim & nonmukim) kini punya akun sendiri. Data tidak ganda: mah
 **Belum termasuk (tahap berikutnya):** QR dompet di HP & Pindai kasir untuk mahasiswa, dan bayar tagihan dari saldo dompet. Sementara itu mahasiswa belanja dengan kartu RFID / QR NISN + PIN dompet seperti biasa.
 
 Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.69`), jalankan `setupAppEnvironment`, lalu perbarui frontend.
+
+## Pembaruan v2.0.70 — Portal Mahasiswa dengan alamat sendiri
+
+- Portal Mahasiswa kini halaman tersendiri: **`mahasiswa.html`** (mis. `https://alamat-sitara/mahasiswa.html`), dengan nama aplikasi "Mahasiswa SITARA" saat dipasang di HP.
+- **Portal Wali (`wali.html`) kembali khusus wali** — tidak ada lagi tab Mahasiswa. Tautan lama `wali.html?m=mhs` otomatis dialihkan ke `mahasiswa.html`.
+- Sesi kedua portal terpisah: satu HP bisa masuk sebagai wali dan sebagai mahasiswa tanpa saling menimpa.
+- Halaman masuk panel SITARA punya ubin **Portal Mahasiswa**; halaman masuk kedua portal saling memberi tautan.
+- Kartu cara masuk di **Akun Mahasiswa** memakai alamat `mahasiswa.html`. Bila alamatnya berbeda, isi `PORTAL_MHS_URL` di `js/config.js` (opsional).
+- Akun guru dan akun mahasiswa tetap terpisah: seorang mahasiswa yang juga guru memakai akun Google (dompet guru) dan NIS + PIN (dompet mahasiswa) secara terpisah.
+- Pasang backend v2.0.70 (hanya nomor versi yang berubah; `setupAppEnvironment` cukup sekali di v2.0.69) dan frontend v2.0.70.
