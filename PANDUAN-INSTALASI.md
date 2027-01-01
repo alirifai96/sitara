@@ -1483,3 +1483,12 @@ Saldo dompet wali di daftar cari boleh tertinggal paling lama 30 detik dari tran
 - **Pengingat langganan (Admin & Kabag):** teks banner kini "Bayar lewat QRIS di halaman bayar, lalu tekan Saya sudah bayar. Tidak perlu mengirim bukti." (sesuai konsol vendor v1.4.0).
 - **Layar "Gagal!" saat langganan habis** sekarang selalu tampil dengan tombol **Bayar langganan**. Sebelumnya, pengguna yang membuka aplikasi dengan sesi lama bisa hanya melihat halaman login dengan pesan merah.
 - **Tanpa kontak vendor:** tombol **Hubungi vendor** (WhatsApp) dan alamat email vendor dihapus dari pengingat langganan dan layar "Gagal!". Pondok diarahkan ke **Bayar sekarang** / **Bayar langganan**.
+
+## Pembaruan v2.0.64 — Atur ulang PIN dompet wali
+
+- **Untuk wali yang lupa PIN dompet** atau dompetnya terkunci karena 3 kali salah: Admin membuka **Akun Wali** → tombol ☰ di baris wali → **Atur ulang PIN dompet** → **Hapus PIN dompet**.
+- Saldo dompet tidak berubah. Sampai wali membuat PIN baru di Portal Wali → **Dompet** → **Buat PIN**, dompet belum bisa dipakai belanja, bayar tagihan, atau kirim ke anak.
+- Pilihan ini hanya muncul untuk wali yang sudah punya PIN dompet. Setiap atur ulang tercatat di Log Aktivitas (`AKUN_WALI_RESET_PIN_DOMPET`).
+- Pesan PIN dompet di Portal Wali kini menyebut "Lupa PIN? Minta Admin pondok mengatur ulang."
+- Pastikan yang meminta benar-benar wali tersebut (misalnya lewat nomor HP yang tercatat) sebelum mengatur ulang.
+- Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.64`), lalu perbarui frontend.

@@ -101,6 +101,7 @@ Router.daftar('akunwali', {
             isi: '<div class="kartu daftar-hp">' +
               (l ? '<a class="item-hp klik aw-tombol" href="' + esc(l) + '" target="_blank" rel="noopener">' + UI.itemHp({ ikon: 'pesan', ikonWarna: 'hijau', judul: 'Kirim cara masuk lewat WA', sub: 'Alamat portal + PIN awal 4 angka terakhir HP' }) + '</a>' : '') +
               '<button type="button" class="item-hp klik aw-tombol" data-ak="reset">' + UI.itemHp({ ikon: 'segar', judul: 'Reset PIN', sub: 'Kembali ke 4 angka terakhir nomor HP' }) + '</button>' +
+              (w.pinDompet ? '<button type="button" class="item-hp klik aw-tombol" data-ak="pindompet">' + UI.itemHp({ ikon: 'gembok', judul: 'Atur ulang PIN dompet', sub: (w.dompetTerkunci ? 'Terkunci karena 3 kali salah. ' : '') + 'Wali lupa PIN belanja/kirim. Saldo tidak berubah.' }) + '</button>' : '') +
               (w.status === 'terkunci' ? '<button type="button" class="item-hp klik aw-tombol" data-ak="buka">' + UI.itemHp({ ikon: 'gembok', judul: 'Buka kunci saja', sub: 'Akun terkunci karena 5 kali PIN salah' }) + '</button>' : '') +
               (w.status === 'nonaktif' ? '<button type="button" class="item-hp klik aw-tombol" data-ak="aktif">' + UI.itemHp({ ikon: 'centang', judul: 'Aktifkan kembali' }) + '</button>'
                 : '<button type="button" class="item-hp klik aw-tombol" data-ak="nonaktif">' + UI.itemHp({ ikon: 'blokir', ikonWarna: 'merah', judul: 'Nonaktifkan akun', sub: 'Wali tidak bisa masuk sampai diaktifkan lagi' }) + '</button>') + '</div>',
@@ -108,6 +109,9 @@ Router.daftar('akunwali', {
               el.addEventListener('click', function (ev) {
                 var a = ev.target.closest('[data-ak]'); if (!a) return; tutup();
                 if (a.dataset.ak === 'reset') return reset([w.id]);
+                if (a.dataset.ak === 'pindompet') return UI.konfirmasi('Atur ulang PIN dompet', 'PIN dompet <b>' + esc(w.nama) + '</b> akan dihapus. Saldo dompet tidak berubah. Sampai wali membuat PIN baru di Portal Wali → Dompet, dompetnya belum bisa dipakai belanja, bayar, atau kirim ke anak. Pastikan yang meminta benar-benar wali ini.', 'Hapus PIN dompet').then(function (y) {
+                  if (y) T('waliakun.resetPinDompet', { id: w.id }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat);
+                });
                 T('waliakun.status', { id: w.id, aksi: a.dataset.ak }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }).catch(UI.galat);
               });
             } });
