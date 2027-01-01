@@ -6,7 +6,7 @@ Router.daftar('online', {
     var st = ctx.st; st.f = st.f || 'semua';
     return Q('online.list', {}).then(function (d) {
       if (ctx.basi()) return;
-      var r = d.ringkas, s = d.setelan, admin = Sesi.is('ADMIN'), webhook = CFG.GAS_API_URL || '';
+      var r = d.ringkas, s = d.setelan, admin = Sesi.is('ADMIN'), webhook = urlNotifMidtrans(), finishUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + 'wali.html';
       var PIL = { pending: ['tunggu', 'Menunggu bayar'], lunas: ['ok', 'Lunas'], kedaluwarsa: ['abu', 'Kedaluwarsa'], batal: ['abu', 'Dibatalkan'], gagal: ['gagal', 'Gagal'], perlu_cek: ['gagal', 'Perlu dicek'] };
       var pil = function (x) { var p = PIL[x] || ['abu', x]; return '<span class="pil ' + p[0] + '">' + p[1] + '</span>'; };
       var siap = s.server.ada && s.aktif;
@@ -21,7 +21,9 @@ Router.daftar('online', {
             '<label class="cek"><input type="checkbox" id="onTopup"' + (s.topup ? ' checked' : '') + '> Wali boleh isi uang saku & tabungan dari rumah</label>' +
             '<label class="cek"><input type="checkbox" id="onTopupGuru"' + (s.topup_guru ? ' checked' : '') + '> Guru boleh isi saldo dompet secara online</label>' +
             '<div class="f mt on-biaya"><label for="onMaks">Maksimal isi saldo per transaksi</label><div class="on-in"><input class="in" id="onMaks" inputmode="numeric" value="' + esc(Number(s.maks_topup || 0).toLocaleString('id-ID')) + '"><span>Rp</span></div></div>' +
-            '<div class="f mt"><label>URL notifikasi (tempel di Midtrans → Settings → Payment → Notification URL)</label><div class="baris-aksi"><input class="in" readonly id="onHook" value="' + esc(webhook) + '"><button class="btn dua" id="onHookS">Salin</button></div></div>' +
+            '<div class="f mt"><label>URL notifikasi (tempel di Midtrans → Settings → Payment → Notification URL)</label><div class="baris-aksi"><input class="in" readonly id="onHook" value="' + esc(webhook) + '"><button class="btn dua" id="onHookS">Salin</button></div>' +
+              '<span class="bantu">Lewat perantara <code>/api/midtrans</code> di situs Vercel ini, karena Midtrans menolak pengalihan 302 dari Apps Script. ' + (/\.vercel\.app$|localhost/.test(location.hostname) ? '' : '<b>Perantara hanya berjalan bila frontend di-hosting di Vercel.</b> ') + '</span></div>' +
+            '<div class="f mt"><label>Finish / Unfinish / Error Redirect URL (Midtrans → Settings → Snap Preferences)</label><div class="baris-aksi"><input class="in" readonly id="onFin" value="' + esc(finishUrl) + '"><button class="btn dua" id="onFinS">Salin</button></div></div>' +
             '<div class="baris-aksi mt"><button class="btn dua" id="onUji">' + ikon('segar', 'k') + ' Uji koneksi</button><button class="btn" id="onSimpan">' + ikon('simpan', 'k') + ' Simpan setelan</button></div></div>' +
           '<div class="kartu p on-set"><h3>Biaya layanan (dibayar wali)</h3><p class="sub">Ditambahkan di atas tagihan dan ditampilkan sebelum wali membayar. Tagihan tetap lunas sebesar nominalnya.</p>' +
             s.biaya.map(function (b) { return '<div class="f on-biaya"><label for="ob_' + b.id + '">' + esc(b.label) + '</label><div class="on-in"><input class="in" id="ob_' + b.id + '" data-biaya="' + b.kunci + '" inputmode="decimal" value="' + esc(String(b.nilai).replace('.', ',')) + '"><span>' + (b.tipe === 'rp' ? 'Rp / transaksi' : '% dari tagihan') + '</span></div></div>'; }).join('') +
@@ -41,6 +43,7 @@ Router.daftar('online', {
         var b = e.target.closest('button'); if (!b) return;
         if (b.dataset.oncek) { e.stopPropagation(); return UI.tombolSibuk(b, T('online.cek', { id: b.dataset.oncek }).then(function (x) { UI.toast(x.pesan || x.status); Router.muatUlang(); })).catch(UI.galat); }
         if (b.id === 'onKeyS') { var v = $('#onKey', ctx.el).value.trim(); if (!v) return UI.toast('Tempel Server Key dulu.', 'tunggu'); return UI.tombolSibuk(b, T('rahasia.simpan', { kunci: 'MIDTRANS_SERVER_KEY', nilai: v }).then(function (x) { UI.toast(x.pesan || 'Server Key disimpan.'); Router.muatUlang(); })).catch(UI.galat); }
+        if (b.id === 'onFinS') { var fz = $('#onFin', ctx.el); fz.select(); if (navigator.clipboard) navigator.clipboard.writeText(fz.value).then(function () { UI.toast('URL disalin.'); }); else document.execCommand('copy'); return; }
         if (b.id === 'onHookS') { var h = $('#onHook', ctx.el); h.select(); if (navigator.clipboard) navigator.clipboard.writeText(h.value).then(function () { UI.toast('URL disalin.'); }); else document.execCommand('copy'); return; }
         if (b.id === 'onUji') return UI.tombolSibuk(b, T('online.uji', {}).then(function (x) { UI.toast(x.pesan); })).catch(UI.galat);
         if (b.id === 'onSimpan') {
@@ -57,3 +60,10 @@ Router.daftar('online', {
     });
   }
 });
+
+/* v2.0.76: Midtrans menolak pengalihan 302 dari Apps Script → notifikasi lewat perantara Vercel /api/midtrans (meneruskan & menjawab 200). */
+function urlNotifMidtrans() {
+  var gas = String(CFG.GAS_API_URL || ''), m = gas.match(/\/macros\/s\/([\w-]+)\/exec/);
+  if (!m) return gas;
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'api/midtrans?id=' + m[1];
+}

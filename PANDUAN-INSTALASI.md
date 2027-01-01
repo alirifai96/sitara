@@ -117,7 +117,7 @@ Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asl
 ## Pembayaran online Midtrans (v1.4.0)
 1. Daftar/masuk ke dashboard Midtrans (mulai dari **Sandbox** untuk uji coba). Ambil **Server Key** di *Settings → Access Keys*.
 2. Di SITARA: menu **Pembayaran Online** (Admin) → tempel **Server Key** → **Simpan** → **Uji koneksi**. Isi juga **Client Key** (`SB-Mid-client-…` / `Mid-client-…`) agar jendela bayar Midtrans terbuka di dalam Portal Wali tanpa pindah halaman.
-3. Salin **URL notifikasi** dari halaman itu (URL `/exec` backend), tempel di Midtrans *Settings → Payment → Notification URL*.
+3. Salin **URL notifikasi** dari halaman itu, tempel di Midtrans *Settings → Payment → Notification URL*. Sejak v2.0.76 alamatnya lewat perantara di situs Vercel: `https://<situs-anda>.vercel.app/api/midtrans?id=<ID deployment>`. Jangan memakai URL `/exec` langsung: Midtrans menolak pengalihan 302 dari Apps Script (email "Redirection status code 301, 302 and 303 are not supported").
 4. Atur biaya layanan per metode (VA Rp, QRIS/GoPay/ShopeePay %), centang **Tampilkan tombol Bayar online di Portal Wali**, lalu **Simpan setelan**.
 5. Isi `URL_PORTAL_WALI` di Pengaturan (mis. `https://username.github.io/sitara/wali.html`). SITARA selalu mengirim alamat kembali ke Midtrans, sehingga wali tidak lagi diarahkan ke halaman contoh *example.com*. Sebaiknya isi juga alamat yang sama di dashboard Midtrans → *Settings → Snap Preferences → Finish/Unfinish/Error URL*.
 6. Setelah uji Sandbox berhasil: ganti Server Key dengan kunci **Production** (`Mid-server-…`), centang **Mode Production**, simpan.
@@ -128,7 +128,7 @@ Cara kerja:
 - Pelunasan otomatis lewat notifikasi Midtrans (tanda tangan diverifikasi) dan dicek ulang ke API Midtrans. Bila notifikasi tidak sampai, pemicu tiap menit memeriksa transaksi yang masih menunggu.
 - Uang online masuk ke saldo Midtrans lalu ke rekening bank pondok, **tidak** masuk Buku Kas (Buku Kas = uang tunai di brankas), sehingga opname kas tetap cocok. Rekap harian ke SIDAYA memisahkan tunai dan online.
 - Bila tagihan ternyata sudah dibayar tunai saat wali membayar online, kelebihannya otomatis masuk uang saku santri.
-- Catatan: Apps Script menjawab notifikasi dengan pengalihan (302), sehingga dashboard Midtrans bisa menandai notifikasi "gagal". Itu wajar: SITARA tetap memprosesnya, dan pemeriksaan tiap menit menjadi cadangan.
+- Catatan: perantara `/api/midtrans` (berkas `api/midtrans.js` di folder frontend) meneruskan notifikasi ke backend dan menjawab Midtrans dengan HTTP 200. Perantara hanya berjalan di Vercel; di GitHub Pages notifikasi tidak sampai, tetapi pemeriksaan tiap menit tetap melunasi transaksi. Keaslian notifikasi tetap diperiksa backend dengan signature_key, dan perantara hanya mau meneruskan ke alamat `script.google.com/macros/s/…/exec`.
 
 ## Pasang aplikasi di HP (v1.4.2)
 - Tombol **Pasang aplikasi** ada di layar masuk Portal Wali, Kasir, Pos, dan portal pengurus; juga di menu **Akun** (Portal Wali & pengurus di HP) dan ikon ⬇ di bilah atas Kasir/Pos. Portal Wali menampilkan kartu ajakan kecil di Beranda HP (bisa ditutup, muncul lagi 30 hari kemudian).
