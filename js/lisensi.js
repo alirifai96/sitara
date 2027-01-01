@@ -16,7 +16,7 @@ var Lisensi = window.Lisensi = {
   /** Cek tanpa jaringan: kasir/pos offline juga ikut terkunci bila tanggal lewat. */
   cekLokal: function () {
     var l = this.baca(); if (!l || !l.s) return;
-    var h = hariIni(), habis = this.BLOKIR.indexOf(l.s) > -1 || (l.d && h > l.d);
+    var h = hariIni(), habis = this.BLOKIR.indexOf(l.s) > -1 || ((l.t || l.d) && h > (l.t || l.d));   // v2.0.71: t = hari terakhir masa tenggang
     if (habis) this.blokir(l);
   },
   blokir: function (info) {
@@ -34,7 +34,7 @@ var Lisensi = window.Lisensi = {
   isi: function (l) {
     var el = document.getElementById('lisBlokir'); if (!el) return;
     var v = l.v || {}, bayar = /^https:\/\//.test(l.b || '');   // v2.0.63: tanpa tombol WhatsApp/email vendor
-    var ket = l.s === 'ditangguhkan' ? 'Layanan ditangguhkan oleh vendor.' : l.s === 'berhenti' ? 'Langganan sudah dihentikan.' : l.s === 'belum' ? 'Lisensi aplikasi belum aktif.' : l.d ? 'Masa aktif berakhir ' + tgl(l.d) + '.' : '';
+    var ket = l.s === 'ditangguhkan' ? 'Layanan ditangguhkan oleh vendor.' : l.s === 'berhenti' ? 'Langganan sudah dihentikan.' : l.s === 'belum' ? 'Lisensi aplikasi belum aktif.' : l.d ? 'Masa aktif berakhir ' + tgl(l.d) + (l.t && l.t !== l.d ? ', masa tenggang berakhir ' + tgl(l.t) : '') + '.' : '';
     el.innerHTML = '<div class="lis-kartu"><div class="lis-ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>' +
       '<h1 id="lisJudul">Gagal!</h1><p class="lis-pesan">Maaf, Aplikasi tidak dapat digunakan atau memasuki masa expired.<br>' + (bayar ? 'Silakan bayar langganan untuk membukanya kembali.' : 'Silahkan hubungi vendor.') + '</p>' +
       (ket || l.p ? '<div class="lis-info">' + (l.p ? '<b>' + esc(l.p) + '</b>' : '') + (l.k ? '<span>Kode pelanggan ' + esc(l.k) + '</span>' : '') + (ket ? '<span>' + esc(ket) + '</span>' : '') + '</div>' : '') +
@@ -53,7 +53,7 @@ var Lisensi = window.Lisensi = {
       .then(function (r) { return r.json(); }).then(function (j) {
         var d = j && j.ok && j.data; if (!d) return false;
         try { localStorage.setItem(self.KUNCI, JSON.stringify(d)); } catch (e) { }
-        if (self.BLOKIR.indexOf(d.s) > -1 || (d.d && hariIni() > d.d)) { self.blokir(d); return false; }
+        if (self.BLOKIR.indexOf(d.s) > -1 || ((d.t || d.d) && hariIni() > (d.t || d.d))) { self.blokir(d); return false; }
         if (self.aktifLayar) { self.buka(); location.reload(); }
         return true;
       }).catch(function () { return false; });

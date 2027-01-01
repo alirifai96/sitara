@@ -1552,3 +1552,12 @@ Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.69`), jal
 - Kartu cara masuk di **Akun Mahasiswa** memakai alamat `mahasiswa.html`. Bila alamatnya berbeda, isi `PORTAL_MHS_URL` di `js/config.js` (opsional).
 - Akun guru dan akun mahasiswa tetap terpisah: seorang mahasiswa yang juga guru memakai akun Google (dompet guru) dan NIS + PIN (dompet mahasiswa) secara terpisah.
 - Pasang backend v2.0.70 (hanya nomor versi yang berubah; `setupAppEnvironment` cukup sekali di v2.0.69) dan frontend v2.0.70.
+
+## Pembaruan v2.0.71 — Masa tenggang langganan
+
+- Setelah tanggal masa aktif habis, aplikasi **tidak langsung terkunci**. Selama masa tenggang (diatur vendor, bawaan 3 hari) semua pengguna masih bisa bekerja seperti biasa.
+- Admin Pusat dan Kabag melihat banner merah: tanggal habis, sisa hari masa tenggang, dan tombol **Bayar sekarang**.
+- Setelah hari terakhir masa tenggang, layar **"Gagal!"** muncul seperti sebelumnya. Kasir dan POS yang sedang offline ikut terkunci berdasarkan tanggal batas tenggang.
+- Aturan pembayaran tidak berubah: **tanpa akumulasi**. Pembayaran setelah tanggal habis (termasuk saat masa tenggang) dihitung dari hari pembayaran dicatat.
+- Pasang backend v2.0.71 (berkas yang berubah: `Lisensi.gs` dan nomor versi di `Kode.gs`) dan frontend v2.0.71. Masa tenggang baru berlaku setelah konsol vendor diperbarui ke v1.5.0; sebelum itu perilakunya sama seperti lama (langsung terkunci).
+

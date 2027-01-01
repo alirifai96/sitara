@@ -307,9 +307,10 @@ var App = {
   /** Pengingat langganan untuk Admin & Kabag (H-7 s.d. hari terakhir), bisa ditutup per hari. */
   bannerLisensi: function () {
     var el = $('#lisBanner'), l = Sesi.boot && Sesi.boot.lisensi; if (!el) return;
-    if (!l || l.s !== 'peringatan' || !Sesi.is('ADMIN', 'KABAG')) { el.innerHTML = ''; return; }
+    if (!l || (l.s !== 'peringatan' && l.s !== 'tenggang') || !Sesi.is('ADMIN', 'KABAG')) { el.innerHTML = ''; return; }
+    var tg = l.s === 'tenggang', sisaT = tg && l.t ? Math.max(0, Math.round((new Date(l.t + 'T12:00:00') - new Date(hariIni() + 'T12:00:00')) / 864e5)) : 0;
     var kunci = 'sitara_lis_tutup_' + hariIni(); try { if (localStorage.getItem(kunci)) return; } catch (e) { }
-    el.innerHTML = '<div class="lis-banner" role="status">' + ikon('peringatan', 'k') + '<span><b>' + (l.n === 0 ? 'Langganan SITARA berakhir hari ini.' : 'Langganan SITARA berakhir dalam ' + l.n + ' hari (' + tgl(l.d) + ').') + '</b> Setelah itu semua pengguna tidak dapat memakai aplikasi. ' + (l.b ? 'Bayar lewat QRIS di halaman bayar, lalu tekan Saya sudah bayar. Tidak perlu mengirim bukti.' : 'Segera hubungi vendor untuk perpanjangan.') + '</span>' +
+    el.innerHTML = '<div class="lis-banner" role="status">' + ikon('peringatan', 'k') + '<span><b>' + (tg ? 'Langganan SITARA sudah berakhir ' + tgl(l.d) + '. Masa tenggang ' + (sisaT === 0 ? 'berakhir hari ini.' : 'tersisa ' + sisaT + ' hari (sampai ' + tgl(l.t) + ').') : l.n === 0 ? 'Langganan SITARA berakhir hari ini.' : 'Langganan SITARA berakhir dalam ' + l.n + ' hari (' + tgl(l.d) + ').') + '</b> ' + (tg ? 'Setelah masa tenggang, semua pengguna tidak dapat memakai aplikasi. ' : 'Setelah itu semua pengguna tidak dapat memakai aplikasi. ') + (l.b ? 'Bayar lewat QRIS di halaman bayar, lalu tekan Saya sudah bayar. Tidak perlu mengirim bukti.' : 'Segera hubungi vendor untuk perpanjangan.') + '</span>' +
       (/^https:\/\//.test(l.b || '') ? '<a class="btn kecil" href="' + esc(l.b) + '" target="_blank" rel="noopener">' + ikon('qr', 'k') + ' Bayar sekarang</a>' : '') +
       '<button class="btn ikon kecil dua" id="lisTutup" aria-label="Tutup pengingat hari ini">' + ikon('tutup', 'k') + '</button></div>';
     $('#lisTutup').addEventListener('click', function () { try { localStorage.setItem(kunci, '1'); } catch (e) { } el.innerHTML = ''; });
