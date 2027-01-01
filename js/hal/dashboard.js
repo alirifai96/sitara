@@ -12,13 +12,13 @@ Router.daftar('dashboard', {
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
-      if (d.peran === 'KABAG' && App.boleh('laporan')) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Laporan keuangan</h3><div class="kanan"><a href="#/laporan" class="btn hantu kecil">Buka laporan ' + ikon('kanan', 'k') + '</a></div></div><p class="bantu">Rekap penerimaan, tunggakan, kas, dan unit usaha per periode.</p></div>';
+      if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') { if (d.peran === 'KABAG' && App.boleh('laporan')) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Laporan keuangan</h3><div class="kanan"><a href="#/laporan" class="btn hantu kecil">Buka laporan ' + ikon('kanan', 'k') + '</a></div></div><p class="bantu">Rekap penerimaan, tunggakan, kas, dan unit usaha per periode.</p></div>'; }   // v2.0.79: beranda keuangan tidak lagi diberi kartu cadangan "Santri dalam wewenang"
       else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
       else if (d.peran === 'PENGELOLA_USAHA') h += berandaUsaha(d, me);
       else if (d.peran === 'MANAJER_KOPONTREN') h += dashKopontren(d, me);
       else if (z) h += dashKesantrian(d, z, me);
-      else h += '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="grid g3"><div class="kartu kpi"><div class="lbl">Santri dalam wewenang<span class="ikb">' + ikon('santri') + '</span></div><div class="nil">' + d.kpi.santri + '</div><div class="ket">Menu kesantrian dibuka pada tahap berikutnya</div></div></div>';
+      else h += '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>Peran aktif: ' + esc(me.labelPeran) + '</p></div></div><div class="grid g3"><div class="kartu kpi"><div class="lbl">Santri dalam wewenang<span class="ikb">' + ikon('santri') + '</span></div><div class="nil">' + ((d.kpi && d.kpi.santri) || 0) + '</div><div class="ket">Santri yang datanya bisa Anda lihat</div></div></div>';
       if (d.tindakan && d.tindakan.length) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Perlu Tindakan</h3><div class="kanan"><a href="#/tindakan" class="btn hantu kecil">Lihat semua ' + ikon('kanan', 'k') + '</a></div></div>' + daftarTindakan(d.tindakan) + '</div>';
       if (UI.hp()) h = berandaHp(d, z) + '<div class="ringkasan-hp"><h3 class="judul-bagian-hp">Ringkasan</h3>' + h + '</div>';
       ctx.el.innerHTML = h;
