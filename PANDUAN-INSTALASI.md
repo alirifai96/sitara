@@ -1587,3 +1587,9 @@ Berkas yang berubah: `Impor.gs` (baru), `Admin.gs`, `Auth.gs`, `Kode.gs`; fronte
 - Lembar **Petunjuk** berisi tabel tiap kolom: wajib/tidak, cara mengisi, dan contoh. Saat dicetak, lembar otomatis mendatar dan pas satu halaman lebar.
 - Hanya frontend yang berubah (`js/impor.js`); backend cukup nomor versi di `Kode.gs`.
 
+## Pembaruan v2.0.75 — Impor Excel di mode latihan (demo)
+
+- Tombol **Data Santri → Impor Excel** kini juga muncul di **SITARA mode latihan**, untuk demo dan pelatihan. Data yang diimpor masuk ke spreadsheet latihan, tidak menyentuh data asli, dan hilang saat **Atur ulang data latihan**.
+- SITARA asli An-Nur tetap memakai SINAYA (tombol impor tidak muncul).
+- Berkas backend yang berubah: `Impor.gs` dan nomor versi di `Kode.gs`. Proyek Apps Script latihan yang belum punya `Impor.gs` (dari v2.0.73): tambahkan berkas itu, lalu perbarui juga `Admin.gs` dan `Auth.gs`.
+
