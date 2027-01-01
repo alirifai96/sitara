@@ -87,6 +87,7 @@ function berandaHp(d, z) {
   var b = Sesi.boot, me = b.me, k = d.kpi || {}, kiri = null, kanan = null, peran = me.peran;
   if (peran === 'ADMIN' || peran === 'BENDAHARA' || peran === 'KABAG') { kiri = ['Tunggakan aktif', rp(k.tunggakan)]; kanan = ['Diterima bulan ini', 'Rp ' + rpSingkat(k.penerimaanBulan)]; }
   else if ((peran === 'STAF' || peran === 'PETUGAS_UNIT') && d.kas) { kiri = ['Kas saya (belum disetor)', rp(d.kas.total)]; kanan = ['Transaksi', String(d.kas.jumlah)]; }
+  else if (peran === 'MANAJER_KOPONTREN' && d.kopontren) { var kk = d.kopontren, nTg = (kk.setoran ? kk.setoran.jumlah : 0) + (kk.tarik || 0) + (kk.cair || 0) + (kk.menunggu || 0); kiri = ['Kas ' + (kk.nama || 'Kopontren'), rp((kk.posisi || {}).di_kopontren || 0)]; kanan = ['Perlu dikerjakan', String(nTg)]; }   // v2.0.68
   else if (peran === 'ADMIN_UNIT') { var pr = k.tagihanBulan ? Math.round(k.terbayarBulan / k.tagihanBulan * 100) : 0; kiri = ['Tunggakan unit ' + (d.unit || ''), rp(k.tunggakan)]; kanan = ['Terbayar', pr + '%']; }
   else if (peran === 'PENGELOLA_USAHA' && d.usaha) { var jum = function (f) { return d.usaha.reduce(function (a, u) { return a + f(u); }, 0); }; kiri = ['Penjualan hari ini', rp(jum(function (u) { return u.hari; }))]; kanan = ['Belum dicairkan', 'Rp ' + rpSingkat(jum(function (u) { return u.belum.dibayar; }))]; }
   else if (z) { kiri = ['Sedang di luar pondok', String(z.hitung.luar)]; kanan = ['Terlambat kembali', String(z.hitung.terlambat)]; }
@@ -250,18 +251,33 @@ Router.daftar('tindakan', {
   }
 });
 
-/* v2.0.19: beranda Manajer Kopontren — posisi dana titipan & pekerjaan yang menunggu. */
+/* v2.0.19: beranda Manajer Kopontren — posisi dana titipan & pekerjaan yang menunggu. v2.0.68: daftar tugas, kas hari ini, transaksi terbaru, pintasan. */
 function dashKopontren(d, me) {
-  var k = d.kopontren || { posisi: { kewajiban: {} } }, p = k.posisi, w = p.kewajiban;
-  return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>' + esc(k.nama || 'Kopontren') + ' · pengelola dana titipan santri, guru & wali</p></div><div class="aksi"><a class="btn" href="#/kopontren">' + ikon('uangsaku', 'k') + ' Buka Kopontren</a></div></div>' +
+  var k = d.kopontren || { posisi: { kewajiban: {} } }, p = k.posisi, w = p.kewajiban, hk = k.hari || { masuk: 0, keluar: 0, trx: 0, tarik: 0, tarik_n: 0 }, st = k.setoran || { jumlah: 0, total: 0 };
+  var tugas = function (href, ik, judul, n, ket, tombol) {
+    return '<a class="item-hp klik" href="' + href + '">' + UI.itemHp({ ikon: ik, ikonWarna: n ? 'emas' : 'hijau', judul: judul, sub: ket,
+      kanan: n ? '<span class="pil tunggu">' + n + '</span>' : '<span class="pil ok">Beres</span>', panah: true }) + '</a>';
+  };
+  var daftar = tugas('#/kopontren', 'kas', 'Setoran titipan dari loket', st.jumlah, st.jumlah ? rp(st.total) + ' menunggu Anda hitung & terima' : 'Tidak ada setoran yang menunggu') +
+    tugas('#/penarikan', 'penarikan', 'Tarik tunai santri perlu disetujui', k.tarik || 0, k.tarik ? 'Pengajuan uang saku / tabungan dari wali' : 'Tidak ada pengajuan') +
+    tugas('#/pencairan', 'pencairan', 'Pencairan unit usaha', k.cair || 0, k.cair ? 'Perlu dicairkan atau diserahkan dari kas Kopontren' : 'Tidak ada pengajuan') +
+    tugas('#/kopontren', 'uangsaku', 'Serah terima dengan kas pondok', k.menunggu || 0, k.menunggu ? 'Menunggu konfirmasi' : 'Tidak ada yang menunggu');
+  var pintas = [['#/loket', 'penarikan', 'Loket tarik tunai'], ['#/kopontren', 'bukukas', 'Kas Kopontren'], ['#/opname', 'kas', 'Opname kas'], ['#/rekening', 'bank', 'Rekening online']];
+  var terbaru = (k.terbaru || []);
+  return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>' + esc(k.nama || 'Kopontren') + ' · pengelola dana titipan santri, guru & wali</p></div><div class="aksi"><a class="btn" href="#/loket">' + ikon('penarikan', 'k') + ' Buka loket</a></div></div>' +
+    (k.tunai ? '<div class="alert ' + (k.tunai.status === 'aman' ? 'ok' : 'tunggu') + ' mb">' + ikon(k.tunai.status === 'aman' ? 'centang' : 'peringatan') + '<div>' + (k.tunai.status === 'aman' ? 'Uang tunai titipan aman: tersedia ' + rp(k.tunai.tersedia) + ', batas bawah ' + rp(k.tunai.batas_bawah) + '.' : esc(k.tunai.saran || 'Periksa uang tunai titipan.')) + '</div></div>' : '') +
+    '<div class="grid g4 mb">' + kpiKartu('Kas ' + esc(k.nama || 'Kopontren'), rp(p.di_kopontren || 0), 'Uang tunai yang Anda pegang', 'bukukas', 'hijau') +
+    kpiKartu('Masuk hari ini', rp(hk.masuk), hk.trx + ' transaksi kas hari ini', 'naik', 'biru') +
+    kpiKartu('Keluar hari ini', rp(hk.keluar), hk.tarik_n ? hk.tarik_n + ' tarik tunai / pencairan · ' + rp(hk.tarik) : 'Belum ada tarik tunai', 'penarikan', hk.keluar ? 'emas' : '') +
+    kpiKartu('Total dana dikelola', rp(w.total || 0), 'Saku ' + rp(w.saku || 0, true) + ' · tabungan ' + rp(w.tabungan || 0, true) + ' · guru ' + rp(w.guru || 0, true) + ' · wali ' + rp(w.wali || 0, true), 'uangsaku') + '</div>' +
+    '<div class="grid g2 mb" style="align-items:start"><div class="kartu"><div class="kartu-kepala"><h3>Perlu dikerjakan</h3></div><div class="daftar-hp">' + daftar + '</div></div>' +
+    '<div class="kartu"><div class="kartu-kepala"><h3>Transaksi kas terbaru</h3><div class="kanan"><a class="btn hantu kecil" href="#/kopontren">Semua</a></div></div>' +
+      (terbaru.length ? '<div class="daftar-hp">' + terbaru.map(function (r) { return '<div class="item-hp">' + UI.itemHp({ ikon: r.masuk ? 'naik' : 'penarikan', ikonWarna: r.masuk ? 'hijau' : 'emas', judul: r.label, sub: (r.ket ? r.ket + ' · ' : '') + tgl(r.waktu, true), kanan: (r.masuk ? '+' + rp(r.masuk) : '−' + rp(r.keluar)), warna: r.masuk ? 'var(--hijau, #15803D)' : '' }) + '</div>'; }).join('') + '</div>'
+        : UI.kosong('Belum ada transaksi kas', 'Setoran loket, tarik tunai, dan pencairan akan tampil di sini.', 'bukukas')) + '</div></div>' +
+    '<div class="grid g4 mb">' + pintas.map(function (x) { return '<a class="kartu p pintas-kp" href="' + x[0] + '" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit">' + ikon(x[1]) + '<b>' + x[2] + '</b></a>'; }).join('') + '</div>' +
     kartuPosisiKas(d.posisiKas, 'titipan') +
-    (k.tunai ? '<div class="alert ' + (k.tunai.status === 'aman' ? 'ok' : 'tunggu') + ' mb">' + ikon(k.tunai.status === 'aman' ? 'centang' : 'peringatan') + '<div>' + (k.tunai.status === 'aman' ? 'Uang tunai titipan aman: tersedia ' + rp(k.tunai.tersedia) + ', batas bawah ' + rp(k.tunai.batas_bawah) + ', perkiraan kebutuhan 7 hari ' + rp(k.tunai.butuh_7) + '.' : esc(k.tunai.saran)) + ' <a href="#/kopontren?tab=kas">Kas & batas</a></div></div>' : '') +
-    '<div class="grid g4 mb">' + kpiKartu('Total dana dikelola', rp(w.total || 0), 'Saku ' + rp(w.saku || 0, true) + ' · tabungan ' + rp(w.tabungan || 0, true) + ' · guru ' + rp(w.guru || 0, true) + ' · wali ' + rp(w.wali || 0, true), 'uangsaku') +
-    kpiKartu('Kas ' + esc(k.nama || 'Kopontren'), rp(p.di_kopontren || 0), 'Uang tunai yang Anda pegang', 'bukukas', 'hijau') +
-    kpiKartu('Di rekening yayasan', rp(p.di_bank || 0), 'Bisa diminta tarik tunai lewat Rekening Online', 'bank', 'biru') +
-    kpiKartu('Masih di kas pondok', rp(p.di_pondok || 0), k.menunggu ? k.menunggu + ' serah terima menunggu' : 'Diserahkan Kabag Keuangan', 'kas', p.di_pondok ? 'emas' : '') + '</div>' +
-    '<div class="grid g3 mb">' + kpiKartu('Tarik tunai menunggu', String(k.tarik || 0), 'Persetujuan uang saku / tabungan', 'penarikan', k.tarik ? 'emas' : '') +
-    kpiKartu('Pencairan usaha menunggu', String(k.cair || 0), 'Belanja saldo di unit usaha', 'pencairan', k.cair ? 'emas' : '') +
+    '<div class="grid g3 mb">' + kpiKartu('Di rekening yayasan', rp(p.di_bank || 0), 'Bisa diminta tarik tunai lewat Rekening Online', 'bank', 'biru') +
+    kpiKartu('Masih di kas pondok', rp(p.di_pondok || 0), k.menunggu ? k.menunggu + ' serah terima menunggu' : 'Diserahkan Kabag Keuangan', 'kas', p.di_pondok ? 'emas' : '') +
     kpiKartu('Belum dibayar ke unit usaha', rp(w.usaha || 0), 'Penjualan dengan saldo yang belum dicairkan', 'usaha') + '</div>';
 }
 

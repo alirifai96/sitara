@@ -1499,3 +1499,46 @@ Saldo dompet wali di daftar cari boleh tertinggal paling lama 30 detik dari tran
 - **Sekarang:** menu itu bernama **Setoran Kas** untuk Admin (dan Bendahara), berisi pantauan setoran tutup kas staf, tanpa tombol tutup kas. Tombol **Terima Setoran** hanya untuk Kabag Keuangan.
 - **Tarik tunai saldo guru** tetap dilayani **Manajer Kopontren** di Loket Kopontren (tab Guru, guru mengetik PIN sendiri). Isi saldo guru tunai dilayani Staf Keuangan di Loket. Halaman Data Guru untuk Admin kini menjelaskan hal ini.
 - Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.65`), lalu perbarui frontend.
+
+## Pembaruan v2.0.66 — Tarik tunai tidak lagi memunculkan "Kas belum ditutup" (hanya backend)
+
+- **Masalah:** akun yang punya peran Manajer Kopontren sekaligus peran lain (misalnya Admin Pusat atau Staf Keuangan, berpindah lewat Ganti Peran) melayani tarik tunai saldo guru/santri/dompet wali. Uangnya keluar dari **kas Kopontren**, tetapi juga terhitung minus di **kas harian** akun yang sama, sehingga muncul "Kas belum ditutup … −Rp …" dan diminta tutup kas & serahkan.
+- **Sekarang:** tarik tunai yang dibayar dari kas Kopontren tidak dihitung di kas harian siapa pun. Pengingat lama (misalnya "Kas belum ditutup sejak 2026-12-29 — −Rp 10.000") hilang sendiri setelah backend diperbarui. Admin Pusat juga tidak lagi diberi pengingat tutup kas.
+- Saldo guru, kas Kopontren, dan laporan tidak berubah — yang diperbaiki hanya hitungan kas harian petugas.
+- Cukup pasang backend lewat PowerShell (versi `v2.0.66`). Frontend v2.0.65 tetap dipakai.
+
+## Pembaruan v2.0.67 — Nomor HP wali yang dihapus tidak kembali saat sinkron (hanya backend)
+
+- **Masalah:** nomor HP wali sudah dihapus di SINAYA dan di Sheets SITARA, tetapi muncul lagi di SITARA setelah **Sinkron**. Dua penyebab:
+  1. Sinkron menulis ulang baris wali dari salinan cache lama (sebelum dihapus di Sheets).
+  2. Bila SINAYA mengirim nomor kosong, SITARA selalu mempertahankan nomor lamanya.
+- **Sekarang:** sinkron membaca tabel Wali & Santri langsung dari Sheets. Nomor kosong dari SINAYA ikut mengosongkan nomor di SITARA. Pengecualian: nomor dari **pendaftaran wali** yang masih antre dikirim ke SINAYA tetap dipertahankan sampai terkirim.
+- **Bila nomor masih kembali**, berarti SINAYA masih mengirimkannya. Periksa di SINAYA: kolom nomor di sheet **Wali** (no_wa / no_hp / hp / wa / whatsapp / telepon / no_telepon / nomor_hp) dan kolom nomor wali di sheet **Siswa/Santri** (no_wa_wali / hp_wali / no_hp_wali / wa_wali / no_hp_ortu / hp_ortu / no_hp_ayah / telepon_wali).
+- Cukup pasang backend lewat PowerShell (versi `v2.0.67`). Frontend v2.0.65 tetap dipakai. Sudah termasuk perbaikan v2.0.66.
+
+## Pembaruan v2.0.68 — Dashboard untuk Manajer Kopontren
+
+- Menu **Dashboard** (di HP: **Beranda**) kembali tersedia untuk Manajer Kopontren. Halaman pertama setelah masuk tetap **Loket Tarik Tunai**.
+- Isinya: saldo kas Kopontren, uang masuk & keluar hari ini (termasuk tarik tunai dan pencairan), total dana titipan yang dikelola, daftar **Perlu dikerjakan** (setoran titipan dari loket, tarik tunai santri yang perlu disetujui, pencairan unit usaha yang perlu dicairkan/diserahkan, serah terima dengan kas pondok — masing-masing bisa diketuk), 8 transaksi kas Kopontren terbaru, pintasan (Loket, Kas Kopontren, Opname, Rekening online), dan posisi dana titipan.
+- Di HP, kartu atas menampilkan saldo kas Kopontren dan jumlah pekerjaan yang menunggu.
+- Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.68`), lalu perbarui frontend. Sudah termasuk v2.0.66 dan v2.0.67.
+
+## Pembaruan v2.0.69 — Portal Mahasiswa (tahap 1 & 2)
+
+Mahasiswa STIQ (mukim & nonmukim) kini punya akun sendiri. Data tidak ganda: mahasiswa = santri unit STIQ yang sudah ada, dompet = uang saku yang sama, tagihan = tagihan STIQ yang sama. Wali tetap bisa melihat, membayar tagihan, dan mengisi saldo.
+
+**Wajib sekali setelah memasang backend:** jalankan `setupAppEnvironment` di Apps Script SITARA. Ini menambah kolom akun mahasiswa di sheet Santri (`mhs_sandi_hash`, `mhs_sandi_salt`, `mhs_wajib_ganti`, `mhs_login_gagal`, `mhs_kunci_sampai`, `mhs_status_akun`, `mhs_masuk_terakhir`, `mhs_pin_sendiri`). Data lama tidak berubah.
+
+**Cara masuk mahasiswa:** buka alamat Portal Wali lalu pilih tab **Mahasiswa** (atau langsung `…/wali.html?m=mhs`). Isi **NIS/NIM** dan **PIN awal = 4 angka terakhir NIS/NIM**, lalu buat PIN baru 6 angka.
+
+**Yang bisa dilakukan mahasiswa:** melihat tagihan, bayar online (VA/QRIS/e-wallet), kuitansi ber-QR, surat bebas administrasi, saldo dompet & riwayat belanja, isi saldo online, pindah ke tabungan, ajukan tarik tunai sendiri (dicairkan Manajer Kopontren dengan kode 6 angka), membuat/mengganti **PIN dompet** (PIN belanja di kasir; harus beda dengan PIN masuk). PIN jajan lama buatan wali boleh langsung diganti sekali tanpa PIN lama.
+
+**Admin → menu Akun Mahasiswa:** daftar mahasiswa STIQ dan status akunnya, **Cetak kartu cara masuk**, **Reset PIN masuk**, **Atur ulang PIN dompet**, **Buka kunci**, **Nonaktifkan/Aktifkan**.
+
+**Pengaturan baru:** `PORTAL_MAHASISWA_AKTIF` (ya/tidak, bawaan ya), `UNIT_MAHASISWA` (bawaan STIQ), `BATAS_JAJAN_MAHASISWA` (kosong = tanpa batas).
+
+**Perubahan untuk wali yang anaknya mahasiswa:** tombol Atur jajan dan PIN jajan tidak lagi tampil; PIN dompet diatur mahasiswa sendiri.
+
+**Belum termasuk (tahap berikutnya):** QR dompet di HP & Pindai kasir untuk mahasiswa, dan bayar tagihan dari saldo dompet. Sementara itu mahasiswa belanja dengan kartu RFID / QR NISN + PIN dompet seperti biasa.
+
+Backend **dan** frontend berubah: pasang lewat PowerShell (versi `v2.0.69`), jalankan `setupAppEnvironment`, lalu perbarui frontend.

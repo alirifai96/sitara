@@ -27,6 +27,7 @@ var MENU_DEF = [
   { id: 'kasusaha', label: 'Kas Unit Usaha', ikon: 'bukukas', grup: 'Usaha' },
   { id: 'pengguna', label: 'Pengguna & Peran', ikon: 'pengguna', grup: 'Sistem' },
   { id: 'akunwali', label: 'Akun Wali', ikon: 'akunwali', grup: 'Sistem' },
+  { id: 'akunmhs', label: 'Akun Mahasiswa', ikon: 'santri', grup: 'Sistem' },   // v2.0.69
   { id: 'daftarwali', label: 'Pengajuan Nomor Wali', ikon: 'pengguna1', grup: 'Sistem' },
   { id: 'notifikasi', label: 'Notifikasi & Integrasi', ikon: 'pesan', grup: 'Sistem' },
   { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Sistem' },
@@ -74,7 +75,7 @@ var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
   ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
   PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.62: Beranda tugas harian + 3 pintasan
-  PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['loket', 'kopontren', 'tindakan']
+  PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['dashboard', 'loket', 'kopontren', 'tindakan']
 };
 /* Label peran aktif dengan nama unit usaha/kamar, bukan kodenya. */
 function labelPeranAktif(b) {
