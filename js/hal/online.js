@@ -9,7 +9,7 @@ Router.daftar('online', {
       var r = d.ringkas, s = d.setelan, admin = Sesi.is('ADMIN'), webhook = urlNotifMidtrans(), finishUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + 'wali.html';
       var PIL = { pending: ['tunggu', 'Menunggu bayar'], lunas: ['ok', 'Lunas'], kedaluwarsa: ['abu', 'Kedaluwarsa'], batal: ['abu', 'Dibatalkan'], gagal: ['gagal', 'Gagal'], perlu_cek: ['gagal', 'Perlu dicek'] };
       var pil = function (x) { var p = PIL[x] || ['abu', x]; return '<span class="pil ' + p[0] + '">' + p[1] + '</span>'; };
-      var kop = !!d.kopontren; if (kop) { s = { server: {}, biaya: [] }; admin = false; }   // v2.0.81: Manajer Kopontren melihat dana titipan saja, tanpa setelan
+      var kop = !!d.kopontren; if (kop) { s = { server: {}, biaya: [] }; admin = false; }   // v2.0.82: Manajer Kopontren melihat dana titipan saja, tanpa setelan
       var siap = !kop && s.server.ada && s.aktif;
       ctx.el.innerHTML = '<div class="kepala"><div><h1>' + (kop ? 'Titipan Masuk Online' : 'Pembayaran Online') + '</h1><p>' + (kop ? 'Isi uang saku, tabungan, Dompet Wali, dan saldo guru yang dibayar lewat Midtrans. Saldo bertambah otomatis saat lunas.' : 'Wali membayar tagihan lewat Midtrans (VA, QRIS, GoPay, ShopeePay). Pelunasan otomatis.') + '</p></div></div>' +
         '<div class="grid ' + (kop ? 'g3' : 'g4') + ' mb">' + kpiKartu(kop ? 'Titipan masuk bulan ini' : 'Diterima bulan ini', rp(r.lunasBulan), r.jumlah + ' transaksi', 'bank', '') + kpiKartu('Biaya layanan bulan ini', rp(r.biayaBulan), 'dibayar wali, di luar ' + (kop ? 'saldo' : 'tagihan'), 'info', 'biru') +
