@@ -51,7 +51,7 @@ Router.daftar('loket', {
   muat: function () { return [['loket.data', {}]]; },
   render: function (ctx) {
     if (!Loket.kp() && Sesi.is('STAF', 'PETUGAS_UNIT', 'ADMIN')) OnlineBaru.mulai();   // v2.0.62: pemberitahuan pembayaran online
-    if (OnlineBaru.hari && OnlineBaru.hari.length) setTimeout(function () { OnlineBaru.chip(); }, 0);   // v2.0.85: pasang lagi baris "Online hari ini" setelah halaman digambar ulang
+    if (OnlineBaru.hari && OnlineBaru.hari.length) setTimeout(function () { OnlineBaru.chip(); }, 0);   // v2.0.86: pasang lagi baris "Online hari ini" setelah halaman digambar ulang
     var L = Loket.L || Loket.baru(), KP = Loket.kp();
     if (KP && !L.hasil) L.mode = 'tarik';
     if (!KP && L.mode === 'tarik') { L.mode = 'tagihan'; L.dana = ''; }
@@ -483,7 +483,7 @@ Router.daftar('loket', {
         });
         return r;
       }
-      /* v2.0.85: terima uang langsung di bawah keranjang (tanpa layar terpisah). Uang diterima kosong = uang pas. */
+      /* v2.0.86: terima uang langsung di bawah keranjang (tanpa layar terpisah). Uang diterima kosong = uang pas. */
       function htmlBayar() {
         var w = waliDari(L.anak[0]), bisaWa = !!(w && Loket.noWa(w.no_wa));
         var cetak = localStorage.getItem('sitara_loket_cetak') !== '0', kirimWa = bisaWa && localStorage.getItem('sitara_loket_wa') !== '0';
@@ -530,7 +530,7 @@ Router.daftar('loket', {
           if (L.mode === 'tagihan') L.anak.forEach(function (id) { if (S[id]) S[id].tunggakan = Math.max(0, (S[id].tunggakan || 0) - (L.tg[id] || []).reduce(function (a, t) { return a + (L.pilih[t.id] || 0); }, 0)); });
           var link = Loket.linkWa(r.kuitansi, r.wali || w);
           if (wadahWa) { if (link) wadahWa.location.href = link; else wadahWa.close(); }
-          /* v2.0.85: langsung kembali ke kolom cari; hasil (kembalian, cetak ulang, WA, titipan lain) tampil sebagai kartu di atasnya */
+          /* v2.0.86: langsung kembali ke kolom cari; hasil (kembalian, cetak ulang, WA, titipan lain) tampil sebagai kartu di atasnya */
           var terakhir = { hasil: r, anak: L.anak.slice(), tg: L.tg, selesai: (L.selesai || []).concat([L.mode === 'dana' ? L.dana : 'tagihan']), jenis: L.mode === 'dana' ? L.dana : 'tagihan', wali: r.wali || w };
           Loket.baru(); L = Loket.L; L.terakhir = terakhir; kasSaya = null;
           langkah(1);
@@ -646,7 +646,7 @@ var OnlineBaru = {
     var el = document.createElement('div'); el.className = 'onl-item';
     el.innerHTML = '<div class="onl-ik">' + ikon('bank') + '</div><div><b>Pembayaran online baru</b><div>' + esc(r.santri) + (r.kelas ? ' (' + esc(r.kelas) + ')' : '') + ' · ' + esc(r.isi.join(', ')) + '</div><div class="sub">' + rp(r.total) + ' · ' + esc(r.metode || 'online') + ' · ' + jamSaja(r.waktu) + ' · ' + esc(r.no) + '</div></div><button class="btn ikon" aria-label="Tutup">' + ikon('tutup') + '</button>';
     el.querySelector('button').addEventListener('click', function () { el.remove(); });
-    w.appendChild(el); setTimeout(function () { el.remove(); }, window.innerWidth <= 900 ? 8000 : 30000);   // v2.0.85: di HP cukup 8 detik, rinciannya tetap di baris "Online hari ini"
+    w.appendChild(el); setTimeout(function () { el.remove(); }, window.innerWidth <= 900 ? 8000 : 30000);   // v2.0.86: di HP cukup 8 detik, rinciannya tetap di baris "Online hari ini"
   },
   chip: function () {
     var c = document.getElementById('onlChip'), n = this.hari.length;
@@ -654,7 +654,7 @@ var OnlineBaru = {
     if (!c) { c = document.createElement('button'); c.id = 'onlChip'; c.type = 'button'; c.className = 'onl-chip'; c.addEventListener('click', function () { OnlineBaru.daftar(); }); }
     c.innerHTML = ikon('bank', 'k') + ' Online hari ini: <b>' + n + '</b>' + (window.innerWidth <= 900 ? '<span class="onl-chip-lihat">Lihat</span>' : '');
     var diLoket = /^#\/loket/.test(location.hash || '#/loket');
-    // v2.0.85: di HP/tablet chip tidak lagi melayang (menutupi tombol Simpan/Bayar); tampil sebagai baris di atas halaman Loket
+    // v2.0.86: di HP/tablet chip tidak lagi melayang (menutupi tombol Simpan/Bayar); tampil sebagai baris di atas halaman Loket
     if (window.innerWidth <= 900) { var hal = document.querySelector('#isi .isi-hal'); c.classList.add('sebaris'); if (diLoket && hal && c.parentNode !== hal) hal.insertBefore(c, hal.firstChild); if (!diLoket && c.parentNode) c.remove(); }
     else { c.classList.remove('sebaris'); if (c.parentNode !== document.body) document.body.appendChild(c); }
     c.hidden = !diLoket;

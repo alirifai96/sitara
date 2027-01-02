@@ -9,7 +9,7 @@ Router.daftar('online', {
       var r = d.ringkas, s = d.setelan, admin = Sesi.is('ADMIN'), webhook = urlNotifMidtrans(), finishUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + 'wali.html';
       var PIL = { pending: ['tunggu', 'Menunggu bayar'], cek: ['tunggu', 'Menunggu konfirmasi'], ditolak: ['gagal', 'Ditolak'], lunas: ['ok', 'Lunas'], kedaluwarsa: ['abu', 'Kedaluwarsa'], batal: ['abu', 'Dibatalkan'], gagal: ['gagal', 'Gagal'], perlu_cek: ['gagal', 'Perlu dicek'] };
       var pil = function (x) { var p = PIL[x] || ['abu', x]; return '<span class="pil ' + p[0] + '">' + p[1] + '</span>'; };
-      var kop = !!d.kopontren; if (kop) { s = { server: {}, biaya: [] }; admin = false; }   // v2.0.85: Manajer Kopontren melihat dana titipan saja, tanpa setelan
+      var kop = !!d.kopontren; if (kop) { s = { server: {}, biaya: [] }; admin = false; }   // v2.0.86: Manajer Kopontren melihat dana titipan saja, tanpa setelan
       var siap = !kop && s.server.ada && s.aktif;
       ctx.el.innerHTML = '<div class="kepala"><div><h1>' + (kop ? 'Titipan Masuk Online' : 'Pembayaran Online') + '</h1><p>' + (kop ? 'Isi uang saku, tabungan, Dompet Wali, dan saldo guru yang dibayar lewat Midtrans. Saldo bertambah otomatis saat lunas.' : 'Wali membayar tagihan secara online. Tagihan lunas otomatis.') + '</p></div></div>' +
         '<div class="grid ' + (kop ? 'g3' : 'g4') + ' mb">' + kpiKartu(kop ? 'Titipan masuk bulan ini' : 'Diterima bulan ini', rp(r.lunasBulan), r.jumlah + ' transaksi', 'bank', '') + kpiKartu('Biaya layanan bulan ini', rp(r.biayaBulan), 'dibayar wali, di luar ' + (kop ? 'saldo' : 'tagihan'), 'info', 'biru') +
@@ -29,7 +29,7 @@ Router.daftar('online', {
           '<div class="kartu p on-set"><h3>Biaya layanan (dibayar wali)</h3><p class="sub">Ditambahkan di atas tagihan dan ditampilkan sebelum wali membayar. Tagihan tetap lunas sebesar nominalnya.</p>' +
             s.biaya.map(function (b) { return '<div class="f on-biaya"><label for="ob_' + b.id + '">' + esc(b.label) + '</label><div class="on-in"><input class="in" id="ob_' + b.id + '" data-biaya="' + b.kunci + '" inputmode="decimal" value="' + esc(String(b.nilai).replace('.', ',')) + '"><span>' + (b.tipe === 'rp' ? 'Rp / transaksi' : '% dari tagihan') + '</span></div></div>'; }).join('') +
             '<p class="sub">Isi 0 bila biaya ditanggung pondok.</p></div></div>' : '') +
-        (admin ? kartuSetelanQris(d.qris || {}) : '') +   // v2.0.85
+        (admin ? kartuSetelanQris(d.qris || {}) : '') +   // v2.0.86
         (PERAN_QRIS.indexOf(Sesi.me.peran) > -1 ? '<div id="onQris"></div>' : '') +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="onCari" placeholder="Cari santri, nomor transaksi, kuitansi…"></div><select class="in" id="onF">' + UI.pilihan([{ v: 'semua', l: 'Semua status' }, { v: 'pending', l: 'Menunggu bayar' }, { v: 'cek', l: 'Menunggu konfirmasi' }, { v: 'lunas', l: 'Lunas' }, { v: 'ditolak', l: 'Ditolak' }, { v: 'kedaluwarsa', l: 'Kedaluwarsa' }, { v: 'batal', l: 'Dibatalkan' }], st.f) + '</select></div><div id="onTbl"></div></div>';
       var t = new Tabel({ el: $('#onTbl', ctx.el), cari: ['santri', 'id', 'no_kuitansi'], kosong: 'Belum ada transaksi online', klik: function (x) { if (x.no_kuitansi) Kuitansi.buka(x.no_kuitansi); },
@@ -73,10 +73,10 @@ function urlNotifMidtrans() {
   return location.origin + location.pathname.replace(/[^/]*$/, '') + 'api/midtrans?id=' + m[1];
 }
 
-/* ================= v2.0.85: QRIS Pondok ================= */
+/* ================= v2.0.86: QRIS Pondok ================= */
 var PERAN_QRIS = ['BENDAHARA', 'KABAG', 'MANAJER_KOPONTREN'];
 function kartuSetelanQris(q) {
-  return '<div class="kartu p mb on-qris desk"><div class="kartu-kepala tanpa-garis"><div><h3>QRIS Pondok (tanpa payment gateway)</h3><p class="sub">QRIS statis pondok diubah otomatis menjadi QRIS dinamis dengan nominal + kode unik. Wali membayar tanpa biaya layanan; Bendahara/Kabag mencocokkan mutasi lalu menekan Cocok.</p></div>' +
+  return '<div class="kartu p mb on-qris desk"><div class="kartu-kepala tanpa-garis"><div><h3>QRIS Pondok (tanpa payment gateway)</h3><p class="sub">QRIS statis pondok diubah otomatis menjadi QRIS dinamis dengan nominal + kode unik. Wali membayar tanpa biaya layanan; Bendahara mengecek uang masuk lalu menekan Cocok.</p></div>' +
     '<span class="pil ' + (q.ada && q.aktif ? 'ok' : 'abu') + '">' + (q.ada && q.aktif ? 'Aktif' : q.ada ? 'Nonaktif' : 'Belum diisi') + '</span></div>' +
     '<div class="grid g2 on-qris-isi"><div>' +
       '<div class="f"><label for="oqTeks">Kode QRIS statis pondok</label><textarea class="in mono" id="oqTeks" rows="4" placeholder="000201010211…6304XXXX" spellcheck="false"></textarea>' +
@@ -149,16 +149,14 @@ function muatKonfirmasiQris(ctx) {
         '<div class="oq-siapa"><b>' + esc(x.santri || x.pembayar) + '</b><span>' + esc(jenisTeks(x)) + ' · ' + esc(x.pembayar || '') + '</span><small>' + (x.status === 'cek' ? 'Dilapor sudah bayar · dibuat ' : 'Belum dilapor · dibuat ') + tgl(x.dibuat, true) + '</small></div>' +
         (bisa ? '<div class="oq-aksi"><button class="btn kecil" data-oqcocok="' + esc(x.id) + '" data-n="' + x.total + '">' + ikon('centang', 'k') + ' Cocok</button><button class="btn hantu kecil" data-oqtolak="' + esc(x.id) + '" data-n="' + x.total + '">Tolak</button></div>' : '') + '</div>';
     };
-    box.innerHTML = '<div class="kartu mb oq-kartu"><div class="kartu-kepala"><div><h3>Konfirmasi QRIS Pondok</h3><p class="sub">Cocokkan nominal <b>sampai 3 digit terakhir</b> dengan mutasi masuk di aplikasi bank/merchant' + (d.merchant ? ' ' + esc(d.merchant) : '') + ', lalu tekan Cocok. Kuitansi terbit dan wali diberi tahu otomatis.</p></div>' + (tunggu.length ? '<span class="pil tunggu">' + tunggu.length + ' menunggu</span>' : '') + '</div>' +
-      (tunggu.length ? tunggu.map(function (x) { return baris(x, true); }).join('') : '<div class="p">' + UI.kosong('Tidak ada yang menunggu konfirmasi', 'Pembayaran yang dilaporkan wali akan muncul di sini.', 'centang') + '</div>') +
-      (belum.length ? '<details class="oq-belum"><summary>' + belum.length + ' QRIS belum dilapor wali</summary><p class="sub">Bila mutasinya sudah masuk walau wali belum menekan "Saya sudah bayar", Anda tetap bisa mengonfirmasi.</p>' + belum.map(function (x) { return baris(x, true); }).join('') + '</details>' : '') + '</div>';
+    box.innerHTML = '<div class="kartu mb oq-kartu"><div class="kartu-kepala"><div><h3>Konfirmasi QRIS Pondok</h3><p class="sub">Cocokkan nominal <b>sampai 3 digit terakhir</b> dengan mutasi masuk di aplikasi bank/merchant' + (d.merchant ? ' ' + esc(d.merchant) : '') + '' + (d.boleh_putus ? ', lalu tekan Cocok. Kuitansi terbit dan wali diberi tahu otomatis.' : '. <b>Yang mengonfirmasi: Bendahara</b> (juga lewat menu Persetujuan).') + '</p></div>' + (tunggu.length ? '<span class="pil tunggu">' + tunggu.length + ' menunggu</span>' : '') + '</div>' +
+      (tunggu.length ? tunggu.map(function (x) { return baris(x, d.boleh_putus); }).join('') : '<div class="p">' + UI.kosong('Tidak ada yang menunggu konfirmasi', 'Pembayaran yang dilaporkan wali akan muncul di sini.', 'centang') + '</div>') +
+      (belum.length ? '<details class="oq-belum"><summary>' + belum.length + ' QRIS belum dilapor wali</summary>' + (d.boleh_putus ? '<p class="sub">Bila uangnya sudah masuk walau wali belum menekan "Saya sudah bayar", Anda tetap bisa mengonfirmasi.</p>' : '') + '' + belum.map(function (x) { return baris(x, d.boleh_putus); }).join('') + '</details>' : '') + '</div>';
     box.onclick = function (e) {
       var b = e.target.closest('[data-oqcocok],[data-oqtolak]'); if (!b) return;
       var id = b.dataset.oqcocok || b.dataset.oqtolak, n = Number(b.dataset.n);
-      if (b.dataset.oqcocok) return UI.konfirmasi('Konfirmasi pembayaran', 'Sudah ada mutasi masuk <b>' + rp(n) + '</b> (persis sampai 3 digit terakhir)?', 'Ya, cocok').then(function (y) {
-        if (y) UI.tombolSibuk(b, T('qris.putuskan', { id: id, cocok: true, nominal: n }).then(function (x) { UI.toast(x.pesan); Router.muatUlang(); })).catch(UI.galat); });
-      UI.modal({ judul: 'Tolak pembayaran ' + rp(n), ok: 'Tolak', isi: '<div class="f"><label for="oqAlasan">Alasan (dibaca wali)</label><textarea class="in" id="oqAlasan" rows="3" placeholder="mis. Tidak ada mutasi masuk Rp' + n.toLocaleString('id-ID') + ' sampai hari ini"></textarea></div>',
-        saatOk: function (el) { var a = $('#oqAlasan', el).value.trim(); if (a.length < 5) { UI.toast('Tulis alasan minimal 5 huruf.', 'tunggu'); return false; } T('qris.putuskan', { id: id, cocok: false, alasan: a }).then(function (x) { UI.toast(x.pesan); Router.muatUlang(); }).catch(UI.galat); return true; } });
+      if (b.dataset.oqcocok) return QrisKonfirmasi.cocok(id, n, b);
+      QrisKonfirmasi.tolak(id, n);
     };
   }).catch(function (er) { if (box) box.innerHTML = ''; UI.galat(er); });
 }

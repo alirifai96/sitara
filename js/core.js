@@ -1,11 +1,11 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '2.0.85';
+var VERSI_APP = '2.0.86';
 /* Peringatan bila backend (Apps Script) lebih lama dari frontend: fitur baru butuh .gs terbaru + "Versi baru". Tidak tampil di Portal Wali. */
 function cekVersiServer(v) {
   var lebihLama = function (a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
   if ((window.CONFIG || {}).APP === 'wali' || (window.CONFIG || {}).APP === 'mhs' || !lebihLama(v, VERSI_APP) || document.getElementById('versiBeda')) return;
   var d = document.createElement('div'); d.id = 'versiBeda'; d.className = 'versi-beda';
-  var admin = false; try { admin = Sesi.is('ADMIN'); } catch (e) { }   // v2.0.85: petunjuk teknis hanya untuk Admin
+  var admin = false; try { admin = Sesi.is('ADMIN'); } catch (e) { }   // v2.0.86: petunjuk teknis hanya untuk Admin
   d.innerHTML = (admin ? '<b>Server SITARA masih v' + esc(v) + ', tampilan sudah v' + esc(VERSI_APP) + '.</b> Tempel berkas .gs terbaru di Apps Script, lalu Deploy → Kelola deployment → Versi baru. Sebelum itu, sebagian fitur baru belum bisa dipakai.'
     : '<b>SITARA sedang diperbarui.</b> Sebagian fitur baru mungkin belum bisa dipakai. Bila ada kendala, beri tahu Admin.') + ' <button type="button" aria-label="Tutup">×</button>';
   d.querySelector('button').onclick = function () { d.remove(); };
@@ -207,7 +207,7 @@ var UI = {
     var ik = { ok: 'centang', gagal: 'peringatan', info: 'info', tunggu: 'jam' }[jenis || 'ok'] || 'info';
     var el = document.createElement('div'); el.className = 'toast ' + (jenis || 'ok'); el.setAttribute('role', 'status');
     el.innerHTML = ikon(ik) + '<div>' + esc(pesan) + '</div>';
-    var lama = Math.min(12000, (jenis === 'gagal' ? 6000 : 4000) + Math.max(0, String(pesan || '').length - 60) * 50);   // v2.0.85: pesan panjang tampil lebih lama; ketuk untuk menutup
+    var lama = Math.min(12000, (jenis === 'gagal' ? 6000 : 4000) + Math.max(0, String(pesan || '').length - 60) * 50);   // v2.0.86: pesan panjang tampil lebih lama; ketuk untuk menutup
     el.addEventListener('click', function () { el.remove(); });
     wadah.appendChild(el); setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(function () { el.remove(); }, 320); }, lama);
   },

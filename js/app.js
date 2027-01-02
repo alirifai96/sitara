@@ -73,7 +73,7 @@ function menuPeran() {
 /* Bilah bawah HP: 3 pintasan utama tiap peran (+ Akun). */
 var NAV_HP = {
   GURU: ['dompet'], STAF: ['loket', 'kas', 'pembayaran'], PETUGAS_UNIT: ['loket', 'kas', 'pembayaran'],
-  ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tagihan', 'rekening'], KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
+  ADMIN: ['dashboard', 'santri', 'pengguna'], BENDAHARA: ['dashboard', 'tindakan', 'tagihan', 'rekening'],   // v2.0.86: + Persetujuan (konfirmasi QRIS) KABAG: ['kas', 'bukukas', 'tindakan'], ADMIN_UNIT: ['dashboard', 'tagihan', 'santri'],
   PERIZINAN: ['dashboard', 'izin', 'tindakan'], PENGASUH: ['dashboard', 'izin', 'laporan'], MUSYRIF: ['dashboard', 'absensi', 'izin', 'loket'],   // v2.0.62: Beranda tugas harian + 3 pintasan
   PENGELOLA_USAHA: ['dashboard', 'kasusaha', 'pencairan'], MANAJER_KOPONTREN: ['dashboard', 'loket', 'kopontren', 'tindakan']
 };
@@ -319,7 +319,7 @@ var App = {
     var b = Sesi.boot; App.menu = b.menu;
     App.gantiBody('<div id="progres"></div><div class="shell"><aside class="sisi" id="sisi"></aside><div class="utama"><header class="atas"><button class="btn ikon burger" id="burger" aria-label="Menu">' + ikon('menu') + '</button>' +
       '<div class="judul" id="judul">SITARA</div><div class="kanan"><button class="peran-btn" id="peranBtn">' + ikon('pengguna1', 'k') + '<span>Peran aktif: ' + esc(labelPeranAktif(b)) + '</span> ' + ikon('bawah', 'k') + '</button>' +
-      (Sesi.is('ADMIN') ? '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Data santri dari SINAYA">' + (b.sinkron.gagal ? 'Ambil data SINAYA gagal' : 'Data SINAYA ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' : '') +   // v2.0.85: hanya Admin
+      (Sesi.is('ADMIN') ? '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Data santri dari SINAYA">' + (b.sinkron.gagal ? 'Ambil data SINAYA gagal' : 'Data SINAYA ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' : '') +   // v2.0.86: hanya Admin
       '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><div id="lisBanner"></div><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>');
     App.gambarMenu(); App.bannerLisensi();
     $('#burger').addEventListener('click', function () { App.laci(true); });
@@ -353,7 +353,7 @@ var App = {
     html += '<div class="bawah"><a href="#" id="keluar">' + ikon('keluar') + '<span>Keluar</span></a></div>';
     $('#sisi').innerHTML = html;
     var dl = $('#sisi details.lipat'); if (dl) dl.addEventListener('toggle', function () { try { localStorage.setItem('sitara_lainnya', dl.open ? '1' : '0'); } catch (e) { } });
-    var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' }, STAF: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, PETUGAS_UNIT: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, MANAJER_KOPONTREN: { loket: 'Tarik tunai', kopontren: 'Kas', tindakan: 'Tindakan' }, MUSYRIF: { loket: 'Titipan' } }[Sesi.me.peran] || {};
+    var LBL_PERAN = { KABAG: { kas: 'Setoran', tindakan: 'Setujui' }, BENDAHARA: { tindakan: 'Setujui' }, STAF: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, PETUGAS_UNIT: { kas: 'Tutup kas', pembayaran: 'Riwayat' }, MANAJER_KOPONTREN: { loket: 'Tarik tunai', kopontren: 'Kas', tindakan: 'Tindakan' }, MUSYRIF: { loket: 'Titipan' } }[Sesi.me.peran] || {};
     var LBL = { pengguna: 'Pengguna', kasusaha: 'Kas usaha', kopontren: 'Kopontren', rekening: 'Rekening', laporan: 'Laporan', izin: 'Izin', absensi: 'Absensi', sambangan: 'Sambang', kartu: 'Kartu', loket: 'Loket', dashboard: 'Beranda', pembayaran: 'Bayar', santri: 'Santri', kas: 'Kas', tindakan: 'Tindakan', tagihan: 'Tagihan', usaha: 'Usaha', pencairan: 'Cair', bukukas: 'Buku kas', uangsaku: 'Saku', dompet: 'Dompet', guru: 'Guru', gaji: 'Gaji' };
     var IK = { dashboard: 'rumah' }, urut = NAV_HP[Sesi.me.peran] || ['dashboard', 'loket', 'pembayaran', 'santri', 'tindakan'];
     var pilih = urut.filter(function (id) { return App.boleh(id); }).slice(0, 4);

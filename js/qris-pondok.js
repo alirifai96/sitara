@@ -1,4 +1,4 @@
-/* SITARA — qris-pondok.js (v2.0.85): tampilan bayar QRIS Pondok (QRIS dinamis + kode unik) untuk Portal Wali, Portal Mahasiswa, dan guru.
+/* SITARA — qris-pondok.js (v2.0.86): tampilan bayar QRIS Pondok (QRIS dinamis + kode unik) untuk Portal Wali, Portal Mahasiswa, dan guru.
  * QR dibuat server (Tag 01=12, Tag 54=total, CRC baru); di sini hanya digambar, diunduh, dan dilaporkan "Saya sudah bayar". */
 window.QrisPondok = (function () {
   'use strict';
@@ -69,3 +69,16 @@ window.QrisPondok = (function () {
   }
   return { tampil: tampil, biayaTeks: biayaTeks, nominalHtml: nominalHtml };
 })();
+
+/* v2.0.86: konfirmasi QRIS oleh Bendahara — dipakai di Perlu Tindakan dan Pembayaran Online */
+window.QrisKonfirmasi = {
+  cocok: function (id, n, btn, selesai) {
+    return UI.konfirmasi('Konfirmasi pembayaran QRIS', 'Buka aplikasi bank/merchant pondok. Sudah ada uang masuk <b>' + rp(n) + '</b> (persis sampai 3 digit terakhir)?', 'Ya, sudah masuk').then(function (y) {
+      if (y) UI.tombolSibuk(btn, T('qris.putuskan', { id: id, cocok: true, nominal: n }).then(function (x) { UI.toast(x.pesan); if (selesai) selesai(); else Router.muatUlang(); })).catch(UI.galat);
+    });
+  },
+  tolak: function (id, n, selesai) {
+    UI.modal({ judul: 'Tolak pembayaran ' + rp(n), ok: 'Tolak', isi: '<div class="f"><label for="oqAlasan">Alasan (dibaca wali)</label><textarea class="in" id="oqAlasan" rows="3" placeholder="mis. Tidak ada uang masuk Rp' + n.toLocaleString('id-ID') + ' sampai hari ini"></textarea></div>',
+      saatOk: function (el) { var a = $('#oqAlasan', el).value.trim(); if (a.length < 5) { UI.toast('Tulis alasan minimal 5 huruf.', 'tunggu'); return false; } T('qris.putuskan', { id: id, cocok: false, alasan: a }).then(function (x) { UI.toast(x.pesan); if (selesai) selesai(); else Router.muatUlang(); }).catch(UI.galat); return true; } });
+  }
+};

@@ -103,7 +103,7 @@
         var nom = $('#wdTopN', el); UI.rpInput(nom);
         var hitung = function () {
           var n = angka(nom.value), mid = ($('[name=metode]:checked', el) || {}).value, m = d.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(m, n) : 0;
-          var qp = m && m.manual;   // v2.0.85: QRIS Pondok
+          var qp = m && m.manual;   // v2.0.86: QRIS Pondok
         $('#wdRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (ikut masuk saldo)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
           $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
           var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Isi nominal';
