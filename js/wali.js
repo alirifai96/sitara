@@ -177,12 +177,12 @@ var Wali = {
         return '<section class="kartu wl-izin"><div class="wl-blok-kepala p"><b>' + (r.jenis === 'pulang' ? 'Izin pulang' : 'Izin keluar') + '</b>' + pilIzin(r) + '</div>' +
           '<div class="wl-izin-isi"><div class="wl-langkah">' + langkah.map(function (l, i) { return '<span class="' + (i < idx ? 'ok' : i === idx ? 'kini' : '') + '">' + (i < idx ? ikon('centang', 'k') : '') + l[1] + '</span>'; }).join('') + '</div>' +
           '<div class="iz-detail"><div class="iz-baris"><span>Waktu</span><b>' + esc(rentangIzin(r)) + '</b></div><div class="iz-baris"><span>Alasan</span><b>' + esc(r.alasan) + '</b></div>' + (r.penjemput ? '<div class="iz-baris"><span>Penjemput</span><b>' + esc(r.penjemput) + '</b></div>' : '') + '</div>' +
-          (r.status === 'siap' ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Saat menjemput, santri cukup menempelkan kartu RFID atau QR NISN-nya di pos gerbang.</span></div>' : '') +
+          (r.status === 'siap' ? '<div class="bantu info">' + ikon('info', 'k') + '<span>Saat menjemput, santri cukup menempelkan kartu santri atau QR NISN-nya di pos gerbang.</span></div>' : '') +
           (['menunggu_musyrif', 'menunggu_acc', 'siap'].indexOf(r.status) > -1 ? '<button type="button" class="btn hantu kecil mt" data-batal-izin="' + esc(r.id) + '">Batalkan izin</button>' : '') + '</div></section>';
       };
       el.innerHTML = self.kepalaAnak(d) +
         (!a.mukim ? '<div class="alert info">' + ikon('info') + '<div>Perizinan pulang hanya untuk santri MUKIM (tinggal di asrama).</div></div>'
-          : (aktif.length ? aktif.map(kartuAktif).join('') : '<section class="kartu wl-blok wl-izin-kosong"><span class="ik-hp">' + ikon('perizinan') + '</span><div><b>Tidak ada izin aktif</b><small>Ajukan izin pulang; musyrif memeriksa, lalu petugas perizinan memberi ACC.</small></div></section>') +
+          : (aktif.length ? aktif.map(kartuAktif).join('') : '<section class="kartu wl-blok wl-izin-kosong"><span class="ik-hp">' + ikon('perizinan') + '</span><div><b>Tidak ada izin aktif</b><small>Ajukan izin pulang; musyrif memeriksa, lalu petugas perizinan menyetujui.</small></div></section>') +
             (!aktif.length ? '<button type="button" class="btn penuh wl-tombol" data-aksi="izin">' + ikon('tambah', 'k') + ' Ajukan izin pulang</button>' : '')) +
         (lama.length ? '<section class="kartu"><div class="wl-blok-kepala p"><b>Riwayat izin</b></div><div class="daftar-hp">' + lama.slice(0, 10).map(function (r) {
           return '<div class="item-hp">' + UI.itemHp({ ikon: r.jenis === 'pulang' ? 'rumah' : 'perizinan', ikonWarna: r.status === 'ditolak' || r.terlambat ? 'merah' : '', judul: (r.jenis === 'pulang' ? 'Pulang · ' : 'Keluar · ') + tgl(r.tgl_keluar), pil: pilIzin(r) + (r.terlambat && r.status === 'kembali' ? ' <span class="pil gagal">Terlambat</span>' : ''), sub: r.alasan + (r.catatan_musyrif || r.catatan_acc ? ' — ' + (r.catatan_acc || r.catatan_musyrif) : '') }) + '</div>'; }).join('') + '</div></section>' : '') +
@@ -255,7 +255,7 @@ var Wali = {
         '<div class="f"><label for="wiKembali">Kembali ke pondok</label><input class="in" type="datetime-local" id="wiKembali" name="rencana_kembali"></div></div>' +
         '<div class="f"><label for="wiAlasan">Alasan</label><input class="in" id="wiAlasan" name="alasan" maxlength="200" placeholder="mis. Acara pernikahan kakak"></div>' +
         '<div class="grid g2 iz-g2"><div class="f"><label for="wiJemput">Penjemput</label><input class="in" id="wiJemput" name="penjemput" maxlength="80" placeholder="Nama penjemput"></div><div class="f"><label for="wiTujuan">Tujuan</label><input class="in" id="wiTujuan" name="tujuan" maxlength="120" placeholder="opsional"></div></div>' +
-        '<div class="bantu info">' + ikon('info', 'k') + '<span>Musyrif memeriksa dulu, lalu petugas perizinan memberi ACC. Setelah ACC, santri keluar di pos dengan kartu RFID atau QR NISN-nya.</span></div>',
+        '<div class="bantu info">' + ikon('info', 'k') + '<span>Musyrif memeriksa dulu, lalu petugas perizinan menyetujui. Setelah disetujui, santri keluar di pos dengan kartu santri atau QR NISN-nya.</span></div>',
       saatOk: function (el) {
         var f = UI.form(el);
         if (!f.rencana_kembali) { UI.toast('Isi tanggal dan jam kembali.', 'gagal'); return false; }
@@ -286,9 +286,9 @@ var Wali = {
       '<section class="kartu wl-menu-kartu"><div class="wl-blok-kepala"><b>Layanan</b></div><div class="wl-menu">' + (M ? [['pin', 'gembok', 'PIN dompet'], ['topup', 'tambah', 'Isi saldo'], ['keTabungan', 'tabungan', 'Pindah ke tabungan'], ['surat', 'suratbebas', 'Surat bebas']].filter(function (m) { return m[0] !== 'topup' || Wali.b.online; })
         : [['jajan', 'saring', 'Atur jajan'], ['pin', 'gembok', 'PIN jajan'], ['keTabungan', 'tabungan', 'Pindah ke tabungan'], ['surat', 'suratbebas', 'Surat bebas'], ['mahram', 'kartu', 'Kartu mahram']].filter(function (m) { return !anakMhs || (m[0] !== 'jajan' && m[0] !== 'pin'); })).map(function (m) {
         return '<button type="button" data-aksi="' + m[0] + '"><span class="ik-hp">' + ikon(m[1]) + '</span><span>' + m[2] + '</span></button>'; }).join('') + '</div></section>' +
-      '<div class="wl-info">' + ikon('info', 'k') + '<span>' + (M ? (this.b.online ? 'Bayar tagihan online lewat <b>VA, QRIS, GoPay, atau ShopeePay</b> di menu Tagihan, atau tunai di loket pondok. Isi saldo dompet online atau di loket.' : 'Pembayaran tagihan dan isi saldo dilayani di <b>loket keuangan pondok</b>.')
+      '<div class="wl-info">' + ikon('info', 'k') + '<span>' + (M ? (this.b.online ? 'Bayar tagihan online di menu <b>Tagihan</b>, atau tunai di loket pondok. Saldo bisa diisi online atau di loket.' : 'Pembayaran tagihan dan isi saldo dilayani di <b>loket keuangan pondok</b>.')
         : anakMhs ? 'Mahasiswa mengatur PIN dompetnya sendiri di Portal Mahasiswa. Anda tetap bisa melihat dan membayar tagihan serta mengisi saldonya.'
-        : this.b.online ? 'Bayar tagihan online lewat <b>VA, QRIS, GoPay, atau ShopeePay</b> di menu Tagihan. Titip uang saku tetap di loket pondok.' : 'Pembayaran tunai dan titip uang saku dilayani di <b>loket keuangan pondok</b>. Pembayaran online akan segera tersedia.') + '</span></div>' +
+        : this.b.online ? 'Bayar tagihan online (' + esc(this.b.online_label || 'QRIS') + ') di menu <b>Tagihan</b>. Titip uang saku tetap di loket pondok.' : 'Pembayaran tunai dan titip uang saku dilayani di <b>loket keuangan pondok</b>. Pembayaran online akan segera tersedia.') + '</span></div>' +
       (d.kuitansi.length ? '<section class="kartu"><div class="wl-blok-kepala p"><b>Pembayaran terakhir</b><button type="button" class="btn hantu kecil" data-ke="tagihan">Semua</button></div><div class="daftar-hp">' + d.kuitansi.slice(0, 3).map(this.barisKw).join('') + '</div></section>' : '');
   },
   barisKw: function (k) {
@@ -326,7 +326,7 @@ var Wali = {
       (this.b.online ? '<div id="wlOnline" data-jenis="topup"></div>' : '') +
       '<div class="wl-tombol">' + (M || anakMhs ? '' : '<button type="button" class="btn dua" data-aksi="jajan">' + ikon('saring', 'k') + ' Atur jajan</button>') + (anakMhs ? '' : '<button type="button" class="btn dua" data-aksi="pin">' + ikon('gembok', 'k') + (M ? ' PIN dompet' : ' PIN jajan') + '</button>') + '<button type="button" class="btn dua" data-aksi="keTabungan">' + ikon('tabungan', 'k') + ' Ke tabungan</button></div>' +
       ((j.kategori_diblokir.length || j.usaha_diblokir.length) ? '<p class="wl-catatan">' + ikon('blokir', 'k') + ' Diblokir: ' + esc(j.kategori_diblokir.concat(j.usaha.filter(function (u) { return j.usaha_diblokir.indexOf(u.id) > -1; }).map(function (u) { return u.nama; })).join(', ')) + '</p>' : '') +
-      '<div class="seg penuh mb"><button type="button" data-subs="mutasi" class="' + (sub === 'mutasi' ? 'aktif' : '') + '">Mutasi</button><button type="button" data-subs="belanja" class="' + (sub === 'belanja' ? 'aktif' : '') + '">Belanja</button><button type="button" data-subs="tabungan" class="' + (sub === 'tabungan' ? 'aktif' : '') + '">Tabungan</button><button type="button" data-subs="tarik" class="' + (sub === 'tarik' ? 'aktif' : '') + '">Tarik tunai</button></div>' +
+      '<div class="seg penuh mb"><button type="button" data-subs="mutasi" class="' + (sub === 'mutasi' ? 'aktif' : '') + '">Riwayat</button><button type="button" data-subs="belanja" class="' + (sub === 'belanja' ? 'aktif' : '') + '">Belanja</button><button type="button" data-subs="tabungan" class="' + (sub === 'tabungan' ? 'aktif' : '') + '">Tabungan</button><button type="button" data-subs="tarik" class="' + (sub === 'tarik' ? 'aktif' : '') + '">Tarik tunai</button></div>' +
       (sub === 'tarik' ? '<div id="wlTarik">' + UI.sk(90) + UI.sk(60) + '</div>' : '<section class="kartu daftar-hp">' + isiSub + '</section>');
   },
   /* ---------- Pembayaran online Midtrans (F5 + F34) ---------- */
@@ -335,7 +335,7 @@ var Wali = {
     return Q('wali.bayarInfo', {}, { paksa: true }).then(function (z) {
       self.online = z; var el = $('#wlOnline'); if (!el) return;
       var tunda = z.rows.filter(function (r) { return (r.status === 'pending' || r.status === 'cek') && (el.dataset.jenis === 'topup' ? r.jenis !== 'tagihan' : r.jenis === 'tagihan'); });
-      el.innerHTML = tunda.map(function (r) { var cek = r.status === 'cek';   // v2.0.84: QRIS Pondok yang sudah dilaporkan menunggu konfirmasi petugas
+      el.innerHTML = tunda.map(function (r) { var cek = r.status === 'cek';   // v2.0.85: QRIS Pondok yang sudah dilaporkan menunggu konfirmasi petugas
         return '<section class="wl-tunda' + (cek ? ' cek' : '') + '"><div><small>' + (cek ? 'Menunggu konfirmasi pondok' : 'Menunggu pembayaran') + ' · ' + esc(r.metode_label) + '</small><b>' + rp(r.total) + '</b><span>' + esc(r.santri) + (cek ? ' · kuitansi terbit setelah dicocokkan petugas' : ' · bayar sebelum ' + tgl(r.kedaluwarsa, true)) + '</span></div>' +
         '<div class="wl-tunda-aksi">' + (cek ? '<button type="button" class="btn dua kecil" data-lanjut="' + esc(r.id) + '">Lihat rincian</button><button type="button" class="btn hantu kecil" data-cek-online="' + esc(r.id) + '">Cek status</button>'
           : '<button type="button" class="btn kecil" data-lanjut="' + esc(r.id) + '">' + (r.qris ? 'Tampilkan QRIS' : 'Lanjutkan bayar') + '</button><button type="button" class="btn dua kecil" data-cek-online="' + esc(r.id) + '">Cek status</button><button type="button" class="btn hantu kecil" data-batal-online="' + esc(r.id) + '">Batalkan</button>') + '</div></section>'; }).join('');
@@ -356,7 +356,7 @@ var Wali = {
       siap: function (el) {
         var hitung = function () {
           var n = $$('[name=tg]:checked', el).reduce(function (a, x) { return a + Number(x.dataset.n); }, 0), mid = ($('[name=metode]:checked', el) || {}).value, m = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(m, n) : 0;
-          var qp = m && m.manual;   // v2.0.84: QRIS Pondok → kode unik, bukan biaya layanan
+          var qp = m && m.manual;   // v2.0.85: QRIS Pondok → kode unik, bukan biaya layanan
           $('#wlRinci', el).innerHTML = '<div><span>Tagihan</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (masuk uang saku)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
           var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Pilih tagihan';
         };
@@ -394,7 +394,7 @@ var Wali = {
   },
   bukaSnap: function (r) {
     var self = this;
-    if (r.qris) { this.muatBayar(false); return QrisPondok.tampil(r, { selesai: function () { self.segarkan(); }, batal: function (id) { T('wali.bayarBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); self.segarkan(); }).catch(self.tangani); } }); }   // v2.0.84: QRIS Pondok
+    if (r.qris) { this.muatBayar(false); return QrisPondok.tampil(r, { selesai: function () { self.segarkan(); }, batal: function (id) { T('wali.bayarBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); self.segarkan(); }).catch(self.tangani); } }); }   // v2.0.85: QRIS Pondok
     this.muatBayar('Membuka halaman pembayaran…');
     this.muatSnap(r).then(function () {
       self.muatBayar(false);
@@ -485,7 +485,7 @@ var Wali = {
       isi: '<div class="f"><label>Ambil dari</label><div class="wl-pilih wl-pilih-ok"><label><input type="radio" name="sumber" value="saku" checked><span>Uang saku · ' + rp(Math.max(0, a.saku_bebas || 0)) + '</span></label><label><input type="radio" name="sumber" value="tabungan"><span>Tabungan · ' + rp(Math.max(0, a.tabungan_bebas || 0)) + '</span></label></div></div>' +
         '<div class="f"><label>Nominal</label><div class="rp-in"><input class="in besar" name="nominal" inputmode="numeric" placeholder="0"></div></div>' +
         '<div class="f"><label>Alasan</label><input class="in" name="alasan" maxlength="200" placeholder="mis. Ongkos pulang liburan"></div>' +
-        '<p class="bantu">' + ikon('info', 'k') + '<span>Saldo langsung ditahan. Setelah Kabag Keuangan menyetujui, kode 6 angka muncul di sini. Ambil uangnya di loket pondok dalam 3 hari.</span></p>',
+        '<p class="bantu">' + ikon('info', 'k') + '<span>Saldo langsung ditahan. Setelah disetujui pondok, kode 6 angka muncul di sini. Ambil uangnya di Kopontren dalam 3 hari.</span></p>',
       siap: function (el) { UI.rpInput($('[name=nominal]', el)); },
       saatOk: function (el) { var f = UI.form(el); if (!angka(f.nominal)) { UI.toast('Isi nominal.', 'tunggu'); return false; }
         return T('wali.tarikAjukan', { id_orang: d.santri.id, sumber: f.sumber, nominal: angka(f.nominal), alasan: f.alasan }).then(function (r) { UI.toast(r.pesan); self.segarkan(); }); } });

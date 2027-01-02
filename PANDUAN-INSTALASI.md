@@ -114,7 +114,19 @@ Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asl
 - Menu **Laporan**: Ringkasan penerimaan (dengan grafik), Tunggakan per santri, Penerimaan/kuitansi, Saldo uang saku & tabungan, Tarik tunai, Buku kas (Kabag/Admin).
 - Pilih rentang tanggal, cari, saring unit/kelas/status, ketuk judul kolom untuk mengurutkan. **Excel** mengunduh berkas .xlsx sesuai saringan; **PDF** membuka halaman cetak → pilih "Simpan sebagai PDF".
 
-## Loket lebih ringkas: 2 langkah (v2.0.84)
+## Bahasa lebih mudah & pesan galat yang jelas (v2.0.85)
+
+Tampilan semua peran dirapikan agar mudah dipahami pengguna awam (tidak ada perubahan data atau hak akses).
+
+- **Nama menu**: Dashboard → **Beranda**, Opname Kas → **Hitung Kas**, Rekening Online → **Rekening Yayasan** (sama untuk semua peran), Kartu RFID → **Kartu Santri**, Notifikasi & Integrasi → **WhatsApp & Koneksi**, Log Aktivitas → **Riwayat Aktivitas**.
+- **Istilah**: Debit/Kredit → Masuk/Keluar, Mutasi → Riwayat, Rekonsiliasi → **Cocokkan Saldo**, ACC → persetujuan, "kartu RFID" → kartu.
+- **Teks penjelasan** di kepala halaman dipersingkat; rumus perhitungan (Buku Kas, Kopontren) dilipat di "Lihat rincian perhitungan".
+- **Beranda Bendahara/Admin** tidak lagi menampilkan dua kartu saldo yang isinya sama (cukup **Posisi Dana**).
+- **Pesan galat**: masalah internet, server sibuk, atau galat teknis kini ditulis dengan bahasa biasa beserta yang harus dilakukan. Rincian teknis (nama tabel, setupAppEnvironment, pesan program) hanya terlihat oleh Admin; peran lain membaca "Fitur ini belum disiapkan. Minta Admin memperbarui pemasangan SITARA." Pesan galat tampil lebih lama bila panjang dan bisa diketuk untuk ditutup.
+- **Peringatan versi** dan chip **Data SINAYA** (ambil data dari SINAYA) hanya tampil untuk Admin. Peran lain hanya melihat "SITARA sedang diperbarui" bila server belum diperbarui.
+- **Portal Wali**: keterangan bayar online mengikuti metode yang aktif (mis. hanya QRIS), dan tarik tunai disebut diambil di Kopontren.
+
+## Loket lebih ringkas: 2 langkah (v2.0.85)
 
 Alur Staf Keuangan / Petugas Unit di **Loket Kasir** dipersingkat dari 5 layar menjadi 2:
 
@@ -123,7 +135,7 @@ Alur Staf Keuangan / Petugas Unit di **Loket Kasir** dipersingkat dari 5 layar m
 
 Setelah tersimpan, loket langsung kembali ke kolom cari untuk wali berikutnya. Di atasnya muncul kartu hijau berisi nomor kuitansi, **kembalian** (disorot kuning bila ada), **Cetak struk**, **WA wali**, serta **Titip uang saku** / **Setor tabungan** untuk santri yang sama (tetap kuitansi terpisah). Bila uang kurang, baris bawah menampilkan kekurangannya dan tombol **Bayar sebagian, sisanya dicicil** muncul di kotak kembalian.
 
-## QRIS Pondok: bayar online tanpa payment gateway (v2.0.84)
+## QRIS Pondok: bayar online tanpa payment gateway (v2.0.85)
 
 Pilihan di samping Midtrans. QRIS statis milik pondok diubah otomatis menjadi QRIS dinamis dengan nominal terkunci + kode unik (Rp1–499). Tidak ada biaya layanan untuk wali; pelunasan dikonfirmasi petugas.
 

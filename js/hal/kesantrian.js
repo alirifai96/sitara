@@ -15,7 +15,7 @@ var Izin = (function () {
       var a = d.aksi || {}, k = '';
       if (a.batal) k += '<button class="btn dua" data-iz="batal">Batalkan izin</button>';
       if (a.periksa) k += '<button class="btn dua" data-iz="tolak-m">Tolak</button><button class="btn" data-iz="ok-m">' + ikon('centang', 'k') + ' Teruskan ke perizinan</button>';
-      if (a.acc) k += '<button class="btn dua" data-iz="tolak-a">Tolak</button><button class="btn" data-iz="ok-a">' + ikon('centang', 'k') + ' ACC izin pulang</button>';
+      if (a.acc) k += '<button class="btn dua" data-iz="tolak-a">Tolak</button><button class="btn" data-iz="ok-a">' + ikon('centang', 'k') + ' Setujui izin pulang</button>';
       var kaki = $('.modal-kaki', m.el); kaki.innerHTML = k || '<button class="btn dua" data-tutup>Tutup</button>'; kaki.classList.add('kw-kaki');
       m.el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-iz]'); if (!b) return; var x = b.dataset.iz;
@@ -53,7 +53,7 @@ var Izin = (function () {
             var p = b.dataset.j === 'pulang'; $('[name=jenis]', el).value = b.dataset.j;
             $$('.iz-pulang', el).forEach(function (x) { x.hidden = !p; }); $('.iz-keluar-f', el).hidden = p;
             $('#izJemput', el).placeholder = p ? 'Nama penjemput (wajib)' : 'opsional untuk izin keluar';
-            $('#izBantu', el).innerHTML = p ? 'Izin pulang menunggu <b>ACC petugas perizinan</b>. Setelah di-ACC, santri keluar di pos dengan kartu RFID / QR NISN-nya.' : 'Izin keluar langsung berstatus <b>Siap keluar</b> dan bisa dipakai di pos hari ini.';
+            $('#izBantu', el).innerHTML = p ? 'Izin pulang menunggu <b>persetujuan petugas perizinan</b>. Setelah disetujui, santri keluar di pos dengan kartu santri / QR NISN-nya.' : 'Izin keluar langsung berstatus <b>Siap keluar</b> dan bisa dipakai di pos hari ini.';
           });
         },
         saatOk: function (el) {
@@ -80,8 +80,8 @@ Router.daftar('izin', {
     return Q('izin.list', { tab: st.tab }).then(function (d) {
       if (ctx.basi()) return;
       var h = d.hitung, kamar = {}; d.rows.forEach(function (r) { if (r.kamar) kamar[r.kamar] = 1; });
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Perizinan</h1><p>Izin keluar dan pulang santri MUKIM, divalidasi di pos dengan kartu RFID atau QR NISN santri.</p></div><div class="aksi">' + (d.boleh.buat ? '<button class="btn" id="izBaru">' + ikon('tambah', 'k') + ' Catat izin</button>' : '') + '</div></div>' +
-        '<div class="grid g3 mb iz-kpi">' + kpiKartu('Sedang di luar', h.luar, 'Keluar + pulang', 'perizinan', 'biru') + kpiKartu('Terlambat kembali', h.terlambat, h.terlambat ? '<span class="pil gagal">Perlu dicek</span>' : 'Tidak ada', 'jam', 'merah') + kpiKartu('Menunggu', h.menunggu, 'Pemeriksaan musyrif / ACC', 'tindakan', 'emas') + '</div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Perizinan</h1><p>Izin keluar dan pulang santri mukim, dicek di pos gerbang dengan kartu santri.</p></div><div class="aksi">' + (d.boleh.buat ? '<button class="btn" id="izBaru">' + ikon('tambah', 'k') + ' Catat izin</button>' : '') + '</div></div>' +
+        '<div class="grid g3 mb iz-kpi">' + kpiKartu('Sedang di luar', h.luar, 'Keluar + pulang', 'perizinan', 'biru') + kpiKartu('Terlambat kembali', h.terlambat, h.terlambat ? '<span class="pil gagal">Perlu dicek</span>' : 'Tidak ada', 'jam', 'merah') + kpiKartu('Menunggu', h.menunggu, 'Pemeriksaan musyrif / persetujuan', 'tindakan', 'emas') + '</div>' +
         '<div class="tab mb">' + [['aktif', 'Aktif'], ['menunggu', 'Menunggu'], ['luar', 'Di luar'], ['semua', 'Semua']].map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (st.tab === t[0] ? 'aktif' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="izCari" placeholder="Cari nama santri…"></div>' + (Object.keys(kamar).length > 1 ? '<select class="in" id="izKamar">' + UI.pilihan(Object.keys(kamar).sort(), '', 'Semua Kamar') + '</select>' : '') + '<select class="in" id="izJns">' + UI.pilihan([{ v: 'keluar', l: 'Izin keluar' }, { v: 'pulang', l: 'Izin pulang' }], '', 'Semua Jenis') + '</select></div><div id="izTbl"></div></div>';
       var t = new Tabel({ el: $('#izTbl', ctx.el), cari: ['santri', 'id', 'alasan'], kosong: 'Belum ada izin', klik: function (r) { Izin.buka(r.id); },
@@ -138,7 +138,7 @@ Router.daftar('absensi', {
           $$('button', row).forEach(function (x) { var on = x === b; x.classList.toggle('aktif', on); x.setAttribute('aria-checked', on); });
           row.classList.toggle('alpa', b.dataset.v === 'alpa'); row.classList.remove('belum'); tulisRingkas(); if (pindai) pindai.segar();
         });
-        /* v2.0.29: absen dengan memindai QR NISN / kartu RFID santri. Yang belum memindai berstatus Belum sampai musyrif memutuskan. */
+        /* v2.0.29: absen dengan memindai QR NISN / kartu santri. Yang belum memindai berstatus Belum sampai musyrif memutuskan. */
         var tombolPindai = $('#abPindai', ctx.el);
         if (tombolPindai) tombolPindai.addEventListener('click', function () {
           if (pindai) return;
@@ -150,7 +150,7 @@ Router.daftar('absensi', {
           d.santri.forEach(function (s) { if (s.nisn) peta['N' + s.nisn.replace(/\D/g, '')] = s; if (s.uid) peta['U' + s.uid] = s; });
           box.innerHTML = '<div class="kartu ab-scan"><div class="ab-scan-kam"><video id="abVid" playsinline muted></video><span class="wp-bingkai" aria-hidden="true"></span></div>' +
             '<div class="ab-scan-isi"><div class="ab-scan-hit"><b id="abHit">0</b><span>dari ' + wajib + ' santri sudah memindai</span></div><div class="ab-scan-akhir" id="abAkhir">' + ikon('qr', 'k') + ' Santri bergantian menunjukkan QR NISN di kartunya ke kamera.</div>' +
-            '<div class="f"><label for="abUid">Atau tempel kartu RFID / ketik NISN</label><input class="in" id="abUid" autocomplete="off" placeholder="UID kartu atau NISN, lalu Enter"></div>' +
+            '<div class="f"><label for="abUid">Atau tempel kartu / ketik NISN</label><input class="in" id="abUid" autocomplete="off" placeholder="UID kartu atau NISN, lalu Enter"></div>' +
             '<button class="btn dua penuh" id="abSelesai">' + ikon('centang', 'k') + ' Selesai memindai</button></div></div>';
           var akhir = function (h, kls) { var e = $('#abAkhir', box); if (e) { e.className = 'ab-scan-akhir ' + (kls || ''); e.innerHTML = h; } };
           var hit = function () { var n = Object.keys(jamPindai).length; var e = $('#abHit', box); if (e) e.textContent = n; return n; };
@@ -167,7 +167,7 @@ Router.daftar('absensi', {
             if (n >= wajib) akhir(ikon('centang', 'k') + ' Semua santri sudah memindai. Tekan <b>Selesai memindai</b>, lalu Kirim absensi.', 'ok');
           };
           var cam = Pindai.terus($('#abVid', box), catat);
-          cam.siap.catch(function (er) { var k = $('.ab-scan-kam', box); if (k) k.hidden = true; akhir(ikon('peringatan', 'k') + ' ' + esc(er.message) + ' Gunakan pembaca kartu RFID atau ketik NISN.', 'gagal'); });
+          cam.siap.catch(function (er) { var k = $('.ab-scan-kam', box); if (k) k.hidden = true; akhir(ikon('peringatan', 'k') + ' ' + esc(er.message) + ' Gunakan alat pembaca kartu atau ketik NISN.', 'gagal'); });
           var inp = $('#abUid', box);
           inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); catat(inp.value); inp.value = ''; } });
           pindai = { henti: function () { cam.henti(); }, segar: function () { hit(); } };
@@ -227,14 +227,14 @@ Router.daftar('sambangan', {
 
 /* ---------- Halaman Kartu RFID (F33) ---------- */
 Router.daftar('kartu', {
-  judul: 'Kartu RFID',
+  judul: 'Kartu Santri',
   muat: function () { return [['kartu.list', {}]]; },
   render: function (ctx) {
     var st = ctx.st; st.f = st.f || 'semua';
     return Q('kartu.list', {}).then(function (d) {
       if (ctx.basi()) return;
       var r = d.ringkas;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Kartu RFID</h1><p>Daftarkan kartu baru, ganti kartu hilang, atau nonaktifkan. Kartu pengganti mewarisi saldo, PIN, dan batas jajan.</p></div></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Kartu Santri</h1><p>Daftarkan, ganti, atau nonaktifkan kartu. Kartu pengganti memakai saldo dan PIN yang sama.</p></div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Santri aktif', r.total, '', 'santri') + kpiKartu('Sudah punya kartu', r.punya, r.total ? Math.round(r.punya / r.total * 100) + '% santri' : '', 'kartu', 'biru') + kpiKartu('Belum punya kartu', r.total - r.punya, d.biaya ? 'Biaya pengganti ' + rp(d.biaya) : 'Kartu pengganti gratis', 'peringatan', 'emas') + '</div>' +
         '<div class="tab mb">' + [['semua', 'Semua'], ['belum', 'Belum punya'], ['punya', 'Punya kartu']].map(function (x) { return '<button data-tab="' + x[0] + '" class="' + (st.f === x[0] ? 'aktif' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="kCari" placeholder="Cari nama atau NIS…"></div></div><div id="kTbl"></div></div>';
@@ -254,7 +254,7 @@ function formKartu(x, biaya) {
   var ganti = !!x.kartu;
   UI.modal({ judul: ganti ? 'Ganti kartu' : 'Daftarkan kartu', sub: x.nama + ' · ' + x.unit, ok: ganti ? 'Aktifkan kartu baru' : 'Daftarkan',
     isi: (ganti ? '<div class="alert tunggu">' + ikon('info') + '<div>Kartu lama <b>' + esc(x.kartu) + '</b> langsung tidak berlaku. Saldo, PIN, dan batas jajan tetap.</div></div>' : '') +
-      '<div class="f"><label for="kUid">Tempelkan kartu ke pembaca RFID</label><div class="input-ik">' + ikon('rfid') + '<input class="in angka" id="kUid" name="uid" autocomplete="off" placeholder="UID kartu terisi otomatis"></div><small class="sub">Pembaca RFID USB mengetik UID lalu Enter. Bisa juga diketik manual.</small></div>' +
+      '<div class="f"><label for="kUid">Tempelkan kartu ke alat pembaca kartu</label><div class="input-ik">' + ikon('rfid') + '<input class="in angka" id="kUid" name="uid" autocomplete="off" placeholder="UID kartu terisi otomatis"></div><small class="sub">Alat pembaca kartu mengisi nomor kartu otomatis. Bisa juga diketik manual.</small></div>' +
       (ganti && biaya ? '<label class="cek-baris"><input type="checkbox" name="tanpa_biaya"> Tanpa tagihan kartu pengganti (' + rp(biaya) + ')</label>' : ''),
     kaki: ganti ? '<button class="btn bahaya" data-nonaktif>Nonaktifkan saja</button><button class="btn dua" data-tutup>Batal</button><button class="btn" data-ok>Aktifkan kartu baru</button>' : null,
     siap: function (el, tutup) {
@@ -276,7 +276,7 @@ function dashKesantrian(d, z, me) {
   return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(me.nama) + '</h1><p>' + esc(me.labelPeran) + ' · ' + z.santri + ' santri MUKIM dalam wewenang.</p></div><div class="aksi">' +
       (App.boleh('absensi') && Sesi.is('MUSYRIF') ? '<a class="btn dua" href="#/absensi">' + ikon('absensi', 'k') + ' Absensi malam</a>' : '') + (Sesi.is('MUSYRIF', 'ADMIN') ? '<button class="btn" data-izin-baru>' + ikon('tambah', 'k') + ' Catat izin</button>' : '') + '</div></div>' +
     '<div class="grid g4 mb">' + kpiKartu('Sedang di luar', h.luar, h.pulang + ' izin pulang', 'perizinan', 'biru') + kpiKartu('Terlambat kembali', h.terlambat, h.terlambat ? '<span class="pil gagal">Perlu dicek</span>' : 'Tidak ada', 'jam', 'merah') +
-      kpiKartu('Izin menunggu', h.menunggu, 'Pemeriksaan / ACC', 'tindakan', 'emas') + kpiKartu('Absensi malam ini', sudah + '/' + ab.length, 'kamar sudah mengirim', 'absensi') + '</div>' +
+      kpiKartu('Izin menunggu', h.menunggu, 'Pemeriksaan / persetujuan', 'tindakan', 'emas') + kpiKartu('Absensi malam ini', sudah + '/' + ab.length, 'kamar sudah mengirim', 'absensi') + '</div>' +
     '<div class="grid g-7-5 mb"><div class="kartu"><div class="kartu-kepala"><div><h3>Keluar pos 7 hari terakhir</h3><small>Izin keluar + izin pulang</small></div></div><div style="padding:8px 16px 12px">' +
       Grafik.batang(z.minggu.map(function (x) { return { l: tgl(x.tanggal).split(' ').slice(0, 2).join(' '), v: x.keluar + x.pulang }; }), { label: 'Santri keluar per hari', angka: true }) + '</div></div>' +
     '<div class="kartu"><div class="kartu-kepala"><div><h3>Absensi malam ini</h3><small>' + tgl(hariIni()) + '</small></div><div class="kanan"><a class="btn kecil dua" href="#/absensi">Buka</a></div></div>' +

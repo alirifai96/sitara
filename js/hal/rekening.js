@@ -271,7 +271,7 @@ var Rekening = (function () {
   /* ---------- Rekap PDF untuk Pengasuh */
   function rekap() {
     var d0 = hariIni(), awal = d0.slice(0, 8) + '01';
-    UI.modal({ judul: 'Rekap Rekening Online', sub: 'Dokumen berkop untuk diserahkan ke Pengasuh', ok: 'Buat PDF',
+    UI.modal({ judul: 'Rekap Rekening Yayasan', sub: 'Dokumen berkop untuk diserahkan ke Pengasuh', ok: 'Buat PDF',
       isi: '<div class="grid g2"><div class="f"><label for="rpDari">Dari tanggal</label><input class="in" type="date" id="rpDari" value="' + awal + '" max="' + d0 + '"></div>' +
         '<div class="f"><label for="rpSampai">Sampai tanggal</label><input class="in" type="date" id="rpSampai" value="' + d0 + '" max="' + d0 + '"></div></div>' +
         '<div class="bantu info">' + ikon('info', 'k') + '<span>Berisi saldo per pos (awal, masuk, keluar, akhir), pencairan Midtrans yang disetujui, pemakaian dana, pembayaran yang belum cair, dan cek saldo bank. Tanda tangan: Pengasuh dan Kepala Bagian Keuangan (atur nama di Pengaturan → Laporan).</span></div>',
@@ -362,7 +362,7 @@ var Rekening = (function () {
     t.isi(rows);
   }
   function tabMutasi(el, d, st) {
-    el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><div><h3>Mutasi rekening (Buku Bank)</h3><small>Setiap baris menyebut pos. Tidak ada penghapusan; koreksi dicatat sebagai baris baru.</small></div></div>' +
+    el.innerHTML = '<div class="kartu"><div class="kartu-kepala"><div><h3>Riwayat rekening</h3><small>Tidak ada yang dihapus; koreksi dicatat sebagai baris baru.</small></div></div>' +
       '<div class="saring"><input class="in" type="date" id="rkDari" value="' + esc(st.dari || '') + '" aria-label="Dari tanggal"><input class="in" type="date" id="rkSampai" value="' + esc(st.sampai || '') + '" aria-label="Sampai tanggal">' +
       '<select class="in" id="rkPosF">' + UI.pilihan(d.pos.map(function (p) { return { v: p.kunci, l: namaPos(p) }; }), st.pos || '', 'Semua pos') + '</select></div><div id="rkTbl">' + UI.sk(160) + '</div></div>';
     var muat = function () {
@@ -383,7 +383,7 @@ var Rekening = (function () {
 })();
 
 Router.daftar('rekening', {
-  judul: 'Rekening Online',
+  judul: 'Rekening Yayasan',
   muat: function () { return [['rekening.ringkasan', {}]]; },
   render: function (ctx) {
     var st = ctx.st; st.tab = st.tab || 'ringkasan';
@@ -391,12 +391,12 @@ Router.daftar('rekening', {
     return Promise.all([Q('rekening.ringkasan', {}), lain]).then(function (h) {
       if (ctx.basi()) return;
       var d = h[0];
-      if (!d.siap) { ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Online</h1></div></div>' + UI.kosong('Tabel Rekening Online belum dibuat', 'Admin: jalankan setupAppEnvironment sekali lagi di Apps Script, lalu buat versi deployment baru.', 'bank'); return; }
+      if (!d.siap) { ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Yayasan</h1></div></div>' + UI.kosong('Tabel Rekening Online belum dibuat', 'Admin: jalankan setupAppEnvironment sekali lagi di Apps Script, lalu buat versi deployment baru.', 'bank'); return; }
       if ((st.tab === 'belum' || st.tab === 'pencairan') && !d.lama) st.tab = 'ringkasan';
-      var tab = [['ringkasan', 'Ringkasan'], ['tarik', 'Tarik tunai' + (d.tarik && d.tarik.jumlah ? ' (' + d.tarik.jumlah + ')' : '')], ['mutasi', 'Mutasi rekening']];
+      var tab = [['ringkasan', 'Ringkasan'], ['tarik', 'Tarik tunai' + (d.tarik && d.tarik.jumlah ? ' (' + d.tarik.jumlah + ')' : '')], ['mutasi', 'Riwayat rekening']];
       if (d.lama) tab.push(['belum', 'Pembayaran lama' + (d.belum.jumlah ? ' (' + d.belum.jumlah + ')' : '')], ['pencairan', 'Pencairan lama' + (d.menunggu ? ' (' + d.menunggu + ')' : '')]);
       var milik = (d.per.pendapatan || 0) + (d.per.layanan || 0) + (d.per.beban || 0) + (d.per.selisih || 0);
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Online</h1><p>Pembayaran online langsung tercatat masuk rekening yayasan, dipisah per pos. Kabag meminta tarik tunai per pos; Bendahara mencairkannya ke saldo tunai.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Rekening Yayasan</h1><p>Pembayaran online masuk ke rekening yayasan. Kabag meminta tarik tunai, Bendahara mencairkannya.</p></div>' +
         '<div class="aksi"><button class="btn dua" id="rkRekap">' + ikon('cetak', 'k') + ' Rekap PDF</button>' + (d.boleh.masukkan ? '<button class="btn dua" id="rkMasukH">' + ikon('bank', 'k') + ' Masukkan pembayaran lama</button>' : '') + (d.boleh.tarik ? '<button class="btn" id="rkMintaH">' + ikon('penarikan', 'k') + ' Minta tarik tunai</button>' : '') + '</div></div>' +
         '<div class="grid g4 mb">' + kpiKartu('Saldo rekening (buku)', rp(d.saldo_buku), 'Semua pos', 'bank') +
           kpiKartu('Milik yayasan', rp(milik), 'Pendapatan & biaya layanan bersih', 'pembayaran', 'biru') +

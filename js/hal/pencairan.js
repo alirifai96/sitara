@@ -130,7 +130,7 @@ var Pencairan = (function () {
 /** Tampilan teller (Staf Keuangan / Petugas Unit): pencairan yang siap diserahkan di loket. */
 function tampilTeller(ctx, d) {
   var siap = d.rows.filter(function (r) { return r.status === 'disetujui'; }), sudah = d.rows.filter(function (r) { return r.status === 'dicairkan'; });
-  ctx.el.innerHTML = '<div class="kepala"><div><h1>Pencairan Usaha</h1><p>Serahkan uang pencairan yang sudah disetujui Kabag kepada pengelola unit usaha. Uang keluar dari laci kas Anda.</p></div></div>' +
+  ctx.el.innerHTML = '<div class="kepala"><div><h1>Pencairan Usaha</h1><p>Serahkan uang hasil penjualan yang sudah disetujui Kabag kepada pengelola unit usaha.</p></div></div>' +
     '<div class="grid g3 mb">' + kpiKartu('Siap diserahkan', rp(siap.reduce(function (a, r) { return a + r.dibayar; }, 0)), siap.length + ' pencairan', 'loket', siap.length ? 'emas' : '') +
       kpiKartu('Uang di laci (sistem)', rp(d.laci || 0), 'Kas Harian sejak tutup kas terakhir', 'kas') +
       kpiKartu('Sudah Anda serahkan', rp(sudah.reduce(function (a, r) { return a + r.dibayar; }, 0)), sudah.length + ' pencairan', 'centang') + '</div>' +

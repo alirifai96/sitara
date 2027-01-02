@@ -1,5 +1,5 @@
 /* SITARA — Layar Kasir Unit Usaha (F37 + F38).
- * Identifikasi kartu RFID atau QR NISN → nominal → PIN santri → struk (v2.0.62: tanpa kategori).
+ * Identifikasi kartu santri atau QR NISN → nominal → PIN santri → struk (v2.0.62: tanpa kategori).
  * Tetap jalan saat internet putus: salinan data di IndexedDB, PIN dicek di perangkat, antrean disinkron otomatis.
  */
 var Simpan = {
@@ -57,7 +57,7 @@ var Kasir = {
     API.hangatkan('kasir');
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="login login-kasir"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('usaha', 'b') + '</div><div><b>Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px">Tebing Suluh</div></div></div>' +
-      '<div><span class="chip-emas">Kasir Unit Usaha</span><h1>SITARA Kasir</h1><p>Belanja santri dan guru dengan kartu RFID atau QR Scan — tetap jalan saat internet putus.</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div>' +
+      '<div><span class="chip-emas">Kasir Unit Usaha</span><h1>SITARA Kasir</h1><p>Belanja santri dan guru dengan kartu atau QR, tetap jalan saat internet putus.</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div>' +
       '<div class="hero-login-hp"><div class="logo-hp">' + ikon('usaha') + '</div><b>SITARA Kasir</b><small>' + esc(dv.nama || 'Perangkat belum terdaftar') + '</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login"><h2>Masuk Kasir</h2><p class="sub">Masuk dengan akun Google yang didaftarkan Admin sebagai kasir.</p>' + (pesan ? '<div class="alert tunggu">' + ikon('info') + '<div>' + esc(pesan) + '</div></div>' : '') +
       '<div class="grid"><div class="f" id="fDv"' + (dv.id ? ' hidden' : '') + '><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. HP Kasir Kantin Putra 1"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
@@ -72,7 +72,7 @@ var Kasir = {
     document.body.innerHTML = '<div id="progres"></div><div class="kasir-app"><div class="kasir-atas"><div class="logo">' + ikon('usaha') + '</div><div><b id="kUsaha">Memuat…</b><small>' + esc(Sesi.me.nama) + ' · ' + esc(dv.nama || 'Perangkat') + '</small></div>' +
       '<div class="kanan"><div class="status-koneksi" id="kStatus"></div><button class="btn dua kecil" id="kRiwayat">' + ikon('log', 'k') + '<span class="teks-hp"> Riwayat</span></button>' + (Instal.terpasang() ? '' : '<button class="btn ikon instal-app" data-instal="Kasir" title="Pasang aplikasi" aria-label="Pasang aplikasi">' + ikon('unduh', 'k') + '</button>') + '' + this.htmlSuara() + '<button class="btn ikon" id="kKeluar" title="Keluar">' + ikon('keluar', 'k') + '</button></div></div>' +
       '<ol class="langkah-kasir" id="kLangkah" aria-label="Langkah transaksi"><li data-l="1">Santri</li><li data-l="2">Belanja</li><li data-l="3">PIN</li></ol>' +
-      '<div class="kasir-isi"><div class="grid"><div class="kartu p" id="kKartuId"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu RFID</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR Scan</button></div><div id="kId"></div></div>' +
+      '<div class="kasir-isi"><div class="grid"><div class="kartu p" id="kKartuId"><div class="id-tile"><button data-cara="rfid" class="aktif">' + ikon('rfid', 'k') + ' Kartu</button><button data-cara="qr">' + ikon('qr', 'k') + ' QR Scan</button></div><div id="kId"></div></div>' +
       '<div class="kartu p" id="kSantri"></div></div><div class="kartu p" id="kBayar"></div></div></div>';
     $('#kKeluar').addEventListener('click', function () { Kasir.keluar(); });
     $('#kSuara').addEventListener('click', function () { Kasir.gantiSuara(); });
@@ -326,7 +326,7 @@ var Kasir = {
     var el = $('#kSantri'); if (!el) return;
     var x = this.st.santri;
     if (!x && this.st.modeQr) { el.innerHTML = '<div class="santri-k"><div class="avatar" style="width:64px;height:64px">' + ikon('qr') + '</div><div style="flex:1"><h3>Bayar dari HP</h3><div style="color:var(--teks-2)">Pilih kategori &amp; nominal, lalu tampilkan QR tagihan. Wali (Portal Wali) atau guru (SITARA → Dompet) memindai, lalu mengetik PIN di HP-nya sendiri.</div></div></div><div class="ganti-santri"><button class="btn hantu kecil" id="kBatalSantri">' + ikon('kiri', 'k') + ' Kembali</button></div>'; $('#kBatalSantri', el).addEventListener('click', function () { Kasir.reset(); }); return; }
-    if (!x) { el.innerHTML = UI.kosong('Belum ada santri', 'Tempelkan kartu RFID atau pindai QR.', 'santri'); return; }
+    if (!x) { el.innerHTML = UI.kosong('Belum ada santri', 'Tempelkan kartu atau pindai QR.', 'santri'); return; }
     var sisa = this.sisaJajan(x);
     el.innerHTML = (x.foto ? '<div class="santri-k kasir-kartu"><img class="kasir-foto" src="' + x.foto + '" alt="Foto ' + esc(x.n) + '">' : '<div class="santri-k"><div class="avatar" style="width:64px;height:64px;font-size:20px">' + esc(inisial(x.n)) + '</div>') + '<div style="flex:1"><h3>' + esc(x.n) + '</h3><div style="color:var(--teks-2)">' + esc([x.u, x.k, x.km].filter(Boolean).join(' · ')) + '</div></div>' + (x.kartu ? '<span class="pil emas">Kartu keluarga</span>' : x.wali ? '<span class="pil tunggu">Wali</span>' : x.guru ? '<span class="pil info">Guru</span>' : UI.pilKategori(x.kt)) + '</div>' + (x.kartu ? '<div class="alert info mt">' + ikon('info') + '<div>Cocokkan wajah pembeli dengan foto. Saldo diambil dari Dompet Wali; pembeli mengetik <b>PIN kartu</b>.</div></div>' : '') +
       (x.th ? '<div class="alert gagal mt">' + ikon('blokir') + '<div><b>Kartu ditahan.</b> Saldo minus — ' + (x.guru ? 'guru perlu mengisi saldo di loket dulu.' : 'wali perlu mengisi saldo dulu.') + '</div></div>' : '') +
@@ -420,7 +420,7 @@ var Kasir = {
       return Simpan.antreTambah(simpan).then(function () {
         self.antre.push(simpan); x.sd -= n; x.bl += n; self.status();
         return { ok: true, offline: true, id: it.id, saldo: x.sd, santri: x.n,
-          struk: { no: it.id, waktu: it.waktu, usaha: self.sal.usaha.nama, santri: x.n, unit: x.u, kelas: x.k, rincian: [{ jenis: it.kategori, nominal: n }], total: n, metode: it.qrg ? 'QR Dompet Guru' : it.niy ? 'QR Kartu Guru (NIY)' : it.nisn ? 'QR NISN' : 'Kartu RFID', saldo: x.sd, petugas: Sesi.me.nama, footer: 'OFFLINE - menunggu sinkron', qr: '' } };
+          struk: { no: it.id, waktu: it.waktu, usaha: self.sal.usaha.nama, santri: x.n, unit: x.u, kelas: x.k, rincian: [{ jenis: it.kategori, nominal: n }], total: n, metode: it.qrg ? 'QR Dompet Guru' : it.niy ? 'QR Kartu Guru (NIY)' : it.nisn ? 'QR NISN' : 'Kartu', saldo: x.sd, petugas: Sesi.me.nama, footer: 'OFFLINE - menunggu sinkron', qr: '' } };
       });
     });
   },

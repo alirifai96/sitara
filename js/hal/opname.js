@@ -35,7 +35,7 @@ var Opname = (function () {
     var kaki = '<button class="btn dua" data-tutup>Tutup</button><button class="btn dua" data-op="cetak">' + ikon('cetak', 'k') + ' Cetak / PDF</button>';
     if (r.boleh_sahkan) kaki += '<button class="btn dua" data-op="tolak">Tolak</button><button class="btn" data-op="sah">' + ikon('centang', 'k') + ' Sahkan</button>';
     var pec = Object.keys(r.pecahan).map(Number).sort(function (a, b) { return b - a; });
-    var m = UI.modal({ judul: 'Opname ' + (r.kas === 'kopontren' ? r.tempat : 'kas') + ' ' + periodeTeks(r.periode), sub: r.id, kaki: kaki,
+    var m = UI.modal({ judul: 'Hitung ' + (r.kas === 'kopontren' ? r.tempat : 'kas') + ' ' + periodeTeks(r.periode), sub: r.id, kaki: kaki,
       isi: '<div class="op-angka"><div><small>Uang fisik</small><b>' + rp(r.fisik) + '</b></div><div><small>Saldo sistem</small><b>' + rp(r.sistem) + '</b></div><div class="' + (r.selisih ? 'merah' : 'hijau') + '"><small>Selisih</small><b>' + (r.selisih > 0 ? '+' : '') + rp(r.selisih) + '</b></div></div>' +
         (pec.length ? '<div class="op-rinci">' + pec.map(function (n) { return '<span>' + rp(n) + ' × ' + r.pecahan[n] + '</span>'; }).join('') + '</div>' : '') +
         '<div class="iz-detail"><div class="iz-baris"><span>Dihitung</span><b>' + esc(r.pembuat) + ' (' + esc(r.peran_pembuat) + ') · ' + tgl(r.waktu, true) + '</b></div>' +
@@ -58,7 +58,7 @@ var Opname = (function () {
 })();
 
 Router.daftar('opname', {
-  judul: 'Opname Kas',
+  judul: 'Hitung Kas',
   muat: function (q) { return [['opname.list', Sesi.is('ADMIN', 'BENDAHARA') && q && q.kas === 'kopontren' ? { kas: 'kopontren' } : {}]]; },
   render: function (ctx) {
     var st = ctx.st; st.jml = st.jml || {};
@@ -68,7 +68,7 @@ Router.daftar('opname', {
       if (ctx.basi()) return;
       var kp = d.kas === 'kopontren';
       var total = function () { return d.pecahan.reduce(function (a, n) { return a + n * (st.jml[n] || 0); }, 0); };
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>' + (kp ? 'Opname ' + esc(d.tempat) : 'Opname Kas') + '</h1><p>' + (kp ? 'Cocokkan uang tunai dana titipan yang dipegang Manajer dengan saldo kas Kopontren, minimal tiap akhir bulan. Bendahara boleh melakukan opname mendadak.' : 'Cocokkan uang fisik di brankas dengan saldo Buku Kas tiap akhir bulan.') + '</p></div></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>' + (kp ? 'Hitung Kas ' + esc(d.tempat) : 'Hitung Kas') + '</h1><p>' + (kp ? 'Cocokkan uang tunai dana titipan yang dipegang Manajer dengan saldo kas Kopontren, minimal tiap akhir bulan. Bendahara boleh melakukan opname mendadak.' : 'Cocokkan uang fisik di brankas dengan saldo Buku Kas tiap akhir bulan.') + '</p></div></div>' +
         (d.pilih_kas ? '<div class="seg mb" role="tablist"><button type="button" role="tab" data-kas="pondok" class="' + (kp ? '' : 'aktif') + '">Kas pondok</button><button type="button" role="tab" data-kas="kopontren" class="' + (kp ? 'aktif' : '') + '">Kas Kopontren</button></div>' : '') +
         '<div class="grid g2 op-grid">' +
           '<div class="kartu p"><div class="kartu-kepala" style="padding:0 0 10px"><h3>Hitung uang fisik</h3><div class="kanan"><input class="in" type="month" id="opPer" value="' + esc(st.periode || d.periode) + '"></div></div>' +
@@ -78,7 +78,7 @@ Router.daftar('opname', {
             '<div class="f mt"><label for="opKet">Keterangan selisih</label><input class="in" id="opKet" maxlength="300" placeholder="Wajib diisi bila ada selisih"></div>' +
             '<button class="btn penuh mt" id="opSimpan"' + (d.berjalan || !d.boleh_buat ? ' disabled' : '') + '>' + ikon('simpan', 'k') + ' Simpan berita acara</button>' +
             '<p class="sub mt desk">' + (d.boleh_buat ? 'Berita acara disahkan oleh ' + esc(d.pengesah) + ' (bukan pembuat). Selisih dibukukan sebagai koreksi ' + esc(d.tempat) + '.' : 'Anda hanya dapat melihat riwayat opname ini.') + '</p></div>' +
-          '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat opname</h3></div><div id="opRiw"></div></div></div>';
+          '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat hitung kas</h3></div><div id="opRiw"></div></div></div>';
       var segar = function () {
         var f = total(), sel = f - d.saldo;
         $('#opFisik', ctx.el).textContent = rp(f); $('#opSel', ctx.el).textContent = (sel > 0 ? '+' : '') + rp(sel);
@@ -87,7 +87,7 @@ Router.daftar('opname', {
       $$('[data-pec]', ctx.el).forEach(function (i) { i.addEventListener('input', function () { var n = Number(i.dataset.pec); st.jml[n] = Math.max(0, Math.floor(Number(i.value) || 0)); $('[data-sub="' + n + '"]', ctx.el).textContent = rp(n * st.jml[n]); segar(); }); });
       segar();
       $('#opPer', ctx.el).addEventListener('change', function () { st.periode = this.value; });
-      var t = new Tabel({ el: $('#opRiw', ctx.el), kosong: 'Belum ada opname', klik: function (r) { Opname.buka(r); },
+      var t = new Tabel({ el: $('#opRiw', ctx.el), kosong: 'Belum ada hitung kas', klik: function (r) { Opname.buka(r); },
         kartu: function (r) { return UI.itemHp({ ikon: 'kas', ikonWarna: r.selisih ? 'merah' : '', judul: periodeTeks(r.periode), pil: Opname.pil(r.status), sub: r.id + ' · ' + esc(r.pembuat) + (r.menunggu ? ' · menunggu ' + r.menunggu : ''), kanan: rp(r.fisik), kananSub: r.selisih ? 'selisih ' + rp(r.selisih) : 'cocok', panah: true }); },
         kolom: [{ judul: 'Periode', isi: function (r) { return '<b>' + esc(periodeTeks(r.periode)) + '</b><div class="sub">' + esc(r.id) + '</div>'; } }, { judul: 'Fisik', n: 1, isi: function (r) { return rp(r.fisik); } },
           { judul: 'Selisih', n: 1, isi: function (r) { return r.selisih ? '<span style="color:#DC2626">' + rp(r.selisih) + '</span>' : rp(0); } }, { judul: 'Status', isi: function (r) { return Opname.pil(r.status) + (r.menunggu ? '<div class="sub">menunggu ' + esc(r.menunggu) + '</div>' : ''); } }] });

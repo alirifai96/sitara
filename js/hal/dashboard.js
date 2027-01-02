@@ -1,6 +1,6 @@
 /* Halaman: Dashboard (F1) — tampilan mengikuti peran aktif. */
 Router.daftar('dashboard', {
-  judul: 'Dashboard',
+  judul: 'Beranda',
   muat: function () { return Sesi.is('MUSYRIF') ? [['dash.data', {}], ['izin.ringkas', {}], ['kas.saya', {}]] : Sesi.is('PERIZINAN', 'PENGASUH') ? [['dash.data', {}], ['izin.ringkas', {}]] : [['dash.data', {}]]; },
   render: function (ctx) {
     var kes = Sesi.is('PERIZINAN', 'PENGASUH', 'MUSYRIF');
@@ -12,7 +12,7 @@ Router.daftar('dashboard', {
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
-      if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') { if (d.peran === 'KABAG' && App.boleh('laporan')) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Laporan keuangan</h3><div class="kanan"><a href="#/laporan" class="btn hantu kecil">Buka laporan ' + ikon('kanan', 'k') + '</a></div></div><p class="bantu">Rekap penerimaan, tunggakan, kas, dan unit usaha per periode.</p></div>'; }   // v2.0.84: beranda keuangan tidak lagi diberi kartu cadangan "Santri dalam wewenang"
+      if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') { if (d.peran === 'KABAG' && App.boleh('laporan')) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Laporan keuangan</h3><div class="kanan"><a href="#/laporan" class="btn hantu kecil">Buka laporan ' + ikon('kanan', 'k') + '</a></div></div><p class="bantu">Rekap penerimaan, tunggakan, kas, dan unit usaha per periode.</p></div>'; }   // v2.0.85: beranda keuangan tidak lagi diberi kartu cadangan "Santri dalam wewenang"
       else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
       else if (d.peran === 'PENGELOLA_USAHA') h += berandaUsaha(d, me);
@@ -52,9 +52,9 @@ var IKON_HP = {
   sambangan:  { label: 'Sambangan', ikon: 'sambangan', w: 't' },
   mahram:     { label: 'Kartu mahram', ikon: 'kartu', w: 'p' },
   guru:       { label: 'Data guru', ikon: 'guru', w: 'b' },
-  kartu:      { label: 'Kartu RFID', ikon: 'kartu', w: 'p' },
+  kartu:      { label: 'Kartu', ikon: 'kartu', w: 'p' },
   penarikan:  { label: 'Tarik tunai', ikon: 'penarikan', w: 'a' },
-  opname:     { label: 'Opname kas', ikon: 'centang', w: 'b' },
+  opname:     { label: 'Hitung kas', ikon: 'centang', w: 'b' },
   pencairan:  { label: 'Pencairan usaha', ikon: 'pencairan', w: 'a' },
   laporan:    { label: 'Laporan', ikon: 'laporan', w: 't' },
   online:     { label: 'Bayar online', ikon: 'bank', w: 'g' },
@@ -131,7 +131,7 @@ function kartuDana(t) {
       ubin('Tabungan santri', t.tabungan, t.nTabungan + ' santri', 'tabungan', 'emas', '#/laporan?jenis=saldo_semua') +
       ubin('Dompet guru', t.guru, t.nGuru + ' guru', 'guru', 'biru', '#/guru') +
       ubin('Dompet wali', t.wali, t.nWali + ' wali', 'pengguna1', 'coklat', '#/laporan?jenis=saldo_semua') + '</div></div></div>' +
-    '<div class="dana-catatan ' + (cukup ? 'ok' : 'kurang') + '">' + ikon(cukup ? 'centang' : 'peringatan', 'k') + '<span>' + (cukup ? sumber + ' mencukupi seluruh uang titipan.' : sumber + ' <b>' + rp(t.titipan - t.pondok) + ' lebih kecil</b> dari uang titipan. Bisa karena uang masih dipegang petugas (belum disetor) atau belum dicatat di Buku Kas/rekening.') + '</span>' + '</div></div>';
+    '<div class="dana-catatan ' + (cukup ? 'ok' : 'kurang') + '">' + ikon(cukup ? 'centang' : 'peringatan', 'k') + '<span>' + (cukup ? 'Uang pondok cukup untuk menutup seluruh uang titipan.' : 'Uang tunai + rekening <b>kurang ' + rp(t.titipan - t.pondok) + '</b> dari uang titipan. Biasanya karena uang masih dipegang petugas (belum tutup kas) atau belum dicatat.') + '</span>' + '</div></div>';
 }
 function dashKeuangan(d) {
   var k = d.kpi, tren = k.tren == null ? '' : '<span class="pil ' + (k.tren >= 0 ? 'ok' : 'gagal') + '">' + (k.tren >= 0 ? '+' : '') + String(k.tren).replace('.', ',') + '%</span> vs bulan lalu';
@@ -139,7 +139,7 @@ function dashKeuangan(d) {
   var stack = totalMet ? '<div class="stack">' + Object.keys(met).map(function (x, i) { return '<i style="width:' + (met[x] / totalMet * 100) + '%;background:' + WARNA[i % WARNA.length] + '" title="' + esc(nm[x] || x) + '"></i>'; }).join('') + '</div>' +
     '<div class="batang-h mt">' + Object.keys(met).map(function (x, i) { return '<div class="baris"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + WARNA[i % WARNA.length] + ';margin-right:10px"></i>' + esc(nm[x] || x) + '</span><b>' + rp(met[x]) + ' <span style="color:var(--teks-2);font-weight:500;margin-left:10px">' + Math.round(met[x] / totalMet * 100) + '%</span></b></div>'; }).join('') + '</div>'
     : UI.kosong('Belum ada penerimaan bulan ini', '', 'pembayaran');
-  return kartuPosisiKas(d.posisiKas, Sesi.is('KABAG') ? 'pondok' : 'semua') + '<div class="grid g4 mb">' +
+  return (d.dana && !Sesi.is('KABAG') ? '' : kartuPosisiKas(d.posisiKas, Sesi.is('KABAG') ? 'pondok' : 'semua')) + '<div class="grid g4 mb">' +   // v2.0.85: Bendahara/Admin cukup kartu Posisi Dana (isi sama)
     kpiKartu('Penerimaan Bulan Ini', rp(k.penerimaanBulan), tren || 'Hari ini ' + rp(k.penerimaanHari), 'naik', '', 'desk') +
     kpiKartu('Tunggakan Aktif', rp(k.tunggakan), '<span class="pil gagal">' + k.santriTunggak + ' santri</span> perlu penagihan', 'peringatan', 'merah', 'desk') +
     kpiKartu('Saldo Buku Kas', rp(k.saldoKas), k.kpSiap === false ? '<b>Tabel Kopontren belum dibuat:</b> titipan masih masuk Buku Kas. Jalankan setupAppEnvironment sekali.' : k.titipanDiKas > 0 ? '<a href="#/kopontren">Termasuk titipan ' + rp(k.titipanDiKas) + ', serahkan ke Kopontren</a>' : k.titipanDiKas < 0 ? 'Menalangi titipan ' + rp(-k.titipanDiKas) + ', menunggu Kopontren' : 'Uang pondok, tanpa dana titipan', 'bank', k.titipanDiKas || k.kpSiap === false ? 'emas' : '') +
@@ -207,7 +207,7 @@ function berandaUsaha(d, me) {
   h += '<div class="kartu"><div class="kartu-kepala"><div><h3>Transaksi terbaru</h3><small>Belanja santri di kasir</small></div><div class="kanan"><a class="btn kecil" href="#/usaha">Lihat semua</a></div></div>' +
     (d.terbaru.length ? (UI.hp() ? '<div class="daftar-hp">' + d.terbaru.map(function (t) { return '<div class="item-hp">' + UI.itemHp({ judul: t.santri || 'Santri', sub: (t.kategori ? t.kategori + ' · ' : '') + tgl(t.waktu, true), kanan: rp(t.nominal) }) + '</div>'; }).join('') + '</div>'
       : '<div class="tabel-bungkus"><table class="t"><thead><tr><th>Waktu</th><th>Santri</th><th>Kategori</th><th>Cara</th><th class="n">Nominal</th></tr></thead><tbody>' +
-      d.terbaru.map(function (t) { return '<tr><td style="color:var(--teks-2)">' + tgl(t.waktu, true) + '</td><td><b>' + esc(t.santri) + '</b></td><td>' + esc(t.kategori) + '</td><td>' + (t.cara === 'rfid' ? 'Kartu RFID' : t.cara === 'qr' ? 'QR' : esc(t.cara || '-')) + '</td><td class="n"><b>' + rp(t.nominal) + '</b></td></tr>'; }).join('') + '</tbody></table></div>')
+      d.terbaru.map(function (t) { return '<tr><td style="color:var(--teks-2)">' + tgl(t.waktu, true) + '</td><td><b>' + esc(t.santri) + '</b></td><td>' + esc(t.kategori) + '</td><td>' + (t.cara === 'rfid' ? 'Kartu' : t.cara === 'qr' ? 'QR' : esc(t.cara || '-')) + '</td><td class="n"><b>' + rp(t.nominal) + '</b></td></tr>'; }).join('') + '</tbody></table></div>')
       : UI.kosong('Belum ada transaksi', 'Belanja santri di kasir akan tampil di sini.', 'usaha')) + '</div>';
   return h;
 }
@@ -262,7 +262,7 @@ function dashKopontren(d, me) {
     tugas('#/penarikan', 'penarikan', 'Tarik tunai santri perlu disetujui', k.tarik || 0, k.tarik ? 'Pengajuan uang saku / tabungan dari wali' : 'Tidak ada pengajuan') +
     tugas('#/pencairan', 'pencairan', 'Pencairan unit usaha', k.cair || 0, k.cair ? 'Perlu dicairkan atau diserahkan dari kas Kopontren' : 'Tidak ada pengajuan') +
     tugas('#/kopontren', 'uangsaku', 'Serah terima dengan kas pondok', k.menunggu || 0, k.menunggu ? 'Menunggu konfirmasi' : 'Tidak ada yang menunggu');
-  var pintas = [['#/loket', 'penarikan', 'Loket tarik tunai'], ['#/kopontren', 'bukukas', 'Kas Kopontren'], ['#/opname', 'kas', 'Opname kas'], ['#/rekening', 'bank', 'Rekening online']];
+  var pintas = [['#/loket', 'penarikan', 'Loket tarik tunai'], ['#/kopontren', 'bukukas', 'Kas Kopontren'], ['#/opname', 'kas', 'Hitung kas'], ['#/rekening', 'bank', 'Rekening yayasan']];
   var terbaru = (k.terbaru || []);
   return '<div class="kepala"><div><h1>Assalamu\'alaikum, ' + esc(namaSapa(me.nama)) + '</h1><p>' + esc(k.nama || 'Kopontren') + ' · pengelola dana titipan santri, guru & wali</p></div><div class="aksi"><a class="btn" href="#/loket">' + ikon('penarikan', 'k') + ' Buka loket</a></div></div>' +
     (k.tunai ? '<div class="alert ' + (k.tunai.status === 'aman' ? 'ok' : 'tunggu') + ' mb">' + ikon(k.tunai.status === 'aman' ? 'centang' : 'peringatan') + '<div>' + (k.tunai.status === 'aman' ? 'Uang tunai titipan aman: tersedia ' + rp(k.tunai.tersedia) + ', batas bawah ' + rp(k.tunai.batas_bawah) + '.' : esc(k.tunai.saran || 'Periksa uang tunai titipan.')) + '</div></div>' : '') +
@@ -276,7 +276,7 @@ function dashKopontren(d, me) {
         : UI.kosong('Belum ada transaksi kas', 'Setoran loket, tarik tunai, dan pencairan akan tampil di sini.', 'bukukas')) + '</div></div>' +
     '<div class="grid g4 mb desk">' + pintas.map(function (x) { return '<a class="kartu p pintas-kp" href="' + x[0] + '" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit">' + ikon(x[1]) + '<b>' + x[2] + '</b></a>'; }).join('') + '</div>' +
     kartuPosisiKas(d.posisiKas, 'titipan') +
-    '<div class="grid g3 mb">' + kpiKartu('Di rekening yayasan', rp(p.di_bank || 0), 'Bisa diminta tarik tunai lewat Rekening Online', 'bank', 'biru') +
+    '<div class="grid g3 mb">' + kpiKartu('Di rekening yayasan', rp(p.di_bank || 0), 'Bisa diminta tarik tunai lewat menu Rekening Yayasan', 'bank', 'biru') +
     kpiKartu('Masih di kas pondok', rp(p.di_pondok || 0), k.menunggu ? k.menunggu + ' serah terima menunggu' : 'Diserahkan Kabag Keuangan', 'kas', p.di_pondok ? 'emas' : '') +
     kpiKartu('Belum dibayar ke unit usaha', rp(w.usaha || 0), 'Penjualan dengan saldo yang belum dicairkan', 'usaha') + '</div>';
 }

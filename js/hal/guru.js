@@ -34,7 +34,7 @@ var Guru = {
   form: function (g, unit) {
     g = g || {};
     if (g.sumber === 'bi') return UI.modal({ judul: g.nama, sub: 'Data dari SINAYA', ok: 'Mengerti', kaki: '<button class="btn" data-tutup>Mengerti</button>',
-      isi: '<div class="alert info">' + ikon('info') + '<div>Nama, email, NIP, unit mengajar, nomor WA, dan status guru ini diambil dari <b>SINAYA</b>. Ubah di SINAYA, lalu tekan <b>Sinkron data</b>. Kartu RFID, PIN, dan saldo tetap dikelola di SITARA.</div></div>' +
+      isi: '<div class="alert info">' + ikon('info') + '<div>Nama, email, NIP, unit mengajar, nomor WA, dan status guru ini diambil dari <b>SINAYA</b>. Ubah di SINAYA, lalu tekan <b>Sinkron data</b>. Kartu, PIN, dan saldo tetap dikelola di SITARA.</div></div>' +
         '<dl class="dl-rapi"><dt>Email</dt><dd>' + esc(g.email || '-') + '</dd><dt>NIY</dt><dd>' + esc(g.nip || '-') + '</dd><dt>Unit</dt><dd>' + esc(g.unit || '-') + '</dd><dt>WhatsApp</dt><dd>' + esc(g.no_wa || '-') + '</dd><dt>Status</dt><dd>' + (g.aktif ? 'Aktif' : 'Nonaktif') + '</dd></dl>' });
     UI.modal({ judul: g.id ? 'Ubah data guru' : 'Tambah guru', lebar: true, ok: 'Simpan',
       isi: '<div class="grid g2"><div class="f"><label>Nama lengkap <span class="wajib">*</span></label><input class="in" name="nama" value="' + esc(g.nama || '') + '"></div>' +
@@ -43,7 +43,7 @@ var Guru = {
         '<div class="f"><label>Unit mengajar <small style="color:var(--teks-2);font-weight:400">· boleh lebih dari satu</small></label><div class="gr-unit">' + unit.map(function (u) { return '<label class="chip-cek"><input type="checkbox" name="unit_' + esc(u) + '"' + ((g.units || []).indexOf(u) > -1 ? ' checked' : '') + '><span>' + esc(u) + '</span></label>'; }).join('') + '</div></div>' +
         '<div class="f"><label>Nomor WhatsApp</label><input class="in" name="no_wa" inputmode="tel" value="' + esc(g.no_wa || '') + '" placeholder="08…"></div>' +
         (g.id ? '<label class="cek-baris" style="align-self:end"><input type="checkbox" name="aktif"' + (g.aktif ? ' checked' : '') + '> Akun aktif</label>' : '') + '</div>' +
-        (g.id ? '' : '<p class="bantu">' + ikon('info', 'k') + '<span>Setelah disimpan, daftarkan kartu RFID dan minta guru membuat PIN di menu Dompet.</span></p>'),
+        (g.id ? '' : '<p class="bantu">' + ikon('info', 'k') + '<span>Setelah disimpan, daftarkan kartu dan minta guru membuat PIN di menu Dompet.</span></p>'),
       saatOk: function (el) { var f = UI.form(el), un = unit.filter(function (u) { var c = $('[name="unit_' + u + '"]', el); return c && c.checked; }); return T('guru.simpan', { id: g.id || '', nama: f.nama, email: f.email, nip: f.nip, unit: un, no_wa: f.no_wa, aktif: g.id ? !!f.aktif : true }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
   },
   impor: function () {
@@ -71,7 +71,7 @@ var Guru = {
   kelola: function (g, unit) {
     var m = UI.modal({ judul: g.nama, sub: [g.nip, g.unit].filter(String).join(' · ') || g.email, kaki: false,
       isi: '<div class="gr-kelola"><button type="button" data-k="mutasi">' + ikon('log') + '<span><b>Riwayat saldo</b><small>Saldo ' + rp(g.saldo) + '</small></span></button>' +
-        '<button type="button" data-k="kartu">' + ikon('kartu') + '<span><b>' + (g.uid ? 'Ganti kartu RFID' : 'Daftarkan kartu RFID') + '</b><small>' + (g.uid ? esc(g.uid) : 'Belum ada kartu') + '</small></span></button>' +
+        '<button type="button" data-k="kartu">' + ikon('kartu') + '<span><b>' + (g.uid ? 'Ganti kartu' : 'Daftarkan kartu') + '</b><small>' + (g.uid ? esc(g.uid) : 'Belum ada kartu') + '</small></span></button>' +
         '<button type="button" data-k="cetak">' + ikon('cetak') + '<span><b>Cetak kartu guru</b><small>' + (g.nip ? 'QR berisi NIY ' + esc(g.nip) : 'Isi NIY dulu') + '</small></span></button>' +
         '<button type="button" data-k="pin">' + ikon('gembok') + '<span><b>Atur ulang PIN</b><small>' + (g.punyaPin ? 'PIN sudah dibuat' : 'Guru belum membuat PIN') + '</small></span></button>' +
         '<button type="button" data-k="ubah">' + ikon('ubah') + '<span><b>' + (g.sumber === 'bi' ? 'Lihat data guru' : 'Ubah data guru') + '</b><small>' + (g.sumber === 'bi' ? 'Dikelola di SINAYA' : 'Nama, email, NIY, unit, status') + '</small></span></button></div>' });
@@ -115,7 +115,7 @@ var Guru = {
     });
   },
   kartu: function (g) {
-    UI.modal({ judul: g.uid ? 'Ganti kartu RFID' : 'Daftarkan kartu RFID', sub: g.nama, ok: 'Simpan kartu',
+    UI.modal({ judul: g.uid ? 'Ganti kartu' : 'Daftarkan kartu', sub: g.nama, ok: 'Simpan kartu',
       isi: (g.uid ? '<p>Kartu sekarang: <b class="mono">' + esc(g.uid) + '</b>. Kartu lama tidak berlaku setelah diganti.</p>' : '') +
         '<div class="f"><label>Nomor kartu</label><input class="in mono besar" name="uid" autocomplete="off" placeholder="Tempelkan kartu ke pembaca…"></div>' +
         (g.uid ? '<button type="button" class="btn bahaya kecil" id="krtNon">' + ikon('blokir', 'k') + ' Nonaktifkan kartu saja</button>' : ''),
@@ -123,7 +123,7 @@ var Guru = {
         var i = $('[name=uid]', el); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('[data-ok]', el).click(); } });
         var n = $('#krtNon', el); if (n) n.addEventListener('click', function () { T('guru.kartu', { id: g.id, nonaktif: true }).then(function (r) { UI.toast(r.pesan); tutup(); Router.muatUlang(); }).catch(UI.galat); });
       },
-      saatOk: function (el) { var u = UI.form(el).uid.trim(); if (!u) { UI.toast('Tempelkan kartu ke pembaca RFID.', 'tunggu'); return false; } return T('guru.kartu', { id: g.id, uid: u }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
+      saatOk: function (el) { var u = UI.form(el).uid.trim(); if (!u) { UI.toast('Tempelkan kartu ke alat pembaca kartu.', 'tunggu'); return false; } return T('guru.kartu', { id: g.id, uid: u }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
   },
   mutasi: function (g) {
     var m = UI.modal({ judul: 'Riwayat saldo', sub: g.nama, lebar: true, isi: UI.sk(220), kaki: '<button class="btn" data-tutup>Tutup</button>' });
@@ -147,14 +147,14 @@ Router.daftar('guru', {
     return Q('guru.list', {}).then(function (d) {
       if (ctx.basi()) return;
       var k = d.ringkas, b = d.boleh;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Data Guru</h1><p>Guru masuk dengan akun Google, belanja di koperasi dengan kartu RFID, kartu QR (NIY), atau QR di HP + PIN.' + (Sesi.is('ADMIN') ? ' Isi saldo tunai dilayani Staf Keuangan di Loket; <b>tarik tunai saldo guru dilayani Manajer Kopontren</b> di Loket Kopontren.' : '') + '</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Data Guru</h1><p>Guru belanja di koperasi dengan kartu, QR kartu guru, atau QR di HP + PIN.' + (Sesi.is('ADMIN') ? ' Isi saldo di Loket Staf Keuangan; tarik tunai di Manajer Kopontren.' : '') + '</p></div>' +
         (b.ubah ? '<div class="aksi"><button class="btn dua" data-cetak-kartu>' + ikon('cetak', 'k') + ' Cetak kartu guru</button><button class="btn dua" data-impor>' + ikon('unduh', 'k') + ' Impor</button><button class="btn" data-tambah>' + ikon('tambah', 'k') + ' Tambah guru</button></div>' : '') + '</div>' +
         '<div class="grid g4 mb">' + kpiKartu('Guru aktif', String(k.jumlah), 'punya akun SITARA', 'guru') + kpiKartu('Total saldo guru', rp(k.saldo), 'titipan di pondok', 'uangsaku', 'emas') +
         kpiKartu('Belum punya kartu', String(k.tanpaKartu), k.tanpaKartu ? 'Belum bisa belanja di kasir' : 'Semua sudah', 'kartu', k.tanpaKartu ? 'merah' : '') + kpiKartu('Belum membuat PIN', String(k.tanpaPin), k.tanpaPin ? 'Minta buat di menu Dompet' : 'Semua sudah', 'gembok', k.tanpaPin ? 'merah' : '') + '</div>' +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="grCari" placeholder="Cari nama, NIY, atau email…"></div></div><div id="grTbl"></div></div>';
       var aksi = function (g) {
         return '<div class="aksi-sel">' + (g.aktif ? ((b.setor || (b.loket && b.setor === undefined)) ? '<button class="btn dua kecil" data-setor="' + esc(g.id) + '">' + ikon('tambah', 'k') + ' Isi</button>' : '') + ((b.tarik || (b.loket && b.tarik === undefined)) ? '<button class="btn dua kecil" data-tarik="' + esc(g.id) + '">' + ikon('penarikan', 'k') + ' Tarik</button>' : '') : '') +
-          (b.ubah ? '<button class="btn ikon" data-kartu="' + esc(g.id) + '" title="Kartu RFID" aria-label="Kartu RFID ' + esc(g.nama) + '">' + ikon('kartu', 'k') + '</button><button class="btn ikon" data-pin="' + esc(g.id) + '" title="Atur ulang PIN" aria-label="Atur ulang PIN ' + esc(g.nama) + '">' + ikon('gembok', 'k') + '</button><button class="btn ikon" data-ubah="' + esc(g.id) + '" title="Ubah" aria-label="Ubah ' + esc(g.nama) + '">' + ikon('ubah', 'k') + '</button>' : '') + '</div>';
+          (b.ubah ? '<button class="btn ikon" data-kartu="' + esc(g.id) + '" title="Kartu" aria-label="Kartu ' + esc(g.nama) + '">' + ikon('kartu', 'k') + '</button><button class="btn ikon" data-pin="' + esc(g.id) + '" title="Atur ulang PIN" aria-label="Atur ulang PIN ' + esc(g.nama) + '">' + ikon('gembok', 'k') + '</button><button class="btn ikon" data-ubah="' + esc(g.id) + '" title="Ubah" aria-label="Ubah ' + esc(g.nama) + '">' + ikon('ubah', 'k') + '</button>' : '') + '</div>';
       };
       var aksiHp = function (g) {
         return '<div class="aksi-sel gr-aksi-hp">' + (g.aktif ? ((b.setor || (b.loket && b.setor === undefined)) ? '<button class="btn dua kecil" data-setor="' + esc(g.id) + '">' + ikon('tambah', 'k') + ' Isi</button>' : '') + ((b.tarik || (b.loket && b.tarik === undefined)) ? '<button class="btn dua kecil" data-tarik="' + esc(g.id) + '">' + ikon('penarikan', 'k') + ' Tarik</button>' : '') : '') +
@@ -206,7 +206,7 @@ var Dompet = {
   },
   bukaSnap: function (r) {
     var self = this;
-    if (r.qris) { this.muat(false); return QrisPondok.tampil(r, { selesai: function () { Router.muatUlang(); }, batal: function (id) { T('dompet.topupBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); Router.muatUlang(); }).catch(UI.galat); } }); }   // v2.0.84: QRIS Pondok
+    if (r.qris) { this.muat(false); return QrisPondok.tampil(r, { selesai: function () { Router.muatUlang(); }, batal: function (id) { T('dompet.topupBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); Router.muatUlang(); }).catch(UI.galat); } }); }   // v2.0.85: QRIS Pondok
     this.muat('Membuka halaman pembayaran…');
     this.muatSnap(r).then(function () {
       self.muat(false);
@@ -235,7 +235,7 @@ var Dompet = {
       var nom = $('#dpTopN', el); UI.rpInput(nom);
       var hitung = function () {
         var n = angka(nom.value), mid = ($('[name=metode]:checked', el) || {}).value, mt = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(mt, n) : 0;
-        var qp = mt && mt.manual;   // v2.0.84: QRIS Pondok
+        var qp = mt && mt.manual;   // v2.0.85: QRIS Pondok
         $('#dpRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (ikut masuk saldo)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
         $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
         var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Isi nominal';
@@ -383,13 +383,13 @@ Router.daftar('dompet', {
         '<div class="dg-kartu"><div class="dgk-motif" aria-hidden="true"></div>' +
           '<div class="dgk-atas"><span class="dgk-logo"><img src="./img/logo-putih.png" alt="">SITARA</span><span class="dgk-jenis">Dompet Guru</span></div>' +
           '<div class="dgk-saldo"><small>Saldo tersedia</small><div><b id="dgSaldo" class="' + (sb ? 'samar' : '') + '">' + (sb ? 'Rp ••••••' : rp(d.saldo)) + '</b><button class="dgk-mata" id="dgMata" aria-label="' + (sb ? 'Tampilkan saldo' : 'Sembunyikan saldo') + '" aria-pressed="' + sb + '">' + ikon('lihat', 'k') + '</button></div></div>' +
-          '<div class="dgk-bawah"><div><small>Pemegang</small><b>' + esc(d.nama) + '</b></div><div class="dgk-kartu-no"><small>Kartu RFID</small><b>' + esc(d.kartu || 'Belum ada') + '</b></div><span class="dgk-chip" aria-hidden="true"></span></div>' +
+          '<div class="dgk-bawah"><div><small>Pemegang</small><b>' + esc(d.nama) + '</b></div><div class="dgk-kartu-no"><small>Kartu</small><b>' + esc(d.kartu || 'Belum ada') + '</b></div><span class="dgk-chip" aria-hidden="true"></span></div>' +
         '</div>' +
         '<div class="dg-aksi" style="grid-template-columns:repeat(' + aksi.length + ',minmax(0,1fr))">' + aksi.map(function (a) { return '<button class="dga" data-dga="' + a[0] + '"' + (a[3] ? ' disabled title="' + a[3] + '"' : '') + '><span class="dga-ik">' + ikon(a[1]) + '</span><span>' + a[2] + '</span></button>'; }).join('') + '</div>' +
         '<div id="dpTunda"></div>' +
         (!d.punyaPin ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Buat PIN dulu.</b> PIN 6 angka dibutuhkan untuk belanja (kartu atau QR), tarik tunai, dan kirim saldo. <button class="btn kecil mt" data-dga="pin">Buat PIN sekarang</button></div></div>' : '') +
         (d.terkunci ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div>PIN terkunci 15 menit karena 3 kali salah.</div></div>' : '') +
-        (!d.kartu ? '<div class="alert info mb">' + ikon('info') + '<div>Belum punya kartu RFID? Tidak masalah: bayar di kasir dengan <b>Bayar QR</b>, atau minta Admin mendaftarkan kartu.</div></div>' : '') +
+        (!d.kartu ? '<div class="alert info mb">' + ikon('info') + '<div>Belum punya kartu? Tidak masalah: bayar di kasir dengan <b>Bayar QR</b>, atau minta Admin mendaftarkan kartu.</div></div>' : '') +
         '<div class="dg-ringkas"><div class="dgr-kepala"><b>Bulan ini</b><small>' + bulan + '</small></div><div class="dgr-isi">' +
           '<div class="dgr masuk"><small>Masuk</small><b>' + rp(d.bulan.masuk) + '</b><i style="width:' + Math.round(d.bulan.masuk / maks * 100) + '%"></i></div>' +
           '<div class="dgr keluar"><small>Keluar</small><b>' + rp(d.bulan.keluar) + '</b><i style="width:' + Math.round(d.bulan.keluar / maks * 100) + '%"></i></div>' +

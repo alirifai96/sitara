@@ -1,5 +1,5 @@
 /* SITARA — Layar Pos gerbang (F8, F24, F25).
- * Santri dikenali dari kartu RFID atau QR NISN miliknya (tanpa kartu izin) → Catat KELUAR / KEMBALI.
+ * Santri dikenali dari kartu santri atau QR NISN miliknya (tanpa kartu izin) → Catat KELUAR / KEMBALI.
  * Ketik nama hanya cadangan bila kartu santri tertinggal atau rusak.
  * Tab: Pindai · Di luar (terlambat di atas) · Sambangan. Tombol besar, bisa satu tangan di tablet.
  * Catatan: layar pos membutuhkan internet (mode offline pos belum tersedia).
@@ -44,7 +44,7 @@ var Pos = {
     API.hangatkan('pos');
     var dv = this.dv();
     document.body.innerHTML = '<div id="progres"></div><div class="login login-kasir"><div class="login-kiri"><div class="logo-blok"><div class="logo">' + ikon('perizinan', 'b') + '</div><div><b>Pondok Pesantren An-Nur</b><div style="opacity:.75;font-size:13px">Tebing Suluh</div></div></div>' +
-      '<div><span class="chip-emas">Pos Gerbang</span><h1>SITARA Pos</h1><p>Validasi izin keluar dan pulang santri dengan kartu RFID atau QR NISN santri, serta catat sambangan wali.</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div>' +
+      '<div><span class="chip-emas">Pos Gerbang</span><h1>SITARA Pos</h1><p>Cek izin keluar/pulang santri dengan kartu santri, dan catat kunjungan wali.</p></div><div class="hak-cipta" style="opacity:.6;font-size:13px">' + (dv.nama ? 'Perangkat: ' + esc(dv.nama) : 'Perangkat belum terdaftar') + '</div>' +
       '<div class="hero-login-hp"><div class="logo-hp">' + ikon('perizinan') + '</div><b>SITARA Pos</b><small>' + esc(dv.nama || 'Perangkat belum terdaftar') + '</small></div></div>' +
       '<div class="login-kanan"><div class="kartu-login"><h2>Masuk Petugas Pos</h2><p class="sub">Masuk dengan akun Google yang didaftarkan Admin sebagai petugas pos.</p>' +
       '<div class="grid"><div class="f" id="fDv"' + (dv.id ? ' hidden' : '') + '><label>Nama perangkat <span class="wajib">*</span></label><input class="in" name="nama_perangkat" placeholder="mis. Tablet Pos Gerbang Putra"><small style="color:var(--teks-2)">Perangkat ini didaftarkan sekali dan bisa dicabut Admin.</small></div>' +
@@ -93,8 +93,8 @@ var Pos = {
   /* ---------- Tab Pindai ---------- */
   gambarPindai: function () {
     var isi = $('#pIsi'), self = this;
-    isi.innerHTML = '<div class="pos-ringkas" id="pRingkas">' + this.htmlRingkas() + '</div><div class="pos-grid"><div class="pos-kiri"><section class="kartu p pos-pindai"><h2>Kenali santri</h2><p class="sub">Tempel kartu RFID atau pindai QR NISN. Kartu tertinggal? Ketik namanya.</p>' +
-      '<form id="fKode" class="pos-cari"><div class="input-ik">' + ikon('cari') + '<input class="in" id="pKode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kartu RFID santri"></div><button class="btn">Cari</button></form>' +
+    isi.innerHTML = '<div class="pos-ringkas" id="pRingkas">' + this.htmlRingkas() + '</div><div class="pos-grid"><div class="pos-kiri"><section class="kartu p pos-pindai"><h2>Kenali santri</h2><p class="sub">Tempel kartu atau pindai QR NISN. Kartu tertinggal? Ketik namanya.</p>' +
+      '<form id="fKode" class="pos-cari"><div class="input-ik">' + ikon('cari') + '<input class="in" id="pKode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kartu santri"></div><button class="btn">Cari</button></form>' +
       '<button class="btn dua penuh pos-kam-b" id="pKam" type="button">' + ikon('kamera', 'k') + ' Pindai QR NISN santri</button><div class="pos-kam" id="pKamBox" hidden><video id="pVid" playsinline muted></video><button class="btn dua kecil" type="button" id="pKamTutup">Tutup kamera</button></div></section><section class="kartu pos-riw-k" id="pRiw"></section></div>' +
       '<section id="pHasil" class="pos-hasil">' + this.htmlKosong() + '</section></div>';
     this.gambarRiw();

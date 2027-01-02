@@ -28,7 +28,7 @@ Router.daftar('daftarwali', {
       var list = d.rows.filter(function (r) { return (st.f === 'semua' || r.status === st.f) && (!q || (r.santri + ' ' + r.nama_wali + ' ' + r.no_wa + ' ' + r.kelas).toLowerCase().indexOf(q) > -1); });
       var dipilih = list.filter(function (r) { return r.status === 'menunggu' && st.pilih[r.id]; });
       var pesanWa = 'Assalamu\'alaikum Bapak/Ibu wali santri. Mohon isi nomor WhatsApp orang tua untuk Portal Wali di tautan berikut: ' + link;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pengajuan Nomor Wali</h1><p>Nomor WhatsApp yang diisi orang tua lewat halaman umum. Nomor yang disetujui (otomatis atau oleh Admin) aktif untuk Portal Wali dan dikirim ke SINAYA.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Pengajuan Nomor Wali</h1><p>Nomor WhatsApp yang diajukan orang tua. Setelah disetujui, nomor bisa dipakai masuk Portal Wali.</p></div>' +
           '<div class="aksi"><a class="btn dua" href="#/akunwali">' + ikon('akunwali', 'k') + ' Akun Wali</a></div></div>' +
         '<div class="grid g3 mb">' + kpiKartu('Menunggu ditinjau', String(hit.menunggu), 'pengajuan', 'jam', 'emas') + kpiKartu('Belum mengisi', String(d.belum), 'dari ' + d.total + ' santri aktif', 'santri', 'biru') + kpiKartu('Disetujui', String(hit.disetujui || 0), 'pengajuan', 'centang') + '</div>' +
         '<div class="kartu p mb dw-tautan"><div class="dw-baris"><div><b>Tautan untuk wali</b><div class="sub">' + (d.aktif ? 'Halaman sedang <b>dibuka</b> untuk umum.' : 'Halaman sedang <b>ditutup</b>. Wali melihat pesan "pendataan ditutup".') + '</div></div>' +

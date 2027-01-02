@@ -1,6 +1,6 @@
 /* SITARA — app.js: login pengurus, kerangka panel, menu per peran, ganti peran, boot instan. */
 var MENU_DEF = [
-  { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', grup: 'Utama' },
+  { id: 'dashboard', label: 'Beranda', ikon: 'dashboard', grup: 'Utama' },
   { id: 'dompet', label: 'Dompet', ikon: 'uangsaku', grup: 'Utama' },
   { id: 'loket', label: 'Loket', ikon: 'loket', grup: 'Utama' },
   { id: 'tindakan', label: 'Perlu Tindakan', ikon: 'tindakan', grup: 'Utama', badge: 'tindakan' },
@@ -11,15 +11,15 @@ var MENU_DEF = [
   { id: 'kas', label: 'Kas Harian', ikon: 'kas', grup: 'Keuangan' },
   { id: 'bukukas', label: 'Buku Kas', ikon: 'bukukas', grup: 'Keuangan' },
   { id: 'penarikan', label: 'Tarik Tunai', ikon: 'penarikan', grup: 'Keuangan' },
-  { id: 'opname', label: 'Opname Kas', ikon: 'centang', grup: 'Keuangan' },
+  { id: 'opname', label: 'Hitung Kas', ikon: 'centang', grup: 'Keuangan' },
   { id: 'laporan', label: 'Laporan', ikon: 'laporan', grup: 'Keuangan' },
   { id: 'online', label: 'Pembayaran Online', ikon: 'bank', grup: 'Keuangan' },
-  { id: 'rekening', label: 'Rekening Online', ikon: 'kas', grup: 'Keuangan' },
+  { id: 'rekening', label: 'Rekening Yayasan', ikon: 'kas', grup: 'Keuangan' },
   { id: 'izin', label: 'Perizinan', ikon: 'perizinan', grup: 'Kesantrian' },
   { id: 'absensi', label: 'Absensi Malam', ikon: 'absensi', grup: 'Kesantrian' },
   { id: 'sambangan', label: 'Sambangan', ikon: 'sambangan', grup: 'Kesantrian' },
   { id: 'mahram', label: 'Kartu Mahram', ikon: 'kartu', grup: 'Kesantrian' },
-  { id: 'kartu', label: 'Kartu RFID', ikon: 'kartu', grup: 'Kesantrian' },
+  { id: 'kartu', label: 'Kartu Santri', ikon: 'kartu', grup: 'Kesantrian' },
   { id: 'guru', label: 'Data Guru', ikon: 'guru', grup: 'Guru' },
   { id: 'kopontren', label: 'Kopontren', ikon: 'uangsaku', grup: 'Keuangan' },
   { id: 'usaha', label: 'Unit Usaha', ikon: 'usaha', grup: 'Usaha' },
@@ -29,25 +29,25 @@ var MENU_DEF = [
   { id: 'akunwali', label: 'Akun Wali', ikon: 'akunwali', grup: 'Sistem' },
   { id: 'akunmhs', label: 'Akun Mahasiswa', ikon: 'santri', grup: 'Sistem' },   // v2.0.69
   { id: 'daftarwali', label: 'Pengajuan Nomor Wali', ikon: 'pengguna1', grup: 'Sistem' },
-  { id: 'notifikasi', label: 'Notifikasi & Integrasi', ikon: 'pesan', grup: 'Sistem' },
+  { id: 'notifikasi', label: 'WhatsApp & Koneksi', ikon: 'pesan', grup: 'Sistem' },
   { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Sistem' },
-  { id: 'log', label: 'Log Aktivitas', ikon: 'log', grup: 'Sistem' }
+  { id: 'log', label: 'Riwayat Aktivitas', ikon: 'log', grup: 'Sistem' }
 ];
 
 /* Menu samping per peran: menu yang dikelompokkan ulang agar sesuai pekerjaan peran itu. */
 var GRUP_URUT = ['Utama', 'Riwayat & persetujuan', 'Keuangan', 'Kesantrian', 'Guru', 'Usaha', 'Laporan', 'Sistem', 'Lainnya'];
 /* v2.0.36.1 — menu ringkas: peran di sini hanya melihat menu inti di atas; menu lain dilipat di "Lainnya" (hak akses tidak berubah). */
-var MENU_INTI = { KABAG: { dashboard: 'Dashboard', kas: 'Terima Setoran', bukukas: 'Buku Kas', tindakan: 'Persetujuan' } };
+var MENU_INTI = { KABAG: { dashboard: 'Beranda', kas: 'Terima Setoran', bukukas: 'Buku Kas', tindakan: 'Persetujuan' } };
 /* v2.0.36.2 — Staf Keuangan (pusat & unit) tampil seperti kasir: buka langsung di Loket, 4 menu kerja + Perlu Tindakan. */
 MENU_INTI.STAF = MENU_INTI.PETUGAS_UNIT = { loket: 'Loket Kasir', kas: 'Tutup Kas', pembayaran: 'Riwayat Transaksi', tindakan: 'Perlu Tindakan' };   // v2.0.39: tanpa menu Lainnya   // v2.0.37: hanya menerima & setor
 /* v2.0.36.3 — semua peran: hanya menu kerja harian yang tampil, sisanya dilipat di "Lainnya". GURU cukup satu menu (Dompet). */
-MENU_INTI.ADMIN = { dashboard: 'Dashboard', tindakan: 'Perlu Tindakan', santri: 'Data Santri', pengguna: 'Pengguna & Peran', pengaturan: 'Pengaturan' };
-MENU_INTI.BENDAHARA = { dashboard: 'Dashboard', tagihan: 'Tarif & Tagihan', rekening: 'Rekening Yayasan', tindakan: 'Persetujuan', laporan: 'Laporan' };
-MENU_INTI.ADMIN_UNIT = { dashboard: 'Dashboard', tagihan: 'Tagihan Unit', santri: 'Data Siswa', tindakan: 'Perlu Tindakan', laporan: 'Laporan' };
-MENU_INTI.PERIZINAN = { dashboard: 'Dashboard', izin: 'Perizinan', sambangan: 'Sambangan', mahram: 'Kartu Mahram', tindakan: 'Perlu Tindakan' };
-MENU_INTI.PENGASUH = { dashboard: 'Dashboard', izin: 'Perizinan', absensi: 'Absensi Malam', laporan: 'Laporan' };
-MENU_INTI.MUSYRIF = { dashboard: 'Dashboard', absensi: 'Absensi Malam', izin: 'Perizinan', loket: 'Titip Saku & Tabungan', kas: 'Setor ke Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.46
-MENU_INTI.PENGELOLA_USAHA = { dashboard: 'Dashboard', kasusaha: 'Kas Usaha', pencairan: 'Pencairan', laporan: 'Laporan' };
+MENU_INTI.ADMIN = { dashboard: 'Beranda', tindakan: 'Perlu Tindakan', santri: 'Data Santri', pengguna: 'Pengguna & Peran', pengaturan: 'Pengaturan' };
+MENU_INTI.BENDAHARA = { dashboard: 'Beranda', tagihan: 'Tarif & Tagihan', rekening: 'Rekening Yayasan', tindakan: 'Persetujuan', laporan: 'Laporan' };
+MENU_INTI.ADMIN_UNIT = { dashboard: 'Beranda', tagihan: 'Tagihan Unit', santri: 'Data Siswa', tindakan: 'Perlu Tindakan', laporan: 'Laporan' };
+MENU_INTI.PERIZINAN = { dashboard: 'Beranda', izin: 'Perizinan', sambangan: 'Sambangan', mahram: 'Kartu Mahram', tindakan: 'Perlu Tindakan' };
+MENU_INTI.PENGASUH = { dashboard: 'Beranda', izin: 'Perizinan', absensi: 'Absensi Malam', laporan: 'Laporan' };
+MENU_INTI.MUSYRIF = { dashboard: 'Beranda', absensi: 'Absensi Malam', izin: 'Perizinan', loket: 'Titip Saku & Tabungan', kas: 'Setor ke Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.46
+MENU_INTI.PENGELOLA_USAHA = { dashboard: 'Beranda', kasusaha: 'Kas Usaha', pencairan: 'Pencairan', laporan: 'Laporan' };
 MENU_INTI.MANAJER_KOPONTREN = { loket: 'Loket Tarik Tunai', kopontren: 'Kas Kopontren', tindakan: 'Perlu Tindakan' };   // v2.0.42: santri, wali, guru, unit usaha dilayani di satu loket
 var LABEL_MENU_PERAN = { MANAJER_KOPONTREN: { penarikan: 'Tarik Tunai Santri', pencairan: 'Tarik Tunai Unit Usaha' }, ADMIN: { kas: 'Setoran Kas' }, BENDAHARA: { kas: 'Setoran Kas' } };   // v2.0.64: Admin & Bendahara hanya memantau setoran   // v2.0.37: tabungan & semua uang keluar
 var TANPA_LIPAT = { KABAG: 1, ADMIN_UNIT: 1, STAF: 1, PETUGAS_UNIT: 1, MANAJER_KOPONTREN: 1 };   // v2.0.40: menu lain tampil sesuai kelompoknya, tanpa "Lainnya"
@@ -319,15 +319,14 @@ var App = {
     var b = Sesi.boot; App.menu = b.menu;
     App.gantiBody('<div id="progres"></div><div class="shell"><aside class="sisi" id="sisi"></aside><div class="utama"><header class="atas"><button class="btn ikon burger" id="burger" aria-label="Menu">' + ikon('menu') + '</button>' +
       '<div class="judul" id="judul">SITARA</div><div class="kanan"><button class="peran-btn" id="peranBtn">' + ikon('pengguna1', 'k') + '<span>Peran aktif: ' + esc(labelPeranAktif(b)) + '</span> ' + ikon('bawah', 'k') + '</button>' +
-      '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Sinkron SINAYA">' + (b.sinkron.gagal ? 'Sinkron gagal' : 'Sinkron ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' +
+      (Sesi.is('ADMIN') ? '<button class="sinkron-chip' + (b.sinkron.gagal ? ' gagal' : '') + '" id="sinkChip" title="Data santri dari SINAYA">' + (b.sinkron.gagal ? 'Ambil data SINAYA gagal' : 'Data SINAYA ' + (b.sinkron.terakhir ? jamSaja(b.sinkron.terakhir) : '–')) + '</button>' : '') +   // v2.0.85: hanya Admin
       '<div class="avatar" title="' + esc(b.me.nama) + '">' + esc(inisial(b.me.nama)) + '</div><span class="nama-user" style="font-weight:600">' + esc(b.me.nama) + '</span></div></header><div id="lisBanner"></div><main id="isi"></main></div></div><nav class="navbawah" id="navbawah"></nav>');
     App.gambarMenu(); App.bannerLisensi();
     $('#burger').addEventListener('click', function () { App.laci(true); });
     App.pasangLaci();
     $('#peranBtn').addEventListener('click', App.menuPeran);
-    $('#sinkChip').addEventListener('click', function () {
-      if (!Sesi.is('ADMIN')) return UI.toast(b.sinkron.gagal || 'Sinkron SINAYA terakhir: ' + tgl(b.sinkron.terakhir, true), 'info');
-      UI.konfirmasi('Sinkron sekarang', 'Tarik perubahan data santri, kamar, dan wali dari SINAYA sekarang?', 'Sinkron').then(function (ya) {
+    if ($('#sinkChip')) $('#sinkChip').addEventListener('click', function () {
+      UI.konfirmasi('Ambil data SINAYA', 'Ambil perubahan data santri, kamar, dan wali dari SINAYA sekarang?', 'Ambil sekarang').then(function (ya) {
         if (ya) T('sinkron.sekarang', {}).then(function (h) { UI.toast(h.pesan, h.ok ? 'ok' : 'gagal'); Data.setelahTulis(); Router.muatUlang(); }).catch(UI.galat);
       });
     });

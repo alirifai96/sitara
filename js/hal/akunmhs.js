@@ -62,7 +62,7 @@ Router.daftar('akunmhs', {
         return st.f === 'semua' || (st.f === 'masalah' ? ['terkunci', 'nonaktif'].indexOf(m.status) > -1 : m.status === st.f);
       };
       var list = rows.filter(cocok), kurang = rows.filter(function (m) { return m.nisKurang; }).length;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Akun Mahasiswa</h1><p>Mahasiswa unit <b>' + esc(d.unit.join(', ')) + '</b> masuk Portal Mahasiswa dengan <b>NIS/NIM</b> dan <b>PIN awal 4 angka terakhir NIS/NIM</b>, lalu wajib membuat PIN baru 6 angka. Tagihan, saldo (uang saku), dan tabungan sama dengan yang dilihat walinya.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Akun Mahasiswa</h1><p>Mahasiswa unit <b>' + esc(d.unit.join(', ')) + '</b> masuk dengan <b>NIS/NIM</b> dan <b>PIN awal = 4 angka terakhir NIS/NIM</b>, lalu membuat PIN baru.</p></div>' +
           '<div class="aksi"><button type="button" class="btn dua" id="amCetak">' + ikon('cetak', 'k') + ' Cetak kartu cara masuk</button></div></div>' +
         (!d.siap ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div><b>Kolom akun mahasiswa belum ada di sheet Santri.</b> Jalankan <code>setupAppEnvironment</code> sekali lagi di Apps Script SITARA.</div></div>' : '') +
         (!d.aktif ? '<div class="alert tunggu mb">' + ikon('info') + '<div>Portal Mahasiswa sedang <b>dimatikan</b>. Nyalakan di Pengaturan → <code>PORTAL_MAHASISWA_AKTIF</code> = ya.</div></div>' : '') +

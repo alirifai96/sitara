@@ -128,7 +128,7 @@ var KendaliKp = (function () {
       var qr = r.qr ? Struk.qrSvg((CFG.VERIFIKASI_URL || (location.origin + location.pathname.replace(/[^\/]*$/, '') + 'verifikasi.html')) + '#' + encodeURIComponent(r.qr), 110) : '';
       var rpT = function (n) { return (n < 0 ? '−' : '') + 'Rp' + Math.abs(n).toLocaleString('id-ID'); }, w2 = d.kewajiban, a = d.aset;
       var bar = function (x, n, b) { return '<tr' + (b ? ' class="ring"' : '') + '><td>' + x + '</td><td class="n">' + rpT(n) + '</td></tr>'; };
-      w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekonsiliasi Dana Titipan ' + esc(r.id) + '</title><style>@page{size:A4;margin:16mm}body{font:12px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111}' +
+      w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Berita Acara Pencocokan Saldo Titipan ' + esc(r.id) + '</title><style>@page{size:A4;margin:16mm}body{font:12px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111}' +
         'h1{font-size:16px;text-align:center;margin:6px 0 2px}.c{text-align:center}.kop{text-align:center;border-bottom:2px solid #1B4332;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:6px}td,th{border:1px solid #ccc;padding:5px 8px;vertical-align:top}th{background:#F1F5F3;text-align:left}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ring td{font-weight:700}' +
         '.dua{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ttd{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px;text-align:center}.ttd div{min-height:90px}.qr{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:10px;color:#555}h3{font-size:13px;margin:14px 0 2px}</style></head><body>' +
         '<div class="kop"><b style="font-size:15px">' + esc(r.lembaga.nama) + '</b><br>' + esc(r.lembaga.sub) + '</div><h1>BERITA ACARA REKONSILIASI DANA TITIPAN</h1><div class="c">' + esc(d.nama) + ' · Nomor ' + esc(r.id) + ' · Periode ' + esc(periodeTeks(r.periode)) + '</div>' +
@@ -148,7 +148,7 @@ var KendaliKp = (function () {
     var kaki = '<button class="btn dua" data-tutup>Tutup</button><button class="btn dua" data-rk="cetak">' + ikon('cetak', 'k') + ' Cetak / PDF</button>';
     if (r.boleh_batal) kaki += '<button class="btn dua" data-rk="batal">Batalkan</button>';
     if (r.boleh_sahkan) kaki += '<button class="btn dua" data-rk="tolak">Tolak</button><button class="btn" data-rk="sah">' + ikon('centang', 'k') + ' Sahkan</button>';
-    var m = UI.modal({ judul: 'Rekonsiliasi ' + periodeTeks(r.periode), sub: r.id + ' · ' + r.pembuat + ' · ' + tgl(r.waktu, true), kaki: kaki, lebar: true,
+    var m = UI.modal({ judul: 'Pencocokan saldo ' + periodeTeks(r.periode), sub: r.id + ' · ' + r.pembuat + ' · ' + tgl(r.waktu, true), kaki: kaki, lebar: true,
       isi: '<div class="mb">' + pilDari(HASIL, r.hasil) + ' ' + pilDari(STR, r.status) + (r.pengesah ? ' <span class="sub">disahkan ' + esc(r.pengesah) + '</span>' : '') + '</div>' +
         (r.keterangan ? '<div class="bantu info mb">' + ikon('info', 'k') + '<span><b>Penjelasan:</b> ' + esc(r.keterangan) + '</span></div>' : '') + isiRekon(r.data) +
         (r.catatan ? '<div class="iz-detail">' + baris('Catatan pengesah', esc(r.catatan)) + '</div>' : '') });
@@ -158,25 +158,25 @@ var KendaliKp = (function () {
       if (a === 'cetak') return cetakRekon(r.id);
       m.tutup();
       if (a === 'batal') T('kopontren.rekonBatal', { id: r.id }).then(selesai).catch(UI.galat);
-      else if (a === 'sah') UI.modal({ judul: 'Sahkan rekonsiliasi ' + periodeTeks(r.periode), ok: 'Sahkan', isi: '<div class="f"><label for="rkC">Catatan (opsional)</label><input class="in" id="rkC" maxlength="300" placeholder="mis. Sudah dicocokkan dengan mutasi rekening"></div>',
+      else if (a === 'sah') UI.modal({ judul: 'Sahkan pencocokan saldo ' + periodeTeks(r.periode), ok: 'Sahkan', isi: '<div class="f"><label for="rkC">Catatan (opsional)</label><input class="in" id="rkC" maxlength="300" placeholder="mis. Sudah dicocokkan dengan mutasi rekening"></div>',
         saatOk: function (el) { return T('kopontren.rekonPutus', { id: r.id, sah: true, catatan: $('#rkC', el).value.trim() }).then(selesai); } });
-      else UI.modal({ judul: 'Tolak rekonsiliasi', ok: 'Tolak', isi: '<div class="f"><label for="rkT">Alasan</label><input class="in" id="rkT" maxlength="300" placeholder="mis. Lakukan opname dulu"></div>',
+      else UI.modal({ judul: 'Tolak pencocokan saldo', ok: 'Tolak', isi: '<div class="f"><label for="rkT">Alasan</label><input class="in" id="rkT" maxlength="300" placeholder="mis. Hitung kas dulu"></div>',
         saatOk: function (el) { return T('kopontren.rekonPutus', { id: r.id, sah: false, catatan: $('#rkT', el).value.trim() }).then(selesai); } });
     });
   }
   function buatRekon(k) {
     var d = k.langsung, masalah = d.hasil === 'masalah';
-    UI.modal({ judul: 'Buat rekonsiliasi ' + periodeTeks(k.periode), sub: 'Angka saat ini disimpan sebagai berita acara', ok: 'Buat',
+    UI.modal({ judul: 'Cocokkan saldo ' + periodeTeks(k.periode), sub: 'Angka saat ini disimpan sebagai berita acara', ok: 'Buat',
       isi: '<div class="mb">Hasil pemeriksaan: ' + pilDari(HASIL, d.hasil) + '</div><div class="f"><label for="rkK">Penjelasan & tindak lanjut' + (masalah ? ' <span class="wajib">*</span>' : '') + '</label><textarea class="in" id="rkK" rows="3" maxlength="300" placeholder="' + (masalah ? 'Wajib: jelaskan penyebab masalah dan rencana penyelesaiannya' : 'Opsional') + '"></textarea></div>' +
-        '<div class="bantu info">' + ikon('info', 'k') + '<span>Sebaiknya dibuat setelah opname kas ' + esc(k.nama) + ' bulan ini disahkan. Bendahara akan mengesahkan rekonsiliasi ini.</span></div>',
+        '<div class="bantu info">' + ikon('info', 'k') + '<span>Sebaiknya dibuat setelah hitung kas ' + esc(k.nama) + ' bulan ini disahkan. Bendahara akan mengesahkannya.</span></div>',
       saatOk: function (el) { return T('kopontren.rekonBuat', { periode: k.periode, keterangan: $('#rkK', el).value.trim() }).then(selesai); } });
   }
   function tabRekon(el, k) {
     var d = k.langsung;
     el.innerHTML = '<div class="kartu-kepala kd-kepala"><div><h3>Posisi saat ini · ' + esc(periodeTeks(k.periode)) + '</h3><p class="sub">Kewajiban harus sama dengan jumlah uang di rekening, kas ' + esc(k.nama) + ', dan kas pondok.</p></div><div class="kanan">' + pilDari(HASIL, d.hasil) +
-        (k.boleh.rekon ? ' <button class="btn" id="rkBuat">' + ikon('simpan', 'k') + ' Buat rekonsiliasi</button>' : '') + '</div></div>' + isiRekon(d) +
-      '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat rekonsiliasi</h3></div><div id="rkRiw"></div></div>';
-    new Tabel({ el: $('#rkRiw', el), kosong: 'Belum ada rekonsiliasi', klik: bukaRekon,
+        (k.boleh.rekon ? ' <button class="btn" id="rkBuat">' + ikon('simpan', 'k') + ' Cocokkan saldo</button>' : '') + '</div></div>' + isiRekon(d) +
+      '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat pencocokan saldo</h3></div><div id="rkRiw"></div></div>';
+    new Tabel({ el: $('#rkRiw', el), kosong: 'Belum ada pencocokan saldo', klik: bukaRekon,
       kartu: function (r) { return UI.itemHp({ ikon: 'laporan', ikonWarna: r.hasil === 'masalah' ? 'merah' : r.hasil === 'peringatan' ? 'emas' : '', judul: periodeTeks(r.periode), pil: pilDari(STR, r.status), sub: r.id + ' · ' + esc(r.pembuat), kanan: (HASIL[r.hasil] || [r.hasil])[0], panah: true }); },
       kolom: [{ judul: 'Periode', isi: function (r) { return '<b>' + esc(periodeTeks(r.periode)) + '</b><div class="sub">' + esc(r.id) + '</div>'; } }, { judul: 'Hasil', isi: function (r) { return pilDari(HASIL, r.hasil); } },
         { judul: 'Kewajiban', n: 1, isi: function (r) { return r.data && r.data.kewajiban ? rp(r.data.kewajiban.total) : ''; } },
@@ -218,7 +218,7 @@ var KendaliKp = (function () {
         kpiKartu('Belanja bulan ini', rp(g.belanja_bulan), 'Total sejak awal ' + rp(g.belanja_total), 'keluar') +
         kpiKartu('Uang di kas ' + esc(pd.nama), rp(pd.kas_kp), 'Termasuk dana titipan santri', 'kas') + '</div>' +
       '<div class="bantu info mb">' + ikon('info', 'k') + '<span>Bagi hasil penjualan unit usaha otomatis masuk ke sini saat pencairan disetujui. Dana ini milik ' + esc(pd.nama) + ', tidak dikirim ke SIDAYA, dan hanya dana ini yang boleh dibelanjakan. Bila uangnya masih di kas pondok, Kabag menyerahkannya lewat serah terima.</span></div>' +
-      '<div class="kartu"><div class="kartu-kepala"><h3>Mutasi dana milik ' + esc(pd.nama) + '</h3>' + (pd.boleh.belanja ? '<div class="kanan"><button class="btn" id="pkBelanja">' + ikon('keluar', 'k') + ' Catat belanja</button></div>' : '') + '</div><div id="pkTbl"></div></div>';
+      '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat dana milik ' + esc(pd.nama) + '</h3>' + (pd.boleh.belanja ? '<div class="kanan"><button class="btn" id="pkBelanja">' + ikon('keluar', 'k') + ' Catat belanja</button></div>' : '') + '</div><div id="pkTbl"></div></div>';
     new Tabel({ el: $('#pkTbl', el), kosong: 'Belum ada bagi hasil atau belanja', klik: bukaMutasi, cari: ['label', 'kategori', 'keterangan'],
       kartu: function (r) { return UI.itemHp({ ikon: r.masuk ? 'naik' : 'keluar', ikonWarna: r.masuk ? 'hijau' : '', judul: r.label + (r.kategori ? ' · ' + esc(r.kategori) : ''), pil: r.status === 'batal' ? '<span class="pil abu">Dibatalkan</span>' : '', sub: tgl(r.waktu, true) + ' · ' + esc(r.keterangan), kanan: (r.masuk ? '+' : '−') + rp(r.masuk || r.keluar), warna: r.masuk ? 'hijau' : '' }); },
       kolom: [{ judul: 'Waktu', isi: function (r) { return tgl(r.waktu, true) + '<div class="sub">' + esc(r.id) + '</div>'; } },
@@ -246,8 +246,8 @@ Router.daftar('kopontren', {
       var p = d.posisi, w = p.kewajiban, menunggu = d.serah.filter(function (s) { return s.status === 'menunggu'; });
       var slTunggu = (d.setoranLoket || []).filter(function (r) { return r.status === 'menunggu'; });   // v2.0.37
       var tunaiTanda = k.siap && k.tunai.status !== 'aman' ? ' <span class="titik-tanda"></span>' : '';
-      var tabs = '<div class="seg mb kd-tabs" role="tablist">' + [['ringkas', 'Ringkasan'], ['kas', 'Kas & batas' + tunaiTanda], ['pendapatan', 'Pendapatan' + (pd.boleh && pd.boleh.pindah_lama ? ' <span class="titik-tanda"></span>' : '')], ['rekon', 'Rekonsiliasi']].map(function (x) { return '<button type="button" role="tab" data-tab="' + x[0] + '" class="' + (st.tab === x[0] ? 'aktif' : '') + '" aria-selected="' + (st.tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
-      var kepala = '<div class="kepala"><div><h1>' + esc(d.nama) + '</h1><p>Pengelola dana titipan: uang saku & tabungan santri, saldo guru, dan Dompet Wali. Loket Staf Keuangan menerima titipan (uang saku, tabungan, saldo guru, Dompet Wali) lalu menyetorkannya ke sini; tarik tunai dan pencairan usaha dilayani Manajer Kopontren.</p></div>' +
+      var tabs = '<div class="seg mb kd-tabs" role="tablist">' + [['ringkas', 'Ringkasan'], ['kas', 'Kas & batas' + tunaiTanda], ['pendapatan', 'Pendapatan' + (pd.boleh && pd.boleh.pindah_lama ? ' <span class="titik-tanda"></span>' : '')], ['rekon', 'Cocokkan Saldo']].map(function (x) { return '<button type="button" role="tab" data-tab="' + x[0] + '" class="' + (st.tab === x[0] ? 'aktif' : '') + '" aria-selected="' + (st.tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      var kepala = '<div class="kepala"><div><h1>' + esc(d.nama) + '</h1><p>Menyimpan uang titipan: uang saku, tabungan, saldo guru, dan Dompet Wali. Staf Keuangan menyetor titipan ke sini; tarik tunai dilayani Manajer Kopontren.</p></div>' +
         '<div class="aksi">' + (d.boleh.serah_ke_kp ? '<button class="btn" id="kpSerah">' + ikon('kirim', 'k') + ' Serahkan ke ' + esc(d.nama) + '</button>' : '') +
         (d.boleh.serah_ke_pondok ? '<button class="btn dua" id="kpKembali">' + ikon('tukar', 'k') + ' Kembalikan ke kas pondok</button>' : '') + '</div></div>';
       var pasangAksi = function () {
@@ -273,16 +273,16 @@ Router.daftar('kopontren', {
           kpiKartu('Di rekening yayasan', rp(p.di_bank), 'Pos titipan (dari isi saldo online)', 'bank', 'biru') +
           kpiKartu('Masih di kas pondok', rp(p.di_pondok), p.di_pondok > 0 ? 'Perlu diserahkan ke ' + esc(d.nama) : p.di_pondok < 0 ? 'Kas pondok menalangi; kembalikan dari ' + esc(d.nama) : 'Sudah seimbang', 'kas', p.di_pondok ? 'emas' : '') + '</div>' +
         '<div class="kartu p mb"><h3>Rincian dana yang dikelola</h3><div class="op-rinci mt"><span>Uang saku santri ' + rp(w.saku) + '</span><span>Tabungan santri ' + rp(w.tabungan) + '</span><span>Saldo guru ' + rp(w.guru) + '</span><span>Dompet Wali ' + rp(w.wali) + '</span><span>Belum dibayar ke unit usaha ' + rp(w.usaha) + '</span><span>Dana milik Kopontren (bagi hasil) ' + rp(w.kopontren || 0) + '</span>' + (w.setor_dompet ? '<span>Tagihan via Dompet Wali belum disetor ' + rp(w.setor_dompet) + '</span>' : '') + '</div>' +
-          '<p class="sub mt">Masih di kas pondok = total dana titipan − di rekening − di kas ' + esc(d.nama) + '. Angka ini berasal dari setoran titipan cara lama yang diterima Kabag, dan berkurang saat Kabag menyerahkannya ke ' + esc(d.nama) + '.</p></div>' +
+          '<p class="sub mt">"Masih di kas pondok" = titipan yang uangnya masih dipegang Kabag dan belum diserahkan ke ' + esc(d.nama) + '.</p></div>' +
         '<div id="kpDw"></div>' +
         '<div class="kartu mb"><div class="kartu-kepala"><h3>Serah terima</h3></div><div id="kpSerahTbl"></div></div>' +
-        '<div class="kartu"><div class="kartu-kepala"><h3>Mutasi kas ' + esc(d.nama) + '</h3></div><div id="kpKasTbl"></div></div>';
+        '<div class="kartu"><div class="kartu-kepala"><h3>Riwayat kas ' + esc(d.nama) + '</h3></div><div id="kpKasTbl"></div></div>';
       new Tabel({ el: $('#kpSerahTbl', ctx.el), kosong: 'Belum ada serah terima', klik: Kopontren.buka,
         kartu: function (s) { return UI.itemHp({ ikon: s.arah === 'ke_kopontren' ? 'kirim' : 'tukar', ikonWarna: s.status === 'menunggu' ? 'emas' : '', judul: s.label, pil: Kopontren.pil(s.status), sub: tgl(s.waktu, true) + ' · ' + esc(s.pengaju), kanan: rp(s.nominal) }); },
         kolom: [{ judul: 'Waktu', isi: function (s) { return tgl(s.waktu, true) + '<div class="sub">' + esc(s.id) + '</div>'; } }, { judul: 'Arah', isi: function (s) { return esc(s.label); } },
           { judul: 'Diajukan', isi: function (s) { return esc(s.pengaju) + (s.pemutus ? '<div class="sub">dikonfirmasi ' + esc(s.pemutus) + '</div>' : ''); } },
           { judul: 'Status', isi: function (s) { return Kopontren.pil(s.status); } }, { judul: 'Nominal', n: 1, isi: function (s) { return rp(s.nominal); } }] }).isi(d.serah);
-      new Tabel({ el: $('#kpKasTbl', ctx.el), kosong: 'Kas ' + d.nama + ' belum punya mutasi', cari: ['keterangan', 'label', 'id', 'ref'],
+      new Tabel({ el: $('#kpKasTbl', ctx.el), kosong: 'Kas ' + d.nama + ' belum punya transaksi', cari: ['keterangan', 'label', 'id', 'ref'],
         kartu: function (m) { return UI.itemHp({ ikon: m.masuk ? 'naik' : 'pencairan', ikonWarna: m.masuk ? '' : 'merah', judul: m.label, sub: tgl(m.waktu, true) + ' · ' + esc(m.keterangan), kanan: (m.masuk ? '+' : '−') + rp(m.masuk || m.keluar), warna: m.masuk ? '' : '#DC2626' }); },
         kolom: [{ judul: 'Waktu', isi: function (m) { return tgl(m.waktu, true) + '<div class="sub">' + esc(m.id) + '</div>'; } }, { judul: 'Jenis', isi: function (m) { return esc(m.label); } },
           { judul: 'Keterangan', isi: function (m) { return esc(m.keterangan) + '<div class="sub">' + esc(m.oleh) + '</div>'; } },
@@ -346,7 +346,7 @@ var SetorDompet = {
         (bk > 0 ? '<label><input type="radio" name="cara" value="bukukas"> Uangnya sudah di kas pondok (isi dompet lama yang dulu disetor ke Kabag) <span class="sub">(titipan lama di Buku Kas ' + rp(bk) + ')</span></label>' : '') + '</div></div>' +
         '<div class="f"><label>Nominal</label><div class="rp-in"><input class="in" name="nominal" inputmode="numeric" value="' + d.total + '"></div><small class="abu">Boleh sebagian, mis. sebagian dari kas pondok dan sisanya tunai.</small></div>' +
         '<div class="f"><label>Keterangan</label><input class="in" name="keterangan" placeholder="mis. Pembayaran dompet 23–29 Des"></div>' +
-        '<div class="alert info">' + ikon('info') + '<div>Tunai: Kabag menghitung uang lalu menekan terima; masuk Buku Kas sebagai pembayaran tagihan. Rekening: Bendahara mengonfirmasi; tidak ada uang tunai berpindah. Kas pondok: Kabag mengonfirmasi; saldo Buku Kas tetap, hanya dialihkan dari titipan menjadi pembayaran tagihan. Semua dikirim ke SIDAYA per unit.</div></div>',
+        '<div class="alert info">' + ikon('info') + '<div><b>Tunai</b>: Kabag menghitung lalu menerima. <b>Rekening</b>: Bendahara mengonfirmasi. <b>Kas pondok</b>: Kabag mengonfirmasi (uang tidak berpindah).</div></div>',
       siap: function (el) { UI.rpInput($('[name=nominal]', el)); },
       saatOk: function (el) { var f = UI.form(el); return T('setorDompet.ajukan', { cara: f.cara, nominal: angka(f.nominal), keterangan: f.keterangan }).then(function (r) { UI.toast(r.pesan); Router.muatUlang(); }); } });
   }

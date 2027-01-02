@@ -88,7 +88,7 @@ var KasUsaha = (function () {
       meta: [['Saldo awal', rp(d.ringkas.awal)], ['Masuk', rp(d.ringkas.masuk)], ['Keluar', rp(d.ringkas.keluar)], ['Modal di kasir (bersih)', rp(d.ringkas.modal)], ['Saldo akhir', rp(d.ringkas.akhir)], ['Penjualan tunai', rp(d.ringkas.penjualan_tunai)], ['Selisih kasir', rp(d.ringkas.selisih)]],
       isi: (d.setoran_kasir.length ? '<h3>Setoran harian kasir</h3>' + Ekspor.tabelHtml([['Tanggal', function (x) { return tgl(x.tanggal); }], ['Kasir', 'nama'], ['Modal', 'modal', 'jumlah'], ['Penjualan tunai', 'penjualan', 'jumlah'], ['Uang disetor', 'uang', 'jumlah'], ['Selisih', 'selisih', 'jumlah'], ['Keterangan', 'keterangan']], d.setoran_kasir.slice().reverse()) : '') +
         (d.kategori.length ? '<h3>Pengeluaran per kategori</h3>' + Ekspor.tabelHtml([['Kategori', 'nama'], ['Jumlah', 'total', 'jumlah']], d.kategori) : '') +
-        '<h3>Mutasi kas</h3>' + Ekspor.tabelHtml([['Tanggal', function (m) { return tgl(m.waktu, true); }], ['Jenis', function (m) { return (JENIS[m.jenis] || m.jenis) + (m.jenis === 'pengeluaran' ? ' · ' + m.kategori : ''); }], ['Keterangan', 'keterangan'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Saldo', 'saldo', 'jumlah'], ['Oleh', 'oleh']], d.mutasi.slice().reverse()) });
+        '<h3>Riwayat kas</h3>' + Ekspor.tabelHtml([['Tanggal', function (m) { return tgl(m.waktu, true); }], ['Jenis', function (m) { return (JENIS[m.jenis] || m.jenis) + (m.jenis === 'pengeluaran' ? ' · ' + m.kategori : ''); }], ['Keterangan', 'keterangan'], ['Masuk', 'masuk', 'jumlah'], ['Keluar', 'keluar', 'jumlah'], ['Saldo', 'saldo', 'jumlah'], ['Oleh', 'oleh']], d.mutasi.slice().reverse()) });
   }
   return { keluar: keluar, setor: setor, modalKasir: modalKasir, setorKasir: setorKasir, putus: putus, cetak: cetak, JENIS: JENIS, pil: pil };
 })();
@@ -104,7 +104,7 @@ Router.daftar('kasusaha', {
       if (!d.unit.length) { ctx.el.innerHTML = '<div class="kepala"><div><h1>Kas Unit Usaha</h1></div></div>' + UI.kosong('Belum ada unit usaha.'); return; }
       st.u = d.id_usaha;
       var u = d.unit.filter(function (x) { return x.id === d.id_usaha; })[0], r = d.ringkas;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>Kas Unit Usaha</h1><p>Saldo tunai unit usaha dari penjualan tunai dan pencairan penjualan. Catat modal kasir, setoran harian kasir, uang keluar, dan setoran ke Kabag Keuangan.</p></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>Kas Unit Usaha</h1><p>Uang tunai unit usaha. Catat modal kasir, setoran harian, uang keluar, dan setoran ke Kabag.</p></div>' +
         '<div class="aksi"><button class="btn dua desk" id="kuCetak">' + ikon('cetak', 'k') + ' Laporan PDF</button>' +
         (d.boleh.kelola ? '<button class="btn dua" id="kuSetor">' + ikon('kirim', 'k') + ' Setor ke Kabag</button><button class="btn dua" id="kuKeluar">' + ikon('tambah', 'k') + ' Catat pengeluaran</button>' : '') + '</div></div>' +
         (d.unit.length > 1 ? '<div class="tab mb">' + d.unit.map(function (x) { return '<button data-u="' + esc(x.id) + '" class="' + (x.id === d.id_usaha ? 'aktif' : '') + '">' + esc(x.nama) + ' · ' + rp(x.saldo, true) + '</button>'; }).join('') + '</div>' : '') +
@@ -118,7 +118,7 @@ Router.daftar('kasusaha', {
         (d.kategori.length ? '<div class="kartu p mb"><h3>Pengeluaran per kategori</h3><div class="op-rinci mt">' + d.kategori.map(function (k) { return '<span>' + esc(k.nama) + ' ' + rp(k.total) + '</span>'; }).join('') + '</div></div>' : '') +
         '<div class="kartu"><div class="saring"><input class="in" type="date" id="kuDari" value="' + esc(d.dari) + '" aria-label="Dari tanggal"><input class="in" type="date" id="kuSampai" value="' + esc(d.sampai) + '" aria-label="Sampai tanggal">' +
         '<select class="in" id="kuJenis">' + UI.pilihan(Object.keys(KasUsaha.JENIS).map(function (k) { return { v: k, l: KasUsaha.JENIS[k] }; }), '', 'Semua jenis') + '</select></div><div id="kuTbl"></div></div>';
-      var t = new Tabel({ el: $('#kuTbl', ctx.el), kosong: 'Belum ada mutasi pada periode ini', cari: ['keterangan', 'kategori', 'id'],
+      var t = new Tabel({ el: $('#kuTbl', ctx.el), kosong: 'Belum ada transaksi pada periode ini', cari: ['keterangan', 'kategori', 'id'],
         klik: function (m) { if (m.boleh_terima) KasUsaha.putus(m); else if (m.bukti_url) window.open(m.bukti_url, '_blank', 'noopener'); },
         kartu: function (m) { return UI.itemHp({ ikon: m.masuk ? 'naik' : 'pencairan', ikonWarna: m.status === 'menunggu' ? 'emas' : m.masuk ? '' : 'merah', judul: m.keterangan || KasUsaha.JENIS[m.jenis], pil: KasUsaha.pil(m.status === 'sah' ? '' : m.status), sub: tgl(m.waktu, true) + ' · ' + (KasUsaha.JENIS[m.jenis] || m.jenis) + (m.jenis === 'pengeluaran' ? ' · ' + m.kategori : ''), kanan: (m.masuk ? '+' : '−') + rp(m.masuk || m.keluar), kananSub: 'saldo ' + rp(m.saldo) }); },
         kolom: [{ judul: 'Waktu', isi: function (m) { return tgl(m.waktu, true) + '<div class="sub">' + esc(m.id) + '</div>'; } },

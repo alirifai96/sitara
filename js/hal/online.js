@@ -9,9 +9,9 @@ Router.daftar('online', {
       var r = d.ringkas, s = d.setelan, admin = Sesi.is('ADMIN'), webhook = urlNotifMidtrans(), finishUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + 'wali.html';
       var PIL = { pending: ['tunggu', 'Menunggu bayar'], cek: ['tunggu', 'Menunggu konfirmasi'], ditolak: ['gagal', 'Ditolak'], lunas: ['ok', 'Lunas'], kedaluwarsa: ['abu', 'Kedaluwarsa'], batal: ['abu', 'Dibatalkan'], gagal: ['gagal', 'Gagal'], perlu_cek: ['gagal', 'Perlu dicek'] };
       var pil = function (x) { var p = PIL[x] || ['abu', x]; return '<span class="pil ' + p[0] + '">' + p[1] + '</span>'; };
-      var kop = !!d.kopontren; if (kop) { s = { server: {}, biaya: [] }; admin = false; }   // v2.0.84: Manajer Kopontren melihat dana titipan saja, tanpa setelan
+      var kop = !!d.kopontren; if (kop) { s = { server: {}, biaya: [] }; admin = false; }   // v2.0.85: Manajer Kopontren melihat dana titipan saja, tanpa setelan
       var siap = !kop && s.server.ada && s.aktif;
-      ctx.el.innerHTML = '<div class="kepala"><div><h1>' + (kop ? 'Titipan Masuk Online' : 'Pembayaran Online') + '</h1><p>' + (kop ? 'Isi uang saku, tabungan, Dompet Wali, dan saldo guru yang dibayar lewat Midtrans. Saldo bertambah otomatis saat lunas.' : 'Wali membayar tagihan lewat Midtrans (VA, QRIS, GoPay, ShopeePay). Pelunasan otomatis.') + '</p></div></div>' +
+      ctx.el.innerHTML = '<div class="kepala"><div><h1>' + (kop ? 'Titipan Masuk Online' : 'Pembayaran Online') + '</h1><p>' + (kop ? 'Isi uang saku, tabungan, Dompet Wali, dan saldo guru yang dibayar lewat Midtrans. Saldo bertambah otomatis saat lunas.' : 'Wali membayar tagihan secara online. Tagihan lunas otomatis.') + '</p></div></div>' +
         '<div class="grid ' + (kop ? 'g3' : 'g4') + ' mb">' + kpiKartu(kop ? 'Titipan masuk bulan ini' : 'Diterima bulan ini', rp(r.lunasBulan), r.jumlah + ' transaksi', 'bank', '') + kpiKartu('Biaya layanan bulan ini', rp(r.biayaBulan), 'dibayar wali, di luar ' + (kop ? 'saldo' : 'tagihan'), 'info', 'biru') +
           kpiKartu('Menunggu bayar', String(r.pending), 'transaksi', 'jam', r.pending ? 'emas' : '') + (kop ? '' : kpiKartu('Status', siap ? 'Aktif' : 'Nonaktif', s.produksi ? 'Midtrans Production' : 'Midtrans Sandbox (uji coba)', siap ? 'centang' : 'peringatan', siap ? '' : 'merah')) + '</div>' +
         (admin ? '<div class="bantu info hp-saja mb">' + ikon('info', 'k') + '<span>Pengaturan Midtrans dan biaya layanan dibuka di laptop/komputer.</span></div><div class="grid g2 mb on-grid desk"><div class="kartu p on-set"><h3>Sambungan Midtrans</h3>' +
@@ -29,7 +29,7 @@ Router.daftar('online', {
           '<div class="kartu p on-set"><h3>Biaya layanan (dibayar wali)</h3><p class="sub">Ditambahkan di atas tagihan dan ditampilkan sebelum wali membayar. Tagihan tetap lunas sebesar nominalnya.</p>' +
             s.biaya.map(function (b) { return '<div class="f on-biaya"><label for="ob_' + b.id + '">' + esc(b.label) + '</label><div class="on-in"><input class="in" id="ob_' + b.id + '" data-biaya="' + b.kunci + '" inputmode="decimal" value="' + esc(String(b.nilai).replace('.', ',')) + '"><span>' + (b.tipe === 'rp' ? 'Rp / transaksi' : '% dari tagihan') + '</span></div></div>'; }).join('') +
             '<p class="sub">Isi 0 bila biaya ditanggung pondok.</p></div></div>' : '') +
-        (admin ? kartuSetelanQris(d.qris || {}) : '') +   // v2.0.84
+        (admin ? kartuSetelanQris(d.qris || {}) : '') +   // v2.0.85
         (PERAN_QRIS.indexOf(Sesi.me.peran) > -1 ? '<div id="onQris"></div>' : '') +
         '<div class="kartu"><div class="saring"><div class="input-ik cari">' + ikon('cari') + '<input class="in" id="onCari" placeholder="Cari santri, nomor transaksi, kuitansi…"></div><select class="in" id="onF">' + UI.pilihan([{ v: 'semua', l: 'Semua status' }, { v: 'pending', l: 'Menunggu bayar' }, { v: 'cek', l: 'Menunggu konfirmasi' }, { v: 'lunas', l: 'Lunas' }, { v: 'ditolak', l: 'Ditolak' }, { v: 'kedaluwarsa', l: 'Kedaluwarsa' }, { v: 'batal', l: 'Dibatalkan' }], st.f) + '</select></div><div id="onTbl"></div></div>';
       var t = new Tabel({ el: $('#onTbl', ctx.el), cari: ['santri', 'id', 'no_kuitansi'], kosong: 'Belum ada transaksi online', klik: function (x) { if (x.no_kuitansi) Kuitansi.buka(x.no_kuitansi); },
@@ -73,7 +73,7 @@ function urlNotifMidtrans() {
   return location.origin + location.pathname.replace(/[^/]*$/, '') + 'api/midtrans?id=' + m[1];
 }
 
-/* ================= v2.0.84: QRIS Pondok ================= */
+/* ================= v2.0.85: QRIS Pondok ================= */
 var PERAN_QRIS = ['BENDAHARA', 'KABAG', 'MANAJER_KOPONTREN'];
 function kartuSetelanQris(q) {
   return '<div class="kartu p mb on-qris desk"><div class="kartu-kepala tanpa-garis"><div><h3>QRIS Pondok (tanpa payment gateway)</h3><p class="sub">QRIS statis pondok diubah otomatis menjadi QRIS dinamis dengan nominal + kode unik. Wali membayar tanpa biaya layanan; Bendahara/Kabag mencocokkan mutasi lalu menekan Cocok.</p></div>' +

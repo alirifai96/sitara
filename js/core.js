@@ -1,11 +1,13 @@
 /* SITARA — core.js: klien API (turbo2), lapisan data SWR, sesi, router, UI & grafik. */
-var VERSI_APP = '2.0.84';
+var VERSI_APP = '2.0.85';
 /* Peringatan bila backend (Apps Script) lebih lama dari frontend: fitur baru butuh .gs terbaru + "Versi baru". Tidak tampil di Portal Wali. */
 function cekVersiServer(v) {
   var lebihLama = function (a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
   if ((window.CONFIG || {}).APP === 'wali' || (window.CONFIG || {}).APP === 'mhs' || !lebihLama(v, VERSI_APP) || document.getElementById('versiBeda')) return;
   var d = document.createElement('div'); d.id = 'versiBeda'; d.className = 'versi-beda';
-  d.innerHTML = '<b>Backend masih v' + esc(v) + ', tampilan sudah v' + esc(VERSI_APP) + '.</b> Tempel berkas .gs terbaru di Apps Script, lalu Deploy → Kelola deployment → Versi baru. Sebelum itu, sebagian fitur baru belum bisa dipakai. <button type="button" aria-label="Tutup">×</button>';
+  var admin = false; try { admin = Sesi.is('ADMIN'); } catch (e) { }   // v2.0.85: petunjuk teknis hanya untuk Admin
+  d.innerHTML = (admin ? '<b>Server SITARA masih v' + esc(v) + ', tampilan sudah v' + esc(VERSI_APP) + '.</b> Tempel berkas .gs terbaru di Apps Script, lalu Deploy → Kelola deployment → Versi baru. Sebelum itu, sebagian fitur baru belum bisa dipakai.'
+    : '<b>SITARA sedang diperbarui.</b> Sebagian fitur baru mungkin belum bisa dipakai. Bila ada kendala, beri tahu Admin.') + ' <button type="button" aria-label="Tutup">×</button>';
   d.querySelector('button').onclick = function () { d.remove(); };
   document.body.appendChild(d);
 }
@@ -52,7 +54,7 @@ var API = {
     }
     if (o.sesudah) req.payload._sesudah = o.sesudah;
     if (window.KLIEN_MENUNGGU) return new Promise(function () { });   // v2.1: frontend bersama sedang mencari alamat server pondok
-    if (!CFG.GAS_API_URL || /GANTI|XXXX/.test(CFG.GAS_API_URL)) return Promise.reject(new ApiError('CONFIG', 'URL backend belum diisi di js/config.js.'));
+    if (!CFG.GAS_API_URL || /GANTI|XXXX/.test(CFG.GAS_API_URL)) return Promise.reject(new ApiError('CONFIG', 'Aplikasi belum tersambung ke server pondok. Admin perlu mengisi alamat server di berkas config.js.'));
     if (!o.diam) Muat.mulai();
     return this._kirim(req, o, 0).then(function (res) {
       if (!o.diam) Muat.selesai();
@@ -69,15 +71,15 @@ var API = {
       }
       if (!BACA[action] && action !== 'batch') Data.setelahTulis(o.sesudah, res.sesudah);
       return o.lengkap ? res : res.data;
-    }, function (err) { if (!o.diam) Muat.selesai(); throw err instanceof ApiError ? err : new ApiError('JARINGAN', (err && err.message) || 'Koneksi gagal.'); });
+    }, function (err) { if (!o.diam) Muat.selesai(); throw err instanceof ApiError ? err : new ApiError('JARINGAN', (err && err.message) || 'Koneksi internet terputus. Periksa jaringan, lalu coba lagi.'); });
   },
   _kirim: function (req, o, coba) {
     var self = this, ctrl = window.AbortController ? new AbortController() : null;
     var batas = setTimeout(function () { if (ctrl) ctrl.abort(); }, o.batasMs || 45000);
     var bolehUlang = BACA[req.action] || req.action === 'batch';
     return fetch(CFG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), redirect: 'follow', signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { clearTimeout(batas); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('Respons bukan JSON. Periksa URL /exec dan akses "Anyone".'); } })
+      .then(function (r) { clearTimeout(batas); if (!r.ok) throw new Error(r.status >= 500 ? 'Server pondok sedang bermasalah. Tunggu sebentar, lalu coba lagi.' : 'Server pondok menolak permintaan (kode ' + r.status + '). Coba lagi atau hubungi Admin.'); return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('Server pondok belum bisa dihubungi. Admin perlu memeriksa alamat server dan izin aksesnya.'); } })
       .then(function (res) {
         self.putus = false;
         if (!res.ok && res.error && res.error.code === 'SERVER_BUSY' && coba < 2) return jeda(700 * (coba + 1)).then(function () { return self._kirim(req, o, coba + 1); });
@@ -86,7 +88,7 @@ var API = {
         clearTimeout(batas);
         if (bolehUlang && coba < 2) return jeda(600 * (coba + 1)).then(function () { return self._kirim(req, o, coba + 1); });
         self.putus = true;
-        throw new ApiError('JARINGAN', err && err.name === 'AbortError' ? 'Server tidak merespons (batas waktu). Coba lagi.' : 'Tidak dapat terhubung ke server.');
+        throw new ApiError('JARINGAN', err && err.name === 'AbortError' ? 'Server terlalu lama menjawab. Periksa internet, lalu coba lagi.' : 'Tidak bisa terhubung. Periksa internet, lalu coba lagi.');
       });
   },
   hangatkan: function (lingkup) {
@@ -205,9 +207,15 @@ var UI = {
     var ik = { ok: 'centang', gagal: 'peringatan', info: 'info', tunggu: 'jam' }[jenis || 'ok'] || 'info';
     var el = document.createElement('div'); el.className = 'toast ' + (jenis || 'ok'); el.setAttribute('role', 'status');
     el.innerHTML = ikon(ik) + '<div>' + esc(pesan) + '</div>';
-    wadah.appendChild(el); setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(function () { el.remove(); }, 320); }, jenis === 'gagal' ? 6000 : 4000);
+    var lama = Math.min(12000, (jenis === 'gagal' ? 6000 : 4000) + Math.max(0, String(pesan || '').length - 60) * 50);   // v2.0.85: pesan panjang tampil lebih lama; ketuk untuk menutup
+    el.addEventListener('click', function () { el.remove(); });
+    wadah.appendChild(el); setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(function () { el.remove(); }, 320); }, lama);
   },
-  galat: function (er) { UI.toast((er && er.message) || 'Terjadi kesalahan.', 'gagal'); },
+  galat: function (er) {
+    var m = (er && er.message) || '';
+    if (!m || /^(TypeError|ReferenceError|SyntaxError)|is not (a function|defined)|Cannot read|undefined|null/.test(m)) { try { console.error(er); } catch (e) { } m = 'Terjadi kendala di aplikasi. Muat ulang halaman, lalu coba lagi.'; }
+    UI.toast(m, 'gagal');
+  },
   modal: function (o) {
     var latar = document.createElement('div'); latar.className = 'latar';
     latar.innerHTML = '<div class="modal ' + (o.lebar ? 'lebar' : '') + '" role="dialog" aria-modal="true"><div class="modal-kepala"><div><h3>' + esc(o.judul) + '</h3>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') +
@@ -241,7 +249,7 @@ var UI = {
   sk: function (h, w) { return '<div class="sk" style="height:' + (h || 16) + 'px;width:' + (w || '100%') + '"></div>'; },
   pilStatus: function (s) {
     var m = { lunas: ['ok', 'Lunas'], sah: ['ok', 'Sah'], diterima: ['ok', 'Diterima'], aktif: ['ok', 'Aktif'], disetujui: ['ok', 'Disetujui'], online: ['ok', 'Online'],
-      sebagian: ['tunggu', 'Sebagian'], menunggu: ['tunggu', 'Menunggu'], diajukan: ['tunggu', 'Menunggu ACC'], draf: ['abu', 'Draf'], offline: ['tunggu', 'Offline'],
+      sebagian: ['tunggu', 'Sebagian'], menunggu: ['tunggu', 'Menunggu'], diajukan: ['tunggu', 'Menunggu persetujuan'], draf: ['abu', 'Draf'], offline: ['tunggu', 'Offline'],
       belum: ['gagal', 'Belum Lunas'], ditolak: ['gagal', 'Ditolak'], dikembalikan: ['gagal', 'Dikembalikan'], batal: ['abu', 'Batal'], kedaluwarsa: ['abu', 'Kedaluwarsa'], ditarik: ['abu', 'Ditarik'], nonaktif: ['abu', 'Nonaktif'], ditahan: ['gagal', 'Ditahan'], dicabut: ['abu', 'Dicabut'], diganti: ['abu', 'Diganti'], dibatalkan: ['abu', 'Dibatalkan'], terjadwal: ['info', 'Terjadwal'], selesai: ['abu', 'Selesai'] };
     var x = m[s] || ['abu', s || '-']; return '<span class="pil ' + x[0] + '">' + esc(x[1]) + '</span>';
   },
