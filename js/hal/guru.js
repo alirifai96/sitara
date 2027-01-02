@@ -206,7 +206,7 @@ var Dompet = {
   },
   bukaSnap: function (r) {
     var self = this;
-    if (r.qris) { this.muat(false); return QrisPondok.tampil(r, { selesai: function () { Router.muatUlang(); }, batal: function (id) { T('dompet.topupBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); Router.muatUlang(); }).catch(UI.galat); } }); }   // v2.0.83: QRIS Pondok
+    if (r.qris) { this.muat(false); return QrisPondok.tampil(r, { selesai: function () { Router.muatUlang(); }, batal: function (id) { T('dompet.topupBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); Router.muatUlang(); }).catch(UI.galat); } }); }   // v2.0.84: QRIS Pondok
     this.muat('Membuka halaman pembayaran…');
     this.muatSnap(r).then(function () {
       self.muat(false);
@@ -235,7 +235,7 @@ var Dompet = {
       var nom = $('#dpTopN', el); UI.rpInput(nom);
       var hitung = function () {
         var n = angka(nom.value), mid = ($('[name=metode]:checked', el) || {}).value, mt = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(mt, n) : 0;
-        var qp = mt && mt.manual;   // v2.0.83: QRIS Pondok
+        var qp = mt && mt.manual;   // v2.0.84: QRIS Pondok
         $('#dpRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (ikut masuk saldo)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
         $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
         var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Isi nominal';

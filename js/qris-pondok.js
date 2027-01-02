@@ -1,4 +1,4 @@
-/* SITARA — qris-pondok.js (v2.0.83): tampilan bayar QRIS Pondok (QRIS dinamis + kode unik) untuk Portal Wali, Portal Mahasiswa, dan guru.
+/* SITARA — qris-pondok.js (v2.0.84): tampilan bayar QRIS Pondok (QRIS dinamis + kode unik) untuk Portal Wali, Portal Mahasiswa, dan guru.
  * QR dibuat server (Tag 01=12, Tag 54=total, CRC baru); di sini hanya digambar, diunduh, dan dilaporkan "Saya sudah bayar". */
 window.QrisPondok = (function () {
   'use strict';

@@ -114,7 +114,16 @@ Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asl
 - Menu **Laporan**: Ringkasan penerimaan (dengan grafik), Tunggakan per santri, Penerimaan/kuitansi, Saldo uang saku & tabungan, Tarik tunai, Buku kas (Kabag/Admin).
 - Pilih rentang tanggal, cari, saring unit/kelas/status, ketuk judul kolom untuk mengurutkan. **Excel** mengunduh berkas .xlsx sesuai saringan; **PDF** membuka halaman cetak → pilih "Simpan sebagai PDF".
 
-## QRIS Pondok: bayar online tanpa payment gateway (v2.0.83)
+## Loket lebih ringkas: 2 langkah (v2.0.84)
+
+Alur Staf Keuangan / Petugas Unit di **Loket Kasir** dipersingkat dari 5 layar menjadi 2:
+
+1. **Cari santri** (nama, NIS, NISN, nama wali, kartu RFID, atau QR) → pilih.
+2. **Bayar**: tagihan terlama sudah tercentang (tombol **Centang semua** bila ada beberapa). Kotak **Terima uang** ada langsung di bawahnya: biarkan kosong bila uang pas, atau tekan pecahan cepat / ketik jumlahnya. Kembalian tampil otomatis, dan tombol berubah menjadi **Simpan · kembali Rp…**. Tekan **Simpan** (atau Enter di kotak uang diterima).
+
+Setelah tersimpan, loket langsung kembali ke kolom cari untuk wali berikutnya. Di atasnya muncul kartu hijau berisi nomor kuitansi, **kembalian** (disorot kuning bila ada), **Cetak struk**, **WA wali**, serta **Titip uang saku** / **Setor tabungan** untuk santri yang sama (tetap kuitansi terpisah). Bila uang kurang, baris bawah menampilkan kekurangannya dan tombol **Bayar sebagian, sisanya dicicil** muncul di kotak kembalian.
+
+## QRIS Pondok: bayar online tanpa payment gateway (v2.0.84)
 
 Pilihan di samping Midtrans. QRIS statis milik pondok diubah otomatis menjadi QRIS dinamis dengan nominal terkunci + kode unik (Rp1–499). Tidak ada biaya layanan untuk wali; pelunasan dikonfirmasi petugas.
 
