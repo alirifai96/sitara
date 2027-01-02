@@ -51,7 +51,7 @@ Router.daftar('loket', {
   muat: function () { return [['loket.data', {}]]; },
   render: function (ctx) {
     if (!Loket.kp() && Sesi.is('STAF', 'PETUGAS_UNIT', 'ADMIN')) OnlineBaru.mulai();   // v2.0.62: pemberitahuan pembayaran online
-    if (OnlineBaru.hari && OnlineBaru.hari.length) setTimeout(function () { OnlineBaru.chip(); }, 0);   // v2.0.82: pasang lagi baris "Online hari ini" setelah halaman digambar ulang
+    if (OnlineBaru.hari && OnlineBaru.hari.length) setTimeout(function () { OnlineBaru.chip(); }, 0);   // v2.0.83: pasang lagi baris "Online hari ini" setelah halaman digambar ulang
     var L = Loket.L || Loket.baru(), KP = Loket.kp();
     if (KP && !L.hasil) L.mode = 'tarik';
     if (!KP && L.mode === 'tarik') { L.mode = 'tagihan'; L.dana = ''; }
@@ -642,7 +642,7 @@ var OnlineBaru = {
     var el = document.createElement('div'); el.className = 'onl-item';
     el.innerHTML = '<div class="onl-ik">' + ikon('bank') + '</div><div><b>Pembayaran online baru</b><div>' + esc(r.santri) + (r.kelas ? ' (' + esc(r.kelas) + ')' : '') + ' · ' + esc(r.isi.join(', ')) + '</div><div class="sub">' + rp(r.total) + ' · ' + esc(r.metode || 'online') + ' · ' + jamSaja(r.waktu) + ' · ' + esc(r.no) + '</div></div><button class="btn ikon" aria-label="Tutup">' + ikon('tutup') + '</button>';
     el.querySelector('button').addEventListener('click', function () { el.remove(); });
-    w.appendChild(el); setTimeout(function () { el.remove(); }, window.innerWidth <= 900 ? 8000 : 30000);   // v2.0.82: di HP cukup 8 detik, rinciannya tetap di baris "Online hari ini"
+    w.appendChild(el); setTimeout(function () { el.remove(); }, window.innerWidth <= 900 ? 8000 : 30000);   // v2.0.83: di HP cukup 8 detik, rinciannya tetap di baris "Online hari ini"
   },
   chip: function () {
     var c = document.getElementById('onlChip'), n = this.hari.length;
@@ -650,7 +650,7 @@ var OnlineBaru = {
     if (!c) { c = document.createElement('button'); c.id = 'onlChip'; c.type = 'button'; c.className = 'onl-chip'; c.addEventListener('click', function () { OnlineBaru.daftar(); }); }
     c.innerHTML = ikon('bank', 'k') + ' Online hari ini: <b>' + n + '</b>' + (window.innerWidth <= 900 ? '<span class="onl-chip-lihat">Lihat</span>' : '');
     var diLoket = /^#\/loket/.test(location.hash || '#/loket');
-    // v2.0.82: di HP/tablet chip tidak lagi melayang (menutupi tombol Simpan/Bayar); tampil sebagai baris di atas halaman Loket
+    // v2.0.83: di HP/tablet chip tidak lagi melayang (menutupi tombol Simpan/Bayar); tampil sebagai baris di atas halaman Loket
     if (window.innerWidth <= 900) { var hal = document.querySelector('#isi .isi-hal'); c.classList.add('sebaris'); if (diLoket && hal && c.parentNode !== hal) hal.insertBefore(c, hal.firstChild); if (!diLoket && c.parentNode) c.remove(); }
     else { c.classList.remove('sebaris'); if (c.parentNode !== document.body) document.body.appendChild(c); }
     c.hidden = !diLoket;

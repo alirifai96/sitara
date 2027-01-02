@@ -205,7 +205,9 @@ var Dompet = {
     return this._snapJs;
   },
   bukaSnap: function (r) {
-    var self = this; this.muat('Membuka halaman pembayaran…');
+    var self = this;
+    if (r.qris) { this.muat(false); return QrisPondok.tampil(r, { selesai: function () { Router.muatUlang(); }, batal: function (id) { T('dompet.topupBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); Router.muatUlang(); }).catch(UI.galat); } }); }   // v2.0.83: QRIS Pondok
+    this.muat('Membuka halaman pembayaran…');
     this.muatSnap(r).then(function () {
       self.muat(false);
       window.snap.pay(r.token, {
@@ -217,7 +219,7 @@ var Dompet = {
   },
   lanjut: function (id) {
     var self = this;
-    Q('dompet.topupInfo', {}).then(function (z) { var r = z.rows.filter(function (x) { return x.id === id; })[0]; if (!r || !r.token) return Router.muatUlang(); self.bukaSnap({ id: r.id, token: r.token, url: r.url, client_key: z.client_key, sandbox: z.sandbox }); }).catch(UI.galat);
+    Q('dompet.topupInfo', {}).then(function (z) { var r = z.rows.filter(function (x) { return x.id === id; })[0]; if (!r || (!r.token && !r.qris)) return Router.muatUlang(); self.bukaSnap(Object.assign({ id: r.id, token: r.token, url: r.url, client_key: z.client_key, sandbox: z.sandbox }, r.qris || {})); }).catch(UI.galat);
   },
   topup: function (d) {
     var self = this, m = UI.modal({ judul: 'Isi saldo online', sub: 'Saldo sekarang ' + rp(d.saldo), ok: 'Lanjut bayar', isi: UI.sk(220) });
@@ -225,17 +227,18 @@ var Dompet = {
       var el = m.el, isi = $('.modal-isi', el);
       if (!z.aktif) { isi.innerHTML = UI.kosong('Isi saldo online belum dibuka', 'Silakan isi saldo di loket Staf Keuangan.', 'uangsaku'); return; }
       var biaya = function (mt, n) { return !mt ? 0 : mt.tipe === 'rp' ? Math.round(mt.nilai) : Math.ceil(n * mt.nilai / 100); };
-      var sub = $('.modal-kepala small', el); if (z.sandbox && sub) sub.textContent += ' · MODE UJI COBA';
+      var sub = $('.modal-kepala small', el); if (z.sandbox && sub && z.metode.some(function (m) { return !m.manual; })) sub.textContent += ' · MODE UJI COBA';
       isi.innerHTML = '<div class="f"><label for="dpTopN">Nominal</label><div class="chip-hp wl-chip-nom">' + [50000, 100000, 200000, 500000].map(function (n) { return '<button type="button" class="chip" data-nom="' + n + '">' + rp(n) + '</button>'; }).join('') + '</div>' +
           '<div class="rp-in"><input class="in besar" id="dpTopN" name="nominal" inputmode="numeric" placeholder="0"></div><small class="sub">Minimal Rp10.000' + (z.maks ? ', maksimal ' + rp(z.maks) : '') + ', kelipatan Rp1.000.</small></div>' +
-        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (mt, i) { return '<label><input type="radio" name="metode" value="' + mt.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(mt.label) + '</b><small>' + esc(mt.sub) + ' · biaya ' + (mt.tipe === 'rp' ? rp(mt.nilai) : String(mt.nilai).replace('.', ',') + '%') + '</small></span></label>'; }).join('') + '</div></div>' +
+        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (mt, i) { return '<label><input type="radio" name="metode" value="' + mt.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(mt.label) + '</b><small>' + esc(mt.sub) + ' · ' + QrisPondok.biayaTeks(mt) + '</small></span></label>'; }).join('') + '</div></div>' +
         '<div class="wl-rincian" id="dpRinci"></div><p class="bantu">' + ikon('info', 'k') + '<span>Saldo bertambah otomatis begitu pembayaran diterima. Biaya layanan dibayar terpisah, tidak mengurangi saldo.</span></p>';
       var nom = $('#dpTopN', el); UI.rpInput(nom);
       var hitung = function () {
         var n = angka(nom.value), mid = ($('[name=metode]:checked', el) || {}).value, mt = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(mt, n) : 0;
-        $('#dpRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div><div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>';
+        var qp = mt && mt.manual;   // v2.0.83: QRIS Pondok
+        $('#dpRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (ikut masuk saldo)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
         $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
-        var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? 'Bayar ' + rp(n + b) : 'Isi nominal';
+        var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Isi nominal';
       };
       $$('[data-nom]', el).forEach(function (c) { c.addEventListener('click', function () { nom.value = Number(c.dataset.nom).toLocaleString('id-ID'); hitung(); }); });
       isi.addEventListener('input', hitung); isi.addEventListener('change', hitung); hitung(); setTimeout(function () { nom.focus(); }, 60);
@@ -411,9 +414,9 @@ Router.daftar('dompet', {
       if (cb) Dompet.tunggu(cb);
       if (d.online) Q('dompet.topupInfo', {}).then(function (z) {
         if (ctx.basi()) return;
-        var tunda = z.rows.filter(function (r) { return r.status === 'pending'; });
+        var tunda = z.rows.filter(function (r) { return r.status === 'pending' || r.status === 'cek'; });
         var box = $('#dpTunda', ctx.el); if (!box || !tunda.length) return;
-        box.innerHTML = tunda.map(function (r) { return '<div class="alert tunggu mb">' + ikon('jam') + '<div><b>Isi saldo ' + rp(r.nominal) + ' belum dibayar</b><small style="display:block">' + esc(r.metode_label) + ' · berlaku sampai ' + tgl(r.kedaluwarsa, true) + '</small><div class="aksi mt"><button class="btn kecil" data-lanjut="' + esc(r.id) + '">Lanjutkan bayar</button><button class="btn kecil dua" data-batalon="' + esc(r.id) + '">Batalkan</button></div></div></div>'; }).join('');
+        box.innerHTML = tunda.map(function (r) { if (r.status === 'cek') return '<div class="alert info mb">' + ikon('jam') + '<div><b>Isi saldo ' + rp(r.total) + ' menunggu konfirmasi pondok</b><small style="display:block">QRIS Pondok · saldo bertambah setelah dicocokkan petugas</small></div></div>'; return '<div class="alert tunggu mb">' + ikon('jam') + '<div><b>Isi saldo ' + rp(r.nominal) + ' belum dibayar</b><small style="display:block">' + esc(r.metode_label) + ' · berlaku sampai ' + tgl(r.kedaluwarsa, true) + '</small><div class="aksi mt"><button class="btn kecil" data-lanjut="' + esc(r.id) + '">Lanjutkan bayar</button><button class="btn kecil dua" data-batalon="' + esc(r.id) + '">Batalkan</button></div></div></div>'; }).join('');
         box.addEventListener('click', function (e) {
           var b = e.target.closest('[data-batalon]'); if (!b) return;
           UI.konfirmasi('Batalkan pembayaran?', 'Transaksi isi saldo ini dibatalkan. Anda bisa membuat yang baru.', 'Batalkan', true).then(function (y) { if (y) UI.tombolSibuk(b, T('dompet.topupBatal', { id: b.dataset.batalon }).then(function (r) { UI.toast(r.pesan || 'Dibatalkan.'); Router.muatUlang(); })).catch(UI.galat); });

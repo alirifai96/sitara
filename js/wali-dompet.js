@@ -26,7 +26,7 @@
           '<div class="dgk-bawah"><div><small>Pemegang</small><b>' + esc(d.nama || 'Wali santri') + '</b></div><div class="dgk-kartu-no"><small>Untuk</small><b>Koperasi & kiriman anak</b></div><span class="dgk-chip" aria-hidden="true"></span></div>' +
         '</div>' +
         '<div class="dg-aksi">' + aksi.map(function (a) { return '<button class="dga" data-wda="' + a[0] + '"' + (a[3] ? ' disabled title="' + a[3] + '"' : '') + '><span class="dga-ik">' + ikon(a[1]) + '</span><span>' + a[2] + '</span></button>'; }).join('') + '</div>' +
-        (d.riwayat.filter(function (r) { return r.status === 'pending'; }).map(function (r) { return '<div class="alert tunggu mb">' + ikon('jam') + '<div><b>Isi saldo ' + rp(r.nominal) + ' belum dibayar.</b> <button class="btn kecil mt" data-wdlanjut="' + r.id + '">Lanjutkan pembayaran</button></div></div>'; }).join('')) +
+        (d.riwayat.filter(function (r) { return r.status === 'pending' || r.status === 'cek'; }).map(function (r) { if (r.status === 'cek') return '<div class="alert info mb">' + ikon('jam') + '<div><b>Isi saldo ' + rp(r.total) + ' menunggu konfirmasi pondok.</b> Saldo bertambah setelah dicocokkan petugas.</div></div>'; return '<div class="alert tunggu mb">' + ikon('jam') + '<div><b>Isi saldo ' + rp(r.nominal) + ' belum dibayar.</b> <button class="btn kecil mt" data-wdlanjut="' + r.id + '">Lanjutkan pembayaran</button></div></div>'; }).join('')) +
         (!d.punyaPin ? '<div class="alert tunggu mb">' + ikon('peringatan') + '<div><b>Buat PIN dompet dulu.</b> PIN 6 angka dipakai saat membayar di koperasi dan saat mengirim ke anak. PIN ini berbeda dengan PIN masuk Portal Wali. <button class="btn kecil mt" data-wda="pin">Buat PIN sekarang</button></div></div>' : '') +
         (d.terkunci ? '<div class="alert gagal mb">' + ikon('peringatan') + '<div>PIN dompet terkunci 15 menit karena 3 kali salah.</div></div>' : '') +
         (d.anak.length ? '<div class="wd-anak">' + d.anak.map(function (a) { return '<div class="wd-a"><b>' + esc(a.nama.split(' ').slice(0, 2).join(' ')) + '</b><small>' + esc([a.unit, a.kelas].filter(Boolean).join(' · ')) + '</small><div><span>Uang saku <b>' + rp(a.saku) + '</b></span><span>Tabungan <b>' + rp(a.tabungan) + '</b></span></div></div>'; }).join('') + '</div>' : '') +
@@ -67,7 +67,7 @@
     var kb = e.target.closest('[data-wdkartu]');
     if (kb) { var mr = (self.mhDompet || { rows: [] }).rows.filter(function (x) { return x.id === kb.dataset.wdkartu; })[0]; if (mr) self.wdKartuAtur(mr); return true; }
     var l = e.target.closest('[data-wdlanjut]');
-    if (l) { var r = d.riwayat.filter(function (x) { return x.id === l.dataset.wdlanjut; })[0]; if (r && r.token) self.bukaSnap({ id: r.id, token: r.token, url: r.url, client_key: d.client_key, sandbox: d.sandbox }); return true; }
+    if (l) { var r = d.riwayat.filter(function (x) { return x.id === l.dataset.wdlanjut; })[0]; if (r && (r.token || r.qris)) self.bukaSnap(Object.assign({ id: r.id, token: r.token, url: r.url, client_key: d.client_key, sandbox: d.sandbox }, r.qris || {})); return true; }
     return false;
   };
   Wali.wdSegarkan = function () { var el = $('#wlIsi'); if (el && this.tab === 'dompet') this.gambarDompet(el); };
@@ -94,18 +94,19 @@
       UI.modal({ judul: 'Isi saldo dompet', kaki: '<button class="btn" data-tutup>Mengerti</button>', isi: '<div class="wl-tunggu"><span class="wl-centang" style="background:#FEF3C7;color:#B45309">' + ikon('loket') + '</span><p><b>Isi tunai di loket pondok</b></p><small>Datang ke loket Staf Keuangan, sebutkan nama Anda atau nama anak. Saldo langsung masuk dan Anda menerima struk. Isi online belum dibuka pondok.</small></div>' });
       return;
     }
-    UI.modal({ judul: 'Isi saldo dompet', sub: 'Saldo sekarang ' + rp(d.saldo) + (d.sandbox ? ' · MODE UJI COBA' : ''), ok: 'Lanjut bayar',
+    UI.modal({ judul: 'Isi saldo dompet', sub: 'Saldo sekarang ' + rp(d.saldo) + (d.sandbox && d.metode.some(function (m) { return !m.manual; }) ? ' · MODE UJI COBA' : ''), ok: 'Lanjut bayar',
       isi: '<div class="f"><label for="wdTopN">Nominal</label><div class="chip-hp wl-chip-nom">' + [50000, 100000, 200000, 500000].map(function (n) { return '<button type="button" class="chip" data-nom="' + n + '">' + rp(n) + '</button>'; }).join('') + '</div>' +
           '<div class="rp-in"><input class="in besar" id="wdTopN" name="nominal" inputmode="numeric" placeholder="0"></div><small class="sub">Minimal Rp10.000' + (d.maks ? ', maksimal ' + rp(d.maks) : '') + ', kelipatan Rp1.000. Bisa juga isi tunai di loket pondok.</small></div>' +
-        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + d.metode.map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(m.label) + '</b><small>' + esc(m.sub) + ' · biaya ' + (m.tipe === 'rp' ? rp(m.nilai) : String(m.nilai).replace('.', ',') + '%') + '</small></span></label>'; }).join('') + '</div></div>' +
+        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + d.metode.map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(m.label) + '</b><small>' + esc(m.sub) + ' · ' + QrisPondok.biayaTeks(m) + '</small></span></label>'; }).join('') + '</div></div>' +
         '<div class="wl-rincian" id="wdRinci"></div><p class="bantu">' + ikon('info', 'k') + '<span>Saldo bertambah otomatis begitu pembayaran diterima. Biaya layanan dibayar terpisah.</span></p>',
       siap: function (el) {
         var nom = $('#wdTopN', el); UI.rpInput(nom);
         var hitung = function () {
           var n = angka(nom.value), mid = ($('[name=metode]:checked', el) || {}).value, m = d.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(m, n) : 0;
-          $('#wdRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div><div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>';
+          var qp = m && m.manual;   // v2.0.83: QRIS Pondok
+        $('#wdRinci', el).innerHTML = '<div><span>Saldo diisi</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (ikut masuk saldo)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
           $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
-          var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? 'Bayar ' + rp(n + b) : 'Isi nominal';
+          var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Isi nominal';
         };
         $$('[data-nom]', el).forEach(function (c) { c.addEventListener('click', function () { nom.value = Number(c.dataset.nom).toLocaleString('id-ID'); hitung(); }); });
         el.addEventListener('input', hitung); el.addEventListener('change', hitung); hitung();

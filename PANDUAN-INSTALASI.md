@@ -114,6 +114,16 @@ Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asl
 - Menu **Laporan**: Ringkasan penerimaan (dengan grafik), Tunggakan per santri, Penerimaan/kuitansi, Saldo uang saku & tabungan, Tarik tunai, Buku kas (Kabag/Admin).
 - Pilih rentang tanggal, cari, saring unit/kelas/status, ketuk judul kolom untuk mengurutkan. **Excel** mengunduh berkas .xlsx sesuai saringan; **PDF** membuka halaman cetak → pilih "Simpan sebagai PDF".
 
+## QRIS Pondok: bayar online tanpa payment gateway (v2.0.83)
+
+Pilihan di samping Midtrans. QRIS statis milik pondok diubah otomatis menjadi QRIS dinamis dengan nominal terkunci + kode unik (Rp1–499). Tidak ada biaya layanan untuk wali; pelunasan dikonfirmasi petugas.
+
+**Memasang (Admin, di laptop):** Keuangan → Pembayaran Online → kartu **QRIS Pondok** → tempel teks QRIS statis pondok atau tekan **Baca dari gambar** → centang *Tampilkan QRIS Pondok…* → **Simpan**. Pindai contoh QR Rp10.000 dengan aplikasi bank untuk memastikan nama merchant benar (jangan dibayar). QRIS Pondok bisa aktif sendiri (tanpa Midtrans) atau bersama Midtrans.
+
+**Alur wali / mahasiswa / guru:** pilih tagihan atau isi saldo → metode **QRIS Pondok** → QR tampil dengan nominal seperti Rp 525.032 → bayar dari aplikasi bank/e-wallet apa pun (di HP yang sama: **Unduh QR** lalu pilih dari galeri) → tekan **Saya sudah bayar**. Tagihan terkunci sampai dikonfirmasi atau ditolak. Kode unik masuk ke uang saku anak (pembayaran tagihan) atau ke saldo yang diisi.
+
+**Konfirmasi (Bendahara, Kabag; Manajer Kopontren untuk isi saldo/titipan):** muncul di **Perlu Tindakan** dan di Pembayaran Online → **Konfirmasi QRIS Pondok**. Cocokkan nominal sampai 3 digit terakhir dengan mutasi masuk di aplikasi bank/merchant → **Cocok** (kuitansi KW/TO terbit, WA ke wali, tercatat di Rekening) atau **Tolak** dengan alasan (wali bisa membayar ulang). QRIS yang belum dilapor wali tetap bisa dikonfirmasi bila mutasinya sudah masuk.
+
 ## Pembayaran online Midtrans (v1.4.0)
 1. Daftar/masuk ke dashboard Midtrans (mulai dari **Sandbox** untuk uji coba). Ambil **Server Key** di *Settings → Access Keys*.
 2. Di SITARA: menu **Pembayaran Online** (Admin) → tempel **Server Key** → **Simpan** → **Uji koneksi**. Isi juga **Client Key** (`SB-Mid-client-…` / `Mid-client-…`) agar jendela bayar Midtrans terbuka di dalam Portal Wali tanpa pindah halaman.

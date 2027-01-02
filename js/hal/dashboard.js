@@ -12,7 +12,7 @@ Router.daftar('dashboard', {
       var me = Sesi.boot.me, h = '';
       (d.peringatan || []).length && (h += '<div class="alert tunggu mb">' + ikon('peringatan') + '<div>' + d.peringatan.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div>');
       if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') h += dashKeuangan(d);
-      if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') { if (d.peran === 'KABAG' && App.boleh('laporan')) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Laporan keuangan</h3><div class="kanan"><a href="#/laporan" class="btn hantu kecil">Buka laporan ' + ikon('kanan', 'k') + '</a></div></div><p class="bantu">Rekap penerimaan, tunggakan, kas, dan unit usaha per periode.</p></div>'; }   // v2.0.82: beranda keuangan tidak lagi diberi kartu cadangan "Santri dalam wewenang"
+      if (d.peran === 'ADMIN' || d.peran === 'BENDAHARA' || d.peran === 'KABAG') { if (d.peran === 'KABAG' && App.boleh('laporan')) h += '<div class="kartu mt"><div class="kartu-kepala"><h3>Laporan keuangan</h3><div class="kanan"><a href="#/laporan" class="btn hantu kecil">Buka laporan ' + ikon('kanan', 'k') + '</a></div></div><p class="bantu">Rekap penerimaan, tunggakan, kas, dan unit usaha per periode.</p></div>'; }   // v2.0.83: beranda keuangan tidak lagi diberi kartu cadangan "Santri dalam wewenang"
       else if (d.peran === 'STAF' || d.peran === 'PETUGAS_UNIT') h += dashKas(d);
       else if (d.peran === 'ADMIN_UNIT') h += dashUnit(d);
       else if (d.peran === 'PENGELOLA_USAHA') h += berandaUsaha(d, me);

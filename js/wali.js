@@ -299,7 +299,7 @@ var Wali = {
     list.forEach(function (t) { (grup[t.unit] = grup[t.unit] || []).push(t); });
     return this.kepalaAnak(d) +
       '<div class="wl-ringkas ' + (d.tunggakan ? 'merah' : 'hijau') + '"><small>Total belum lunas</small><b>' + rp(d.tunggakan) + '</b></div>' +
-      (this.b.online ? '<div id="wlOnline"></div>' + (d.tunggakan ? '<button type="button" class="btn penuh wl-bayar" data-aksi="bayarOnline">' + ikon('bank', 'k') + ' Bayar online · VA, QRIS, e-wallet</button>' : '') : '') +
+      (this.b.online ? '<div id="wlOnline"></div>' + (d.tunggakan ? '<button type="button" class="btn penuh wl-bayar" data-aksi="bayarOnline">' + ikon('bank', 'k') + ' Bayar online · ' + (this.b.online_label || 'VA, QRIS, e-wallet') + '</button>' : '') : '') +
       (d.tunggakan && this.b.dompet && this.b.dompet.aktif ? '<button type="button" class="btn dua penuh wl-bayar wl-bayar-dompet" data-aksi="bayarDompet">' + ikon('kartu', 'k') + ' Bayar dari Dompet Wali · saldo ' + rp(this.b.dompet.saldo) + '</button>' : '') +
       '<div class="seg penuh mb"><button type="button" data-subt="belum" class="' + (st === 'belum' ? 'aktif' : '') + '">Belum lunas</button><button type="button" data-subt="semua" class="' + (st === 'semua' ? 'aktif' : '') + '">Semua</button><button type="button" data-subt="kuitansi" class="' + (st === 'kuitansi' ? 'aktif' : '') + '">Kuitansi</button></div>' +
       (st === 'kuitansi' ? (d.kuitansi.length ? '<section class="kartu daftar-hp">' + d.kuitansi.map(this.barisKw).join('') + '</section>' : UI.kosong('Belum ada pembayaran', '', 'tagihan'))
@@ -309,7 +309,7 @@ var Wali = {
             return '<section class="kartu wl-unit"><div class="wl-blok-kepala p"><b>' + esc(u) + '</b><span>' + (sisa ? 'Sisa ' + rp(sisa) : 'Lunas') + '</span></div><div class="daftar-hp">' + g.map(function (t) {
               var s = Math.max(0, t.total - t.terbayar);
               return '<div class="item-hp">' + UI.itemHp({ judul: t.jenis, sub: (t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (t.potongan ? ' · potongan ' + rp(t.potongan) : '') + (t.terbayar && s ? ' · dibayar ' + rp(t.terbayar) : ''),
-                kanan: rp(s || t.total), kananSub: UI.pilStatus(t.status) }) + '</div>';
+                kanan: rp(s || t.total), kananSub: s && Wali.online && (Wali.online.tertunda || {})[t.id] ? '<span class="pil tunggu">Sedang dibayar</span>' : UI.pilStatus(t.status) }) + '</div>';
             }).join('') + '</div></section>';
           }).join('')) +
       '<p class="wl-catatan">' + ikon('info', 'k') + (this.b.online ? ' Bayar online di atas' + (this.b.dompet && this.b.dompet.aktif ? ', dari Dompet Wali,' : '') + ' atau tunai di loket pondok.' : (this.b.dompet && this.b.dompet.aktif ? ' Bayar dari Dompet Wali atau tunai di loket pondok.' : ' Bayar tunai di loket pondok.')) + ' Setelah dibayar, kuitansi muncul di sini dan bisa dicek keasliannya lewat QR.</p>';
@@ -334,9 +334,11 @@ var Wali = {
     var self = this;
     return Q('wali.bayarInfo', {}, { paksa: true }).then(function (z) {
       self.online = z; var el = $('#wlOnline'); if (!el) return;
-      var tunda = z.rows.filter(function (r) { return r.status === 'pending' && (el.dataset.jenis === 'topup' ? r.jenis !== 'tagihan' : r.jenis === 'tagihan'); });
-      el.innerHTML = tunda.map(function (r) { return '<section class="wl-tunda"><div><small>Menunggu pembayaran · ' + esc(r.metode_label) + '</small><b>' + rp(r.total) + '</b><span>' + esc(r.santri) + ' · bayar sebelum ' + tgl(r.kedaluwarsa, true) + '</span></div>' +
-        '<div class="wl-tunda-aksi"><button type="button" class="btn kecil" data-lanjut="' + esc(r.id) + '">Lanjutkan bayar</button><button type="button" class="btn dua kecil" data-cek-online="' + esc(r.id) + '">Cek status</button><button type="button" class="btn hantu kecil" data-batal-online="' + esc(r.id) + '">Batalkan</button></div></section>'; }).join('');
+      var tunda = z.rows.filter(function (r) { return (r.status === 'pending' || r.status === 'cek') && (el.dataset.jenis === 'topup' ? r.jenis !== 'tagihan' : r.jenis === 'tagihan'); });
+      el.innerHTML = tunda.map(function (r) { var cek = r.status === 'cek';   // v2.0.83: QRIS Pondok yang sudah dilaporkan menunggu konfirmasi petugas
+        return '<section class="wl-tunda' + (cek ? ' cek' : '') + '"><div><small>' + (cek ? 'Menunggu konfirmasi pondok' : 'Menunggu pembayaran') + ' · ' + esc(r.metode_label) + '</small><b>' + rp(r.total) + '</b><span>' + esc(r.santri) + (cek ? ' · kuitansi terbit setelah dicocokkan petugas' : ' · bayar sebelum ' + tgl(r.kedaluwarsa, true)) + '</span></div>' +
+        '<div class="wl-tunda-aksi">' + (cek ? '<button type="button" class="btn dua kecil" data-lanjut="' + esc(r.id) + '">Lihat rincian</button><button type="button" class="btn hantu kecil" data-cek-online="' + esc(r.id) + '">Cek status</button>'
+          : '<button type="button" class="btn kecil" data-lanjut="' + esc(r.id) + '">' + (r.qris ? 'Tampilkan QRIS' : 'Lanjutkan bayar') + '</button><button type="button" class="btn dua kecil" data-cek-online="' + esc(r.id) + '">Cek status</button><button type="button" class="btn hantu kecil" data-batal-online="' + esc(r.id) + '">Batalkan</button>') + '</div></section>'; }).join('');
     }).catch(function (er) { self.tangani(er); });
   },
   a_bayarOnline: function () {
@@ -345,17 +347,18 @@ var Wali = {
     var tunda = z.tertunda || {}, belum = d.tagihan.filter(function (t) { return t.status !== 'lunas' && t.total - t.terbayar > 0; });
     if (!belum.length) return UI.toast('Tidak ada tagihan yang perlu dibayar.', 'info');
     var biaya = function (m, n) { return !m ? 0 : m.tipe === 'rp' ? Math.round(m.nilai) : Math.ceil(n * m.nilai / 100); };
-    UI.modal({ judul: 'Bayar online', sub: d.santri.nama + (z.sandbox ? ' · MODE UJI COBA' : ''), ok: 'Lanjut bayar',
+    UI.modal({ judul: 'Bayar online', sub: d.santri.nama + (z.sandbox && z.midtrans ? ' · MODE UJI COBA' : ''), ok: 'Lanjut bayar',
       isi: '<div class="f"><label>Tagihan yang dibayar</label><div class="wl-pil-tg">' + belum.map(function (t) { var sisa = t.total - t.terbayar, kunci = tunda[t.id];
           return '<label class="' + (kunci ? 'mati' : '') + '"><input type="checkbox" name="tg" value="' + esc(t.id) + '" data-n="' + sisa + '"' + (kunci ? ' disabled' : ' checked') + '><span><b>' + esc(t.jenis) + '</b><small>' + esc(t.periode ? periodeTeks(t.periode) : 'Jatuh tempo ' + tgl(t.jatuh_tempo)) + (kunci ? ' · sedang menunggu pembayaran' : '') + '</small></span><em>' + rp(sisa) + '</em></label>'; }).join('') + '</div></div>' +
-        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(m.label) + '</b><small>' + esc(m.sub) + ' · biaya ' + (m.tipe === 'rp' ? rp(m.nilai) : String(m.nilai).replace('.', ',') + '%') + '</small></span></label>'; }).join('') + '</div></div>' +
+        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(m.label) + '</b><small>' + esc(m.sub) + ' · ' + QrisPondok.biayaTeks(m) + '</small></span></label>'; }).join('') + '</div></div>' +
         '<div class="wl-rincian" id="wlRinci"></div>' +
-        '<p class="bantu">' + ikon('info', 'k') + '<span>Pembayaran aman lewat Midtrans. Biaya layanan dibayar terpisah dan tidak mengurangi tagihan. Batas waktu bayar 24 jam.</span></p>',
+        '<p class="bantu">' + ikon('info', 'k') + '<span>' + (z.midtrans ? 'Pembayaran aman lewat Midtrans. Biaya layanan dibayar terpisah dan tidak mengurangi tagihan. ' : '') + (z.metode.some(function (m) { return m.manual; }) ? '<b>QRIS Pondok</b>: tanpa biaya layanan, ditambah kode unik Rp1–499 yang masuk ke uang saku, lunas setelah dicocokkan petugas. ' : '') + 'Batas waktu bayar 24 jam.</span></p>',
       siap: function (el) {
         var hitung = function () {
           var n = $$('[name=tg]:checked', el).reduce(function (a, x) { return a + Number(x.dataset.n); }, 0), mid = ($('[name=metode]:checked', el) || {}).value, m = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(m, n) : 0;
-          $('#wlRinci', el).innerHTML = '<div><span>Tagihan</span><b>' + rp(n) + '</b></div><div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>';
-          var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? 'Bayar ' + rp(n + b) : 'Pilih tagihan';
+          var qp = m && m.manual;   // v2.0.83: QRIS Pondok → kode unik, bukan biaya layanan
+          $('#wlRinci', el).innerHTML = '<div><span>Tagihan</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (masuk uang saku)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
+          var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Pilih tagihan';
         };
         el.addEventListener('change', hitung); hitung();
       },
@@ -391,6 +394,7 @@ var Wali = {
   },
   bukaSnap: function (r) {
     var self = this;
+    if (r.qris) { this.muatBayar(false); return QrisPondok.tampil(r, { selesai: function () { self.segarkan(); }, batal: function (id) { T('wali.bayarBatal', { id: id }).then(function (x) { UI.toast(x.pesan || 'Dibatalkan.'); self.segarkan(); }).catch(self.tangani); } }); }   // v2.0.83: QRIS Pondok
     this.muatBayar('Membuka halaman pembayaran…');
     this.muatSnap(r).then(function () {
       self.muatBayar(false);
@@ -411,21 +415,22 @@ var Wali = {
     if (!z) return this.isiOnline().then(function () { if (self.online) self.a_topup(); });
     if (!z.topup) return UI.toast('Isi saldo online belum dibuka pondok. Silakan titip di loket.', 'info');
     var biaya = function (m, n) { return !m ? 0 : m.tipe === 'rp' ? Math.round(m.nilai) : Math.ceil(n * m.nilai / 100); };
-    UI.modal({ judul: 'Isi saldo dari rumah', sub: d.santri.nama + (z.sandbox ? ' · MODE UJI COBA' : ''), ok: 'Lanjut bayar',
+    UI.modal({ judul: 'Isi saldo dari rumah', sub: d.santri.nama + (z.sandbox && z.midtrans ? ' · MODE UJI COBA' : ''), ok: 'Lanjut bayar',
       isi: '<div class="f"><label>Isi ke</label><div class="tr-sumber"><label class="tr-src saku"><input type="radio" name="jenis" value="saku" checked><span><b>Uang saku</b><small>Saldo sekarang ' + rp(d.saldo) + ' · untuk jajan</small></span></label>' +
           '<label class="tr-src tabung"><input type="radio" name="jenis" value="tabungan"><span><b>Tabungan</b><small>Saldo sekarang ' + rp(d.tabungan) + ' · tidak untuk jajan</small></span></label></div></div>' +
         '<div class="f"><label for="wlTopN">Nominal</label><div class="chip-hp wl-chip-nom">' + [50000, 100000, 200000, 500000].map(function (n) { return '<button type="button" class="chip" data-nom="' + n + '">' + rp(n) + '</button>'; }).join('') + '</div>' +
           '<div class="rp-in"><input class="in besar" id="wlTopN" name="nominal" inputmode="numeric" placeholder="0"></div><small class="sub">Minimal Rp10.000' + (z.maks_topup ? ', maksimal ' + rp(z.maks_topup) : '') + '.</small></div>' +
-        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(m.label) + '</b><small>' + esc(m.sub) + ' · biaya ' + (m.tipe === 'rp' ? rp(m.nilai) : String(m.nilai).replace('.', ',') + '%') + '</small></span></label>'; }).join('') + '</div></div>' +
+        '<div class="f"><label>Metode pembayaran</label><div class="wl-metode">' + z.metode.map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + esc(m.label) + '</b><small>' + esc(m.sub) + ' · ' + QrisPondok.biayaTeks(m) + '</small></span></label>'; }).join('') + '</div></div>' +
         '<div class="wl-rincian" id="wlRinciT"></div>' +
         '<p class="bantu">' + ikon('info', 'k') + '<span>Saldo bertambah otomatis begitu pembayaran diterima. Biaya layanan tidak mengurangi saldo yang diisi.</span></p>',
       siap: function (el) {
         var nom = $('#wlTopN', el); UI.rpInput(nom);
         var hitung = function () {
           var n = angka(nom.value), mid = ($('[name=metode]:checked', el) || {}).value, m = z.metode.filter(function (x) { return x.id === mid; })[0], b = n ? biaya(m, n) : 0, ke = ($('[name=jenis]:checked', el) || {}).value === 'tabungan' ? 'Tabungan' : 'Uang saku';
-          $('#wlRinciT', el).innerHTML = '<div><span>' + ke + '</span><b>' + rp(n) + '</b></div><div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>';
+          var qp = m && m.manual;
+          $('#wlRinciT', el).innerHTML = '<div><span>' + ke + '</span><b>' + rp(n) + '</b></div>' + (qp ? '<div><span>Kode unik (ikut masuk saldo)</span><b>Rp1–499</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n) + ' + kode unik</b></div>' : '<div><span>Biaya layanan</span><b>' + rp(b) + '</b></div><div class="tot"><span>Total dibayar</span><b>' + rp(n + b) + '</b></div>');
           $$('[data-nom]', el).forEach(function (c) { c.classList.toggle('aktif', Number(c.dataset.nom) === n); });
-          var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? 'Bayar ' + rp(n + b) : 'Isi nominal';
+          var ok = $('[data-ok]', el); if (ok) ok.textContent = n ? (qp ? 'Tampilkan QRIS' : 'Bayar ' + rp(n + b)) : 'Isi nominal';
         };
         $$('[data-nom]', el).forEach(function (c) { c.addEventListener('click', function () { nom.value = Number(c.dataset.nom).toLocaleString('id-ID'); hitung(); }); });
         el.addEventListener('input', hitung); el.addEventListener('change', hitung); hitung();
@@ -512,7 +517,7 @@ var Wali = {
     if ((b = e.target.closest('[data-kw]'))) return T('wali.kuitansi', { no: b.dataset.kw }).then(function (k) { Struk.pratinjau(k, 'KUITANSI PEMBAYARAN'); }).catch(this.tangani);
     if ((b = e.target.closest('[data-surat]'))) return T('wali.suratLihat', { no: b.dataset.surat }).then(function (x) { Wali.tampilSurat(x); }).catch(this.tangani);
     if ((b = e.target.closest('[data-cek-online]'))) { return UI.tombolSibuk(b, T('wali.bayarCek', { id: b.dataset.cekOnline }).then(function (r) { UI.toast(r.pesan || r.status, r.status === 'lunas' ? 'ok' : 'info'); Wali.segarkan(); })).catch(Wali.tangani); }
-    if ((b = e.target.closest('[data-lanjut]'))) { var rl = ((Wali.online || {}).rows || []).filter(function (x) { return x.id === b.dataset.lanjut; })[0]; if (rl) Wali.bukaSnap({ id: rl.id, token: rl.token, url: rl.url, client_key: Wali.online.client_key, sandbox: Wali.online.sandbox }); return; }
+    if ((b = e.target.closest('[data-lanjut]'))) { var rl = ((Wali.online || {}).rows || []).filter(function (x) { return x.id === b.dataset.lanjut; })[0]; if (rl) Wali.bukaSnap(Object.assign({ id: rl.id, token: rl.token, url: rl.url, client_key: Wali.online.client_key, sandbox: Wali.online.sandbox }, rl.qris || {})); return; }
     if ((b = e.target.closest('[data-batal-online]'))) { var ido = b.dataset.batalOnline; return UI.konfirmasi('Batalkan pembayaran online', 'Batalkan transaksi ini? Jangan batalkan bila Anda sudah membayar.', 'Batalkan', true).then(function (y) { if (y) T('wali.bayarBatal', { id: ido }).then(function (r) { UI.toast(r.pesan || r.status); Wali.segarkan(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-batal-tarik]'))) { var idt = b.dataset.batalTarik; return UI.konfirmasi('Batalkan tarik tunai', 'Batalkan pengajuan ini? Saldo dilepas kembali.', 'Batalkan', true).then(function (y) { if (y) T('wali.tarikBatal', { id: idt }).then(function (r) { UI.toast(r.pesan); Wali.segarkan(); }).catch(Wali.tangani); }); }
     if ((b = e.target.closest('[data-batal-izin]'))) { var id = b.dataset.batalIzin; return UI.konfirmasi('Batalkan izin', 'Batalkan pengajuan izin ini? Pos akan menolak santri ini.', 'Batalkan', true).then(function (y) { if (y) T('wali.izinBatal', { id: id }).then(function (r) { UI.toast(r.pesan); Wali.gambar(); }).catch(Wali.tangani); }); }
