@@ -358,7 +358,7 @@ Router.daftar('loket', {
               }).join('') + '</div>' : '<div class="alert ok" style="margin:0 14px 12px">' + ikon('centang') + '<div>Semua tagihan ' + esc(s.nama.split(' ')[0]) + ' sudah lunas.</div></div>') +
               '<div class="lk-dimuka-baris"><button type="button" class="btn hantu kecil" data-dimuka="' + esc(id) + '">' + ikon('tambah', 'k') + ' Bayar bulan berikutnya (di muka)</button></div></section>';
           }).join('') +
-          '<p class="lk-lewati">Wali hanya titip uang saku atau tabungan? <button type="button" class="btn hantu kecil" data-mode="pilih">Lewati tagihan</button></p>' +
+          '<p class="lk-lewati">Hanya titip saku/tabungan? <button type="button" class="btn hantu kecil" data-mode="pilih">Lewati tagihan</button></p>' +
           htmlBayar();
         $$('[data-nom],[data-tuin]', isi).forEach(function (i) { UI.rpInput(i); });
         pasangBayar();
@@ -399,14 +399,12 @@ Router.daftar('loket', {
         return '<div class="lk-topup ' + (saku ? '' : 'tabung') + '" data-k="' + k + '" data-saldo="' + (saku ? s.saldo : s.tabungan || 0) + '"><div class="lk-topup-judul">' + ikon(saku ? 'uangsaku' : 'tabungan', 'k') + (saku ? ' Nominal titip uang saku' : ' Nominal setor tabungan') + '</div>' +
           '<p class="lk-topup-ket">' + (saku ? 'Uang jajan yang <b>dititipkan wali</b> untuk ' + esc(nd) + '. Masuk ke <b>saldo uang saku</b> (dipakai belanja di kantin/koperasi), <b>bukan</b> untuk membayar tagihan.'
             : 'Simpanan ' + esc(nd) + ' yang <b>tidak bisa dipakai jajan</b>. Hanya bisa diambil lewat Manajer Kopontren.') + '</p>' +
-          '<div class="chip-hp lk-tu-pilih">' + pil.map(function (x) { return '<button type="button" data-tu="' + x + '" class="' + (v === x ? 'aktif' : '') + '">' + rp(x) + '</button>'; }).join('') +
-          '</div><div class="rp-in"><input class="in" inputmode="numeric" data-tuin="' + esc(id) + '" placeholder="Nominal lain" value="' + (v ? v.toLocaleString('id-ID') : '') + '"></div><div class="lk-saldo" data-saldo-info></div></div>';
+          '<div class="rp-in"><input class="in besar" inputmode="numeric" data-tuin="' + esc(id) + '" placeholder="Ketik nominal" value="' + (v ? v.toLocaleString('id-ID') : '') + '"></div><div class="lk-saldo" data-saldo-info></div></div>';
       }
       /** Sorot pilihan dan tampilkan saldo sesudahnya, agar jelas uang ini masuk ke mana. */
       function tandaiSaku(blok, id) {
         var k = blok.dataset.k, v = L[k][id] || 0, saldo = Number(blok.dataset.saldo) || 0, nm = k === 'topup' ? 'Saldo uang saku' : 'Saldo tabungan';
         blok.classList.toggle('isi', v > 0);
-        $$('[data-tu]', blok).forEach(function (x) { x.classList.toggle('aktif', Number(x.dataset.tu) === v); });
         $('[data-saldo-info]', blok).innerHTML = v > 0 ? nm + ': ' + rp(saldo) + ' → <b>' + rp(saldo + v) + '</b>' : nm + ' sekarang: ' + rp(saldo);
       }
       function segarTotal() {
@@ -489,9 +487,8 @@ Router.daftar('loket', {
       function htmlBayar() {
         var w = waliDari(L.anak[0]), bisaWa = !!(w && Loket.noWa(w.no_wa));
         var cetak = localStorage.getItem('sitara_loket_cetak') !== '0', kirimWa = bisaWa && localStorage.getItem('sitara_loket_wa') !== '0';
-        return '<section class="kartu p lk-terima" id="lkBayar"><div class="lk-terima-kepala"><b>' + ikon('kas', 'k') + ' Terima uang</b><span class="lk-ket">Kosongkan bila uang pas</span></div>' +
-          '<div class="lk-cepat" id="lkCepat"></div>' +
-          '<div class="f"><label for="lkTerima">Uang diterima</label><div class="rp-in"><input class="in besar" id="lkTerima" inputmode="numeric" enterkeyhint="done" value="' + (L.diterima ? L.diterima.toLocaleString('id-ID') : '') + '"></div></div>' +
+        return '<section class="kartu p lk-terima" id="lkBayar">' +
+          '<div class="f"><label for="lkTerima">' + ikon('kas', 'k') + ' Uang diterima <span class="lk-ket">· kosongkan bila uang pas</span></label><div class="rp-in"><input class="in besar" id="lkTerima" inputmode="numeric" enterkeyhint="done" value="' + (L.diterima ? L.diterima.toLocaleString('id-ID') : '') + '"></div></div>' +
           '<div class="lk-kembali" id="lkKembali"></div>' +
           '<div class="lk-opsi"><label><input type="checkbox" id="lkCetak"' + (cetak ? ' checked' : '') + '> ' + ikon('cetak', 'k') + ' Cetak struk</label>' +
           '<label' + (bisaWa ? '' : ' class="mati" title="Nomor WA wali belum ada"') + '><input type="checkbox" id="lkWa"' + (kirimWa ? ' checked' : '') + (bisaWa ? '' : ' disabled') + '> ' + ikon('pesan', 'k') + ' Kirim ke WA wali' + (bisaWa ? '' : ' (nomor belum ada)') + '</label></div></section>' +
@@ -501,7 +498,6 @@ Router.daftar('loket', {
         var inp = $('#lkTerima', isi); UI.rpInput(inp);
         inp.addEventListener('input', function () { L.diterima = angka(inp.value); segarBayar(); });
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('#lkSimpan', isi); if (b && !b.disabled) b.click(); } });
-        $('#lkCepat', isi).addEventListener('click', function (e) { var b = e.target.closest('[data-uang]'); if (!b) return; var v = Number(b.dataset.uang); L.diterima = v; inp.value = v.toLocaleString('id-ID'); segarBayar(); });
         $('#lkKembali', isi).addEventListener('click', function (e) { var c = e.target.closest('[data-cicil]'); if (!c) return; bagiUangKurang(Number(c.dataset.cicil)); UI.toast('Dibagi ke tagihan terlama. Sisa tagihan tetap tercatat dan bisa dibayar lain waktu.'); gambar2(); });
         $('#lkCetak', isi).addEventListener('change', function () { localStorage.setItem('sitara_loket_cetak', this.checked ? '1' : '0'); });
         $('#lkWa', isi).addEventListener('change', function () { localStorage.setItem('sitara_loket_wa', this.checked ? '1' : '0'); });
@@ -510,9 +506,7 @@ Router.daftar('loket', {
       }
       function segarBayar() {
         var inp = $('#lkTerima', isi); if (!inp) return;
-        var t = totalKeranjang(), tot = t.total, dt = L.diterima || tot, k = dt - tot, cepat = $('#lkCepat', isi);
-        var kunci = String(tot); if (cepat.dataset.tot !== kunci) { cepat.dataset.tot = kunci; cepat.innerHTML = tot ? '<button type="button" class="btn dua" data-uang="' + tot + '">Uang pas</button>' + Loket.uangCepat(tot).map(function (v) { return '<button type="button" class="btn dua" data-uang="' + v + '">' + rp(v) + '</button>'; }).join('') : ''; }
-        $$('[data-uang]', cepat).forEach(function (b) { b.classList.toggle('aktif', Number(b.dataset.uang) === (L.diterima || 0) || (!L.diterima && Number(b.dataset.uang) === tot && b === cepat.firstChild)); });
+        var t = totalKeranjang(), tot = t.total, dt = L.diterima || tot, k = dt - tot;
         inp.placeholder = tot ? tot.toLocaleString('id-ID') : '0';
         $('#lkKembali', isi).innerHTML = !t.n ? '<small>Kembalian</small><b>Rp 0</b>' : k >= 0 ? '<small>Kembalian</small><b>' + rp(k) + '</b>' + (k === 0 ? '<em class="lk-pas">uang pas</em>' : '') : '<small class="merah">Uang kurang</small><b class="merah">' + rp(-k) + '</b>' +
           (L.mode === 'tagihan' && dt > 0 ? '<button type="button" class="btn kecil lk-cicil" data-cicil="' + dt + '">' + ikon('centang', 'k') + ' Bayar sebagian ' + rp(dt) + ', sisanya dicicil</button>' : '');

@@ -119,7 +119,7 @@ Pakai di **proyek Apps Script terpisah** (salinan latihan), jangan di SITARA asl
 Alur Staf Keuangan / Petugas Unit di **Loket Kasir** dipersingkat dari 5 layar menjadi 2:
 
 1. **Cari santri** (nama, NIS, NISN, nama wali, kartu RFID, atau QR) → pilih.
-2. **Bayar**: tagihan terlama sudah tercentang (tombol **Centang semua** bila ada beberapa). Kotak **Terima uang** ada langsung di bawahnya: biarkan kosong bila uang pas, atau tekan pecahan cepat / ketik jumlahnya. Kembalian tampil otomatis, dan tombol berubah menjadi **Simpan · kembali Rp…**. Tekan **Simpan** (atau Enter di kotak uang diterima).
+2. **Bayar**: tagihan terlama sudah tercentang (tombol **Centang semua** bila ada beberapa). Kotak **Uang diterima** ada langsung di bawahnya: biarkan kosong bila uang pas, atau ketik jumlahnya (tanpa tombol pilihan nominal). Titip uang saku dan setor tabungan juga cukup diketik nominalnya. Kembalian tampil otomatis, dan tombol berubah menjadi **Simpan · kembali Rp…**. Tekan **Simpan** (atau Enter di kotak uang diterima).
 
 Setelah tersimpan, loket langsung kembali ke kolom cari untuk wali berikutnya. Di atasnya muncul kartu hijau berisi nomor kuitansi, **kembalian** (disorot kuning bila ada), **Cetak struk**, **WA wali**, serta **Titip uang saku** / **Setor tabungan** untuk santri yang sama (tetap kuitansi terpisah). Bila uang kurang, baris bawah menampilkan kekurangannya dan tombol **Bayar sebagian, sisanya dicicil** muncul di kotak kembalian.
 
